@@ -1,0 +1,413 @@
+#!/usr/bin/env bash
+# Prepare, build and run ePass kernel development guests. See --help.
+set -euo pipefail
+
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+repo="$(cd -- "$script_dir/../.." && pwd)"
+source_tree="${EPASS_SOURCE:-$repo}"
+kernel_tree="${EPASS_KERNEL_TREE:-$(dirname -- "$repo")/ePass-kernel}"
+dev_dir="${EPASS_DEV_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/epass-dev}"
+build_dir="$dev_dir/build/kernel"
+tests_dir="$dev_dir/tests"
+images_dir="$dev_dir/images"
+bzimage="$build_dir/arch/x86/boot/bzImage"
+
+if [[ -f "$HOME/.cargo/env" ]]; then
+    # shellcheck source=/dev/null
+    source "$HOME/.cargo/env"
+fi
+if [[ -n "${EPASS_RUST_TOOLCHAIN:-}" ]]; then
+    export RUSTUP_TOOLCHAIN="$EPASS_RUST_TOOLCHAIN"
+fi
+# LLVM=1 uses this matching set of clang/lld/LLVM utilities. No global
+# alternatives or shell configuration are changed.
+llvm_bindir="${EPASS_LLVM_BINDIR:-/usr/lib/llvm-21/bin}"
+if [[ -d "$llvm_bindir" ]]; then
+    export PATH="$llvm_bindir:$PATH"
+    export LIBCLANG_PATH="${LIBCLANG_PATH:-$(dirname -- "$llvm_bindir")/lib}"
+fi
+
+die() { printf 'epass-dev: %s\n' "$*" >&2; exit 1; }
+need() {
+    local tool
+    for tool in "$@"; do
+        command -v "$tool" >/dev/null || die "missing tool: $tool (run doctor for the dependency list)"
+    done
+}
+require_source() {
+    [[ -f "$source_tree/core-rs/epass-core/Cargo.toml" && -f "$source_tree/kernel/tests/build.sh" ]] ||
+        die "no v2 ePass source at $source_tree; set EPASS_SOURCE to an ePass refactor/kernel checkout"
+}
+require_kernel() {
+    [[ -f "$kernel_tree/kernel/bpf/epass/epass_core.rs" && -f "$kernel_tree/kernel/configs/epass.config" ]] ||
+        die "no ePass kernel at $kernel_tree; set EPASS_KERNEL_TREE to ePass-kernel refactor/kernel"
+}
+kernel_make() {
+    make -C "$kernel_tree" O="$build_dir" LLVM=1 "$@"
+}
+require_kvm() {
+    [[ -r /dev/kvm && -w /dev/kvm ]] || die "/dev/kvm is not accessible; grant this user KVM access before running guests"
+}
+require_bzimage() {
+    [[ -s "$bzimage" ]] || die "kernel image missing: $bzimage; run epass-dev build"
+}
+
+usage() {
+    cat <<'USAGE'
+Usage: epass-dev COMMAND [arguments]
+
+  doctor       Check checkouts, compilers, QEMU and KVM access
+  configure    Create/update the out-of-tree QEMU kernel configuration
+  build        Configure if needed, then build bzImage (JOBS defaults to nproc)
+  editors      Generate Rust and C compilation databases for the kernel
+  tests        Build userspace release artifacts and static kernel test tools
+  smoke        Boot a disposable initramfs and run the kernel selftest
+  image        Verify/download the Ubuntu image; create cloud seed and 40G overlay
+  vm           Boot the custom kernel and cloud disk in the foreground
+  ssh [args]   SSH to ubuntu@127.0.0.1 using the guest's local key
+
+Paths: EPASS_SOURCE (this checkout), EPASS_KERNEL_TREE
+(sibling ePass-kernel), EPASS_DEV_DIR ($XDG_DATA_HOME/epass-dev or
+~/.local/share/epass-dev). Kernel, test and VM outputs live in EPASS_DEV_DIR;
+the upstream test builder also uses core-rs/target for Rust artifacts.
+
+Compiler overrides: EPASS_LLVM_BINDIR (default /usr/lib/llvm-21/bin),
+EPASS_RUST_TOOLCHAIN (otherwise the active rustup toolchain).
+Guests: CPUS=8, MEMORY=8G, SSH_PORT=2222, DEBUG=1 enables a GDB server on
+127.0.0.1:GDB_PORT (default 1234); SMOKE_TIMEOUT=120 seconds.
+Both guest shares are read-only. The vm command stays attached to the
+serial console; Ctrl-A X exits QEMU.
+Use ssh to run sudo /artifacts/epass_selftest /artifacts in the cloud guest.
+USAGE
+}
+
+doctor() {
+    local tool missing=0
+    printf 'ePass source: %s\nKernel source: %s\nBuild/output: %s\n' "$source_tree" "$kernel_tree" "$dev_dir"
+    require_source
+    require_kernel
+    for tool in make gcc clang ld.lld llvm-ar llvm-nm llvm-objcopy llvm-objdump llvm-readelf \
+        rustc cargo rustup bindgen pahole flex bison pkg-config \
+        qemu-system-x86_64 qemu-img cloud-localds curl sha256sum ssh ssh-keygen \
+        busybox cpio gzip timeout python3 file; do
+        if ! command -v "$tool" >/dev/null; then
+            printf 'MISSING %s\n' "$tool"
+            missing=1
+        fi
+    done
+    [[ "$missing" == 0 ]] || die "install the missing tools, including LLVM/libclang, Rust rust-src, libelf-dev, libssl-dev, zlib1g-dev, libzstd-dev, cloud-image-utils, busybox-static"
+    clang --version | head -n 1
+    rustc --version
+    bindgen --version
+    pahole --version
+    require_kvm
+    printf 'KVM: accessible\n'
+    mkdir -p "$build_dir"
+    kernel_make rustavailable
+}
+
+configure() {
+    require_kernel
+    need make clang ld.lld llvm-ar rustc bindgen pahole flex bison
+    mkdir -p "$build_dir"
+    if [[ ! -f "$build_dir/.config" ]]; then
+        kernel_make x86_64_defconfig
+    fi
+    # merge_config writes temporary files in its cwd; keep them with outputs.
+    (
+        cd "$build_dir"
+        KCONFIG_CONFIG="$build_dir/.config" bash "$kernel_tree/scripts/kconfig/merge_config.sh" -m -Q \
+            "$build_dir/.config" "$kernel_tree/kernel/configs/epass.config" "$script_dir/qemu.config"
+    )
+    kernel_make olddefconfig
+    local symbol
+    for symbol in RUST BPF_EPASS BPF_SYSCALL DEBUG_INFO_BTF VIRTIO_PCI VIRTIO_BLK VIRTIO_NET \
+        NET_9P_VIRTIO 9P_FS EXT4_FS ISO9660_FS EFI_PARTITION SERIAL_8250_CONSOLE DEVTMPFS BLK_DEV_INITRD; do
+        grep -qx "CONFIG_${symbol}=y" "$build_dir/.config" ||
+            die "CONFIG_${symbol} did not stay enabled; check $build_dir/.config and the Rust toolchain (doctor)"
+    done
+    grep -qx '# CONFIG_MODVERSIONS is not set' "$build_dir/.config" || die 'MODVERSIONS must be disabled for this build'
+    printf 'Configured %s\n' "$build_dir/.config"
+}
+
+build() {
+    require_kernel
+    need llvm-objcopy
+    [[ -f "$build_dir/.config" ]] || configure
+    grep -qx 'CONFIG_BPF_EPASS=y' "$build_dir/.config" || die 'ePass is disabled; run epass-dev configure'
+    kernel_make -j"${JOBS:-$(nproc)}" bzImage
+    if ! grep -qx 'CONFIG_RUST=y' "$build_dir/.config" ||
+        ! grep -qx 'CONFIG_BPF_EPASS=y' "$build_dir/.config" ||
+        ! grep -qx 'CONFIG_DEBUG_INFO_BTF=y' "$build_dir/.config"; then
+        die 'the build dropped Rust, ePass or BTF; run doctor and configure before booting it'
+    fi
+    # LLVM 21's DWARF name accelerator triggers a GDB index warning. Keep
+    # the original kernel intact and omit only that optional index in the
+    # debugger copy; all symbols, types and source locations remain.
+    llvm-objcopy --remove-section=.debug_names "$build_dir/vmlinux" "$build_dir/vmlinux-gdb"
+    printf 'Kernel image: %s\nGDB symbols: %s/vmlinux-gdb\n' "$bzimage" "$build_dir"
+}
+
+editors() {
+    require_kernel
+    need python3
+    [[ -s "$build_dir/vmlinux" ]] || die 'build the kernel before generating editor databases'
+    kernel_make rust-analyzer
+    python3 "$kernel_tree/scripts/clang-tools/gen_compile_commands.py" \
+        -d "$build_dir" -o "$build_dir/compile_commands.json"
+    printf 'Editor databases: %s/{rust-project.json,compile_commands.json}\n' "$build_dir"
+}
+
+tests() {
+    require_source
+    require_kernel
+    need cargo cc make python3
+    mkdir -p "$tests_dir"
+    bash "$source_tree/kernel/tests/build.sh" "$tests_dir" "$kernel_tree"
+    [[ -x "$tests_dir/epass_selftest" && -s "$tests_dir/p1.blob" ]] || die 'kernel test build did not produce epass_selftest and p1.blob'
+}
+
+qemu_common_args() {
+    qemu_args=(-accel kvm -cpu host -smp "${CPUS:-8}" -m "${MEMORY:-8G}"
+        -nographic -no-reboot -kernel "$bzimage")
+    debug_cmdline=''
+    if [[ "${DEBUG:-0}" == 1 ]]; then
+        qemu_args+=(-gdb "tcp:127.0.0.1:${GDB_PORT:-1234}")
+        debug_cmdline=' nokaslr'
+    fi
+}
+
+# Write the static BusyBox filesystem shared by the smoke and cloud boot
+# initramfs. gen_init_cpio supplies /dev/console without host mknod/root.
+initramfs_root() {
+    local root="$1" busybox_bin
+    need busybox file cpio gzip
+    busybox_bin="$(command -v busybox)"
+    file -L "$busybox_bin" | grep -Eq 'statically linked|static-pie linked' ||
+        die 'busybox must be static; install busybox-static'
+    mkdir -p "$root"/{bin,dev,proc,sys,tmp,newroot,tests}
+    cp "$busybox_bin" "$root/bin/busybox"
+    ln -s busybox "$root/bin/sh"
+}
+
+pack_initramfs() {
+    local root="$1" output="$2"
+    [[ -x "$build_dir/usr/gen_init_cpio" ]] || kernel_make usr/gen_init_cpio
+    printf 'dir /dev 0755 0 0\nnod /dev/console 0600 0 0 c 5 1\n' > "$root/devices.list"
+    "$build_dir/usr/gen_init_cpio" "$root/devices.list" > "$root/archive.cpio"
+    rm "$root/devices.list"
+    (
+        cd "$root"
+        find . ! -name archive.cpio -print0 | cpio --null -o --format=newc --owner=0:0 --quiet
+    ) >> "$root/archive.cpio"
+    gzip -n -c "$root/archive.cpio" > "$output"
+}
+
+smoke() (
+    require_kernel
+    require_bzimage
+    require_kvm
+    need qemu-system-x86_64 timeout cc tee file
+    [[ -x "$tests_dir/epass_selftest" && -s "$tests_dir/p1.blob" ]] ||
+        die "missing $tests_dir/epass_selftest or p1.blob; run epass-dev tests"
+    file "$tests_dir/epass_selftest" | grep -Eq 'statically linked|static-pie linked' ||
+        die 'epass_selftest must be statically linked; rebuild with epass-dev tests'
+    mkdir -p "$dev_dir/build" "$dev_dir/logs"
+    local smoke_root initrd="$dev_dir/build/smoke.cpio.gz" log="$dev_dir/logs/smoke.log" status
+    smoke_root="$(mktemp -d "$dev_dir/build/smoke.XXXXXXXX")"
+    trap 'rm -rf -- "$smoke_root"' EXIT
+    initramfs_root "$smoke_root"
+    cp "$tests_dir/epass_selftest" "$tests_dir/p1.blob" "$smoke_root/tests/"
+    cc -O2 -static -Wall -Wextra -Werror -x c -o "$smoke_root/tests/vm-exit" - <<'C'
+#include <sys/io.h>
+int main(int argc, char **argv)
+{
+    if (ioperm(0xf4, 4, 1))
+        return 1;
+    outl(argc > 1 && argv[1][0] == '0' ? 0x10 : 0x11, 0xf4);
+    return 1;
+}
+C
+    cat > "$smoke_root/init" <<'INIT'
+#!/bin/sh
+/bin/busybox --install -s /bin
+mount -t devtmpfs devtmpfs /dev
+exec </dev/console >/dev/console 2>&1
+fail() {
+    echo EPASS_SMOKE_FAIL
+    /tests/vm-exit 1
+    poweroff -f
+}
+mount -t proc proc /proc || fail
+mount -t sysfs sysfs /sys || fail
+mkdir -p /sys/fs/bpf
+mount -t bpf bpf /sys/fs/bpf || fail
+echo 'Running ePass kernel selftest'
+/tests/epass_selftest /tests || fail
+echo EPASS_SMOKE_PASS
+sync
+/tests/vm-exit 0
+poweroff -f
+INIT
+    chmod +x "$smoke_root/init"
+    pack_initramfs "$smoke_root" "$initrd"
+    qemu_common_args
+    set +e
+    timeout --foreground -k 5 "${SMOKE_TIMEOUT:-120}" qemu-system-x86_64 "${qemu_args[@]}" \
+        -monitor none -device isa-debug-exit,iobase=0xf4,iosize=0x04 -net none \
+        -initrd "$initrd" -append "console=ttyS0,115200n8 rdinit=/init panic=-1$debug_cmdline" \
+        </dev/null 2>&1 | tee "$log"
+    status="${PIPESTATUS[0]}"
+    set -e
+    if [[ "$status" != 33 ]] || ! grep -q '^EPASS_SMOKE_PASS' "$log"; then
+        die "smoke failed (QEMU exit $status; success is 33); see $log"
+    fi
+    printf 'Smoke passed; log: %s\n' "$log"
+)
+
+image() (
+    require_source
+    need curl sha256sum qemu-img cloud-localds ssh-keygen
+    umask 077
+    mkdir -p "$images_dir" "$dev_dir/ssh" "$tests_dir"
+    local image_name='ubuntu-24.04-minimal-cloudimg-amd64.img'
+    local image_url='https://cloud-images.ubuntu.com/minimal/releases/noble/release'
+    local base="$images_dir/$image_name" disk="$images_dir/dev.qcow2" seed="$images_dir/seed.img"
+    local key="$dev_dir/ssh/id_ed25519" checksum pubkey instance
+    if [[ ! -s "$images_dir/SHA256SUMS" ]]; then
+        curl --fail --location --retry 3 "$image_url/SHA256SUMS" -o "$images_dir/SHA256SUMS.part"
+        mv "$images_dir/SHA256SUMS.part" "$images_dir/SHA256SUMS"
+    fi
+    checksum="$(awk -v name="$image_name" '$2 == name || $2 == "*" name { print $1; exit }' "$images_dir/SHA256SUMS")"
+    [[ "$checksum" =~ ^[[:xdigit:]]{64}$ ]] || die "no checksum for $image_name in $images_dir/SHA256SUMS"
+    if [[ ! -f "$base" ]]; then
+        [[ ! -f "$disk" ]] || die "base image missing for existing $disk; restore the original base before using this disk"
+        curl --fail --location --retry 3 "$image_url/$image_name" -o "$base.part"
+        printf '%s  %s\n' "$checksum" "$base.part" | sha256sum --check --status ||
+            die "downloaded image failed SHA256 verification: $base.part"
+        mv "$base.part" "$base"
+    fi
+    printf '%s  %s\n' "$checksum" "$base" | sha256sum --check --status ||
+        die "cached base image failed SHA256 verification: $base (preserve any existing overlay and restore its original base)"
+    printf 'Verified Ubuntu image: %s\n' "$checksum"
+    chmod a-w "$base"
+    if [[ ! -f "$disk" ]]; then
+        qemu-img create -f qcow2 -F qcow2 -b "$base" "$disk" 40G
+    fi
+    if [[ ! -f "$key" ]]; then
+        ssh-keygen -q -t ed25519 -N '' -C epass-dev -f "$key"
+    fi
+    chmod 700 "$dev_dir/ssh"
+    chmod 600 "$key"
+    [[ -f "$key.pub" ]] || ssh-keygen -y -f "$key" > "$key.pub"
+    pubkey="$(cat "$key.pub")"
+    instance="$(sha256sum "$key.pub" | cut -c1-16)"
+    cat > "$images_dir/user-data" <<CLOUD
+#cloud-config
+hostname: epass-dev
+manage_etc_hosts: true
+disable_root: true
+ssh_pwauth: false
+users:
+  - name: ubuntu
+    groups: [adm, sudo]
+    shell: /bin/bash
+    lock_passwd: true
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    ssh_authorized_keys:
+      - $pubkey
+mounts:
+  - [workspace, /workspace, 9p, 'trans=virtio,version=9p2000.L,msize=262144,ro,nofail', '0', '0']
+  - [artifacts, /artifacts, 9p, 'trans=virtio,version=9p2000.L,msize=262144,ro,nofail', '0', '0']
+runcmd:
+  - [systemctl, enable, --now, serial-getty@ttyS0.service]
+CLOUD
+    printf 'instance-id: epass-dev-%s\nlocal-hostname: epass-dev\n' "$instance" > "$images_dir/meta-data"
+    cat > "$images_dir/network-config" <<'NETWORK'
+version: 2
+ethernets:
+  eth0:
+    match:
+      name: 'e*'
+    dhcp4: true
+    dhcp6: false
+NETWORK
+    cloud-localds --network-config="$images_dir/network-config" "$seed.part" \
+        "$images_dir/user-data" "$images_dir/meta-data"
+    mv "$seed.part" "$seed"
+    printf 'Guest disk: %s\nCloud seed: %s\nSSH key: %s\n' "$disk" "$seed" "$key"
+)
+
+cloud_initramfs() (
+    local root
+    mkdir -p "$dev_dir/build"
+    root="$(mktemp -d "$dev_dir/build/cloud-initramfs.XXXXXXXX")"
+    trap 'rm -rf -- "$root"' EXIT
+    initramfs_root "$root"
+    cat > "$root/init" <<'INIT'
+#!/bin/sh
+/bin/busybox --install -s /bin
+mount -t devtmpfs devtmpfs /dev
+exec </dev/console >/dev/console 2>&1
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+# The kernel cannot resolve filesystem LABEL= without early userspace.
+# All storage drivers are built in, so a small label lookup is sufficient.
+count=0
+while ! rootdev=$(findfs LABEL=cloudimg-rootfs 2>/dev/null); do
+    count=$((count + 1))
+    if [ "$count" -ge 30 ]; then
+        echo 'epass-dev: cloudimg-rootfs was not found; dropping to initramfs shell'
+        exec sh
+    fi
+    sleep 1
+done
+mount -t ext4 -o rw "$rootdev" /newroot || exec sh
+mount -o move /proc /newroot/proc
+mount -o move /sys /newroot/sys
+mount -o move /dev /newroot/dev
+exec switch_root /newroot /sbin/init
+INIT
+    chmod +x "$root/init"
+    pack_initramfs "$root" "$dev_dir/build/cloud.cpio.gz"
+)
+
+vm() {
+    require_source
+    require_kernel
+    require_bzimage
+    require_kvm
+    need qemu-system-x86_64
+    [[ -f "$images_dir/dev.qcow2" && -f "$images_dir/seed.img" ]] || die 'guest disk/seed missing; run epass-dev image'
+    [[ -d "$tests_dir" ]] || die 'test artifact directory missing; run epass-dev tests'
+    cloud_initramfs
+    qemu_common_args
+    printf 'Guest SSH: ubuntu@127.0.0.1:%s; Ctrl-A X exits QEMU\n' "${SSH_PORT:-2222}"
+    exec qemu-system-x86_64 "${qemu_args[@]}" \
+        -initrd "$dev_dir/build/cloud.cpio.gz" \
+        -append "root=LABEL=cloudimg-rootfs rootfstype=ext4 rw rootwait console=ttyS0,115200n8 net.ifnames=0$debug_cmdline" \
+        -drive "file=$images_dir/dev.qcow2,format=qcow2,if=virtio" \
+        -drive "file=$images_dir/seed.img,format=raw,if=virtio,readonly=on" \
+        -netdev "user,id=net0,hostfwd=tcp:127.0.0.1:${SSH_PORT:-2222}-:22" \
+        -device virtio-net-pci,netdev=net0 \
+        -fsdev "local,id=workspace,path=$source_tree,security_model=none,readonly=on" \
+        -device virtio-9p-pci,fsdev=workspace,mount_tag=workspace \
+        -fsdev "local,id=artifacts,path=$tests_dir,security_model=none,readonly=on" \
+        -device virtio-9p-pci,fsdev=artifacts,mount_tag=artifacts
+}
+
+guest_ssh() {
+    need ssh
+    [[ -f "$dev_dir/ssh/id_ed25519" ]] || die 'guest SSH key missing; run epass-dev image'
+    exec ssh -i "$dev_dir/ssh/id_ed25519" -p "${SSH_PORT:-2222}" \
+        -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=5 \
+        -o "UserKnownHostsFile=$dev_dir/ssh/known_hosts" -o StrictHostKeyChecking=accept-new \
+        ubuntu@127.0.0.1 "$@"
+}
+
+case "${1:---help}" in
+    doctor|configure|build|editors|tests|smoke|image|vm) command="$1"; shift; [[ $# == 0 ]] || die "unexpected arguments: $*"; "$command" ;;
+    ssh) shift; guest_ssh "$@" ;;
+    -h|--help|help) usage ;;
+    *) die "unknown command: $1 (see --help)" ;;
+esac

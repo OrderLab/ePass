@@ -58,6 +58,7 @@ sudo LIBBPF_ENABLE_EPASS=1 LIBBPF_EPASS_GOPT=verbose=2 ./my_loader prog.o
 
 ## Documentation
 
+- [Kernel development environment and QEMU guests](docs/DEV_ENVIRONMENT.md)
 - [Usage: CLI, options, policy, libbpf, tests](docs/v2/USAGE.md)
 - [C ABI](docs/v2/ABI.md)
 - [IR v2](docs/v2/IR.md)
