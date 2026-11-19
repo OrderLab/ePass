@@ -11,10 +11,12 @@
 use epass_core::bpf::BpfInsn;
 use epass_core::cg::{self, CgOptions};
 use epass_core::facts::DefaultFacts;
+use epass_core::ir::func::At;
 use epass_core::ir::parse::parse;
+use epass_core::ir::{BinOp, Builder, FrameSlot, Op, Value, Width};
 use epass_core::lift::lift;
 use epass_core::pm::{Options, PassCx, Pipeline, Policy};
-use epass_core::{Ctx, Heap, Level, Limits};
+use epass_core::{Ctx, ErrorKind, Heap, Level, Limits};
 use epass_interp::asm::*;
 use epass_interp::{compare, prog, run, Input};
 use epass_std::StdHost;
@@ -174,6 +176,85 @@ fn regression_set() {
         }
     }
     assert!(failures.is_empty(), "{} failures:\n{}", failures.len(), failures.join("\n\n"));
+}
+
+#[test]
+fn regression_helper_stack_pointer_with_pass_slot() {
+    // D9: helper memory and direct accesses must keep aliasing after a pass
+    // allocates stack space. The helper-only case also requires its pointer
+    // argument to reserve frame space, without any explicit dereference.
+    for offset in [-8, -128, -512] {
+        for direct in [false, true] {
+            let mut p = prog![
+                ldx(Size::DW, R6, R1, 0),
+                ldx(Size::DW, R7, R1, 8),
+                ldx(Size::DW, R8, R1, 16),
+                ldx(Size::DW, R9, R1, 24)
+            ];
+            if direct {
+                p.push(st(Size::DW, R10, offset, 42));
+            }
+            p.extend(prog![
+                mov64_reg(R1, R10),
+                alu64_imm(Alu::Add, R1, offset as i32),
+                mov64_imm(R2, 8),
+                call(16) // get_current_comm writes eight bytes through r1
+            ]);
+            p.push(if direct { ldx(Size::DW, R0, R10, offset) } else { mov64_imm(R0, 0) });
+            p.extend(prog![
+                alu64_reg(Alu::Xor, R0, R6),
+                alu64_reg(Alu::Xor, R0, R7),
+                alu64_reg(Alu::Xor, R0, R8),
+                alu64_reg(Alu::Xor, R0, R9),
+                exit()
+            ]);
+            let input = input(&[1, 0x1234_5678, 1 << 40, u64::MAX]);
+            let original = run(&p, &input);
+            assert!(original.r0().is_some(), "original faulted: {:?}", original.outcome);
+            for colors in [10, 6, 4] {
+                let host = StdHost::new();
+                let heap = Heap::new(&host, 1 << 28);
+                let ctx = Ctx::new(&heap, limits(), Level::Error).unwrap();
+                let insns: Vec<_> = p.iter().map(|&r| BpfInsn::from_u64(r)).collect();
+                let facts = DefaultFacts::default();
+                let mut f = lift(&insns, &facts, &ctx).unwrap();
+                let policy = Policy::permissive(&heap);
+                Pipeline::build(&policy, "", &heap).unwrap().run(
+                    &mut f,
+                    &PassCx { ctx: &ctx, facts: &facts, opts: &Options::default() },
+                ).unwrap();
+
+                // Simulate an instrumentation pass keeping a private word
+                // live across the helper. Reading it back contributes zero
+                // to r0 unless it collided with the helper's buffer/spills.
+                let slot = f.add_slot(FrameSlot { size: 8, align: 8, may_hold_ptr: false }).unwrap();
+                let entry = f.entry();
+                let ret = f.blocks().find_map(|block| {
+                    f.terminator(block).unwrap().filter(|&id| matches!(f.op(id), Ok(Op::Ret)))
+                }).unwrap();
+                let result = f.operand(ret, 0).unwrap();
+                let sentinel = Value::Const(0x1357_9bdf);
+                Builder::new(&mut f, At::AfterPhis(entry)).slot_store(slot, sentinel).unwrap();
+                let mut b = Builder::new(&mut f, At::Before(ret));
+                let saved = b.slot_load(slot).unwrap();
+                let delta = b.bin(BinOp::Xor, Width::W64, saved, sentinel).unwrap();
+                let checked = b.bin(BinOp::Xor, Width::W64, result, delta).unwrap();
+                f.set_operand(ret, 0, checked).unwrap();
+
+                let options = CgOptions { ra_colors: colors, check: true, ..CgOptions::default() };
+                let out = cg::compile(&mut f, &ctx, &options);
+                if offset == -512 {
+                    assert_eq!(out.unwrap_err().kind, ErrorKind::NoStack);
+                    continue;
+                }
+                let out: Vec<_> = out.unwrap().insns.iter().map(|i| i.to_u64()).collect();
+                assert!(epass_interp::uninit_reads(&out).is_empty(), "{}", disasm(&out));
+                compare(&original, &run(&out, &input)).unwrap_or_else(|e| {
+                    panic!("offset={offset}, direct={direct}, colors={colors}: {e}\n{}", disasm(&out));
+                });
+            }
+        }
+    }
 }
 
 #[test]

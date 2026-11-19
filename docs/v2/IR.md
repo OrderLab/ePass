@@ -36,6 +36,13 @@ Width suffixes are `.32` and `.64`. A 32-bit ALU result is zero-extended to 64 b
 | `throw` | abort; lowered by `lower_throw` |
 | `poison IMM` | a libbpf poison call (failed CO-RE relocation), kept verbatim |
 
+Codegen preserves the original r10-relative addresses, including pointers
+computed from `%fp` and passed to helpers. Pass-owned and spill slots go below
+the lowest original address, derived from memory accesses and helper arguments.
+If that placement exceeds 512 bytes, codegen returns `NoStack`; it does not
+relocate the original frame. The helper-buffer regression is in
+[`epass-std/tests/semantic.rs`](../../core-rs/epass-std/tests/semantic.rs).
+
 ## Text format (`.epir`)
 
 ```text
