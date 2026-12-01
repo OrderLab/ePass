@@ -382,12 +382,9 @@ mod tests {
                         let mut out = FVec::new(&heap);
                         sequentialize(&heap, &moves, busy, &mut out).unwrap();
                         let mut mach = M {
-                            regs: [0; 11],
+                            regs: core::array::from_fn(|i| 100 + i as u64),
                             slots: BTreeMap::new(),
                         };
-                        for i in 0..11 {
-                            mach.regs[i] = 100 + i as u64;
-                        }
                         for i in 0..n {
                             mach.slots.insert(i as u32, 200 + i as u64);
                         }

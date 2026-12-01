@@ -824,8 +824,8 @@ impl<'a> Machine<'a> {
                     Some(f) => {
                         self.regs[6..10].copy_from_slice(&f.saved);
                         self.regs[10] = STACK_TOP - STACK_SIZE * self.frames.len() as u64;
-                        for r in 1..=5 {
-                            self.regs[r] = CLOBBER_BASE | (0xff << 8) | r as u64;
+                        for (r, reg) in (1u64..).zip(&mut self.regs[1..=5]) {
+                            *reg = CLOBBER_BASE | (0xff << 8) | r;
                         }
                         Ok(Step::Jump(f.ret_pc as i64))
                     }
