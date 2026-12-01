@@ -3,8 +3,7 @@ name = "epass-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-# Linux 7.2's minimum rustc; the same sources are compiled inside the kernel.
-rust-version = "1.85"
+# The toolchain is pinned in ../../rust-toolchain.toml, also for the kernel.
 description = "ePass v2 core: no_std eBPF SSA compiler usable in the kernel and in userspace."
 
 [lib]

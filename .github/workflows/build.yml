@@ -23,11 +23,13 @@ jobs:
             pkg-config \
             zlib1g-dev
 
+      # The channel, components and targets come from rust-toolchain.toml,
+      # the one toolchain used locally and for the kernel.
       - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: x86_64-unknown-none
-          components: clippy
+        run: |
+          rustup toolchain install
+          rustc --version
+          cargo clippy --version
 
       - name: Build core-rs
         run: cargo build --release --workspace
