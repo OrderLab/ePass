@@ -6,7 +6,7 @@ ePass is an SSA-based compiler framework for eBPF programs. It lifts eBPF
 bytecode into an SSA IR, runs passes under an administrator policy, and lowers
 the IR back to bytecode for the kernel verifier and JIT.
 
-**v2** (branch `refactor/kernel`) is a rewrite whose core runs unchanged in
+**v2** (branches `dev` and `refactor/kernel`) is a rewrite whose core runs unchanged in
 userspace and inside the Linux kernel. It's in [`core-rs/`](core-rs/), the design is in
 [`docs/design.md`](docs/design.md), and the plan is in
 [`docs/v2/MILESTONES.md`](docs/v2/MILESTONES.md). The old C core under
@@ -36,10 +36,14 @@ bytecode or IR blob ─▶ lift / decode + validate ─▶ SSA IR ─▶ passes 
 
 ## Build and test
 
+ePass is built and tested with one Rust toolchain, 1.93.1, pinned in
+[`rust-toolchain.toml`](rust-toolchain.toml); rustup installs it on first use.
+CI and the kernel build use the same toolchain.
+
 ```bash
 cd core-rs
 cargo build --release
-./scripts/check.sh        # tests, clippy, no_std, MSRV 1.85, C ABI smoke test
+./scripts/check.sh        # tests, clippy, no_std, kernel intrinsics, C ABI smoke test
 
 cd ../third-party/ePass-libbpf/src && make -j   # links core-rs libepass.a
 ```

@@ -16,8 +16,15 @@ if [[ -f "$HOME/.cargo/env" ]]; then
     # shellcheck source=/dev/null
     source "$HOME/.cargo/env"
 fi
-if [[ -n "${EPASS_RUST_TOOLCHAIN:-}" ]]; then
-    export RUSTUP_TOOLCHAIN="$EPASS_RUST_TOOLCHAIN"
+# Use the one toolchain pinned in rust-toolchain.toml for the kernel too.
+# Kbuild runs rustc in the kernel tree, outside this checkout, where rustup
+# would not find that file.
+rust_toolchain="${EPASS_RUST_TOOLCHAIN:-}"
+if [[ -z "$rust_toolchain" && -f "$source_tree/rust-toolchain.toml" ]]; then
+    rust_toolchain="$(sed -n 's/^channel *= *"\([^"]*\)".*/\1/p' "$source_tree/rust-toolchain.toml")"
+fi
+if [[ -n "$rust_toolchain" ]]; then
+    export RUSTUP_TOOLCHAIN="$rust_toolchain"
 fi
 # LLVM=1 uses this matching set of clang/lld/LLVM utilities. No global
 # alternatives or shell configuration are changed.
@@ -72,7 +79,7 @@ Paths: EPASS_SOURCE (this checkout), EPASS_KERNEL_TREE
 the upstream test builder also uses core-rs/target for Rust artifacts.
 
 Compiler overrides: EPASS_LLVM_BINDIR (default /usr/lib/llvm-21/bin),
-EPASS_RUST_TOOLCHAIN (otherwise the active rustup toolchain).
+EPASS_RUST_TOOLCHAIN (default: the channel in rust-toolchain.toml).
 Guests: CPUS=8, MEMORY=8G, SSH_PORT=2222, DEBUG=1 enables a GDB server on
 127.0.0.1:GDB_PORT (default 1234); SMOKE_TIMEOUT=120 seconds.
 Both guest shares are read-only. The vm command stays attached to the

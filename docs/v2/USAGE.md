@@ -5,7 +5,7 @@
 ```bash
 cd core-rs
 cargo build --release          # epass-core, epasstool, libepass.a/.so
-./scripts/check.sh             # every gate: tests, clippy, no_std, MSRV, C ABI
+./scripts/check.sh             # every gate: tests, clippy, no_std, kernel intrinsics, C ABI
 MIRI=1 ./scripts/check.sh      # also Miri on epass-core
 ```
 

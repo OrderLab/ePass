@@ -13,7 +13,7 @@ core-rs/
 ├── epass-interp/  reference eBPF interpreter: the semantic oracle for tests
 ├── epass-capi/    libepass.a / libepass.so for userspace loaders (ePass-libbpf)
 ├── epasstool/     CLI: ELF, dump, .epir and blob inputs
-└── scripts/check.sh   every gate (tests, clippy, no_std, MSRV 1.85, C ABI, optional Miri)
+└── scripts/check.sh   every gate (tests, clippy, no_std, kernel intrinsics, C ABI, optional Miri)
 ```
 
 ## Pipeline
@@ -55,8 +55,12 @@ Rules enforced by `check.sh`:
 - no panics: clippy denies unwrap, expect, indexing, panic and unreachable;
 - every allocation is fallible;
 - no recursion;
-- MSRV 1.85 (Linux 7.2's minimum);
-- builds for `x86_64-unknown-none`.
+- builds for `x86_64-unknown-none`;
+- no 128-bit or float intrinsics, which the kernel does not provide.
+
+Everything is built and tested with the one toolchain pinned in
+[`../rust-toolchain.toml`](../rust-toolchain.toml) (Rust 1.93.1), which the
+kernel build also uses. Other versions are not tested.
 
 ## Quick start
 

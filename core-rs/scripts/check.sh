@@ -27,11 +27,6 @@ if [ -n "$bad" ]; then
   echo "epass-core references intrinsics the kernel does not provide:"; echo "$bad"; exit 1
 fi
 
-if rustup toolchain list | grep -q '^1.85'; then
-  step "MSRV 1.85 (Linux 7.2 minimum rustc)"
-  cargo +1.85 build -p epass-core --target x86_64-unknown-none --features ffi --quiet
-fi
-
 step "C ABI: epass.h + libepass.a smoke test"
 smoke="$(mktemp -d)/smoke"
 cc -std=c11 -Wall -Wextra -Werror -I epass-core/include epass-capi/tests/c/smoke.c \
