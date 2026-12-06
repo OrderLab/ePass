@@ -78,6 +78,8 @@ enum {
 	EPASS_RET_MAP_VALUE_OR_NULL = 1,
 	EPASS_RET_MEM_OR_NULL = 2,
 	EPASS_RET_PTR = 3,
+	/* no return value: r0 is not initialised after the call (RET_VOID helpers, kfuncs returning void) */
+	EPASS_RET_VOID = 4,
 };
 
 /* A call signature: arguments r1..r(nargs); r(optional_from+1).. may be unset. */
@@ -146,6 +148,15 @@ struct epass_input {
 	epass_u32 popt_len;
 	epass_u32 flags;
 	epass_u32 reserved;
+	/*
+	 * Optional: slots at which a function starts that only BTF func_info
+	 * knows (a function nothing calls, e.g. an exception callback). Calls and
+	 * ld_imm64 function references already identify every other function.
+	 * Must be zero-initialised when unused.
+	 */
+	const epass_u32 *func_starts;
+	epass_u32 func_cnt;
+	epass_u32 reserved2;
 };
 
 /*
@@ -154,6 +165,11 @@ struct epass_input {
  * instructions map to the next surviving one); offsets[insn_cnt_in] is the
  * output length. It is not monotonic in general, so a loader remapping
  * line_info must sort and deduplicate. offsets is NULL for IR input.
+ * A program with subprograms is compiled one function at a time and the
+ * functions stay in their original order: the offsets of the original
+ * function starts are the new function starts (func_info records stay
+ * valid), and an instruction that was removed from the end of a function maps
+ * to that function's last instruction.
  * log is NUL-terminated (log_len excludes the NUL) or NULL.
  */
 struct epass_output {

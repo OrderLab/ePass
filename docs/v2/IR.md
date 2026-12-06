@@ -8,7 +8,7 @@ The IR's type system is deliberately small. Every SSA value is a 64-bit pattern.
 |---|---|
 | `%N` | result of instruction N |
 | `42`, `0x2a`, `-1` | constant (exact 64-bit) |
-| `%arg1` | entry value of r1 (the context). `%arg2..5` are valid IR (for future subprograms); the lifter never produces them, because r2..r5 are uninitialized at program entry |
+| `%arg1` | entry value of r1 (the context). `%arg2..5` are the entry values of r2..r5 in a subprogram that reads them; at program entry r2..r5 are uninitialized |
 | `%fp` | the frame pointer (r10) |
 | `undef` | no value. Allowed as a phi input or an unused call argument |
 
@@ -27,6 +27,8 @@ Width suffixes are `.32` and `.64`. A 32-bit ALU result is zero-extended to 64 b
 | `ldsym.KIND imm` | `ld_imm64` with a pseudo source. KIND is one of `map_fd`, `map_value_fd`, `btf_id`, `func`, `map_idx`, `map_value_idx`. A plain 64-bit immediate is just a constant |
 | `slotaddr $S+off` / `slotload $S` / `slotstore $S, v` | ePass-owned frame slots, placed below the program's own frame by codegen |
 | `call helper#ID(args)` / `call kfunc#BTF:FD(args)` | calls. `call.unknown` marks an unknown signature (userspace only), which passes r1..r5 |
+| `call local#N(args)` | bpf-to-bpf call of function N of the program |
+| `maygoto bbT, bbF` | `may_goto`: jump to bbT once the loop budget is spent, else continue at bbF |
 | `ecall#ID(args)` | ePass-internal call (policy `ecall=1`) |
 | `opaque 0xRAW(args)` | an instruction ePass doesn't model (atomics, LD_ABS/IND), emitted verbatim on fixed registers |
 | `phi [v, bbN], ...` | SSA phi, one input per predecessor |
@@ -38,7 +40,8 @@ Width suffixes are `.32` and `.64`. A 32-bit ALU result is zero-extended to 64 b
 
 Codegen preserves the original r10-relative addresses, including pointers
 computed from `%fp` and passed to helpers. Pass-owned and spill slots go below
-the lowest original address, derived from memory accesses and helper arguments.
+the lowest original address, derived from memory accesses, helper arguments and
+what callees and callbacks can reach through the frame addresses they are given.
 If that placement exceeds 512 bytes, codegen returns `NoStack`; it does not
 relocate the original frame. The helper-buffer regression is in
 [`epass-std/tests/semantic.rs`](../../core-rs/epass-std/tests/semantic.rs).

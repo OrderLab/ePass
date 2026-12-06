@@ -259,3 +259,74 @@ fn uninit_reads_follow_the_verifier() {
     // exit reads r0.
     assert_eq!(uninit_reads(&prog![exit()]), vec![(0, 0)]);
 }
+
+#[test]
+fn may_goto_jumps_once_the_frame_budget_is_spent() {
+    // r0 counts the fall-throughs of the loop's may_goto: the budget is
+    // `may_goto_limit` (5 by default), so the sixth execution jumps.
+    let p = prog![
+        mov64_imm(R0, 0),         // 0
+        may_goto(2),              // 1: -> 4
+        alu64_imm(Alu::Add, R0, 1), // 2
+        ja(-3),                   // 3: -> 1
+        exit(),                   // 4
+    ];
+    assert_eq!(r0(&p), 5);
+    let input = Input { may_goto_limit: 2, ..Input::default() };
+    assert_eq!(run(&p, &input).r0(), Some(2));
+    // Each frame has its own budget: a callee's loop does not use the caller's.
+    let q = prog![
+        mov64_imm(R6, 0),            // 0
+        call_local(5),               // 1: -> 7 (callee)
+        alu64_reg(Alu::Add, R6, R0), // 2
+        may_goto(1),                 // 3: -> 5
+        ja(-3),                      // 4: -> 2 (adds the callee result again)
+        mov64_reg(R0, R6),           // 5
+        exit(),                      // 6
+        mov64_imm(R0, 0),            // 7: callee
+        may_goto(2),                 // 8: -> 11
+        alu64_imm(Alu::Add, R0, 1),  // 9
+        ja(-3),                      // 10: -> 8
+        exit(),                      // 11
+    ];
+    // Callee returns 5 each time; main's own budget of 5 admits 5 more
+    // passes through the loop at 2..4: r6 = 5 * 6.
+    assert_eq!(run(&q, &Input::default()).r0(), Some(30));
+}
+
+#[test]
+fn bpf_loop_calls_the_callback_until_it_stops() {
+    // callback(i, ctx): *(u64 *)ctx += i; return i == stop ? 1 : 0, with
+    // stop passed in the ctx word at +8.
+    let p = |nr: i32, stop: i32| {
+        prog![
+            st(Size::DW, R10, -16, 0),          // 0: sum
+            st(Size::DW, R10, -8, stop),        // 1: stop index
+            mov64_imm(R1, nr),                  // 2
+            ld_func(R2, 9),                     // 3,4: -> 13
+            mov64_reg(R3, R10),                 // 5
+            alu64_imm(Alu::Add, R3, -16),       // 6
+            mov64_imm(R4, 0),                   // 7
+            call(181),                          // 8
+            ldx(Size::DW, R1, R10, -16),        // 9
+            alu64_imm(Alu::Mul, R0, 100),       // 10
+            alu64_reg(Alu::Add, R0, R1),        // 11
+            exit(),                             // 12
+            // callback at 13
+            ldx(Size::DW, R3, R2, 0),           // 13
+            alu64_reg(Alu::Add, R3, R1),        // 14
+            stx(Size::DW, R2, R3, 0),           // 15
+            ldx(Size::DW, R4, R2, 8),           // 16
+            mov64_imm(R0, 0),                   // 17
+            jmp_reg(Jmp::Jne, R1, R4, 1),       // 18: -> 20
+            mov64_imm(R0, 1),                   // 19
+            exit(),                             // 20
+        ]
+    };
+    // 4 iterations, never stopping: sum 0+1+2+3 = 6, r0 = 4*100 + 6.
+    assert_eq!(r0(&p(4, 99)), 406);
+    // Stops after index 2 (3 iterations): sum 0+1+2 = 3.
+    assert_eq!(r0(&p(4, 2)), 303);
+    // Zero iterations.
+    assert_eq!(r0(&p(0, 99)), 0);
+}

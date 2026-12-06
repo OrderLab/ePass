@@ -128,6 +128,10 @@ pub mod call {
     pub const ECALL: u8 = 6;
 }
 
+/// `src_reg` of an `ld_imm64` that loads the address of a function
+/// (`BPF_PSEUDO_FUNC`): its immediate is the relative offset of the target.
+pub const PSEUDO_FUNC: u8 = 4;
+
 /// libbpf poison encodings for calls that must stay dead.
 pub mod poison {
     /// `bpf_core_poison_insn`: an unresolvable CO-RE relocation.

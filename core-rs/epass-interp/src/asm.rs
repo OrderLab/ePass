@@ -184,6 +184,16 @@ pub fn call(helper: i32) -> u64 {
 pub fn call_local(off: i32) -> u64 {
     raw(0x85, 0, 1, 0, off)
 }
+/// Two slots: `dst = &function` (`BPF_PSEUDO_FUNC`); `off` is relative to the
+/// first slot of this instruction, as the verifier reads it (`pc + off + 1`).
+pub fn ld_func(dst: u8, off: i32) -> [u64; 2] {
+    [raw(0x18, dst, 4, 0, off), raw(0, 0, 0, 0, 0)]
+}
+/// `may_goto +off` (JMP | JCOND): jump to `pc + off + 1` when the loop
+/// budget is exhausted.
+pub fn may_goto(off: i16) -> u64 {
+    raw(0xe5, 0, 0, off, 0)
+}
 pub fn exit() -> u64 {
     raw(0x95, 0, 0, 0, 0)
 }

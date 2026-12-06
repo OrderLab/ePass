@@ -392,6 +392,15 @@ impl<'a, 'h> Parser<'a, 'h> {
                 let fb = self.label(items.get(3).copied().unwrap_or(""))?;
                 Op::CondBr { cond, w, t, f: fb }
             }
+            "maygoto" => {
+                let items = split_top(heap, rest)?;
+                if items.len() != 2 {
+                    return Err(err("maygoto needs taken, fallthrough", self.line));
+                }
+                let t = self.label(items.first().copied().unwrap_or(""))?;
+                let fb = self.label(items.get(1).copied().unwrap_or(""))?;
+                Op::MayGoto { t, f: fb }
+            }
             "ret" => {
                 args.push(self.value(rest, None)?)?;
                 Op::Ret

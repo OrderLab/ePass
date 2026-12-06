@@ -44,12 +44,18 @@ pub fn layout_frame<'h>(m: &MFunc<'h>, ext: Extent, scratch: bool) -> Result<Fra
         // Round down to a multiple of 8.
         low.div_euclid(8) * 8
     };
+    // The verifier appends an 8-byte counter to the frame of a function that
+    // has a `may_goto` (and on an interpreter-only kernel then insists on 512).
+    let has_may_goto = m
+        .block_ids()
+        .any(|b| m.block(b).is_ok_and(|mb| matches!(mb.insns.last().map(|i| i.op), Some(MOp::MayGoto { .. }))));
+    let floor: i32 = if has_may_goto { -504 } else { -512 };
     let mut cur = base;
     let mut take = |size: u32, align: u32| -> Result<i16> {
         let align = align.clamp(1, 8) as i32;
         let next = cur - size as i32;
         let aligned = next.div_euclid(align) * align;
-        if aligned < -512 {
+        if aligned < floor {
             return Err(Error::new(ErrorKind::NoStack, "no stack space for ePass slots"));
         }
         cur = aligned;
@@ -111,7 +117,7 @@ pub fn block_order<'h>(m: &MFunc<'h>, rpo: &[BlockId]) -> Result<FVec<'h, BlockI
             out.push(cur)?;
             let next = match m.block(cur)?.insns.last().map(|i| i.op) {
                 Some(MOp::Br { t }) => Some(t),
-                Some(MOp::CondBr { t, f, .. }) => {
+                Some(MOp::CondBr { t, f, .. } | MOp::MayGoto { t, f }) => {
                     if !*placed.at(f)? {
                         Some(f)
                     } else {
@@ -141,7 +147,14 @@ struct Item {
     target: Option<BlockId>,
     /// A long (gotol) form is needed.
     long: bool,
+    /// The item is not emitted: a `may_goto` that would jump to the next
+    /// instruction (Linux 6.12 rejects `may_goto +0`; the instruction has no
+    /// effect then).
+    dropped: bool,
     origin: Option<u32>,
+    /// A bpf-to-bpf call or a function reference: the index of the target
+    /// function. The immediate is filled in when the functions are linked.
+    reloc: Option<u32>,
 }
 
 fn plain(insn: BpfInsn, origin: Option<u32>) -> Item {
@@ -150,7 +163,9 @@ fn plain(insn: BpfInsn, origin: Option<u32>) -> Item {
         wide: None,
         target: None,
         long: false,
+        dropped: false,
         origin,
+        reloc: None,
     }
 }
 
@@ -234,12 +249,21 @@ impl<'a, 'h> Enc<'a, 'h> {
 
     fn ld64(&mut self, dst: u8, imm: u64, src_reg: u8) -> Result<()> {
         let o = self.origin;
+        // A function reference carries the target's function index; the
+        // relative offset is only known once the functions are laid out.
+        let (lo, hi, reloc) = if src_reg == crate::bpf::PSEUDO_FUNC {
+            (0, 0, Some(u32::try_from(imm).map_err(|_| Error::internal("function index"))?))
+        } else {
+            (imm as u32 as i32, (imm >> 32) as u32 as i32, None)
+        };
         self.out.push(Item {
-            insn: BpfInsn::new(class::LD | mode::IMM | bsz::DW, dst, src_reg, 0, imm as u32 as i32),
-            wide: Some((imm >> 32) as u32 as i32),
+            insn: BpfInsn::new(class::LD | mode::IMM | bsz::DW, dst, src_reg, 0, lo),
+            wide: Some(hi),
             target: None,
             long: false,
+            dropped: false,
             origin: o,
+            reloc,
         })
     }
 
@@ -420,12 +444,20 @@ impl<'a, 'h> Enc<'a, 'h> {
                 Callee::Kfunc { btf_id, fd_idx } => {
                     self.put(BpfInsn::new(class::JMP | jmp::CALL, 0, 2, fd_idx, btf_id))?
                 }
-                Callee::Local(_) => return Err(Error::unsupported("bpf-to-bpf calls")),
+                Callee::Local(f) => self.out.push(Item {
+                    insn: BpfInsn::new(class::JMP | jmp::CALL, 0, crate::bpf::call::LOCAL, 0, 0),
+                    wide: None,
+                    target: None,
+                    long: false,
+                    dropped: false,
+                    origin: self.origin,
+                    reloc: Some(f.to_u32()),
+                })?,
             },
             MOp::Opaque { raw, .. } => self.put(BpfInsn::from_u64(raw))?,
             MOp::Exit => self.put(BpfInsn::new(class::JMP | jmp::EXIT, 0, 0, 0, 0))?,
             MOp::Poison { imm } => self.put(BpfInsn::new(class::JMP | jmp::CALL, 0, 0, 0, imm))?,
-            MOp::Br { .. } | MOp::CondBr { .. } => {
+            MOp::Br { .. } | MOp::CondBr { .. } | MOp::MayGoto { .. } => {
                 return Err(Error::internal("terminator emitted as a body instruction"))
             }
         }
@@ -439,7 +471,9 @@ impl<'a, 'h> Enc<'a, 'h> {
             wide: None,
             target: Some(target),
             long: false,
+            dropped: false,
             origin: o,
+            reloc: None,
         })
     }
 }
@@ -450,6 +484,27 @@ pub struct Encoded<'h> {
     pub insns: FVec<'h, BpfInsn>,
     /// (original bytecode index, first emitted index), ascending by origin.
     pub offsets: FVec<'h, (u32, u32)>,
+    /// `(instruction index, function index)` of every bpf-to-bpf call and
+    /// function reference (`ld_imm64`, index of its first slot); their
+    /// immediates are left 0 for the linker.
+    pub relocs: FVec<'h, (u32, u32)>,
+    /// Stack frame use of this function.
+    pub stack: StackUse,
+}
+
+/// The stack bytes a function uses, as the verifier will count them.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct StackUse {
+    /// The original program's frame (a static upper bound; 512 when a frame
+    /// pointer escapes), in bytes.
+    pub orig: u32,
+    /// The output frame: the original frame plus ePass's own slots.
+    pub total: u32,
+    /// ePass added slots (spills, scratch, pass-owned).
+    pub added: bool,
+    /// `orig` is the frame's actual extent; false when a frame pointer
+    /// escapes (the whole 512 bytes are assumed in use).
+    pub exact: bool,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -521,8 +576,25 @@ pub fn encode<'h>(
                     e.jump(class::JMP | jmp::JA, 0, 0, 0, f)?;
                 }
             }
+            MOp::MayGoto { t, f } => {
+                // The budget test must stay exactly one `may_goto`: its taken
+                // edge is `t`, and `f` is the fallthrough.
+                e.jump(class::JMP | jmp::JCOND, 0, 0, 0, t)?;
+                if Some(f) != next {
+                    e.jump(class::JMP | jmp::JA, 0, 0, 0, f)?;
+                }
+            }
             op => e.insn(op, term.origin, m.isa, m.big_endian)?,
         }
+    }
+
+    // A function must end in `exit` or a jump (the verifier: "last insn is
+    // not an exit or jmp"). A block that ends in a libbpf poison call has no
+    // successor and may be laid out last; the call is rejected when the
+    // verifier reaches it, so what follows is never executed.
+    if e.out.last().is_some_and(|l| l.insn.class() == class::JMP && l.insn.op() == jmp::CALL) {
+        e.origin = None;
+        e.put(BpfInsn::new(class::JMP | jmp::EXIT, 0, 0, 0, 0))?;
     }
 
     // Relaxation: give out-of-range jumps the long form until stable.
@@ -534,9 +606,10 @@ pub fn encode<'h>(
         let mut p = 0u32;
         for it in items.iter() {
             pos.push(p)?;
-            p += match (it.wide, it.long, it.insn.class()) {
-                (Some(_), _, _) => 2,
-                (None, true, c) if c != class::JMP || it.insn.op() != jmp::JA => 2,
+            p += match (it.dropped, it.wide, it.long, it.insn.class()) {
+                (true, ..) => 0,
+                (_, Some(_), _, _) => 2,
+                (_, None, true, c) if c != class::JMP || it.insn.op() != jmp::JA => 2,
                 _ => 1,
             };
         }
@@ -555,8 +628,19 @@ pub fn encode<'h>(
             if it.long {
                 continue;
             }
+            if it.dropped {
+                continue;
+            }
             let from = *pos.get(k).ok_or(Error::internal("pos"))? as i64;
             let off = block_pos(t)? as i64 - from - 1;
+            if off == 0 && it.insn.class() == class::JMP && it.insn.op() == jmp::JCOND {
+                // `may_goto +0`: both outcomes continue here; drop it.
+                if let Some(x) = items.get_mut(k) {
+                    x.dropped = true;
+                }
+                changed = true;
+                continue;
+            }
             if i16::try_from(off).is_err() {
                 if m.isa < Isa::V4 {
                     return Err(Error::unsupported("jump out of range below ISA v4"));
@@ -571,10 +655,17 @@ pub fn encode<'h>(
             // Final encoding.
             let mut insns: FVec<'h, BpfInsn> = FVec::with_capacity(heap, p as usize)?;
             let mut offsets: FVec<'h, (u32, u32)> = FVec::new(heap);
+            let mut relocs: FVec<'h, (u32, u32)> = FVec::new(heap);
             for (k, it) in items.iter().enumerate() {
                 let here = *pos.get(k).ok_or(Error::internal("pos"))?;
                 if let Some(o) = it.origin {
                     offsets.push((o, here))?;
+                }
+                if it.dropped {
+                    continue;
+                }
+                if let Some(fidx) = it.reloc {
+                    relocs.push((insns.len() as u32, fidx))?;
                 }
                 match (it.target, it.long) {
                     (None, _) => {
@@ -619,7 +710,12 @@ pub fn encode<'h>(
                 }
             }
             offsets.truncate(w);
-            return Ok(Encoded { insns, offsets });
+            return Ok(Encoded {
+                insns,
+                offsets,
+                relocs,
+                stack: StackUse::default(),
+            });
         }
     }
 }
@@ -637,7 +733,7 @@ fn invert(i: BpfInsn) -> Result<BpfInsn> {
         jmp::JSLE => jmp::JSGT,
         jmp::JSGE => jmp::JSLT,
         jmp::JSLT => jmp::JSGE,
-        _ => return Err(Error::unsupported("out-of-range JSET")),
+        _ => return Err(Error::unsupported("out-of-range jump that cannot be inverted (jset, may_goto)")),
     };
     Ok(BpfInsn::new((i.code & !0xf0) | c, i.dst, i.src, 1, i.imm))
 }

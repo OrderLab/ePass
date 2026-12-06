@@ -124,6 +124,10 @@ pub struct epass_input {
     pub popt_len: u32,
     pub flags: u32,
     pub reserved: u32,
+    /// Extra function starts (slots) from BTF `func_info`, or NULL.
+    pub func_starts: *const u32,
+    pub func_cnt: u32,
+    pub reserved2: u32,
 }
 
 #[repr(C)]
@@ -206,6 +210,7 @@ fn sig_of(s: epass_sig) -> Option<Sig> {
         1 => RetClass::MapValueOrNull,
         2 => RetClass::MemOrNull,
         3 => RetClass::Ptr,
+        4 => RetClass::Void,
         _ => return None,
     };
     if s.nargs > 5 || s.optional_from > s.nargs {
@@ -409,11 +414,23 @@ unsafe fn compile_in<'h>(
             }
             _ => return Err(Error::invalid_input("both bytecode and IR given")),
         };
+        let mut func_starts: FVec<'h, u32> = FVec::new(heap);
+        if !inp.func_starts.is_null() && inp.func_cnt > 0 {
+            if inp.func_cnt > ctx.limits.max_insns {
+                return Err(Error::limit("too many function starts"));
+            }
+            func_starts.reserve_exact(inp.func_cnt as usize)?;
+            for k in 0..inp.func_cnt as usize {
+                // SAFETY: `func_starts` holds `func_cnt` elements (contract).
+                func_starts.push(unsafe { inp.func_starts.add(k).read_unaligned() })?;
+            }
+        }
         let req = Request {
             input,
             gopt,
             popt,
             requested: inp.flags & EPASS_IN_REQUESTED != 0,
+            func_starts: func_starts.as_slice(),
         };
         driver::run(ctx, facts, &policy, &req)
     })();

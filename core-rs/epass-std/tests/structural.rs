@@ -100,6 +100,7 @@ fn compile(host: &StdHost, prog: &[BpfInsn], limits: Limits) -> (Result<usize, E
         gopt: Gopt::default(),
         popt: "",
         requested: true,
+        func_starts: &[],
     };
     let r = match driver::run(&ctx, &DefaultFacts::default(), &policy, &req) {
         Ok(Outcome::Compiled(o)) => Ok(o.insns.len()),
@@ -279,6 +280,7 @@ fn large_programs_keep_semantics() {
                 gopt: Gopt { ra_colors: colors, ..Gopt::default() },
                 popt: "",
                 requested: true,
+                func_starts: &[],
             };
             let out = match driver::run(&ctx, &DefaultFacts::default(), &policy, &req).unwrap() {
                 Outcome::Compiled(o) => o.insns.iter().map(|i| i.to_u64()).collect::<Vec<u64>>(),

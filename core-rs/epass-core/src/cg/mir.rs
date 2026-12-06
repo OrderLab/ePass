@@ -77,13 +77,18 @@ pub enum MOp {
     FrameAddr { dst: VReg, slot: MSlot, off: i32 },
     SlotStore { slot: MSlot, src: VReg },
     SlotLoad { dst: VReg, slot: MSlot },
-    /// Reads fixed r1..r(nargs), clobbers r0..r5, result in r0.
-    Call { callee: Callee, nargs: u8 },
+    /// Reads the fixed registers in `args` (bit k = rk, k in 1..=5) that the
+    /// IR call actually defines, clobbers r0..r5, result in r0. An argument
+    /// the program never set is not read, so it does not pin its register
+    /// back to the function entry.
+    Call { callee: Callee, args: u8 },
     /// A raw instruction on fixed registers.
     Opaque { raw: u64, def: Option<u8>, uses: u16, clobbers: u16 },
     // ---- terminators ----
     Br { t: BlockId },
     CondBr { cond: Cond, w: Width, a: VReg, b: Src, t: BlockId, f: BlockId },
+    /// `may_goto`: jump to `t` when the loop budget is gone, else fall to `f`.
+    MayGoto { t: BlockId, f: BlockId },
     /// Return r0.
     Exit,
     Poison { imm: i32 },
@@ -93,7 +98,7 @@ impl MOp {
     pub fn is_terminator(&self) -> bool {
         matches!(
             self,
-            MOp::Br { .. } | MOp::CondBr { .. } | MOp::Exit | MOp::Poison { .. }
+            MOp::Br { .. } | MOp::CondBr { .. } | MOp::MayGoto { .. } | MOp::Exit | MOp::Poison { .. }
         )
     }
 
@@ -167,9 +172,11 @@ impl MOp {
                 src(val, &mut put);
             }
             MOp::SlotStore { src: s, .. } => put(s),
-            MOp::Call { nargs, .. } => {
-                for r in 1..=nargs.min(5) {
-                    put(fixed(r));
+            MOp::Call { args, .. } => {
+                for r in 1..=5u8 {
+                    if args & (1 << r) != 0 {
+                        put(fixed(r));
+                    }
                 }
             }
             MOp::Opaque { uses, .. } => {
@@ -230,7 +237,7 @@ impl MOp {
     pub fn successors(&self) -> crate::ir::Succs {
         match *self {
             MOp::Br { t } => crate::ir::Succs::one(t),
-            MOp::CondBr { t, f, .. } => crate::ir::Succs::two(t, f),
+            MOp::CondBr { t, f, .. } | MOp::MayGoto { t, f } => crate::ir::Succs::two(t, f),
             _ => crate::ir::Succs::none(),
         }
     }
@@ -336,10 +343,95 @@ fn fits_sext32(c: u64) -> bool {
     c == c as i32 as i64 as u64
 }
 
+/// The phi may carry `undef` on some path (an input is `undef`, or a phi
+/// input that may).
+const MAYBE_UNDEF: u8 = 1;
+/// The phi carries `undef` on every path (all inputs are `undef`, itself or
+/// such phis): it is never written.
+const ALL_UNDEF: u8 = 2;
+
+/// Classify every phi by how much of its value is `undef`.
+///
+/// `undef` as a phi input means "the register was not written on this path"
+/// (the lifter's model of an uninitialized register). SSA-out emits no copy
+/// on such an edge, so the phi's register is not written on that path. Any
+/// later read of it by code ePass introduces (a call argument copy, an edge
+/// copy into another phi, a spill) would read a register the verifier
+/// considers uninitialized (`Rn !read_ok`). Lowering therefore defines the
+/// undef edges of every phi that is read ([`MAYBE_UNDEF`]) as 0, and drops
+/// every use of a phi that is never written ([`ALL_UNDEF`]).
+fn undef_flags<'h>(f: &Function<'h>) -> Result<IdxVec<'h, InsnId, u8>> {
+    let heap = f.heap();
+    let mut flags: IdxVec<'h, InsnId, u8> = IdxVec::filled(heap, f.insn_id_bound(), 0)?;
+    let mut phis: FVec<'h, InsnId> = FVec::new(heap);
+    for b in f.blocks() {
+        for i in f.iter_block(b) {
+            if !matches!(f.op(i)?, Op::Phi) {
+                break;
+            }
+            phis.push(i)?;
+            *flags.at_mut(i)? = ALL_UNDEF;
+        }
+    }
+    // Phis that use a given phi.
+    let users = |f: &Function<'h>, p: InsnId, out: &mut FVec<'h, InsnId>| -> Result<()> {
+        out.clear();
+        for o in f.uses(p) {
+            let u = f.opnd(o)?.user;
+            if matches!(f.op(u)?, Op::Phi) {
+                out.push(u)?;
+            }
+        }
+        Ok(())
+    };
+    let mut work: FVec<'h, InsnId> = FVec::new(heap);
+    let mut us: FVec<'h, InsnId> = FVec::new(heap);
+    // MAYBE_UNDEF: least fixed point from the direct `undef` inputs.
+    for &p in phis.iter() {
+        if f.phi_inputs(p).any(|(v, _)| v == Value::Undef) {
+            *flags.at_mut(p)? |= MAYBE_UNDEF;
+            work.push(p)?;
+        }
+    }
+    while let Some(p) = work.pop() {
+        users(f, p, &mut us)?;
+        for &u in us.iter() {
+            if *flags.at(u)? & MAYBE_UNDEF == 0 {
+                *flags.at_mut(u)? |= MAYBE_UNDEF;
+                work.push(u)?;
+            }
+        }
+    }
+    // ALL_UNDEF: greatest fixed point; a phi with a defined input is not.
+    for &p in phis.iter() {
+        let defined = f.phi_inputs(p).any(|(v, _)| match v {
+            Value::Undef => false,
+            Value::Insn(d) => d != p && !matches!(f.op(d), Ok(Op::Phi)),
+            _ => true,
+        });
+        if defined {
+            *flags.at_mut(p)? &= !ALL_UNDEF;
+            work.push(p)?;
+        }
+    }
+    while let Some(p) = work.pop() {
+        users(f, p, &mut us)?;
+        for &u in us.iter() {
+            if *flags.at(u)? & ALL_UNDEF != 0 {
+                *flags.at_mut(u)? &= !ALL_UNDEF;
+                work.push(u)?;
+            }
+        }
+    }
+    Ok(flags)
+}
+
 struct Lower<'a, 'h> {
     f: &'a Function<'h>,
     m: MFunc<'h>,
     vreg_of: IdxVec<'h, InsnId, u32>,
+    /// Undef analysis of the phis ([`undef_flags`]).
+    undef: &'a IdxVec<'h, InsnId, u8>,
     params: [Option<VReg>; 6],
     cur: BlockId,
     origin: Option<u32>,
@@ -466,10 +558,23 @@ impl<'a, 'h> Lower<'a, 'h> {
         })
     }
 
+    /// An operand, with a use of a never-written phi replaced: by `Undef`
+    /// where the IR allows it (call arguments, phi inputs), by 0 elsewhere.
+    fn fix(undef: &IdxVec<'h, InsnId, u8>, v: Value, lenient: bool) -> Result<Value> {
+        match v {
+            Value::Insn(d) if *undef.at(d)? & ALL_UNDEF != 0 => {
+                Ok(if lenient { Value::Undef } else { Value::Const(0) })
+            }
+            v => Ok(v),
+        }
+    }
+
     fn insn(&mut self, i: InsnId) -> Result<()> {
         let d = self.f.insn(i)?;
         self.origin = d.origin;
-        let opnd = |k: usize| self.f.operand(i, k);
+        let is_call = matches!(d.op, Op::Call { .. });
+        let (f, undef) = (self.f, self.undef);
+        let opnd = |k: usize| Self::fix(undef, f.operand(i, k)?, is_call);
         match d.op {
             Op::Phi => {} // handled with the block
             Op::Bin { op, w } => {
@@ -478,12 +583,46 @@ impl<'a, 'h> Lower<'a, 'h> {
                 if a.as_const().is_some() && op.is_commutative() && b.as_const().is_none() {
                     core::mem::swap(&mut a, &mut b);
                 }
-                let ra = self.reg(a)?;
-                let sb = self.src(b, w)?;
-                self.push(MOp::Alu { op, w, dst, a: ra, b: sb })?;
                 if matches!(op, BinOp::SDiv | BinOp::SMod) && self.m.isa < Isa::V4 {
                     return Err(Error::unsupported("sdiv/smod need ISA v4").at(i.0));
                 }
+                // Immediate forms the verifier rejects ("div by zero",
+                // "invalid shift") have a defined meaning when the operand
+                // is a register: x / 0 = 0, x % 0 = x (the 32-bit forms
+                // zero-extend), and a shift count is taken modulo the
+                // width. The lifter propagates a register that holds such
+                // a constant into the operand, so fold those here.
+                if let Value::Const(c) = b {
+                    let width_mask = u64::from(w.bits() - 1);
+                    let low = if w == Width::W32 { c & 0xffff_ffff } else { c };
+                    match op {
+                        BinOp::UDiv | BinOp::SDiv if low == 0 => {
+                            return self.push(MOp::Copy { dst, src: Src::Imm(0) });
+                        }
+                        BinOp::UMod | BinOp::SMod if low == 0 => {
+                            let ra = self.reg(a)?;
+                            return self.push(if w == Width::W64 {
+                                MOp::Copy { dst, src: Src::V(ra) }
+                            } else {
+                                MOp::Ext { from: 32, signed: false, w: Width::W64, dst, a: ra }
+                            });
+                        }
+                        BinOp::Shl | BinOp::LShr | BinOp::AShr if low > width_mask => {
+                            let ra = self.reg(a)?;
+                            return self.push(MOp::Alu {
+                                op,
+                                w,
+                                dst,
+                                a: ra,
+                                b: Src::Imm((low & width_mask) as i32),
+                            });
+                        }
+                        _ => {}
+                    }
+                }
+                let ra = self.reg(a)?;
+                let sb = self.src(b, w)?;
+                self.push(MOp::Alu { op, w, dst, a: ra, b: sb })?;
             }
             Op::Neg { w } => {
                 let dst = self.vreg(i)?;
@@ -556,18 +695,16 @@ impl<'a, 'h> Lower<'a, 'h> {
                 })?;
             }
             Op::Call { callee, .. } => {
-                if let Callee::Local(_) = callee {
-                    return Err(Error::unsupported("bpf-to-bpf calls").at(i.0));
-                }
                 let n = self.f.operand_count(i)?;
+                let mut args = 0u8;
                 for k in 0..n {
                     let v = opnd(k)?;
+                    if v != Value::Undef {
+                        args |= 1 << (k + 1);
+                    }
                     self.move_to_fixed((k + 1) as u8, v)?;
                 }
-                self.push(MOp::Call {
-                    callee,
-                    nargs: n as u8,
-                })?;
+                self.push(MOp::Call { callee, args })?;
                 if self.f.use_count(i)? > 0 {
                     let dst = self.vreg(i)?;
                     self.push(MOp::Copy {
@@ -634,6 +771,11 @@ impl<'a, 'h> Lower<'a, 'h> {
                 self.move_to_fixed(0, v)?;
                 self.push(MOp::Exit)?;
             }
+            // Both outcomes continue at the same block: the instruction is a
+            // no-op, and it must not be emitted as `may_goto +0` (Linux 6.12
+            // rejects an offset of 0: "invalid may_goto off 0"; 7.2.8 accepts it).
+            Op::MayGoto { t, f } if t == f => self.push(MOp::Br { t })?,
+            Op::MayGoto { t, f } => self.push(MOp::MayGoto { t, f })?,
             Op::Poison { imm } => self.push(MOp::Poison { imm })?,
             Op::Throw => return Err(Error::internal("throw survived lower_throw")),
         }
@@ -689,10 +831,12 @@ pub fn lower<'h>(f: &Function<'h>, isa: Isa, big_endian: bool) -> Result<MFunc<'
             }
         }
     }
+    let undef = undef_flags(f)?;
     let mut lw = Lower {
         f,
         m,
         vreg_of,
+        undef: &undef,
         params: [None; 6],
         cur: f.entry(),
         origin: None,
@@ -722,10 +866,20 @@ pub fn lower<'h>(f: &Function<'h>, isa: Isa, big_endian: bool) -> Result<MFunc<'
         }
         for i in f.iter_block(b) {
             if matches!(f.op(i)?, Op::Phi) {
+                let flags = *undef.at(i)?;
+                if flags & ALL_UNDEF != 0 {
+                    // Never written; its uses were dropped by `fix`.
+                    continue;
+                }
                 let dst = lw.vreg(i)?;
+                // A read phi that is undef on some edge gets 0 there (any
+                // value is allowed; see `undef_flags`).
+                let define = flags & MAYBE_UNDEF != 0 && f.use_count(i)? > 0;
                 let mut inputs = FVec::new(heap);
                 for (v, pb) in f.phi_inputs(i) {
-                    inputs.push((pb, lw.pval(v)?))?;
+                    let v = Lower::fix(&undef, v, true)?;
+                    let pv = if define && v == Value::Undef { PVal::Const(0) } else { lw.pval(v)? };
+                    inputs.push((pb, pv))?;
                 }
                 lw.m.blocks.at_mut(b)?.phis.push(MPhi { dst, inputs, slot: None })?;
             } else {

@@ -80,8 +80,14 @@ sudo LIBBPF_ENABLE_EPASS=1 LIBBPF_EPASS_GOPT=verbose=2 ./my_loader prog.o
   - the kernel integration on Linux 7.2.8 (M7): boots in an incus VM, the
     selftest passes 56/56 with kernel output byte-identical to userspace, and
     337/339 Falco programs compile in-kernel.
-- Not supported yet: bpf-to-bpf calls and callbacks. These are rejected, and
-  loaders fall back to the original program.
+- Programs with subprograms (bpf-to-bpf calls, callbacks taken with
+  `ld_imm64` `BPF_PSEUDO_FUNC`, exception callbacks) and `may_goto` are
+  compiled one function at a time in userspace (epasstool, libbpf); the kernel
+  copy is not re-synced yet. Not supported yet: recursion; a function that
+  needs an ePass stack slot while one of its frame addresses reaches code whose
+  reach in that frame cannot be bounded; without kfunc prototypes from the
+  loader, a subprogram that may pass an incoming register on to a kfunc. Such
+  programs fall back to the original.
 - In-VM acceptance (M8, [report](docs/v2/ACCEPTANCE.md)):
   - libbpf and bpftool support kernel mode;
   - the set of accepted objects is unchanged in userspace, kernel and `mode=always` runs (81 of 111; all 69 CORRECT_PROGS);

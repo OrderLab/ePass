@@ -129,7 +129,7 @@ fn process(o: &Opts, name: &str, p: Prog) -> Result<(), String> {
                         (Input::Ir(blob.as_slice()), "IR".to_string())
                     }
                 };
-                let req = Request { input, gopt, popt: &o.popt, requested: true };
+                let req = Request { input, gopt, popt: &o.popt, requested: true, func_starts: &[] };
                 match driver::run(&ctx, &facts, &policy, &req) {
                     Ok(Outcome::Compiled(out)) => {
                         if !o.quiet {

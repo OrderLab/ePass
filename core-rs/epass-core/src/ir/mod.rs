@@ -421,13 +421,17 @@ pub enum Op {
     Throw,
     /// A libbpf-poisoned call: emitted verbatim, never returns.
     Poison { imm: i32 },
+    /// `may_goto`: jump to `t` when the loop budget is exhausted, else to `f`.
+    /// The condition is opaque (a counter the kernel maintains), so nothing
+    /// folds it, removes it or moves code across it.
+    MayGoto { t: BlockId, f: BlockId },
 }
 
 impl Op {
     pub fn is_terminator(&self) -> bool {
         matches!(
             self,
-            Op::Br { .. } | Op::CondBr { .. } | Op::Ret | Op::Throw | Op::Poison { .. }
+            Op::Br { .. } | Op::CondBr { .. } | Op::MayGoto { .. } | Op::Ret | Op::Throw | Op::Poison { .. }
         )
     }
 
@@ -441,24 +445,34 @@ impl Op {
     }
 
     /// Whether removing the instruction (when unused) is safe.
+    ///
+    /// A map reference (`ld_imm64` with a map pseudo source) is not pure: it
+    /// adds the map to the program's used maps even if the value is never
+    /// read, and the verifier finds the program's arena there (an
+    /// `addr_space_cast` without an arena is rejected). It stays. So does a
+    /// function reference: the verifier rejects a subprogram that no
+    /// instruction refers to ("unreachable insn"), so dropping the last
+    /// reference of a callback would make the output unloadable.
     pub fn is_pure(&self) -> bool {
-        matches!(
-            self,
-            Op::Bin { .. }
-                | Op::Neg { .. }
-                | Op::Ext { .. }
-                | Op::Bswap { .. }
-                | Op::LdSym { .. }
-                | Op::SlotAddr { .. }
-                | Op::Phi
-        )
+        match self {
+            Op::LdSym { kind, .. } => matches!(kind, SymKind::BtfId),
+            op => matches!(
+                op,
+                Op::Bin { .. }
+                    | Op::Neg { .. }
+                    | Op::Ext { .. }
+                    | Op::Bswap { .. }
+                    | Op::SlotAddr { .. }
+                    | Op::Phi
+            ),
+        }
     }
 
     /// Successor blocks (terminators only).
     pub fn successors(&self) -> Succs {
         match *self {
             Op::Br { target } => Succs::one(target),
-            Op::CondBr { t, f, .. } => Succs::two(t, f),
+            Op::CondBr { t, f, .. } | Op::MayGoto { t, f } => Succs::two(t, f),
             _ => Succs::none(),
         }
     }

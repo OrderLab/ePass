@@ -76,6 +76,7 @@ mod opc {
     pub const RET: u8 = 17;
     pub const THROW: u8 = 18;
     pub const POISON: u8 = 19;
+    pub const MAYGOTO: u8 = 20;
 }
 
 mod vk {
@@ -215,6 +216,11 @@ fn encode_op(op: Op) -> Rec {
             r.x = t.to_u32();
             r.y = f.to_u32();
         }
+        Op::MayGoto { t, f } => {
+            r.op = opc::MAYGOTO;
+            r.x = t.to_u32();
+            r.y = f.to_u32();
+        }
         Op::Ret => r.op = opc::RET,
         Op::Throw => r.op = opc::THROW,
         Op::Poison { imm } => {
@@ -318,6 +324,10 @@ fn decode_op(r: &Rec, blocks: &IdxVec<'_, BlockId, BlockId>, n_slots: u32) -> Re
             t: block(r.x)?,
             f: block(r.y)?,
         },
+        opc::MAYGOTO => Op::MayGoto {
+            t: block(r.x)?,
+            f: block(r.y)?,
+        },
         opc::RET => Op::Ret,
         opc::THROW => Op::Throw,
         opc::POISON => Op::Poison { imm: r.x as i32 },
@@ -408,7 +418,7 @@ pub fn encode(f: &Function<'_>, out: &mut dyn Sink) -> Result<()> {
             // Map block references to dense indices.
             match d.op {
                 Op::Br { target } => r.x = *bidx.at(target)?,
-                Op::CondBr { t, f: fb, .. } => {
+                Op::CondBr { t, f: fb, .. } | Op::MayGoto { t, f: fb } => {
                     r.x = *bidx.at(t)?;
                     r.y = *bidx.at(fb)?;
                 }

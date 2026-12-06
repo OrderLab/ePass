@@ -110,6 +110,9 @@ fn compile(c: &Counting, call: &Call<'_>) -> Res {
         popt_len: call.popt.len() as u32,
         flags: if call.requested { EPASS_IN_REQUESTED } else { 0 },
         reserved: 0,
+        func_starts: std::ptr::null(),
+        func_cnt: 0,
+        reserved2: 0,
     };
     let pol = call.policy.map(|s| epass_policy {
         str: s.as_ptr().cast(),
@@ -224,8 +227,9 @@ fn policy_dispositions() {
 #[test]
 fn failures_open_or_closed() {
     let c = Counting::default();
-    // bpf-to-bpf calls are unsupported: optional passes fail open.
-    let p = prog![call_local(1), exit(), mov64_imm(R0, 0), exit()];
+    // An instruction ePass does not support (an ePass-internal call outside
+    // IR): optional passes fail open.
+    let p = prog![epass_core::bpf::BpfInsn::new(0x85, 0, 6, 0, 1).to_u64(), exit()];
     let r = compile(&c, &Call { prog: &p, ..Call::default() });
     assert_eq!((r.rc, r.error), (1, -95), "log: {}", r.log);
     assert!(r.log.contains("unsupported"), "log: {}", r.log);
@@ -365,6 +369,9 @@ fn default_host_works() {
         popt_len: 0,
         flags: EPASS_IN_REQUESTED,
         reserved: 0,
+        func_starts: std::ptr::null(),
+        func_cnt: 0,
+        reserved2: 0,
     };
     let mut out = std::mem::MaybeUninit::<epass_output>::uninit();
     let rc = unsafe { epass_compile(epass_default_host(), std::ptr::null(), std::ptr::null(), &input, out.as_mut_ptr()) };
@@ -382,4 +389,60 @@ fn policy_check_summarizes() {
     assert_eq!(check("mode=sometimes"), -22);
     assert_eq!(check("+nosuchpass"), -22);
     assert_eq!(unsafe { epass_policy_check(std::ptr::null(), std::ptr::null(), 0) }, -22);
+}
+
+// ---------------------------------------------------------------- void kfuncs
+
+unsafe extern "C" fn void_kfunc(_ctx: *mut c_void, btf_id: i32, _fd_idx: i16, sig: *mut epass_sig) -> c_int {
+    // kfunc 100 returns void, every other kfunc is unknown to this host
+    if btf_id != 100 {
+        return 1;
+    }
+    unsafe { *sig = epass_sig { nargs: 5, optional_from: 0, ret: 4, reserved: 0 } };
+    0
+}
+
+#[test]
+fn a_kfunc_the_host_declares_void_leaves_r0_undefined() {
+    // the other path keeps its return value in a callee-saved register, the
+    // void path (kfunc 100) reaches the same exit:
+    //   r7 = ktime; if (ctx[0] == 0) { kfunc_100(ctx) } else { r0 = ktime + 1 }  exit
+    let p = prog![
+        mov64_reg(R6, R1),
+        ldx(Size::DW, R8, R6, 0),
+        call(5),
+        mov64_reg(R7, R0),
+        jmp_imm(Jmp::Jne, R8, 0, 3),
+        mov64_reg(R1, R6),
+        BpfInsn::new(0x85, 0, 2, 0, 100).to_u64(),
+        ja(3),
+        call(5),
+        mov64_reg(R0, R7),
+        alu64_imm(Alu::Add, R0, 1),
+        exit()
+    ];
+    let facts = epass_facts {
+        ctx: std::ptr::null_mut(),
+        prog_type: 0,
+        isa: 0,
+        flags: EPASS_FACTS_UNKNOWN_CALLS,
+        helper: None,
+        kfunc: Some(void_kfunc),
+    };
+    // the instruction after the kfunc call must not be a copy of r0
+    let reads_r0_after_call = |insns: &[u64]| {
+        let v: Vec<BpfInsn> = insns.iter().map(|&x| BpfInsn::from_u64(x)).collect();
+        let k = v.iter().position(|i| i.code == 0x85 && i.src == 2).expect("kfunc call kept");
+        let next = v[k + 1];
+        next.code & 7 == 7 && next.code & 8 != 0 && next.src == 0
+    };
+    let c = Counting::default();
+    let r = compile(&c, &Call { prog: &p, facts: Some(&facts), ..Call::default() });
+    assert_eq!(r.rc, 0, "log: {}", r.log);
+    assert!(!reads_r0_after_call(&r.insns), "r0 copied after the void kfunc: {:x?}", r.insns);
+    // control: a host that does not know the kfunc (the userspace default)
+    // treats its result as a value, and the pipeline copies it
+    let r2 = compile(&c, &Call { prog: &p, ..Call::default() });
+    assert_eq!(r2.rc, 0, "log: {}", r2.log);
+    assert!(reads_r0_after_call(&r2.insns), "control no longer shows the copy: {:x?}", r2.insns);
 }

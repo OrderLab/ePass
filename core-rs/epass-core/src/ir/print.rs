@@ -227,6 +227,7 @@ pub fn fmt_insn(w: &mut dyn Write, f: &Function<'_>, n: &Names<'_>, i: InsnId) -
             fmt_value(w, n, ops(1))?;
             write!(w, ", bb{}, bb{}", n.block(t), n.block(fb))
         }
+        Op::MayGoto { t, f: fb } => write!(w, "maygoto bb{}, bb{}", n.block(t), n.block(fb)),
         Op::Ret => {
             w.write_str("ret ")?;
             fmt_value(w, n, ops(0))

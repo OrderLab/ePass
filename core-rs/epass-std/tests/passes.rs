@@ -269,3 +269,11 @@ fn zext_elim_handles_chains() {
     assert_eq!(t.matches("zext").count(), 0, "{t}");
     assert!(t.contains("add.64 %0, %0"), "{t}");
 }
+
+#[test]
+fn lower_throw_does_not_release_the_reservation_that_the_guard_found_to_be_null() {
+    // `res == 0 -> throw`: on that edge the reservation is not held; the other throw (after a non-null use) still releases it
+    let src = "func main {\nbb0:\n  %0 = ldsym.map_fd 3\n  %1 = call helper#131(%0, 16, 0)\n  condbr.64.eq %1, 0, bb1, bb2\nbb1:\n  throw\nbb2:\n  condbr.64.eq %arg2, 0, bb3, bb4\nbb3:\n  throw\nbb4:\n  %2 = call helper#132(%1, 0)\n  ret 0\n}";
+    let t = run_pass(src, "lower_throw", opts());
+    assert_eq!(t.matches("call helper#133").count(), 1, "{t}");
+}

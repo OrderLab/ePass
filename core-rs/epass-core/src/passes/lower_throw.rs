@@ -163,8 +163,33 @@ fn run<'h>(f: &mut Function<'h>, cx: &PassCx<'_, 'h>, _args: Option<&str>) -> Re
             }
             v
         };
+        // If this throw block is the null edge of a guard `res == 0`, the
+        // reservation `res` is not held on this path (the reserve call
+        // returned NULL): releasing it would pass a scalar 0 to
+        // `bpf_ringbuf_discard`, which the verifier rejects.
+        let guarded: Option<InsnId> = {
+            let ps = f.preds(b)?;
+            if ps.len() == 1 {
+                let p = *ps.first().ok_or(Error::internal("pred"))?;
+                match f.terminator(p)? {
+                    Some(ti) => match f.op(ti)? {
+                        Op::CondBr { cond: crate::ir::Cond::Eq, t: tb, .. } if tb == b => match (f.operand(ti, 0)?, f.operand(ti, 1)?) {
+                            (Value::Insn(d), Value::Const(0)) => Some(d),
+                            _ => None,
+                        },
+                        _ => None,
+                    },
+                    None => None,
+                }
+            } else {
+                None
+            }
+        };
         for &k in outstanding.iter() {
             let r = *reserves.get(k).ok_or(Error::internal("reservation"))?;
+            if guarded == Some(r) {
+                continue;
+            }
             f.insert(
                 At::Before(t),
                 Op::Call {

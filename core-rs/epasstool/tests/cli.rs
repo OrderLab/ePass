@@ -105,7 +105,8 @@ fn falco_corpus() {
             callbacks += 1;
         }
     }
-    assert!(ok >= 337, "{ok} compiled, {callbacks} callback programs");
+    // All 339, including the two that take a callback address (prog285, prog298).
+    assert!(ok >= 339, "{ok} compiled, {callbacks} callback programs");
 }
 
 #[test]

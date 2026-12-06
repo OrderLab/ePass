@@ -563,6 +563,7 @@ pub fn allocate<'h>(m: &mut MFunc<'h>, colors: u8, ctx: &Ctx<'_>) -> Result<Allo
             }
         }
         for &x in victims.iter() {
+            crate::ctx_log!(ctx, crate::Level::Debug, "ra: spilling v{} ({} neighbors)\n", x.0, g.neighbors(x).len());
             spill(m, x, order.as_slice(), ctx)?;
         }
     }

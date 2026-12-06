@@ -6,7 +6,7 @@
 //! runs after loading, after lifting, before codegen, and after every pass in
 //! debug builds.
 
-use super::{BlockId, Callee, Function, InsnId, Op, OpaqueInsn, Value};
+use super::{BlockId, Callee, Function, InsnId, Op, OpaqueInsn, SymKind, Value};
 use crate::analysis::{Cfg, DomTree};
 use crate::ctx::Ctx;
 use crate::error::{Error, Result};
@@ -50,6 +50,28 @@ pub fn opaque_signature(raw: u64) -> Option<OpaqueInsn> {
             def: Some(0),
             uses: bit(6) | bit(src),
             clobbers: R1_R5,
+        }),
+        // ALU64 | MOV | X with off = BPF_ADDR_SPACE_CAST: `dst = addr_space_cast(src)`.
+        // The verifier requires imm to be 1 or 1 << 16 (see check_alu_insn).
+        0xbf if (raw >> 16) as u16 == 1 && (imm == 1 || imm == 1 << 16) && dst != 10 => Some(OpaqueInsn {
+            raw,
+            def: Some(dst),
+            uses: bit(src),
+            clobbers: 0,
+        }),
+        // STX | ATOMIC | {B,H,W,DW}, imm = BPF_LOAD_ACQ: `dst = load_acquire(src + off)`.
+        0xc3 | 0xcb | 0xd3 | 0xdb if imm == 0x100 && dst != 10 => Some(OpaqueInsn {
+            raw,
+            def: Some(dst),
+            uses: bit(src),
+            clobbers: 0,
+        }),
+        // ... imm = BPF_STORE_REL: `store_release(dst + off, src)`.
+        0xc3 | 0xcb | 0xd3 | 0xdb if imm == 0x110 => Some(OpaqueInsn {
+            raw,
+            def: None,
+            uses: bit(dst) | bit(src),
+            clobbers: 0,
         }),
         // STX | ATOMIC | {W,DW}
         0xc3 | 0xdb => {
@@ -262,7 +284,14 @@ fn check_shape(f: &Function<'_>, i: InsnId, allow_ecall: bool) -> Result<()> {
                 return Err(bad("bad swap width", i));
             }
         }
-        Op::LdSym { .. } | Op::Br { .. } | Op::Throw | Op::Poison { .. } => want(0)?,
+        Op::Br { .. } | Op::Throw | Op::Poison { .. } | Op::MayGoto { .. } => want(0)?,
+        Op::LdSym { kind, imm } => {
+            want(0)?;
+            // A function reference names a function of the program by index.
+            if kind == SymKind::Func && imm >= u64::from(f.module_funcs()) {
+                return Err(Error::unsupported("function reference outside a program").at(i.to_u32()));
+            }
+        }
         Op::SlotAddr { slot, off } => {
             want(0)?;
             let s = f.slot(slot).map_err(|_| bad("unknown frame slot", i))?;
@@ -281,8 +310,10 @@ fn check_shape(f: &Function<'_>, i: InsnId, allow_ecall: bool) -> Result<()> {
             if n > 5 || (unknown_arity && n != 5) {
                 return Err(bad("bad call argument count", i));
             }
-            if let Callee::Local(_) = callee {
-                return Err(Error::unsupported("bpf-to-bpf calls").at(i.to_u32()));
+            if let Callee::Local(id) = callee {
+                if id.to_u32() >= f.module_funcs() {
+                    return Err(Error::unsupported("bpf-to-bpf call outside a program").at(i.to_u32()));
+                }
             }
         }
         Op::Ecall { .. } => {
@@ -303,7 +334,8 @@ fn check_shape(f: &Function<'_>, i: InsnId, allow_ecall: bool) -> Result<()> {
         Op::Phi => {}
     }
     // Operand value kinds.
-    let undef_ok = matches!(op, Op::Phi | Op::Call { .. } | Op::Ecall { .. });
+    // `ret undef`: the program exits without setting r0 (a void struct_ops hook).
+    let undef_ok = matches!(op, Op::Phi | Op::Call { .. } | Op::Ecall { .. } | Op::Ret);
     for v in f.operands(i) {
         match v {
             Value::Insn(def) => {

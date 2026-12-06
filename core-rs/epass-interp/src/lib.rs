@@ -6,6 +6,15 @@
 //! atomics, LD_IMM64 pseudo sources, LD_ABS/IND, bpf-to-bpf calls, and a
 //! deterministic model of common helpers.
 //!
+//! Callbacks (functions whose address the program takes with `ld_imm64` +
+//! `BPF_PSEUDO_FUNC`) run when the helper or kfunc that receives them would
+//! run them: synchronously for `bpf_loop`, `bpf_for_each_map_elem`,
+//! `bpf_find_vma`, `bpf_user_ringbuf_drain` and the `less` function of
+//! `bpf_rbtree_add_impl`; after the program returns, each in a frame of its
+//! own, for `bpf_timer_set_callback` + `bpf_timer_start` and the work-queue
+//! kfuncs; and on `bpf_throw` for the exception callback. Kfuncs have no
+//! fixed ids, so a test names the ones it uses in [`Input::kfuncs`].
+//!
 //! A run returns r0 (or a fault), the final ctx and stack bytes, which stack
 //! bytes were written, and a trace of observable helper effects (arguments of
 //! known helpers, perf/ringbuf output, map updates). Two programs are
@@ -93,6 +102,44 @@ pub struct Input {
     /// return NULL (false).
     pub lookup_creates: bool,
     pub max_steps: u64,
+    /// `may_goto` takes its jump on the execution that follows this many
+    /// fall-throughs in the same function activation (the kernel keeps a
+    /// per-frame counter that starts at a very large number).
+    pub may_goto_limit: u64,
+    /// Kfunc models by BTF id (the `imm` of a kfunc call). A call to a kfunc
+    /// that is not listed faults with `Unimplemented`.
+    pub kfuncs: BTreeMap<i32, Kfunc>,
+    /// Slot of the exception callback (the kernel finds it through a BTF
+    /// declaration tag; no instruction refers to it). `None`: `bpf_throw`
+    /// returns its cookie, as the kernel's default callback does.
+    pub exception_cb: Option<usize>,
+    /// Samples that `bpf_user_ringbuf_drain` hands to its callback.
+    pub user_ringbuf: Vec<Vec<u8>>,
+}
+
+/// What a kfunc does, for the kfuncs the interpreter models.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kfunc {
+    /// `bpf_throw(cookie)`: unwind every frame, run the exception callback.
+    Throw,
+    /// `bpf_obj_new_impl(type_id, meta)`: a zeroed object of `size` bytes.
+    ObjNew { size: u32 },
+    /// `bpf_obj_drop_impl(obj, meta)`.
+    ObjDrop,
+    /// `bpf_rbtree_add_impl(root, node, less, meta, off)`: insert into an
+    /// (unbalanced) search tree, calling `less(node, parent)` at every level.
+    RbtreeAdd,
+    /// `bpf_rbtree_first(root)`: the leftmost node, or NULL.
+    RbtreeFirst,
+    /// `bpf_wq_init(wq, map, flags)`.
+    WqInit,
+    /// `bpf_wq_set_callback_impl(wq, cb, flags, aux)`.
+    WqSetCallback,
+    /// `bpf_wq_start(wq, flags)`: the callback runs after the program.
+    WqStart,
+    /// A plain kfunc of `n` arguments: records them as an event and returns
+    /// a deterministic function of them.
+    Args { n: u8 },
 }
 
 impl Default for Input {
@@ -103,6 +150,14 @@ impl Default for Input {
             maps: BTreeMap::new(),
             lookup_creates: true,
             max_steps: 1_000_000,
+            may_goto_limit: 5,
+            kfuncs: BTreeMap::new(),
+            exception_cb: None,
+            user_ringbuf: vec![
+                (0..16u8).collect(),
+                (0..16u8).map(|b| b.wrapping_mul(7).wrapping_add(3)).collect(),
+                vec![0x5a; 16],
+            ],
         }
     }
 }
@@ -146,6 +201,8 @@ pub struct RunResult {
     pub stack_written: Vec<bool>,
     pub events: Vec<Event>,
     pub steps: u64,
+    /// Callback invocations (synchronous, asynchronous and exception).
+    pub callbacks: u64,
 }
 
 impl RunResult {
@@ -173,7 +230,52 @@ struct MapState {
 struct Frame {
     ret_pc: usize,
     saved: [u64; 4],
+    /// The caller's `may_goto` counter.
+    saved_mg: u64,
+    /// Set while this frame runs a callback: what to do when it returns.
+    drv: Option<Driver>,
 }
+
+/// The helper or kfunc that runs a callback frame, and its progress.
+#[derive(Clone, Debug)]
+enum Driver {
+    /// `bpf_loop`: `cb(idx, ctx)` until it returns non-zero or `n` calls;
+    /// r0 = the number of calls.
+    Loop { n: u64, idx: u64, cb: usize, ctx: u64 },
+    /// `bpf_for_each_map_elem`: `cb(map, key, value, ctx)` per element
+    /// until it returns 1; r0 = the number of elements visited.
+    Each { map: u64, items: Vec<(u64, u64)>, idx: usize, cb: usize, ctx: u64 },
+    /// `bpf_user_ringbuf_drain`: `cb(dynptr, ctx)` per sample until it
+    /// returns 1; r0 = the number of samples drained.
+    Drain { items: Vec<u64>, idx: usize, cb: usize, ctx: u64 },
+    /// A single call whose result is ignored (`bpf_find_vma`); r0 = `ret`.
+    Once { ret: u64 },
+    /// `bpf_rbtree_add_impl` at `parent`: `less(node, parent)` picks the side.
+    RbAdd { root: u64, node: u64, parent: u64, cb: usize },
+    /// A timer or work-queue callback, run after the program returned.
+    Async,
+    /// The exception callback: its r0 is the program's result.
+    Exception,
+}
+
+/// An armed timer or work queue whose callback runs after the program.
+#[derive(Clone, Copy, Debug)]
+struct Pending {
+    cb: usize,
+    /// Address of the `bpf_timer` / `bpf_wq` (inside a map value).
+    obj: u64,
+}
+
+/// Timer or work-queue state, by the address of its `bpf_timer`/`bpf_wq`.
+#[derive(Clone, Copy, Debug, Default)]
+struct AsyncObj {
+    map: u64,
+    cb: Option<usize>,
+}
+
+/// Function values: `ld_imm64` with `BPF_PSEUDO_FUNC` yields
+/// `FUNC_TAG | target slot`.
+const FUNC_TAG: u64 = SYM_BASE | (1 << 40);
 
 struct Machine<'a> {
     prog: &'a [Insn],
@@ -188,11 +290,23 @@ struct Machine<'a> {
     next_region: u64,
     ringbufs: BTreeMap<u64, Vec<u8>>,
     frames: Vec<Frame>,
+    /// `may_goto` counter of the running frame.
+    mg: u64,
     events: Vec<Event>,
     calls: u64,
     ktime: u64,
     prandom: u64,
     steps: u64,
+    callbacks: u64,
+    /// Timers and work queues, by object address.
+    asyncs: BTreeMap<u64, AsyncObj>,
+    pending: Vec<Pending>,
+    /// Dynptrs handed to callbacks: dynptr address -> (data address, length).
+    dynptrs: BTreeMap<u64, (u64, u64)>,
+    /// Search trees of `bpf_rbtree_add_impl`: root -> top node.
+    rb_roots: BTreeMap<u64, u64>,
+    /// Node -> (left, right) children (0 = none).
+    rb_nodes: BTreeMap<u64, (u64, u64)>,
 }
 
 fn sx(v: u64, bits: u32) -> u64 {
@@ -259,11 +373,18 @@ impl<'a> Machine<'a> {
             next_region: MAPVAL_BASE,
             ringbufs: BTreeMap::new(),
             frames: Vec::new(),
+            mg: input.may_goto_limit,
             events: Vec::new(),
             calls: 0,
             ktime: 1_000_000,
             prandom: 0x1234_5678,
             steps: 0,
+            callbacks: 0,
+            asyncs: BTreeMap::new(),
+            pending: Vec::new(),
+            dynptrs: BTreeMap::new(),
+            rb_roots: BTreeMap::new(),
+            rb_nodes: BTreeMap::new(),
         }
     }
 
@@ -531,6 +652,49 @@ impl<'a> Machine<'a> {
                 }
                 0
             }
+            // bpf_timer_init(timer, map, flags)
+            169 => {
+                self.asyncs.insert(a[0], AsyncObj { map: a[1], cb: None });
+                0
+            }
+            // bpf_timer_set_callback(timer, cb)
+            170 => match self.asyncs.get_mut(&a[0]) {
+                Some(t) if a[1] & !0xffff_ffff == FUNC_TAG => {
+                    t.cb = Some((a[1] & 0xffff_ffff) as usize);
+                    0
+                }
+                _ => (-22i64) as u64,
+            },
+            // bpf_timer_start(timer, nsecs, flags)
+            171 => match self.asyncs.get(&a[0]).and_then(|t| t.cb) {
+                Some(cb) => {
+                    self.pending.push(Pending { cb, obj: a[0] });
+                    0
+                }
+                None => (-22i64) as u64,
+            },
+            // bpf_timer_cancel(timer)
+            172 => {
+                self.pending.retain(|p| p.obj != a[0]);
+                0
+            }
+            // bpf_dynptr_read(dst, len, src, offset, flags)
+            201 => {
+                let (len, off) = (a[1] as u32 as u64, a[3] as u32 as u64);
+                match self.dynptrs.get(&a[2]).copied() {
+                    Some((data, size)) if a[4] == 0 && off.checked_add(len).is_some_and(|e| e <= size) => {
+                        let mut buf = vec![0u8; len as usize];
+                        self.read_bytes(pc, data + off, &mut buf)?;
+                        self.write_bytes(pc, a[0], &buf)?;
+                        0
+                    }
+                    Some(_) => (-7i64) as u64,
+                    None => (-22i64) as u64,
+                }
+            }
+            // bpf_dynptr_data(ptr, offset, len): NULL for the read-only
+            // dynptrs of bpf_user_ringbuf_drain, the only ones modeled.
+            203 => 0,
             _ => {
                 // Unknown helper: a deterministic function of its id.
                 (id as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15) >> 16
@@ -544,8 +708,323 @@ impl<'a> Machine<'a> {
         Ok(())
     }
 
+    /// Enter a new frame (a bpf-to-bpf call or a callback).
+    fn push_frame(&mut self, pc: usize, ret_pc: usize, drv: Option<Driver>) -> Result<(), Fault> {
+        if self.frames.len() as u64 + 1 >= MAX_FRAMES {
+            return Err(Fault::StackOverflow { pc });
+        }
+        self.frames.push(Frame {
+            ret_pc,
+            saved: [self.regs[6], self.regs[7], self.regs[8], self.regs[9]],
+            saved_mg: self.mg,
+            drv,
+        });
+        self.regs[10] = STACK_TOP - STACK_SIZE * self.frames.len() as u64;
+        self.mg = self.input.may_goto_limit;
+        Ok(())
+    }
+
+    /// Clobber r1..r5 and set r0, as after a helper call.
+    fn helper_return(&mut self, r0: u64) {
+        self.calls += 1;
+        self.regs[0] = r0;
+        for r in 1..=5 {
+            self.regs[r] = CLOBBER_BASE | (self.calls << 8) | r as u64;
+        }
+    }
+
+    /// The slot a function value points to.
+    fn func_target(&self, pc: usize, v: u64) -> Result<usize, Fault> {
+        if v & !0xffff_ffff != FUNC_TAG {
+            return Err(Fault::Unimplemented { pc, what: "callback is not a function" });
+        }
+        Ok((v & 0xffff_ffff) as usize)
+    }
+
+    /// Run `cb(args...)` in a new frame driven by `drv`; the helper that
+    /// called it continues at `ret_pc` when the driver is done.
+    fn invoke(&mut self, pc: usize, ret_pc: usize, cb: usize, args: &[u64], drv: Driver) -> Result<Step, Fault> {
+        self.push_frame(pc, ret_pc, Some(drv))?;
+        self.callbacks += 1;
+        self.calls += 1;
+        for r in 1..=5 {
+            self.regs[r] = args.get(r - 1).copied().unwrap_or(CLOBBER_BASE | (self.calls << 8) | r as u64);
+        }
+        Ok(Step::Jump(cb as i64))
+    }
+
+    /// Re-enter the callback of a running driver (the previous call returned).
+    fn reinvoke(&mut self, f: Frame, cb: usize, args: &[u64], drv: Driver) -> Result<Step, Fault> {
+        self.frames.push(Frame { drv: Some(drv), ..f });
+        self.regs[10] = STACK_TOP - STACK_SIZE * self.frames.len() as u64;
+        self.mg = self.input.may_goto_limit;
+        self.callbacks += 1;
+        self.calls += 1;
+        for r in 1..=5 {
+            self.regs[r] = args.get(r - 1).copied().unwrap_or(CLOBBER_BASE | (self.calls << 8) | r as u64);
+        }
+        Ok(Step::Jump(cb as i64))
+    }
+
+    /// Back in the caller of the helper: restore r6..r9 and r10, r0 = `ret`.
+    fn finish(&mut self, f: Frame, ret: u64) -> Result<Step, Fault> {
+        self.regs[6..10].copy_from_slice(&f.saved);
+        self.regs[10] = STACK_TOP - STACK_SIZE * self.frames.len() as u64;
+        self.mg = f.saved_mg;
+        self.helper_return(ret);
+        Ok(Step::Jump(f.ret_pc as i64))
+    }
+
+    /// A callback frame returned with r0: continue its driver.
+    fn callback_returned(&mut self, f: Frame, drv: Driver) -> Result<Step, Fault> {
+        let r = self.regs[0];
+        match drv {
+            Driver::Loop { n, idx, cb, ctx } => {
+                let idx = idx + 1;
+                if r == 0 && idx < n {
+                    return self.reinvoke(f, cb, &[idx, ctx], Driver::Loop { n, idx, cb, ctx });
+                }
+                self.finish(f, idx)
+            }
+            Driver::Each { map, items, idx, cb, ctx } => {
+                let idx = idx + 1;
+                if r == 0 && idx < items.len() {
+                    let (k, v) = items[idx];
+                    return self.reinvoke(f, cb, &[map, k, v, ctx], Driver::Each { map, items, idx, cb, ctx });
+                }
+                self.finish(f, idx as u64)
+            }
+            Driver::Drain { items, idx, cb, ctx } => {
+                let idx = idx + 1;
+                if r == 0 && idx < items.len() {
+                    let d = items[idx];
+                    return self.reinvoke(f, cb, &[d, ctx], Driver::Drain { items, idx, cb, ctx });
+                }
+                self.finish(f, idx as u64)
+            }
+            Driver::Once { ret } => self.finish(f, ret),
+            Driver::RbAdd { root, node, parent, cb } => {
+                let (l, rr) = self.rb_nodes.get(&parent).copied().unwrap_or((0, 0));
+                let left = r & 0xff != 0;
+                let child = if left { l } else { rr };
+                if child == 0 {
+                    if let Some(e) = self.rb_nodes.get_mut(&parent) {
+                        if left {
+                            e.0 = node;
+                        } else {
+                            e.1 = node;
+                        }
+                    }
+                    self.rb_nodes.insert(node, (0, 0));
+                    return self.finish(f, 0);
+                }
+                self.reinvoke(f, cb, &[node, child], Driver::RbAdd { root, node, parent: child, cb })
+            }
+            Driver::Async => Ok(Step::AsyncDone(r)),
+            Driver::Exception => Ok(Step::Exit(r)),
+        }
+    }
+
+    /// Bytes in a fresh region of their own (read-write).
+    fn alloc(&mut self, bytes: Vec<u8>) -> u64 {
+        let base = self.new_region(bytes.len() as u64);
+        self.ringbufs.insert(base, bytes);
+        base
+    }
+
+    /// `bpf_loop(nr_loops, callback_fn, callback_ctx, flags)`: the callback
+    /// runs as `cb(index, ctx)` until it returns non-zero; r0 is the number
+    /// of iterations performed.
+    fn bpf_loop(&mut self, pc: usize) -> Result<Step, Fault> {
+        let (n, cb, ctx, flags) = (self.regs[1] as u32 as u64, self.regs[2], self.regs[3], self.regs[4]);
+        let early = if flags != 0 {
+            Some((-22i64) as u64)
+        } else if n > 0x80_0000 {
+            Some((-7i64) as u64)
+        } else if n == 0 {
+            Some(0)
+        } else {
+            None
+        };
+        if let Some(r0) = early {
+            self.helper_return(r0);
+            return Ok(Step::Next);
+        }
+        let cb = self.func_target(pc, cb)?;
+        self.invoke(pc, pc + 1, cb, &[0, ctx], Driver::Loop { n, idx: 0, cb, ctx })
+    }
+
+    /// `bpf_for_each_map_elem(map, callback_fn, callback_ctx, flags)`:
+    /// `cb(map, &key, &value, ctx)` for every element in key order.
+    fn for_each_map_elem(&mut self, pc: usize) -> Result<Step, Fault> {
+        let (map, cb, ctx, flags) = (self.regs[1], self.regs[2], self.regs[3], self.regs[4]);
+        if flags != 0 {
+            self.helper_return((-22i64) as u64);
+            return Ok(Step::Next);
+        }
+        let cb = self.func_target(pc, cb)?;
+        let entries: Vec<(Vec<u8>, u64)> = self
+            .maps
+            .get(&map)
+            .map(|st| st.entries.iter().map(|(k, e)| (k.clone(), e.addr)).collect())
+            .unwrap_or_default();
+        if entries.is_empty() {
+            self.helper_return(0);
+            return Ok(Step::Next);
+        }
+        let mut items = Vec::new();
+        for (k, v) in entries {
+            let ka = self.alloc(k);
+            items.push((ka, v));
+        }
+        let (k, v) = items[0];
+        self.invoke(pc, pc + 1, cb, &[map, k, v, ctx], Driver::Each { map, items, idx: 0, cb, ctx })
+    }
+
+    /// `bpf_find_vma(task, addr, callback_fn, callback_ctx, flags)`: a VMA
+    /// is "found" for every non-zero address; `cb(task, vma, ctx)` runs once.
+    fn find_vma(&mut self, pc: usize) -> Result<Step, Fault> {
+        let (task, addr, cb, ctx, flags) = (self.regs[1], self.regs[2], self.regs[3], self.regs[4], self.regs[5]);
+        if flags != 0 {
+            self.helper_return((-22i64) as u64);
+            return Ok(Step::Next);
+        }
+        let cb = self.func_target(pc, cb)?;
+        if addr == 0 {
+            self.helper_return((-2i64) as u64);
+            return Ok(Step::Next);
+        }
+        let vma = self.alloc(Self::foreign_bytes(addr, 256));
+        self.invoke(pc, pc + 1, cb, &[task, vma, ctx], Driver::Once { ret: 0 })
+    }
+
+    /// `bpf_user_ringbuf_drain(map, callback_fn, ctx, flags)`: `cb(dynptr,
+    /// ctx)` per sample of [`Input::user_ringbuf`].
+    fn user_ringbuf_drain(&mut self, pc: usize) -> Result<Step, Fault> {
+        let (cb, ctx, flags) = (self.regs[2], self.regs[3], self.regs[4]);
+        if flags != 0 {
+            self.helper_return((-22i64) as u64);
+            return Ok(Step::Next);
+        }
+        let cb = self.func_target(pc, cb)?;
+        let mut items = Vec::new();
+        for sample in self.input.user_ringbuf.clone() {
+            let len = sample.len() as u64;
+            let data = self.alloc(sample);
+            let d = self.alloc(vec![0; 16]);
+            self.dynptrs.insert(d, (data, len));
+            items.push(d);
+        }
+        if items.is_empty() {
+            self.helper_return(0);
+            return Ok(Step::Next);
+        }
+        let d = items[0];
+        self.invoke(pc, pc + 1, cb, &[d, ctx], Driver::Drain { items, idx: 0, cb, ctx })
+    }
+
+    /// A kfunc call (`call` with `BPF_PSEUDO_KFUNC_CALL`), by its model.
+    fn kfunc(&mut self, pc: usize, btf_id: i32) -> Result<Step, Fault> {
+        let a = [self.regs[1], self.regs[2], self.regs[3], self.regs[4], self.regs[5]];
+        let Some(&k) = self.input.kfuncs.get(&btf_id) else {
+            return Err(Fault::Unimplemented { pc, what: "kfunc call" });
+        };
+        let r0 = match k {
+            Kfunc::Throw => {
+                // Unwind every frame; the exception callback runs in a
+                // frame of its own and its result is the program's.
+                self.frames.clear();
+                self.regs[10] = STACK_TOP;
+                return match self.input.exception_cb {
+                    Some(cb) => self.invoke(pc, 0, cb, &[a[0]], Driver::Exception),
+                    None => Ok(Step::Exit(a[0])),
+                };
+            }
+            Kfunc::ObjNew { size } => self.alloc(vec![0; size as usize]),
+            Kfunc::ObjDrop => 0,
+            Kfunc::RbtreeAdd => {
+                let (root, node, less) = (a[0], a[1], a[2]);
+                let cb = self.func_target(pc, less)?;
+                match self.rb_roots.get(&root).copied() {
+                    None => {
+                        self.rb_roots.insert(root, node);
+                        self.rb_nodes.insert(node, (0, 0));
+                        0
+                    }
+                    Some(top) => {
+                        return self.invoke(pc, pc + 1, cb, &[node, top], Driver::RbAdd { root, node, parent: top, cb });
+                    }
+                }
+            }
+            Kfunc::RbtreeFirst => {
+                let mut n = self.rb_roots.get(&a[0]).copied().unwrap_or(0);
+                while let Some(&(l, _)) = self.rb_nodes.get(&n) {
+                    if l == 0 {
+                        break;
+                    }
+                    n = l;
+                }
+                n
+            }
+            Kfunc::WqInit => {
+                self.asyncs.insert(a[0], AsyncObj { map: a[1], cb: None });
+                0
+            }
+            Kfunc::WqSetCallback => {
+                let cb = self.func_target(pc, a[1])?;
+                match self.asyncs.get_mut(&a[0]) {
+                    Some(w) => {
+                        w.cb = Some(cb);
+                        0
+                    }
+                    None => (-22i64) as u64,
+                }
+            }
+            Kfunc::Args { n } => {
+                let args = a[..(n as usize).min(5)].to_vec();
+                let r = args.iter().fold(0x9e37_79b9u64, |h, &x| h.rotate_left(13) ^ x);
+                self.events.push(Event::Call { id: btf_id, args });
+                r
+            }
+            Kfunc::WqStart => match self.asyncs.get(&a[0]).and_then(|w| w.cb) {
+                Some(cb) => {
+                    self.pending.push(Pending { cb, obj: a[0] });
+                    0
+                }
+                None => (-22i64) as u64,
+            },
+        };
+        self.helper_return(r0);
+        Ok(Step::Next)
+    }
+
+    /// Start the next armed timer / work-queue callback after the program
+    /// returned: `cb(map, &key, &value)` of the map element that holds the
+    /// timer, in frame 1 (the main frame's bytes stay as the program left
+    /// them).
+    fn start_async(&mut self) -> Option<Result<Step, Fault>> {
+        if self.pending.is_empty() {
+            return None;
+        }
+        let p = self.pending.remove(0);
+        let map = self.asyncs.get(&p.obj).map_or(0, |o| o.map);
+        let base = self.regions.range(..=p.obj).next_back().map(|(&b, (_, k))| (b, k.clone()));
+        let (key, value) = match base {
+            Some((b, Some(k))) => (self.alloc(k), b),
+            Some((b, None)) => (self.alloc(vec![0; 4]), b),
+            None => (0, 0),
+        };
+        self.frames.clear();
+        self.regs[10] = STACK_TOP;
+        Some(self.invoke(0, 0, p.cb, &[map, key, value], Driver::Async))
+    }
+
     fn run(&mut self) -> Outcome {
         let mut pc: i64 = 0;
+        // r0 of the program once it returned; then the armed asynchronous
+        // callbacks run, one after the other (at most 16).
+        let mut result: Option<u64> = None;
+        let mut async_runs = 0;
         loop {
             if self.steps >= self.input.max_steps {
                 return Outcome::Fault(Fault::StepLimit);
@@ -560,7 +1039,21 @@ impl<'a> Machine<'a> {
                 Ok(Step::Next) => pc += 1,
                 Ok(Step::Skip2) => pc += 2,
                 Ok(Step::Jump(t)) => pc = t,
-                Ok(Step::Exit(v)) => return Outcome::Exit(v),
+                Ok(Step::Exit(v)) | Ok(Step::AsyncDone(v)) => {
+                    let r = *result.get_or_insert(v);
+                    if async_runs >= 16 {
+                        return Outcome::Exit(r);
+                    }
+                    match self.start_async() {
+                        None => return Outcome::Exit(r),
+                        Some(Ok(Step::Jump(t))) => {
+                            async_runs += 1;
+                            pc = t;
+                        }
+                        Some(Ok(_)) => return Outcome::Fault(Fault::Unimplemented { pc: upc, what: "async start" }),
+                        Some(Err(f)) => return Outcome::Fault(f),
+                    }
+                }
                 Err(f) => return Outcome::Fault(f),
             }
         }
@@ -591,7 +1084,7 @@ impl<'a> Machine<'a> {
                             1 | 5 => MAP_HANDLE_BASE + lo,
                             2 | 6 => self.map_direct(MAP_HANDLE_BASE + lo, hi32 as u32),
                             3 => SYM_BASE | lo,
-                            4 => SYM_BASE | (1 << 40) | ((pc as i64 + i.imm as i64 + 1) as u64 & 0xffff_ffff),
+                            4 => FUNC_TAG | ((pc as i64 + i.imm as i64 + 1) as u64 & 0xffff_ffff),
                             _ => return Err(Fault::BadInsn { pc, code: i.code }),
                         };
                         Ok(Step::Skip2)
@@ -800,30 +1293,32 @@ impl<'a> Machine<'a> {
             }
             0x80 => {
                 return match i.src {
+                    0 if i.imm == 181 => self.bpf_loop(pc),
+                    0 if i.imm == 164 => self.for_each_map_elem(pc),
+                    0 if i.imm == 180 => self.find_vma(pc),
+                    0 if i.imm == 209 => self.user_ringbuf_drain(pc),
                     0 => {
                         self.call_helper(pc, i.imm)?;
                         Ok(Step::Next)
                     }
                     1 => {
-                        if self.frames.len() as u64 + 1 >= MAX_FRAMES {
-                            return Err(Fault::StackOverflow { pc });
-                        }
-                        self.frames.push(Frame {
-                            ret_pc: pc + 1,
-                            saved: [self.regs[6], self.regs[7], self.regs[8], self.regs[9]],
-                        });
-                        self.regs[10] = STACK_TOP - STACK_SIZE * self.frames.len() as u64;
+                        self.push_frame(pc, pc + 1, None)?;
                         Ok(target(i.imm as i64))
                     }
-                    _ => Err(Fault::Unimplemented { pc, what: "kfunc call" }),
+                    2 => self.kfunc(pc, i.imm),
+                    _ => Err(Fault::BadInsn { pc, code: i.code }),
                 };
             }
             0x90 => {
                 return match self.frames.pop() {
                     None => Ok(Step::Exit(self.regs[0])),
-                    Some(f) => {
+                    Some(mut f) => {
+                        if let Some(drv) = f.drv.take() {
+                            return self.callback_returned(f, drv);
+                        }
                         self.regs[6..10].copy_from_slice(&f.saved);
                         self.regs[10] = STACK_TOP - STACK_SIZE * self.frames.len() as u64;
+                        self.mg = f.saved_mg;
                         for (r, reg) in (1u64..).zip(&mut self.regs[1..=5]) {
                             *reg = CLOBBER_BASE | (0xff << 8) | r;
                         }
@@ -831,7 +1326,17 @@ impl<'a> Machine<'a> {
                     }
                 };
             }
-            0xe0 => return Err(Fault::Unimplemented { pc, what: "may_goto" }),
+            0xe0 => {
+                // may_goto: jump once the frame's budget is spent.
+                if !is64 || i.src != 0 || i.dst != 0 || i.imm != 0 {
+                    return Err(Fault::BadInsn { pc, code: i.code });
+                }
+                if self.mg == 0 {
+                    return Ok(target(i.off as i64));
+                }
+                self.mg -= 1;
+                return Ok(Step::Next);
+            }
             _ => {}
         }
         let bits = if is64 { 64 } else { 32 };
@@ -873,7 +1378,10 @@ enum Step {
     Next,
     Skip2,
     Jump(i64),
+    /// The program returned (or the exception callback did).
     Exit(u64),
+    /// An asynchronous callback returned.
+    AsyncDone(u64),
 }
 
 /// Run a program (one `u64` per instruction slot) on `input`.
@@ -889,6 +1397,7 @@ pub fn run(prog: &[u64], input: &Input) -> RunResult {
         stack_written: m.stack_written[main_lo..].to_vec(),
         events: m.events,
         steps: m.steps,
+        callbacks: m.callbacks,
     }
 }
 
@@ -1023,6 +1532,26 @@ pub fn uninit_reads(prog: &[u64]) -> Vec<(usize, u8)> {
     init_in[0] = (1 << 1) | (1 << 10);
     seen[0] = true;
     let mut work = vec![0usize];
+    // Subprograms (bpf-to-bpf call targets, function references) are entered
+    // with r1..r5 as some caller set them: assume all five are set, so that
+    // only reads of registers no caller can have provided (r6..r9) count.
+    let mut pc = 0usize;
+    while pc < n {
+        let i = insns[pc];
+        let target = if (i.code == 0x18 && i.src == 4) || (i.code == 0x85 && i.src == 1) {
+            Some(pc as i64 + i.imm as i64 + 1)
+        } else {
+            None
+        };
+        if let Some(t) = target {
+            if t > 0 && (t as usize) < n && !seen[t as usize] {
+                init_in[t as usize] = 0b11_1110 | (1 << 10);
+                seen[t as usize] = true;
+                work.push(t as usize);
+            }
+        }
+        pc += if i.code == 0x18 { 2 } else { 1 };
+    }
     while let Some(pc) = work.pop() {
         let (_, d, k, succ) = effect(pc);
         let out = (init_in[pc] & !k) | d;

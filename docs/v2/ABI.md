@@ -32,7 +32,7 @@ Errors:
 - `-ENOMEM`: the host allocator failed.
 - `-E2BIG`: a limit was hit (instructions, heap bytes, time).
 - `-EINTR`: `should_yield` asked to stop.
-- `-EOPNOTSUPP`: an unsupported input feature, e.g. bpf-to-bpf calls or callbacks.
+- `-EOPNOTSUPP`: an unsupported input feature, e.g. recursion, an unresolved bpf-to-bpf call, or code no call or function reference reaches (an exception callback whose start `func_starts` does not give).
 - `-EINVAL`: malformed input, options or IR.
 - `-ENOSPC`: register allocation or stack space failed.
 - `-EPERM`: the policy forbids the request.
@@ -58,7 +58,7 @@ Output buffers are allocated through the same host. `out->host` remembers it, so
 - `helper(ctx, id, sig)` and `kfunc(ctx, btf_id, fd_idx, sig)` return 0 and fill `struct epass_sig { nargs, optional_from, ret }`, or nonzero for unknown.
   - A NULL `helper` callback uses ePass's built-in table (ids 1..211).
   - A NULL `kfunc` callback knows no kfuncs.
-  - `ret` is one of `EPASS_RET_SCALAR`, `_MAP_VALUE_OR_NULL`, `_MEM_OR_NULL`, `_PTR`.
+  - `ret` is one of `EPASS_RET_SCALAR`, `_MAP_VALUE_OR_NULL`, `_MEM_OR_NULL`, `_PTR`, `_VOID` (r0 is not initialised after the call).
 
 **`epass_policy`** (NULL = permissive userspace policy and userspace limits)
 
@@ -79,6 +79,7 @@ A zero field takes the preset's value.
 - `insns`/`insn_cnt` (bytecode, bit-compatible with `struct bpf_insn`) or `ir`/`ir_len` (a binary IR blob), never both.
 - `gopt`/`gopt_len` and `popt`/`popt_len`: option strings. They don't need to be NUL-terminated and may be NULL with length 0.
 - `flags`: `EPASS_IN_REQUESTED` says the loader asked for ePass (this matters under `mode=optin`).
+- `func_starts`/`func_cnt` (optional, zero when unused): slots where a function starts that only BTF `func_info` knows, such as an exception callback; calls and function references identify every other function.
 
 **`epass_output`**
 

@@ -103,6 +103,13 @@ pub struct Function<'h> {
     blocks: Arena<'h, BlockId, BlockData<'h>>,
     slots: IdxVec<'h, SlotId, FrameSlot>,
     entry: BlockId,
+    /// Number of functions in the program this function belongs to, when it
+    /// is one function of several (bpf-to-bpf calls and function references
+    /// name their target by index). 0 for a standalone function, which has
+    /// no local callees.
+    module_funcs: u32,
+    /// Index of this function in its program (0 is the main program).
+    func_index: u32,
 }
 
 impl fmt::Debug for Function<'_> {
@@ -127,9 +134,36 @@ impl<'h> Function<'h> {
             blocks: Arena::new(heap),
             slots: IdxVec::new(heap),
             entry: BlockId(0),
+            module_funcs: 0,
+            func_index: 0,
         };
         f.entry = f.add_block()?;
         Ok(f)
+    }
+
+    /// How many functions the enclosing program has (0: standalone).
+    pub fn module_funcs(&self) -> u32 {
+        self.module_funcs
+    }
+
+    /// This function is a subprogram (not the program's entry): its
+    /// parameters come from a caller or from the kernel's callback ABI.
+    pub fn is_sub(&self) -> bool {
+        self.func_index != 0
+    }
+
+    pub fn func_index(&self) -> u32 {
+        self.func_index
+    }
+
+    pub fn set_func_index(&mut self, i: u32) {
+        self.func_index = i;
+    }
+
+    /// Declare that this function is one of `n` in a program, so that calls
+    /// and function references to indices below `n` are valid.
+    pub fn set_module_funcs(&mut self, n: u32) {
+        self.module_funcs = n;
     }
 
     pub fn heap(&self) -> &'h Heap<'h> {
@@ -829,6 +863,10 @@ impl<'h> Function<'h> {
             Op::CondBr { cond, w, t, f } if t == old || f == old => Op::CondBr {
                 cond,
                 w,
+                t: if t == old { new } else { t },
+                f: if f == old { new } else { f },
+            },
+            Op::MayGoto { t, f } if t == old || f == old => Op::MayGoto {
                 t: if t == old { new } else { t },
                 f: if f == old { new } else { f },
             },

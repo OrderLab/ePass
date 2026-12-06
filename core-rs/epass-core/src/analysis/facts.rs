@@ -11,7 +11,7 @@ use crate::analysis::{Cfg, DomTree};
 use crate::ctx::Ctx;
 use crate::error::{Error, Result};
 use crate::facts::RetClass;
-use crate::ir::{BinOp, BlockId, Cond, Function, InsnId, Op, Value, Width};
+use crate::ir::{BinOp, BlockId, Callee, Cond, Function, InsnId, Op, Value, Width};
 use crate::mem::IdxVec;
 
 // ------------------------------------------------------------- provenance
@@ -135,6 +135,48 @@ fn state_join_into(dst: &mut SlotState<'_>, src: &SlotState<'_>) -> Result<()> {
     Ok(())
 }
 
+/// What an 8-byte load from `addr + off` can return, given the slot contents
+/// `st` of the frame. The verifier restores a spilled pointer on an 8-byte
+/// read of its slot, and it may know the offset exactly where ePass does
+/// not (a spilled constant index), so an address in the frame that is not
+/// exact may read any slot. `escaped`: a pointer was also stored elsewhere.
+fn reload(addr: StackFact, off: i64, st: &SlotState<'_>, escaped: bool) -> StackFact {
+    match addr {
+        StackFact::Stack { lo, exact: true } => state_get(st, lo.saturating_add(off)),
+        StackFact::Unseen => StackFact::Unseen,
+        _ if escaped => StackFact::Unknown,
+        StackFact::Stack { .. } | StackFact::Unknown => st.iter().fold(StackFact::NotStack, |a, e| a.join(e.1)),
+        StackFact::NotStack => StackFact::NotStack,
+    }
+}
+
+/// For an opaque instruction that loads a register from memory (an atomic
+/// with `BPF_FETCH`, `xchg`, `cmpxchg`, or a load-acquire): the operand index
+/// of its address register, the offset, and whether it loads 8 bytes.
+///
+/// The verifier checks the fetch of a read-modify-write atomic as a register
+/// fill from the address (`check_atomic_rmw`: a second `check_mem_access`
+/// with the loaded register), so an 8-byte fetch from a slot that holds a
+/// spilled pointer returns that pointer, like an 8-byte load. Its write is
+/// checked without a source register, which leaves the slot as plain data
+/// (`STACK_MISC`): keeping the slot's old contents, as the analyses do, only
+/// over-approximates; a frame pointer given as the value written is handled
+/// where the operands are accounted for (it exposes the frame).
+fn opaque_load(o: &crate::ir::OpaqueInsn) -> Option<(usize, i64, bool)> {
+    let raw = crate::bpf::BpfInsn::from_u64(o.raw);
+    if raw.class() != crate::bpf::class::STX || raw.mode() != crate::bpf::mode::ATOMIC || o.def.is_none() {
+        return None;
+    }
+    // Load-acquire reads `src + off`; the read-modify-write forms `dst + off`.
+    let addr = if raw.imm == 0x100 { raw.src } else { raw.dst };
+    if o.uses & (1 << addr) == 0 {
+        return None;
+    }
+    // Operands are in ascending register order.
+    let k = (o.uses & ((1u16 << addr) - 1)).count_ones() as usize;
+    Some((k, raw.off as i64, raw.size() == crate::bpf::size::DW))
+}
+
 impl<'h> Provenance<'h> {
     pub fn compute(f: &Function<'h>, cfg: &Cfg<'h>, mag: &Magnitude<'h>, ctx: &Ctx<'_>) -> Result<Self> {
         let heap = f.heap();
@@ -164,26 +206,12 @@ impl<'h> Provenance<'h> {
                     let op = f.insn(i)?.op;
                     let mut new = match op {
                         // Reloading a spilled frame pointer.
-                        Op::Load { size: crate::ir::Size::B8, off, .. } => {
-                            match p.of(f.operand(i, 0)?) {
-                                StackFact::Stack { lo, exact: true } => state_get(&st, lo.saturating_add(off as i64)),
-                                StackFact::Unseen => StackFact::Unseen,
-                                StackFact::Stack { .. } | StackFact::Unknown => {
-                                    if p.escaped {
-                                        StackFact::Unknown
-                                    } else {
-                                        st.iter().fold(StackFact::NotStack, |a, e| a.join(e.1))
-                                    }
-                                }
-                                StackFact::NotStack => {
-                                    if p.escaped {
-                                        StackFact::Unknown
-                                    } else {
-                                        StackFact::NotStack
-                                    }
-                                }
-                            }
-                        }
+                        Op::Load { size: crate::ir::Size::B8, off, .. } => reload(p.of(f.operand(i, 0)?), off as i64, &st, p.escaped),
+                        // The same through the fetch of an atomic.
+                        Op::Opaque(o) => match opaque_load(&o) {
+                            Some((k, off, true)) => reload(p.of(f.operand(i, k)?), off, &st, p.escaped),
+                            _ => p.transfer(f, i, mag)?,
+                        },
                         _ => p.transfer(f, i, mag)?,
                     };
                     if let Op::Store { size, off } = op {
@@ -298,7 +326,8 @@ impl<'h> Provenance<'h> {
                 }
                 acc
             }
-            // Calls, symbols, slot reads, narrow loads and opaque results are
+            // Calls, symbols, slot reads, narrow loads and opaque results
+            // other than 8-byte atomic fetches (handled with the loads) are
             // not frame pointers. Slot addresses are ePass's own.
             _ => StackFact::NotStack,
         })
@@ -315,6 +344,668 @@ pub struct Extent {
     pub unknown: bool,
 }
 
+/// Helpers that run a function of the program as a callback (`for_each_map_elem`,
+/// `timer_set_callback`, `find_vma`, `loop`, `user_ringbuf_drain`).
+const CALLBACK_HELPERS: [i32; 5] = [164, 170, 180, 181, 209];
+
+/// Values that are function references: `ld_imm64` of a function and the
+/// phis that merge them.
+fn func_values<'h>(f: &Function<'h>, ctx: &Ctx<'_>) -> Result<IdxVec<'h, InsnId, bool>> {
+    let mut fv: IdxVec<'h, InsnId, bool> = IdxVec::filled(f.heap(), f.insn_id_bound(), false)?;
+    let mut work: crate::mem::FVec<'h, InsnId> = crate::mem::FVec::new(f.heap());
+    for b in f.blocks() {
+        for i in f.iter_block(b) {
+            if let Op::LdSym { kind: crate::ir::SymKind::Func, .. } = f.op(i)? {
+                *fv.at_mut(i)? = true;
+                work.push(i)?;
+            }
+        }
+    }
+    while let Some(d) = work.pop() {
+        ctx.tick()?;
+        for o in f.uses(d) {
+            let u = f.opnd(o)?.user;
+            if matches!(f.op(u)?, Op::Phi) && !*fv.at(u)? {
+                *fv.at_mut(u)? = true;
+                work.push(u)?;
+            }
+        }
+    }
+    Ok(fv)
+}
+
+// ------------------------------------------------------------ frame reach
+
+/// What a function can reach in the frame a pointer argument points into
+/// (its caller's frame, when the caller passes `r10 + c`).
+///
+/// `Bounded { lo, loads, derefs }`: every address the function, or anything
+/// it hands the pointer to (callees, callbacks, helpers, kfuncs), derives
+/// from the argument is at or above `argument + lo` (`lo <= 0`). An 8-byte
+/// load through it is the only access that can read back a frame pointer the
+/// caller spilled there (the verifier keeps spilled pointers typed): loads at
+/// an exact offset `at` whose result the function goes on to use are in
+/// `derefs`, with what the function reaches from the loaded pointer; all
+/// other 8-byte loads are at offsets in `loads` (`i64::MAX` = unbounded
+/// above). `Unknown`: no bound, the frame counts as fully used.
+// A Copy value kept in small per-function tables (five per function), never
+// boxed: allocation in epass-core is fallible and explicit.
+#[allow(clippy::large_enum_variant)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Reach {
+    Bounded { lo: i64, loads: Option<(i64, i64)>, derefs: [Option<Deref>; MAX_DEREFS] },
+    Unknown,
+}
+
+/// How many exact-offset loads of a pointer a summary tracks; more become
+/// part of the coarse `loads` range.
+pub const MAX_DEREFS: usize = 4;
+
+/// An 8-byte load at `at` (relative to the argument) and what the function
+/// reaches from the loaded value, should it be a pointer: at or above
+/// `value + lo`, 8-byte loads through it at offsets in `loads` (no further
+/// level is followed), or nothing known (`unknown`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Deref {
+    pub at: i64,
+    pub lo: i64,
+    pub loads: Option<(i64, i64)>,
+    pub unknown: bool,
+}
+
+/// Per function of a program (by function index): [`Reach`] of each
+/// parameter register r1..r5 (index 0 unused).
+pub type ReachSummary = [Reach; 6];
+
+fn range_union(a: Option<(i64, i64)>, b: Option<(i64, i64)>) -> Option<(i64, i64)> {
+    match (a, b) {
+        (Some((x0, x1)), Some((y0, y1))) => Some((x0.min(y0), x1.max(y1))),
+        (x, None) => x,
+        (None, y) => y,
+    }
+}
+
+impl Reach {
+    /// The pointer itself, accessed upward only (by helpers or kfuncs), or a
+    /// register the function never reads.
+    pub const NONE: Reach = Reach::Bounded { lo: 0, loads: None, derefs: [None; MAX_DEREFS] };
+    /// Every parameter unknown: the summary of a function that was not
+    /// analysed.
+    pub const UNKNOWN_SUMMARY: ReachSummary = [Reach::Unknown; 6];
+
+    pub fn join(self, o: Reach) -> Reach {
+        let (Reach::Bounded { lo: a, loads: la, derefs: da }, Reach::Bounded { lo: b, loads: lb, derefs: db }) = (self, o) else {
+            return Reach::Unknown;
+        };
+        let mut r = Reach::Bounded { lo: a.min(b), loads: range_union(la, lb), derefs: da };
+        for d in db.iter().flatten() {
+            r.add_deref(*d);
+        }
+        r
+    }
+
+    /// Merge a deref into the summary (same offset: join; no room: the
+    /// offset becomes part of the coarse load range).
+    fn add_deref(&mut self, d: Deref) {
+        let Reach::Bounded { loads, derefs, .. } = self else { return };
+        for x in derefs.iter_mut() {
+            match x {
+                Some(e) if e.at == d.at => {
+                    e.lo = e.lo.min(d.lo);
+                    e.loads = range_union(e.loads, d.loads);
+                    e.unknown |= d.unknown;
+                    return;
+                }
+                None => {
+                    *x = Some(d);
+                    return;
+                }
+                _ => {}
+            }
+        }
+        *loads = range_union(*loads, Some((d.at, d.at)));
+    }
+
+    /// The same reach with every deref turned into a coarse load (for the
+    /// pointer a load produced: no further level is followed).
+    pub fn flattened(self) -> Reach {
+        let Reach::Bounded { lo, mut loads, derefs } = self else { return Reach::Unknown };
+        for d in derefs.iter().flatten() {
+            loads = range_union(loads, Some((d.at, d.at)));
+        }
+        Reach::Bounded { lo, loads, derefs: [None; MAX_DEREFS] }
+    }
+
+    /// The reach of `self` applied to the pointer `arg + lo` (exactly, or
+    /// anywhere at or above it when `!exact`; then the exact load offsets
+    /// are lost and become coarse loads).
+    pub fn shifted(self, lo: i64, exact: bool) -> Reach {
+        let this = if exact { self } else { self.flattened() };
+        let Reach::Bounded { lo: l, loads, derefs } = this else { return Reach::Unknown };
+        let add = |a: i64| a.checked_add(lo).filter(|&v| v >= -(1 << 20));
+        let Some(nl) = add(l) else { return Reach::Unknown };
+        let loads = match loads {
+            None => None,
+            Some((a, b)) => {
+                let Some(na) = add(a) else { return Reach::Unknown };
+                let nb = if exact && b != i64::MAX { b.checked_add(lo).unwrap_or(i64::MAX) } else { i64::MAX };
+                Some((na, nb))
+            }
+        };
+        let mut nd = [None; MAX_DEREFS];
+        for (x, d) in nd.iter_mut().zip(derefs.iter()) {
+            if let Some(d) = d {
+                let Some(at) = add(d.at) else { return Reach::Unknown };
+                *x = Some(Deref { at, ..*d });
+            }
+        }
+        Reach::Bounded { lo: nl, loads, derefs: nd }
+    }
+
+    fn note(&mut self, lo: i64) {
+        if let Reach::Bounded { lo: l, .. } = self {
+            *l = (*l).min(lo);
+        }
+    }
+
+    fn note_load(&mut self, at: i64, exact: bool) {
+        if let Reach::Bounded { loads, .. } = self {
+            let hi = if exact { at } else { i64::MAX };
+            *loads = range_union(*loads, Some((at, hi)));
+        }
+    }
+
+    /// Whether an 8-byte load this reach may make (coarse or deref) can
+    /// overlap the 8-byte slot at `s`.
+    fn may_load(&self, s: i64) -> bool {
+        match self {
+            Reach::Unknown => true,
+            Reach::Bounded { loads, derefs, .. } => {
+                let hit = |a: i64, b: i64| a < s.saturating_add(8) && b > s.saturating_sub(8);
+                loads.is_some_and(|(a, b)| hit(a, b)) || derefs.iter().flatten().any(|d| hit(d.at, d.at))
+            }
+        }
+    }
+}
+
+/// For a helper that runs a callback with a context pointer of the caller:
+/// `(operand of the callback, operand of the context, parameter of the
+/// callback that receives the context)`. The callback's other parameters
+/// are map, key, value, task, VMA or dynptr pointers, never the caller's
+/// frame (the verifier builds them, see `set_*_callback_state`).
+pub(crate) fn callback_ctx(id: i32) -> Option<(usize, usize, usize)> {
+    match id {
+        181 => Some((1, 2, 2)), // bpf_loop(nr, cb, ctx, flags): cb(index, ctx)
+        164 => Some((1, 2, 4)), // for_each_map_elem(map, cb, ctx, flags): cb(map, key, value, ctx)
+        180 => Some((2, 3, 3)), // find_vma(task, addr, cb, ctx, flags): cb(task, vma, ctx)
+        209 => Some((1, 2, 2)), // user_ringbuf_drain(map, cb, ctx, flags): cb(dynptr, ctx)
+        _ => None,
+    }
+}
+
+/// The functions a function value may denote: `ld_imm64` of a function, or
+/// phis of them. `None` if some input is not a function reference.
+fn func_targets<'h>(f: &Function<'h>, v: Value, ctx: &Ctx<'_>) -> Result<Option<crate::mem::FVec<'h, u32>>> {
+    let mut out: crate::mem::FVec<'h, u32> = crate::mem::FVec::new(f.heap());
+    let mut seen: crate::mem::FVec<'h, InsnId> = crate::mem::FVec::new(f.heap());
+    let mut work: crate::mem::FVec<'h, Value> = crate::mem::FVec::new(f.heap());
+    work.push(v)?;
+    while let Some(v) = work.pop() {
+        ctx.tick()?;
+        let Value::Insn(i) = v else { return Ok(None) };
+        if seen.contains(&i) {
+            continue;
+        }
+        seen.push(i)?;
+        match f.op(i)? {
+            Op::LdSym { kind: crate::ir::SymKind::Func, imm } => {
+                out.push(u32::try_from(imm).map_err(|_| Error::internal("function index"))?)?;
+            }
+            Op::Phi => {
+                for (x, _) in f.phi_inputs(i) {
+                    work.push(x)?;
+                }
+            }
+            _ => return Ok(None),
+        }
+    }
+    Ok(Some(out))
+}
+
+/// The reach of the given summary for operand `k` (register `k + 1`) of a
+/// call to function `h`; `Unknown` if the summary is missing.
+fn summary_for(table: &[ReachSummary], h: u32, reg: usize) -> Reach {
+    table.get(h as usize).and_then(|s| s.get(reg)).copied().unwrap_or(Reach::Unknown)
+}
+
+/// [`Reach`] of parameter `j` (1..=5) of `f`, given the summaries of the
+/// functions it calls or passes as callbacks (`table`, by function index;
+/// entries not yet known are `Unknown`).
+///
+/// First the reach of `%argj` itself (see [`value_reach`]); then, for each
+/// 8-byte load through it at an exact offset (at most 32 of them), the
+/// reach of the loaded value, which becomes a [`Deref`] (one level: what the
+/// function does with a pointer loaded through *that* is a coarse load).
+pub fn param_reach(
+    f: &Function<'_>,
+    cfg: &Cfg<'_>,
+    mag: &Magnitude<'_>,
+    prov: &Provenance<'_>,
+    j: u8,
+    table: &[ReachSummary],
+    ctx: &Ctx<'_>,
+) -> Result<Reach> {
+    let mut pending: crate::mem::FVec<'_, (InsnId, i64)> = crate::mem::FVec::new(f.heap());
+    let mut acc = value_reach(f, cfg, mag, prov, Value::Param(j), table, Some(&mut pending), ctx)?;
+    for (n, &(load, at)) in pending.iter().enumerate() {
+        if acc == Reach::Unknown {
+            break;
+        }
+        if n >= 32 {
+            acc.note_load(at, true);
+            continue;
+        }
+        let r = value_reach(f, cfg, mag, prov, Value::Insn(load), table, None, ctx)?;
+        acc.add_deref(match r {
+            Reach::Bounded { lo, loads, .. } => Deref { at, lo, loads, unknown: false },
+            Reach::Unknown => Deref { at, lo: 0, loads: None, unknown: true },
+        });
+    }
+    Ok(acc)
+}
+
+/// [`reload`] for [`value_reach`]: what an 8-byte load (or atomic fetch)
+/// from `addr + off` returns of the values derived from the root, given the
+/// function's own frame pointer fact `addr` and the slot contents `st`. An
+/// exact own slot gives what it may hold; an own-frame address that is not
+/// exact (or not known) may read any slot (the verifier may know the offset
+/// exactly), so the facts of all slots are merged ("may be derived, at
+/// exactly `lo` if so", like the phis there). A load through anything else
+/// (the argument itself: the caller's frame, covered by the `loads` of the
+/// summary; a map or the context) returns no value derived from the root,
+/// unless one was stored outside the own exact slots (`escaped`).
+fn reach_reload(addr: StackFact, off: i64, st: &SlotState<'_>, escaped: bool) -> StackFact {
+    match addr {
+        StackFact::Stack { lo, exact: true } => state_get(st, lo.saturating_add(off)),
+        _ if escaped => StackFact::Unknown,
+        StackFact::NotStack => StackFact::NotStack,
+        StackFact::Stack { .. } | StackFact::Unknown | StackFact::Unseen => st.iter().fold(StackFact::NotStack, |a, e| match (a, e.1) {
+            (StackFact::NotStack, x) | (x, StackFact::NotStack) => x,
+            (x, y) => x.join(y),
+        }),
+    }
+}
+
+/// What `f` (and everything it hands the value to) reaches from the SSA
+/// value `root` (a parameter, or the result of a load).
+///
+/// A forward dataflow over the SSA values derived from `%argj` with a
+/// constant lower bound on their offset (the lattice of [`StackFact`], with
+/// `%argj` instead of r10 as the root), including spills of such values to
+/// the function's own exact frame slots (recognised with the function's own
+/// provenance `prov`) and their reloads. Then every use is accounted for:
+/// loads and stores through the value, helper and kfunc arguments (upward
+/// from the pointer), local calls and callback contexts (the callee's
+/// summary, shifted). Every other way to make a new address out of the
+/// value (unbounded arithmetic, a store of it anywhere but an own exact
+/// slot, returning it, an opaque instruction, a kfunc that also receives a
+/// function reference) gives `Unknown`.
+/// With `derefs`, an 8-byte load through the value at an exact offset is
+/// recorded there `(load, offset)` instead of in the coarse `loads`;
+/// without, every 8-byte load is coarse, also those of callees (their
+/// summaries are flattened).
+#[allow(clippy::too_many_arguments)]
+fn value_reach<'h>(
+    f: &Function<'h>,
+    cfg: &Cfg<'_>,
+    mag: &Magnitude<'_>,
+    prov: &Provenance<'_>,
+    root: Value,
+    table: &[ReachSummary],
+    mut derefs: Option<&mut crate::mem::FVec<'h, (InsnId, i64)>>,
+    ctx: &Ctx<'_>,
+) -> Result<Reach> {
+    let heap = f.heap();
+    let level2 = derefs.is_some();
+    let callee = |r: Reach| if level2 { r } else { r.flattened() };
+    let mut facts: IdxVec<'_, InsnId, StackFact> = IdxVec::filled(heap, f.insn_id_bound(), StackFact::Unseen)?;
+    let mut updates: IdxVec<'_, InsnId, u8> = IdxVec::filled(heap, f.insn_id_bound(), 0)?;
+    let mut out: IdxVec<'_, crate::ir::BlockId, SlotState<'_>> = IdxVec::new(heap);
+    for _ in 0..f.block_id_bound() {
+        out.push(crate::mem::FVec::new(heap))?;
+    }
+    let of = |facts: &IdxVec<'_, InsnId, StackFact>, v: Value| -> StackFact {
+        if v == root {
+            return StackFact::FP;
+        }
+        match v {
+            Value::Insn(i) => facts.get(i).copied().unwrap_or(StackFact::Unknown),
+            _ => StackFact::NotStack,
+        }
+    };
+    // A value derived from the argument stored somewhere other than an own
+    // exact slot: it can come back from anywhere.
+    let mut escaped = false;
+    let mut changed = true;
+    while changed {
+        changed = false;
+        for &b in cfg.rpo() {
+            let mut st: SlotState<'_> = crate::mem::FVec::new(heap);
+            for &pb in f.preds(b)? {
+                if cfg.is_reachable(pb) {
+                    // "May be derived from the root, at exactly lo if so":
+                    // a slot that holds something else on another path
+                    // keeps the offset (see the phi below).
+                    for &(k, v) in out.at(pb)?.iter() {
+                        let j = match (state_get(&st, k), v) {
+                            (StackFact::NotStack, x) | (x, StackFact::NotStack) => x,
+                            (a, b) => a.join(b),
+                        };
+                        state_set(&mut st, k, j)?;
+                    }
+                }
+            }
+            for i in f.iter_block(b) {
+                ctx.tick()?;
+                let op = f.insn(i)?.op;
+                let mut new = match op {
+                    Op::Load { size: crate::ir::Size::B8, off, .. } => reach_reload(prov.of(f.operand(i, 0)?), off as i64, &st, escaped),
+                    Op::Opaque(o) => match opaque_load(&o) {
+                        Some((k, off, true)) => reach_reload(prov.of(f.operand(i, k)?), off, &st, escaped),
+                        _ => StackFact::NotStack,
+                    },
+                    Op::Load { .. } => StackFact::NotStack,
+                    Op::Bin { op: bop, w } => {
+                        let (va, vb) = (f.operand(i, 0)?, f.operand(i, 1)?);
+                        let (x, y) = (of(&facts, va), of(&facts, vb));
+                        use StackFact::*;
+                        match (x, y) {
+                            (Unseen, _) | (_, Unseen) => Unseen,
+                            (NotStack, NotStack) => NotStack,
+                            (Unknown, _) | (_, Unknown) => Unknown,
+                            _ if w == Width::W32 => Unknown,
+                            (Stack { .. }, Stack { .. }) if bop == BinOp::Sub => NotStack,
+                            (Stack { .. }, Stack { .. }) => Unknown,
+                            (Stack { .. }, NotStack) => match (bop, vb.as_const()) {
+                                (BinOp::Add, Some(c)) => x.shift(c as i64, true),
+                                (BinOp::Sub, Some(c)) => x.shift((c as i64).wrapping_neg(), true),
+                                (BinOp::Add, None) if mag.non_negative(vb) => x.shift(0, false),
+                                _ => Unknown,
+                            },
+                            (NotStack, Stack { .. }) => match (bop, va.as_const()) {
+                                (BinOp::Add, Some(c)) => y.shift(c as i64, true),
+                                (BinOp::Add, None) if mag.non_negative(va) => y.shift(0, false),
+                                _ => Unknown,
+                            },
+                        }
+                    }
+                    Op::Neg { .. } | Op::Ext { .. } | Op::Bswap { .. } => match of(&facts, f.operand(i, 0)?) {
+                        StackFact::NotStack => StackFact::NotStack,
+                        StackFact::Unseen => StackFact::Unseen,
+                        _ => StackFact::Unknown,
+                    },
+                    Op::Phi => {
+                        // Here `exact` means "if derived from the root at
+                        // all, then at exactly `lo`": a phi of the value
+                        // and an unrelated one keeps the offset exact (the
+                        // provenance analysis needs "definitely", this one
+                        // only bounds where accesses through it can land).
+                        let mut acc = StackFact::Unseen;
+                        for (v, _) in f.phi_inputs(i) {
+                            acc = match (acc, of(&facts, v)) {
+                                (StackFact::Stack { lo, exact }, StackFact::NotStack) | (StackFact::NotStack, StackFact::Stack { lo, exact }) => {
+                                    StackFact::Stack { lo, exact }
+                                }
+                                (a, b) => a.join(b),
+                            };
+                        }
+                        acc
+                    }
+                    _ => StackFact::NotStack,
+                };
+                if let Op::Store { size, off } = op {
+                    let val = of(&facts, f.operand(i, 1)?);
+                    match prov.of(f.operand(i, 0)?) {
+                        StackFact::Stack { lo, exact: true } => {
+                            let at = lo.saturating_add(off as i64);
+                            state_clobber(&mut st, at, size.bytes() as i64);
+                            if size == crate::ir::Size::B8 && val.may_be_stack() && val != StackFact::Unseen {
+                                state_set(&mut st, at, val)?;
+                            }
+                        }
+                        _ => {
+                            if val.may_be_stack() && val != StackFact::Unseen && !escaped {
+                                escaped = true;
+                                changed = true;
+                            }
+                        }
+                    }
+                }
+                let cur = *facts.at(i)?;
+                if cur == new {
+                    continue;
+                }
+                if matches!(op, Op::Phi) {
+                    let n = updates.at_mut(i)?;
+                    *n = n.saturating_add(1);
+                    if *n > WIDEN_AFTER {
+                        new = StackFact::Unknown;
+                    }
+                }
+                if cur != new {
+                    *facts.at_mut(i)? = new;
+                    changed = true;
+                }
+            }
+            let o = out.at_mut(b)?;
+            if o.as_slice() != st.as_slice() {
+                *o = st;
+                changed = true;
+            }
+        }
+    }
+    if escaped {
+        return Ok(Reach::Unknown);
+    }
+    // Own exact frame slots that may hold a value derived from the argument
+    // (spilled). Code that this function hands one of its own frame
+    // pointers could load it from there: see `leaks` below.
+    let mut pslots: crate::mem::FVec<'_, i64> = crate::mem::FVec::new(heap);
+    for &b in cfg.rpo() {
+        for i in f.iter_block(b) {
+            if let Op::Store { off, .. } = f.op(i)? {
+                if let StackFact::Stack { lo, exact: true } = prov.of(f.operand(i, 0)?) {
+                    if of(&facts, f.operand(i, 1)?).may_be_stack() {
+                        pslots.push(lo.saturating_add(off as i64))?;
+                    }
+                }
+            }
+        }
+    }
+    // Whether code that receives the function's own frame pointer `fact`
+    // with summary `r` may load one of `pslots`.
+    let leaks = |fact: StackFact, r: Reach| -> bool {
+        if pslots.is_empty() {
+            return false;
+        }
+        match fact {
+            StackFact::Stack { lo, exact } => {
+                let r = r.shifted(lo, exact);
+                pslots.iter().any(|&s| r.may_load(s))
+            }
+            _ => true,
+        }
+    };
+    // Account for every use of a derived value.
+    let mut acc = Reach::NONE;
+    let funcs = func_values(f, ctx)?;
+    for &b in cfg.rpo() {
+        for i in f.iter_block(b) {
+            ctx.tick()?;
+            let d = f.insn(i)?;
+            let access = |fact: StackFact, off: i64, load8: bool, acc: &mut Reach| match fact {
+                StackFact::Stack { lo, exact } => {
+                    acc.note(lo.saturating_add(off));
+                    if load8 {
+                        acc.note_load(lo.saturating_add(off), exact);
+                    }
+                }
+                StackFact::Unknown | StackFact::Unseen => *acc = Reach::Unknown,
+                StackFact::NotStack => {}
+            };
+            match d.op {
+                Op::Load { off, size, .. } => {
+                    let fact = of(&facts, f.operand(i, 0)?);
+                    match (fact, derefs.as_deref_mut()) {
+                        (StackFact::Stack { lo, exact: true }, Some(pend)) if size == crate::ir::Size::B8 => {
+                            acc.note(lo.saturating_add(off as i64));
+                            pend.push((i, lo.saturating_add(off as i64)))?;
+                        }
+                        _ => access(fact, off as i64, size == crate::ir::Size::B8, &mut acc),
+                    }
+                }
+                Op::Store { off, .. } => {
+                    access(of(&facts, f.operand(i, 0)?), off as i64, false, &mut acc);
+                }
+                Op::Call { callee: callee_of_call, .. } => {
+                    let mut has_func = false;
+                    for v in f.operands(i) {
+                        if let Value::Insn(x) = v {
+                            has_func |= *funcs.at(x)?;
+                        }
+                    }
+                    let cb = match callee_of_call {
+                        Callee::Helper(id) => callback_ctx(id),
+                        _ => None,
+                    };
+                    // Own frame pointers handed to code of the program.
+                    for (k, v) in f.operands(i).enumerate() {
+                        let own = prov.of(v);
+                        if !own.may_be_stack() {
+                            continue;
+                        }
+                        let r = match (callee_of_call, cb) {
+                            (Callee::Local(h), _) => Some(summary_for(table, h.0, k + 1)),
+                            (Callee::Helper(_), Some((cbi, ctxi, cbp))) if k == ctxi => match func_targets(f, f.operand(i, cbi)?, ctx)? {
+                                Some(ts) => {
+                                    let mut r = Reach::NONE;
+                                    for &t in ts.iter() {
+                                        r = r.join(summary_for(table, t, cbp));
+                                    }
+                                    Some(r)
+                                }
+                                None => Some(Reach::Unknown),
+                            },
+                            (Callee::Helper(id), _) if CALLBACK_HELPERS.contains(&id) || has_func => Some(Reach::Unknown),
+                            (Callee::Kfunc { .. }, _) if has_func => Some(Reach::Unknown),
+                            _ => None,
+                        };
+                        if let Some(r) = r {
+                            if leaks(own, r) {
+                                acc = Reach::Unknown;
+                            }
+                        }
+                    }
+                    for (k, v) in f.operands(i).enumerate() {
+                        let fact = of(&facts, v);
+                        if !fact.may_be_stack() {
+                            continue;
+                        }
+                        let StackFact::Stack { lo, exact } = fact else {
+                            acc = Reach::Unknown;
+                            continue;
+                        };
+                        let r = match (callee_of_call, cb) {
+                            (Callee::Local(h), _) => callee(summary_for(table, h.0, k + 1)).shifted(lo, exact),
+                            (Callee::Helper(_), Some((cbi, ctxi, cbp))) if k == ctxi => {
+                                match func_targets(f, f.operand(i, cbi)?, ctx)? {
+                                    Some(ts) => {
+                                        let mut r = Reach::NONE.shifted(lo, exact);
+                                        for &t in ts.iter() {
+                                            r = r.join(callee(summary_for(table, t, cbp)).shifted(lo, exact));
+                                        }
+                                        r
+                                    }
+                                    None => Reach::Unknown,
+                                }
+                            }
+                            // The callback position itself, a helper that
+                            // runs code without a context argument, or a
+                            // kfunc that also takes a function reference.
+                            (Callee::Helper(id), _) if CALLBACK_HELPERS.contains(&id) || has_func => Reach::Unknown,
+                            (Callee::Kfunc { .. }, _) if has_func => Reach::Unknown,
+                            // Kernel functions access memory from the
+                            // pointer upward.
+                            _ => Reach::NONE.shifted(lo, exact),
+                        };
+                        acc = acc.join(r);
+                    }
+                }
+                Op::Ecall { .. } => {
+                    for v in f.operands(i) {
+                        access(of(&facts, v), 0, false, &mut acc);
+                    }
+                }
+                Op::Opaque(o) => {
+                    let raw = crate::bpf::BpfInsn::from_u64(o.raw);
+                    let mut k = 0usize;
+                    for r in 0..=10u8 {
+                        if o.uses & (1 << r) == 0 {
+                            continue;
+                        }
+                        let v = f.operand(i, k)?;
+                        k += 1;
+                        let fact = of(&facts, v);
+                        if raw.class() == crate::bpf::class::STX && r == raw.dst {
+                            access(fact, raw.off as i64, true, &mut acc);
+                        } else if fact.may_be_stack() {
+                            acc = Reach::Unknown;
+                        }
+                    }
+                }
+                Op::SlotStore { .. } | Op::Ret if of(&facts, f.operand(i, 0)?).may_be_stack() => {
+                    acc = Reach::Unknown;
+                }
+                _ => {}
+            }
+            if acc == Reach::Unknown {
+                return Ok(acc);
+            }
+        }
+    }
+    Ok(acc)
+}
+
+/// The summary of `f` (see [`param_reach`]) for every parameter it has
+/// (every `%argj` the lifted function uses); a register that is not a
+/// parameter is never read, so it reaches nothing.
+pub fn reach_summary(f: &Function<'_>, table: &[ReachSummary], ctx: &Ctx<'_>) -> Result<ReachSummary> {
+    let mut params = 0u16;
+    for b in f.blocks() {
+        for i in f.iter_block(b) {
+            for v in f.operands(i) {
+                if let Value::Param(r) = v {
+                    if (1..=5).contains(&r) {
+                        params |= 1 << r;
+                    }
+                }
+            }
+        }
+    }
+    let cfg = Cfg::compute(f, ctx)?;
+    let mag = Magnitude::compute(f, &cfg, ctx)?;
+    let prov = Provenance::compute(f, &cfg, &mag, ctx)?;
+    let mut s = [Reach::NONE; 6];
+    for j in 1..=5u8 {
+        if params & (1 << j) != 0 {
+            if let Some(x) = s.get_mut(j as usize) {
+                *x = param_reach(f, &cfg, &mag, &prov, j, table, ctx)?;
+            }
+        }
+    }
+    Ok(s)
+}
+
 /// Compute the original program's frame extent.
 ///
 /// Accesses through a frame pointer `r10 + c` touch `[c + off, c + off +
@@ -322,6 +1013,28 @@ pub struct Extent {
 /// verifier keeps both within `[-512, 0)`. So the lowest touched address is
 /// the minimum of `c + off` over dereferences and of `c` over call arguments.
 pub fn frame_extent(f: &Function<'_>, prov: &Provenance<'_>, cfg: &Cfg<'_>, ctx: &Ctx<'_>) -> Result<Extent> {
+    frame_extent_with(f, prov, cfg, None, ctx)
+}
+
+/// [`frame_extent`], where a frame pointer handed to code of the program (a
+/// local call, or the context of a callback) reaches what the callee's
+/// [`ReachSummary`] in `reach` (by function index) says, instead of the
+/// whole frame. Without `reach` such a pointer exposes the whole frame.
+///
+/// Callees may also load a frame pointer that this function spilled into
+/// its frame (the verifier keeps spilled pointers typed); if one of their
+/// 8-byte loads can hit such a slot, the extent is unknown.
+pub fn frame_extent_with(
+    f: &Function<'_>,
+    prov: &Provenance<'_>,
+    cfg: &Cfg<'_>,
+    reach: Option<&[ReachSummary]>,
+    ctx: &Ctx<'_>,
+) -> Result<Extent> {
+    // 8-byte load ranges (frame offsets) of callees through frame pointers.
+    let mut loads: crate::mem::FVec<'_, (i64, i64)> = crate::mem::FVec::new(f.heap());
+    // Exact-offset loads of callees (frame offsets) and their reach.
+    let mut drefs: crate::mem::FVec<'_, Deref> = crate::mem::FVec::new(f.heap());
     let mut ext = Extent {
         lowest: 0,
         unknown: prov.escaped,
@@ -331,6 +1044,7 @@ pub fn frame_extent(f: &Function<'_>, prov: &Provenance<'_>, cfg: &Cfg<'_>, ctx:
         StackFact::Unknown | StackFact::Unseen => ext.unknown = true,
         StackFact::NotStack => {}
     };
+    let funcs = func_values(f, ctx)?;
     for &b in cfg.rpo() {
         for i in f.iter_block(b) {
             ctx.tick()?;
@@ -341,7 +1055,80 @@ pub fn frame_extent(f: &Function<'_>, prov: &Provenance<'_>, cfg: &Cfg<'_>, ctx:
                     // Stored frame pointers are tracked by `Provenance`.
                     note(prov.of(f.operand(i, 0)?), off as i64, &mut ext);
                 }
-                Op::Call { .. } | Op::Ecall { .. } => {
+                Op::Call { callee, .. } => {
+                    // A helper or kfunc touches memory from the pointer
+                    // upward by its signature. Code of the program itself
+                    // (a local call, or a callback that a helper invokes)
+                    // may also reach below a pointer into this frame, and
+                    // ePass does not analyse it: such a pointer exposes the
+                    // whole frame.
+                    let mut has_func = false;
+                    for v in f.operands(i) {
+                        if let Value::Insn(x) = v {
+                            has_func |= *funcs.at(x)?;
+                        }
+                    }
+                    let runs_code = has_func
+                        || match callee {
+                            Callee::Local(_) => true,
+                            Callee::Helper(id) => CALLBACK_HELPERS.contains(&id),
+                            Callee::Kfunc { .. } => false,
+                        };
+                    let cb = match callee {
+                        Callee::Helper(id) => callback_ctx(id),
+                        _ => None,
+                    };
+                    for (k, v) in f.operands(i).enumerate() {
+                        let fact = prov.of(v);
+                        if !(runs_code && fact.may_be_stack()) {
+                            note(fact, 0, &mut ext);
+                            continue;
+                        }
+                        let Some(table) = reach else {
+                            ext.unknown = true;
+                            continue;
+                        };
+                        let StackFact::Stack { lo, exact } = fact else {
+                            ext.unknown = true;
+                            continue;
+                        };
+                        let r = match (callee, cb) {
+                            (Callee::Local(h), _) => summary_for(table, h.0, k + 1).shifted(lo, exact),
+                            (Callee::Helper(_), Some((cbi, ctxi, cbp))) if k == ctxi => {
+                                match func_targets(f, f.operand(i, cbi)?, ctx)? {
+                                    Some(ts) => {
+                                        let mut r = Reach::NONE.shifted(lo, exact);
+                                        for &t in ts.iter() {
+                                            r = r.join(summary_for(table, t, cbp).shifted(lo, exact));
+                                        }
+                                        r
+                                    }
+                                    None => Reach::Unknown,
+                                }
+                            }
+                            // Another argument of a helper that runs a
+                            // callback: the callback does not receive it,
+                            // the helper reads upward (its prototype).
+                            (Callee::Helper(_), Some((cbi, _, _))) if k != cbi && !has_func_other(f, i, cbi, &funcs)? => {
+                                Reach::NONE.shifted(lo, exact)
+                            }
+                            _ => Reach::Unknown,
+                        };
+                        match r {
+                            Reach::Bounded { lo, loads: l, derefs } => {
+                                ext.lowest = ext.lowest.min(lo);
+                                if let Some(x) = l {
+                                    loads.push(x)?;
+                                }
+                                for d in derefs.iter().flatten() {
+                                    drefs.push(*d)?;
+                                }
+                            }
+                            Reach::Unknown => ext.unknown = true,
+                        }
+                    }
+                }
+                Op::Ecall { .. } => {
                     for v in f.operands(i) {
                         note(prov.of(v), 0, &mut ext);
                     }
@@ -372,10 +1159,81 @@ pub fn frame_extent(f: &Function<'_>, prov: &Provenance<'_>, cfg: &Cfg<'_>, ctx:
             }
         }
     }
+    if (!loads.is_empty() || !drefs.is_empty()) && !ext.unknown {
+        // Frame slots that may hold a frame pointer of this function, with
+        // what they may hold (every store of one, wherever it is).
+        let mut fps: crate::mem::FVec<'_, (i64, StackFact)> = crate::mem::FVec::new(f.heap());
+        for &b in cfg.rpo() {
+            for i in f.iter_block(b) {
+                ctx.tick()?;
+                if let Op::Store { off, .. } = f.op(i)? {
+                    if let StackFact::Stack { lo, exact: true } = prov.of(f.operand(i, 0)?) {
+                        let v = prov.of(f.operand(i, 1)?);
+                        if v.may_be_stack() {
+                            let s = lo.saturating_add(off as i64);
+                            match fps.iter_mut().find(|e| e.0 == s) {
+                                Some(e) => e.1 = e.1.join(v),
+                                None => fps.push((s, v))?,
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        let hit = |a: i64, b: i64, s: i64| a < s.saturating_add(8) && b > s.saturating_sub(8);
+        for &(s, v) in fps.iter() {
+            if loads.iter().any(|&(a, b)| hit(a, b, s)) {
+                ext.unknown = true;
+            }
+            for d in drefs.iter() {
+                if d.at == s {
+                    // A callee loads this frame pointer back and uses it:
+                    // what it reaches from there is in this frame too.
+                    let StackFact::Stack { lo, exact } = v else {
+                        ext.unknown = true;
+                        continue;
+                    };
+                    if d.unknown {
+                        ext.unknown = true;
+                        continue;
+                    }
+                    match (Reach::Bounded { lo: d.lo, loads: d.loads, derefs: [None; MAX_DEREFS] }).shifted(lo, exact) {
+                        Reach::Bounded { lo: l, loads: l2, .. } => {
+                            ext.lowest = ext.lowest.min(l);
+                            // A second-level load could read another
+                            // spilled frame pointer: not followed.
+                            if l2.is_some_and(|(a, b)| fps.iter().any(|&(s2, _)| hit(a, b, s2))) {
+                                ext.unknown = true;
+                            }
+                        }
+                        Reach::Unknown => ext.unknown = true,
+                    }
+                } else if hit(d.at, d.at, s) {
+                    ext.unknown = true;
+                }
+            }
+        }
+    }
     if ext.lowest < -512 {
         return Err(Error::invalid_input("stack access below the 512-byte frame"));
     }
     Ok(ext)
+}
+
+/// Whether call `i` receives a function reference in an operand other than
+/// `cbi` (a second callback the helper's model does not cover).
+fn has_func_other(f: &Function<'_>, i: InsnId, cbi: usize, funcs: &IdxVec<'_, InsnId, bool>) -> Result<bool> {
+    for (k, v) in f.operands(i).enumerate() {
+        if k == cbi {
+            continue;
+        }
+        if let Value::Insn(x) = v {
+            if *funcs.at(x)? {
+                return Ok(true);
+            }
+        }
+    }
+    Ok(false)
 }
 
 // -------------------------------------------------------------- magnitude
@@ -464,7 +1322,11 @@ impl<'h> Magnitude<'h> {
                     BinOp::Add => x.max(y) as u32 + 1,
                     BinOp::Mul => x as u32 + y as u32,
                     BinOp::UDiv => x as u32,
-                    BinOp::UMod => x.min(y) as u32,
+                    // x % 0 = x (RFC 9669): the divisor only bounds the result when it is a nonzero constant.
+                    BinOp::UMod => match shift_amount(1) {
+                        Some(c) if c != 0 => x.min(y) as u32,
+                        _ => x as u32,
+                    },
                     BinOp::Shl => match shift_amount(1) {
                         Some(s) => x as u32 + (s & (w.bits() as u64 - 1)) as u32,
                         None => 64,
@@ -667,6 +1529,9 @@ impl ClassFact {
 #[derive(Debug)]
 pub struct Classes<'h> {
     facts: IdxVec<'h, InsnId, ClassFact>,
+    /// The function is a subprogram: its parameters are arbitrary values
+    /// supplied by a caller, and none of them is known to be the context.
+    sub: bool,
 }
 
 impl<'h> Classes<'h> {
@@ -678,6 +1543,7 @@ impl<'h> Classes<'h> {
     ) -> Result<Self> {
         let mut c = Classes {
             facts: IdxVec::filled(f.heap(), f.insn_id_bound(), ClassFact::UNSEEN)?,
+            sub: f.is_sub(),
         };
         let mut changed = true;
         while changed {
@@ -703,7 +1569,11 @@ impl<'h> Classes<'h> {
                 class: Class::Unknown,
                 nullable: true,
             }),
-            Value::Param(1) => ClassFact::ptr(Class::Ctx),
+            Value::Param(1) if !self.sub => ClassFact::ptr(Class::Ctx),
+            Value::Param(_) if self.sub => ClassFact {
+                class: Class::Unknown,
+                nullable: true,
+            },
             Value::FramePtr => ClassFact::ptr(Class::Stack),
             _ => ClassFact::SCALAR,
         }
@@ -763,6 +1633,8 @@ impl<'h> Classes<'h> {
                     class: Class::Unknown,
                     nullable: true,
                 },
+                // r0 is undefined after the call, nothing reads it
+                RetClass::Void => ClassFact::SCALAR,
             },
             Op::Phi => {
                 let mut acc = ClassFact::UNSEEN;

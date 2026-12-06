@@ -38,6 +38,7 @@ pub mod log;
 pub mod mem;
 pub mod passes;
 pub mod pm;
+pub mod subprog;
 
 pub use ctx::{Budget, Ctx, Limits};
 pub use error::{Error, ErrorKind, Result};

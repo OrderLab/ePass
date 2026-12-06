@@ -167,7 +167,7 @@ fn unsupported_and_invalid_inputs_are_errors() {
     };
     let cases: Vec<(&str, Vec<u64>, &dyn Facts, ErrorKind)> = vec![
         ("bpf2bpf", prog![call_local(1), exit(), mov64_imm(R0, 0), exit()], &user, ErrorKind::Unsupported),
-        ("may_goto", prog![BpfInsn::new(0xe5, 0, 0, 0, 0).to_u64(), mov64_imm(R0, 0), exit()], &user, ErrorKind::Unsupported),
+        ("may_goto with a register", prog![BpfInsn::new(0xe5, 1, 0, 0, 0).to_u64(), mov64_imm(R0, 0), exit()], &user, ErrorKind::InvalidInput),
         ("uninitialized", prog![mov64_reg(R0, R6), exit()], &user, ErrorKind::InvalidInput),
         ("jump out of range", prog![ja(5), exit()], &user, ErrorKind::InvalidInput),
         ("falls off the end", prog![mov64_imm(R0, 0)], &user, ErrorKind::InvalidInput),

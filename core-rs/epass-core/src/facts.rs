@@ -28,6 +28,11 @@ pub enum RetClass {
     MemOrNull,
     /// A pointer of unknown kind.
     Ptr,
+    /// No return value: the verifier marks r0 as not initialised after the
+    /// call (`RET_VOID` helpers such as `bpf_spin_lock`, kfuncs declared
+    /// `void`). A program that reads r0 afterwards is rejected, so the lifter
+    /// models r0 as undefined and the output never reads it either.
+    Void,
 }
 
 /// A call signature.
@@ -99,6 +104,10 @@ impl Facts for DefaultFacts {
 }
 
 /// Argument counts of helpers 1..=211 (the helper list is frozen upstream).
+/// Checked against `include/uapi/linux/bpf.h` of Linux 7.2.8: the *_storage_get
+/// helpers (107, 145, 156, 210) take four arguments and `bpf_timer_set_callback`
+/// (170) two; an overstated count makes the lifter demand a register the
+/// program never sets.
 /// `-1` marks `bpf_trace_printk` (2 fixed + 3 optional arguments); `-2` an
 /// unused id.
 const HELPER_ARGS: [i8; 212] = [
@@ -113,17 +122,17 @@ const HELPER_ARGS: [i8; 212] = [
     4, 4, 4, 4, 3, 4, 1, 4, 1, 0, // 71-80
     2, 4, 2, 5, 5, 1, 3, 2, 2, 4, // 81-90
     4, 3, 1, 1, 1, 1, 1, 1, 5, 5, // 91-100
-    4, 3, 3, 3, 4, 4, 5, 2, 1, 5, // 101-110
+    4, 3, 3, 3, 4, 4, 4, 2, 1, 5, // 101-110
     5, 3, 3, 3, 3, 2, 1, 0, 4, 4, // 111-120
     5, 1, 1, 3, 0, 5, 3, 1, 2, 4, // 121-130
     3, 2, 2, 2, 2, 1, 1, 1, 1, 1, // 131-140
-    4, 4, 4, 3, 5, 2, 3, 3, 5, 4, // 141-150
-    1, 4, 2, 1, 2, 5, 2, 0, 2, 0, // 151-160
-    3, 1, 5, 4, 5, 3, 4, 1, 3, 3, // 161-170
+    4, 4, 4, 3, 4, 2, 3, 3, 5, 4, // 141-150
+    1, 4, 2, 1, 2, 4, 2, 0, 2, 0, // 151-160
+    3, 1, 5, 4, 5, 3, 4, 1, 3, 2, // 161-170
     3, 1, 1, 1, 1, 3, 4, 1, 4, 5, // 171-180
     4, 3, 3, 2, 1, 0, 1, 1, 4, 4, // 181-190
     5, 3, 3, 2, 3, 1, 4, 4, 2, 2, // 191-200
-    5, 5, 3, 3, 3, 2, 2, 0, 4, 5, // 201-210
+    5, 5, 3, 3, 3, 2, 2, 0, 4, 4, // 201-210
     2, // 211
 ];
 
@@ -133,6 +142,10 @@ fn helper_ret(id: i32) -> RetClass {
         1 => RetClass::MapValueOrNull,                      // map_lookup_elem
         131 => RetClass::MemOrNull,                          // ringbuf_reserve
         70 | 102 | 103 | 156 | 157 | 158 => RetClass::Ptr,   // sock/task/... ptrs
+        // `ret_type = RET_VOID` in the verifier's helper prototypes (Linux
+        // 6.12 and 7.2.8): tail_call, spin_lock, spin_unlock, ringbuf_submit,
+        // ringbuf_discard, ringbuf_submit_dynptr, ringbuf_discard_dynptr.
+        12 | 93 | 94 | 132 | 133 | 199 | 200 => RetClass::Void,
         _ => RetClass::Scalar,
     }
 }
