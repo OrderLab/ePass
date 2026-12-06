@@ -1,0 +1,39 @@
+SEED=1
+SUB=4
+NOFORBID
+--fuzz 4000 --expect-reject s1h.o s1h_loop_mg
+SUB=4
+NOFORBID
+--fuzz 4000 --expect-reject s1h.o s1h_loop_nomg
+SUB=9
+FORBID=9
+--fuzz 4000 --also tc_target --tcmap jmp s1h2.o s1h_tc
+SUB=2
+NOFORBID
+--fuzz 4000 --expect-reject s1h2.o s1h_exc2
+SEED=2
+SUB=4
+NOFORBID
+--fuzz 4000 --expect-reject s1h.o s1h_loop_mg
+SUB=4
+NOFORBID
+--fuzz 4000 --expect-reject s1h.o s1h_loop_nomg
+SUB=9
+FORBID=9
+--fuzz 4000 --also tc_target --tcmap jmp s1h2.o s1h_tc
+SUB=2
+NOFORBID
+--fuzz 4000 --expect-reject s1h2.o s1h_exc2
+SEED=3
+SUB=4
+NOFORBID
+--fuzz 4000 --expect-reject s1h.o s1h_loop_mg
+SUB=4
+NOFORBID
+--fuzz 4000 --expect-reject s1h.o s1h_loop_nomg
+SUB=9
+FORBID=9
+--fuzz 4000 --also tc_target --tcmap jmp s1h2.o s1h_tc
+SUB=2
+NOFORBID
+--fuzz 4000 --expect-reject s1h2.o s1h_exc2

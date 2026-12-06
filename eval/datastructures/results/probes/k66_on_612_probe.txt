@@ -1,0 +1,12 @@
+== B66
+{"kind":"probe","obj":"B66","err":0,"load_ms":12.6,"memfree_delta_kb":34232}
+== Bn66
+{"kind":"probe","obj":"Bn66","err":0,"load_ms":13.4,"memfree_delta_kb":10240}
+== C66
+{"kind":"probe","obj":"C66","err":0,"load_ms":12.9,"memfree_delta_kb":-15480}
+== Cc66
+{"kind":"probe","obj":"Cc66","err":0,"load_ms":12.7,"memfree_delta_kb":7584}
+== D66
+{"kind":"probe","obj":"D66","err":0,"load_ms":21.4,"memfree_delta_kb":-10604}
+== De66
+{"kind":"probe","obj":"De66","err":0,"load_ms":18.4,"memfree_delta_kb":-52}

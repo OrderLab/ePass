@@ -1,0 +1,185 @@
+veristat for the repository's libbpf (ePass hook), as a patch to Linux 7.2.8
+tools/testing/selftests/bpf/veristat.c (GPL-2.0-only OR BSD-2-Clause, upstream's licence).
+
+- Each program is loaded through bpf_object__load() on a fresh object with only
+  that program set to autoload, so the load goes through the libbpf hook
+  (upstream loads through bpf_program__clone(), which bypasses it).
+- VERISTAT_TRACE=1 prints libbpf's INFO/WARN messages (the ePass outcome of each
+  program) to stderr, prefixed "@@L ", with "@@P"/"@@R" markers per program.
+- VERISTAT_LOG_TAIL=N prints only the last N lines of a verifier log in verbose mode.
+
+Applied by build-loaders.sh to the file from the fetched 7.2.8 source; the
+upstream file itself is not redistributed here.
+
+--- a/tools/testing/selftests/bpf/veristat.c
++++ b/tools/testing/selftests/bpf/veristat.c
+@@ -237,8 +237,36 @@
+ 	__u32 dump_mode;
+ } env;
+ 
++/* ePass evaluation: VERISTAT_TRACE=1 prints libbpf INFO/WARN messages (ePass
++ * outcome, CO-RE/BTF failures) to stderr even without -v, prefixed with
++ * "@@L "; VERISTAT_LOG_TAIL=N prints only the last N lines of each verifier
++ * log in verbose mode.
++ */
++static int trace_libbpf = -1;
++static int log_tail_lines = -1;
++
+ static int libbpf_print_fn(enum libbpf_print_level level, const char *format, va_list args)
+ {
++	if (trace_libbpf < 0) {
++		const char *s = getenv("VERISTAT_TRACE");
++		trace_libbpf = s && strcmp(s, "1") == 0;
++	}
++	if (trace_libbpf && level != LIBBPF_DEBUG) {
++		char msg[8192];
++		char *p, *q;
++
++		vsnprintf(msg, sizeof(msg), format, args);
++		for (p = msg; *p; p = q) {
++			q = strchr(p, '\n');
++			if (q)
++				*q++ = '\0';
++			else
++				q = p + strlen(p);
++			if (*p)
++				fprintf(stderr, "@@L %s\n", p);
++		}
++		return 0;
++	}
+ 	if (!env.verbose)
+ 		return 0;
+ 	if (level == LIBBPF_DEBUG  && !env.debug)
+@@ -1688,18 +1716,26 @@
+ 	if (env.force_reg_invariants)
+ 		bpf_program__set_flags(prog, bpf_program__flags(prog) | BPF_F_TEST_REG_INVARIANTS);
+ 
+-	opts.log_buf = buf;
+-	opts.log_size = buf_sz;
+-	opts.log_level = log_level;
++	(void)opts;
++	/* ePass evaluation: the object has autoload set only for @prog; load
++	 * it with bpf_object__load(), which goes through
++	 * bpf_object_load_prog() and therefore through the ePass hook.
++	 */
++	bpf_program__set_log_buf(prog, buf, buf_sz);
++	bpf_program__set_log_level(prog, log_level);
++	if (trace_libbpf > 0)
++		fprintf(stderr, "@@P %s/%s\n", base_filename, prog_name);
+ 
+ 	cgroup_err = reset_stat_cgroup();
+ 	mem_peak_a = cgroup_memory_peak();
+-	fd = bpf_program__clone(prog, &opts);
+-	if (fd < 0) {
+-		err = fd;
++	err = bpf_object__load(obj);
++	fd = err ? -1 : bpf_program__fd(prog);
++	if (err) {
+ 		if (env.verbose)
+ 			fprintf(stderr, "Failed to load program %s %d\n", prog_name, err);
+ 	}
++	if (trace_libbpf > 0)
++		fprintf(stderr, "@@R %s/%s %d\n", base_filename, prog_name, err);
+ 	mem_peak_b = cgroup_memory_peak();
+ 	if (!cgroup_err && mem_peak_a >= 0 && mem_peak_b >= 0)
+ 		mem_peak = mem_peak_b - mem_peak_a;
+@@ -1726,17 +1762,35 @@
+ 	parse_verif_log(buf, buf_sz, stats);
+ 
+ 	if (env.verbose) {
++		const char *log = buf;
++
++		if (log_tail_lines < 0) {
++			const char *s = getenv("VERISTAT_LOG_TAIL");
++			log_tail_lines = s ? atoi(s) : 0;
++		}
++		if (log_tail_lines > 0) {
++			const char *p = buf + strnlen(buf, buf_sz);
++			int n = 0;
++
++			while (p > buf) {
++				p--;
++				if (*p == '\n' && p[1] != '\0' && ++n > log_tail_lines) {
++					p++;
++					break;
++				}
++			}
++			log = p;
++		}
+ 		printf("PROCESSING %s/%s, DURATION US: %ld, VERDICT: %s, VERIFIER LOG:\n%s\n",
+ 		       filename, prog_name, stats->stats[DURATION],
+-		       err ? "failure" : "success", buf);
++		       err ? "failure" : "success", log);
+ 	}
+ 	if (env.top_src_lines > 0)
+ 		print_top_src_lines(buf, buf_sz, stats->prog_name);
+ 
+ 	if (verif_log_buf != buf)
+ 		free(buf);
+-	if (fd > 0)
+-		close(fd);
++	/* fd is owned by the bpf_object */
+ 	return 0;
+ }
+ 
+@@ -2259,24 +2313,46 @@
+ 	env.files_processed++;
+ 
+ 	bpf_object__for_each_program(prog, obj) {
+-		bpf_program__set_autoload(prog, true);
+ 		prog_cnt++;
+ 	}
++	(void)prog_cnt;
+ 
+-	fixup_obj_maps(obj);
+-
+-	err = set_global_vars(obj, env.presets, env.npresets);
+-	if (err) {
+-		fprintf(stderr, "Failed to set global variables %d\n", err);
+-		goto cleanup;
+-	}
+-
+-	err = bpf_object__prepare(obj);
+-	if (err && env.verbose) /* run process_prog() anyway to output per program failures */
+-		fprintf(stderr, "Failed to prepare BPF object for loading %d\n", err);
+-
++	/* ePass evaluation (the scheme veristat used before bpf_program__clone): open a
++	 * fresh object per program with only that program autoloaded.
++	 */
+ 	bpf_object__for_each_program(prog, obj) {
+-		process_prog(filename, obj, prog);
++		const char *prog_name = bpf_program__name(prog);
++		struct bpf_object *tobj;
++		struct bpf_program *tprog, *lprog = NULL;
++
++		if (!should_process_file_prog(base_filename, prog_name)) {
++			env.progs_skipped++;
++			continue;
++		}
++		tobj = bpf_object__open_file(filename, &opts);
++		if (!tobj) {
++			err = -errno;
++			fprintf(stderr, "Failed to open '%s': %d\n", filename, err);
++			goto cleanup;
++		}
++		bpf_object__for_each_program(tprog, tobj) {
++			if (strcmp(prog_name, bpf_program__name(tprog)) == 0) {
++				bpf_program__set_autoload(tprog, true);
++				lprog = tprog;
++			} else {
++				bpf_program__set_autoload(tprog, false);
++			}
++		}
++		fixup_obj_maps(tobj);
++		err = set_global_vars(tobj, env.presets, env.npresets);
++		if (err) {
++			fprintf(stderr, "Failed to set global variables %d\n", err);
++			bpf_object__close(tobj);
++			goto cleanup;
++		}
++		if (lprog)
++			process_prog(filename, tobj, lprog);
++		bpf_object__close(tobj);
+ 	}
+ 
+ cleanup:

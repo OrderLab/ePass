@@ -1,0 +1,5 @@
+programs 100 {'match': 98, 'cand-load-fail': 1, 'ref-load-fail': 1}
+matching; informative (several retvals | packet data modified | maps change): 45 | several retvals: 31 | packet modified: 30 | maps change: 13
+vs unrepaired candidate (stock loader): {'rejected-by-kernel': 98, '': 2}
+cand-load-fail c21-O1 scx__scx_mitosis_mitosis.bpf.o apply_cell_config syscall ret:None maps:None glob:None vs_unrepaired:None ll | processed 1592 insns (limit 1000000) max_states_per_ins
+ref-load-fail c21-O1 xdptools__xdp-trafficgen_xdp_trafficgen.bpf.o xdp_redirect_update_port xdp ret:None maps:None glob:None vs_unrepaired:None libbpf: Error in bpf_create_map_xattr(rx_cnt): -EINVAL. Retr

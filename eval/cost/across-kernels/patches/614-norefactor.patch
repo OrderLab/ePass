@@ -1,0 +1,17 @@
+Experiment patch for vanilla Linux 6.14.11 (kernel/bpf/verifier.c): treat the stack
+arguments of helpers as written again, i.e. undo the effect of commit 37cce22dbd51
+("bpf: verifier: Refactor helper access type tracking") on how they are checked.
+Used only to pin the cost increase between 6.12 and 6.14 to that commit
+(see ../results/cause.md). Not for production use.
+
+--- a/kernel/bpf/verifier.c
++++ b/kernel/bpf/verifier.c
+@@ -7855,7 +7855,7 @@
+ 		return check_stack_range_initialized(
+ 				env,
+ 				regno, reg->off, access_size,
+-				zero_size_allowed, access_type, meta);
++				zero_size_allowed, BPF_WRITE /* experiment: helper stack args treated as written */, meta);
+ 	case PTR_TO_BTF_ID:
+ 		return check_ptr_to_btf_access(env, regs, regno, reg->off,
+ 					       access_size, BPF_READ, -1);

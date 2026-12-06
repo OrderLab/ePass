@@ -1,0 +1,7 @@
+work/l2/calS.g612a.log: insn 2937: arrivals not pruned (from-lines) 2, pruned via 'from..: safe' 1, pruned via 'T: safe' 2
+items that differ among the arrivals that were not pruned (distinct values):
+        R8    2   e.g. scalar() | scalar(id=139,smin=umin=smin32=umin32=1,smax=umax=smax32=umax32=0xffff
+        R7    2   e.g. scalar(smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff)) | scalar(id=143)
+        R6    2   e.g. scalar(id=144) | scalar(id=142)
+        R0    2   e.g. scalar() | scalar(id=143)
+distinct whole states: 2 of 2

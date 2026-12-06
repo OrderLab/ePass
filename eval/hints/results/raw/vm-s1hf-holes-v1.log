@@ -1,0 +1,123 @@
+HINTS-VM: kernel 6.12.120
+SEED=1
+SUB=4
+CMD --fuzz 4000 --expect-reject s1h.o s1h_loop_mg
+VIOLATION s1h_loop_mg accepted with hints: [2 kind1 loc0/0 u64..18446744073709551615 s-9223372036854775808..9223372036854775807] [2 kind1 loc0/9 u15..256 s15..256] [3 kind1 loc0/0 u16..1238 s16..1238] [4 kind2 loc0/1 u1..16 s1..16]
+VIOLATION s1h_loop_mg accepted with hints: [4 kind2 loc0/1 u2..42 s2..42] [1 kind1 loc0/3 u31..625 s31..625]
+VIOLATION s1h_loop_mg accepted with hints: [4 kind2 loc0/1 u2..8 s2..8]
+VIOLATION s1h_loop_mg accepted with hints: [4 kind2 loc0/1 u3..8 s3..8] [2 kind1 loc0/6 u8..4294967295 s8..4294967295]
+FUZZ prog=s1h_loop_mg iters=4000 accepted=4 rejected=3996 runs_with_applied_hint=926 rejected_before_verifier_stats=526 violations=4 expect_reject=1
+SUB=4
+CMD --fuzz 4000 --expect-reject s1h.o s1h_loop_nomg
+VIOLATION s1h_loop_nomg accepted with hints: [2 kind1 loc0/0 u64..18446744073709551615 s-9223372036854775808..9223372036854775807] [2 kind1 loc0/9 u15..256 s15..256] [3 kind1 loc0/0 u16..1238 s16..1238] [4 kind2 loc0/1 u1..16 s1..16]
+VIOLATION s1h_loop_nomg accepted with hints: [4 kind2 loc0/1 u2..42 s2..42] [1 kind1 loc0/3 u31..625 s31..625]
+VIOLATION s1h_loop_nomg accepted with hints: [4 kind2 loc0/1 u2..8 s2..8]
+VIOLATION s1h_loop_nomg accepted with hints: [4 kind2 loc0/1 u3..8 s3..8] [2 kind1 loc0/6 u8..4294967295 s8..4294967295]
+FUZZ prog=s1h_loop_nomg iters=4000 accepted=4 rejected=3996 runs_with_applied_hint=925 rejected_before_verifier_stats=520 violations=4 expect_reject=1
+SUB=9
+FORBID=9
+CMD --fuzz 4000 --also tc_target --tcmap jmp s1h2.o s1h_tc
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+FUZZ prog=s1h_tc iters=4000 accepted=878 rejected=3122 runs_with_applied_hint=693 rejected_before_verifier_stats=1320 violations=21 expect_reject=0
+SUB=2
+CMD --fuzz 4000 --expect-reject s1h2.o s1h_exc2
+FUZZ prog=s1h_exc2 iters=4000 accepted=0 rejected=4000 runs_with_applied_hint=5 rejected_before_verifier_stats=2904 violations=0 expect_reject=1
+SEED=2
+SUB=4
+CMD --fuzz 4000 --expect-reject s1h.o s1h_loop_mg
+VIOLATION s1h_loop_mg accepted with hints: [4 kind2 loc0/1 u3..9 s3..9]
+VIOLATION s1h_loop_mg accepted with hints: [4 kind2 loc0/1 u2..8 s2..8] [0 kind1 loc1/-248 u31..1581 s31..1581]
+FUZZ prog=s1h_loop_mg iters=4000 accepted=2 rejected=3998 runs_with_applied_hint=974 rejected_before_verifier_stats=516 violations=2 expect_reject=1
+SUB=4
+CMD --fuzz 4000 --expect-reject s1h.o s1h_loop_nomg
+VIOLATION s1h_loop_nomg accepted with hints: [4 kind2 loc0/1 u3..9 s3..9]
+VIOLATION s1h_loop_nomg accepted with hints: [4 kind2 loc0/1 u2..8 s2..8] [0 kind1 loc1/-248 u31..1581 s31..1581]
+FUZZ prog=s1h_loop_nomg iters=4000 accepted=2 rejected=3998 runs_with_applied_hint=974 rejected_before_verifier_stats=513 violations=2 expect_reject=1
+SUB=9
+FORBID=9
+CMD --fuzz 4000 --also tc_target --tcmap jmp s1h2.o s1h_tc
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+FUZZ prog=s1h_tc iters=4000 accepted=864 rejected=3136 runs_with_applied_hint=731 rejected_before_verifier_stats=1278 violations=20 expect_reject=0
+SUB=2
+CMD --fuzz 4000 --expect-reject s1h2.o s1h_exc2
+FUZZ prog=s1h_exc2 iters=4000 accepted=0 rejected=4000 runs_with_applied_hint=3 rejected_before_verifier_stats=2935 violations=0 expect_reject=1
+SEED=3
+SUB=4
+CMD --fuzz 4000 --expect-reject s1h.o s1h_loop_mg
+VIOLATION s1h_loop_mg accepted with hints: [4 kind2 loc0/1 u3..63 s3..63]
+VIOLATION s1h_loop_mg accepted with hints: [1 kind1 loc1/-312 u127..65536 s127..65536] [4 kind2 loc0/1 u1..16 s1..16]
+VIOLATION s1h_loop_mg accepted with hints: [4 kind2 loc0/1 u3..16 s3..16] [3 kind1 loc0/0 u4095..1048576 s4095..1048576]
+VIOLATION s1h_loop_mg accepted with hints: [0 kind1 loc0/3 u63..63 s63..63] [4 kind2 loc0/1 u3..7 s3..7]
+FUZZ prog=s1h_loop_mg iters=4000 accepted=4 rejected=3996 runs_with_applied_hint=912 rejected_before_verifier_stats=507 violations=4 expect_reject=1
+SUB=4
+CMD --fuzz 4000 --expect-reject s1h.o s1h_loop_nomg
+VIOLATION s1h_loop_nomg accepted with hints: [4 kind2 loc0/1 u3..63 s3..63]
+VIOLATION s1h_loop_nomg accepted with hints: [1 kind1 loc1/-312 u127..65536 s127..65536] [4 kind2 loc0/1 u1..16 s1..16]
+VIOLATION s1h_loop_nomg accepted with hints: [4 kind2 loc0/1 u3..16 s3..16] [3 kind1 loc0/0 u4095..1048576 s4095..1048576]
+VIOLATION s1h_loop_nomg accepted with hints: [0 kind1 loc0/3 u63..63 s63..63] [4 kind2 loc0/1 u3..7 s3..7]
+FUZZ prog=s1h_loop_nomg iters=4000 accepted=4 rejected=3996 runs_with_applied_hint=914 rejected_before_verifier_stats=504 violations=4 expect_reject=1
+SUB=9
+FORBID=9
+CMD --fuzz 4000 --also tc_target --tcmap jmp s1h2.o s1h_tc
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+VIOLATION s1h_tc accepted with a POST record at insn 9
+FUZZ prog=s1h_tc iters=4000 accepted=841 rejected=3159 runs_with_applied_hint=710 rejected_before_verifier_stats=1312 violations=15 expect_reject=0
+SUB=2
+CMD --fuzz 4000 --expect-reject s1h2.o s1h_exc2
+FUZZ prog=s1h_exc2 iters=4000 accepted=0 rejected=4000 runs_with_applied_hint=4 rejected_before_verifier_stats=2899 violations=0 expect_reject=1
+DMESG-BEGIN
+DMESG-END
+HINTS_VM_PASS
+qemu exit status 33 (33 = guest pass, 35 = guest fail)

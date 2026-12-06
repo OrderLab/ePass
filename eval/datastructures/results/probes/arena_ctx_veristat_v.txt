@@ -1,0 +1,9 @@
+Processing 'arena_ctx.bpf.o'...
+program must be sleepable to call sleepable kfunc bpf_arena_alloc_pages
+program must be sleepable to call sleepable kfunc bpf_arena_alloc_pages
+program must be sleepable to call sleepable kfunc bpf_arena_alloc_pages
+program must be sleepable to call sleepable kfunc bpf_arena_alloc_pages
+program must be sleepable to call sleFailed to load program t_lsm -13
+program must be sleepable to call sleepable kfunc bpf_arena_alloc_pages
+security_file_open is not sleepable
+program must be sleepable to call sleepable kfunc bpf_arena_alloc_pages

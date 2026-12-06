@@ -1,0 +1,30 @@
+corpus      sources ref_compiled  objects_with_good  good_progs  unique_bytecode  compiler_sensitive
+st                  602          602          441         1541         1355         1057
+bcc                  58           58           52          297          163          297
+xdptools             11           11            9           94           39           94
+xdptut               22           22           13           29           23           29
+lbb                  15           15           15           24           24           24
+eptp                 39           38           30           38           37           38
+epbt                 34           33           27           28           28           28
+scx                  48            8            0            0            0            0
+TOTAL               829          787          587         2051         1669         1567
+prog types: [('tracing', 365), ('socket_filter', 346), ('sched_cls', 249), ('kprobe', 233), ('xdp', 215), ('tracepoint', 175), ('raw_tracepoint', 168), ('cgroup_skb', 64), ('lsm', 35), ('cgroup_sock_addr', 31), ('struct_ops', 28), ('sk_lookup', 20), ('cgroup_sockopt', 18), ('perf_event', 14)]
+
+compile failures per config (of 829 sources, ref compiles 787)
+  ref      ok=  787 fail=  42
+  c21-O0   ok=  666 fail= 163
+  c21-O0h  ok=  718 fail= 111
+  c21-O1   ok=  787 fail=  42
+  c21-Os   ok=  787 fail=  42
+  gcc-O2   ok=  702 fail= 127
+  c21-O3   ok=  787 fail=  42
+  c21-Oz   ok=  786 fail=  43
+  c21-v3   ok=  787 fail=  42
+  c21-v2   ok=  779 fail=  50
+  c21-v1   ok=  779 fail=  50
+  c20-O2   ok=  787 fail=  42
+  c19-O2   ok=  787 fail=  42
+  c18-O2   ok=  787 fail=  42
+  c17-O2   ok=  786 fail=  43
+  gcc-O1   ok=  702 fail= 127
+  gcc-Os   ok=  702 fail= 127

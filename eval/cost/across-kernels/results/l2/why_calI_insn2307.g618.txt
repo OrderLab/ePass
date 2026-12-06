@@ -1,0 +1,28 @@
+work/l2/calI.g618.log: insn 2307: arrivals not pruned (from-lines) 431, pruned via 'from..: safe' 98, pruned via 'T: safe' 78
+items that differ among the arrivals that were not pruned (distinct values):
+    fp-272  142   e.g. mmmm40 | mmmmscalar(id=642,smin=umin=smin32=umin32=48,smax=umax=smax32=umax32=2
+    fp-280   44   e.g. 60 | 44
+     fp-16    8   e.g. scalar(id=31) | scalar(id=421)
+        R6    8   e.g. 3 | 5
+      fp-8    5   e.g. None | ????scalar(id=1063,smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xfffffff
+    fp-392    5   e.g. scalar(id=35,smin=umin=smin32=umin32=1,smax=umax=smax32=umax32=0xffff, | scalar(id=697,smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff))
+    fp-296    5   e.g. mmmm0 | mmmm5
+     fp-72    4   e.g. scalar(id=704) | scalar(id=30)
+     fp-64    4   e.g. scalar(id=703) | scalar(id=29)
+     fp-56    4   e.g. scalar(id=702) | scalar(id=28)
+     fp-48    4   e.g. scalar(id=701) | scalar(id=27)
+    fp-400    4   e.g. map_value(map=cali_state4,ks=4,vs=480,off=372) | scalar(id=23,smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff))
+     fp-40    4   e.g. scalar(id=707) | scalar(id=33)
+    fp-384    4   e.g. scalar(id=699,smin=smin32=0,smax=umax=smax32=umax32=0xffff,var_off=(0x | scalar(id=34,smin=smin32=0,smax=umax=smax32=umax32=0xffff,var_off=(0x0
+    fp-376    4   e.g. scalar(id=700,smin=smin32=0,smax=umax=smax32=umax32=0xffff,var_off=(0x | scalar(id=25,smin=smin32=0,smax=umax=smax32=umax32=0xffff,var_off=(0x0
+    fp-368    4   e.g. scalar(id=709,smin=umin=smin32=umin32=1,smax=umax=smax32=umax32=0xffff | scalar(id=26,smin=smin32=0,smax=umax=smax32=umax32=0xffff,var_off=(0x0
+     fp-32    4   e.g. scalar(id=706) | scalar(id=32)
+    fp-336    3   e.g. ????0 | mmmm0
+    fp-152    3   e.g. 0 | mmmmm023862
+    fp-408    2   e.g. map_value(map=cali_state4,ks=4,vs=480,off=48) | None
+    fp-352    2   e.g. scalar(id=5,smin=smin32=0,smax=umax=smax32=umax32=0xffff,var_off=(0x0; | 40
+    fp-328    2   e.g. ????0 | ????1
+    fp-160    2   e.g. mmmmmm100 | mmmmmmm0
+        R8    2   e.g. 0xffffffff | 2
+        R3    2   e.g. 0x100c880000000001 | None
+distinct whole states: 431 of 431

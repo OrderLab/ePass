@@ -1,0 +1,2 @@
+control verdicts of the 1171 rejected programs (ePass off, libbpf 1.6 loader): {'failure': 1171}
+repairs not confirmed by a failing control: 0

@@ -1,0 +1,5 @@
+# no hints, then hints
+-l 4 l3.o l3a_1000
+-l 4 -H hints/l3a_1000.hint l3.o l3a_1000
+-l 4 -H hints/l3a_1000000.hint l3.o l3a_1000000
+-l 4 l4.o l4_100

@@ -1,0 +1,11 @@
+--- a/kernel/bpf/verifier.c
++++ b/kernel/bpf/verifier.c
+@@ -10418,6 +10418,8 @@
+ 		tmp.ref_obj_id = 0;
+ 	}
+ 	tmp.precise = false;
++	/* MUTATION m3: the generalization counts as a write for liveness */
++	tmp.live |= REG_LIVE_WRITTEN;
+ 	tmp.var_off = tnum_range(h->umin, h->umax);
+ 	tmp.umin_value = h->umin;
+ 	tmp.umax_value = h->umax;

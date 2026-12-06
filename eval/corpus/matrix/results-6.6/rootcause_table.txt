@@ -1,0 +1,30 @@
+## verifier rejections (status=reject)
+cause                                                                          c21-O0 c21-O0h c21-O1 c21-Os gcc-O2 c21-Oz c21-v2 c21-v1 c19-O2 c18-O2 c17-O2 gcc-O1 gcc-Os total  programs(unique)  objs
+K01 O0 CO-RE not lowered (r=<imm>; load [r+0])                                     34    355      0      0      0      0      0      0      0      0      0      0      0   389      355      134
+K02 BTF-less object (-O0/-Oz: anonymous FUNC_PROTO args / lost extern BTF)         75    108      0      0      0      0      0      0      0      0      0      0      0   183      117       51
+K03 return value range lost (R0 at exit)                                            9     44      0      0      9      0      0      0      0      0      0     10      7    79       51       27
+K04 pointer + unbounded scalar (map_value/fp/ctx)                                  16     22      0      0     16      0      0      0      0      0      0     14     14    82       38       16
+K05 packet access bound lost                                                        6     21      0      0      1      0      0      0      0      0      0      0      5    33       23       17
+K06 'unbounded memory access' (index/size not bounded)                              5     27      0      0      2      0      2      2     14      0      0      0      6    58       47       26
+K07 helper size/arg min value negative                                              0      3      0      0      7      0      0      0      0      0      0      3      6    19       11        9
+K08 bit-ops / narrow arithmetic on pointers (gcc stack realign, pointer maskin      0      0      0      0      0      0      0      0      0      0      0      2      0     2        2        2
+K09 pointer-to-bool idiom (p | -p) applied to a pointer (gcc)                       0      0      0      0      5      0      0      0      0      0      0      6      8    19       10       10
+K10 stack spill/fill pattern (gcc)                                                  0      1      0      0      1      0      0      0      0      0      0      2      2     6        5        5
+K11 verification complexity (jump/insn limits, jump range)                          0      2      4      0      7      1      0      0      0      0      0      7      7    28       15       14
+K12 uninitialised register read (loop-carried / speculative)                        0      0      6      0      0      0      0      0      0      0      0      0      1     7        7        3
+K13 loop not proven finite (state repeats)                                          8     10      0      0      1      0      0      0      0      0      0      0      0    19       11       10
+K16 BTF/prog-type/arg-type issues (gcc BTF, kfunc/arg types)                        1      5      0      0      5      0      0      0      0      0      0      2      9    22       15       10
+K17 map-in-map / map creation failure (loader)                                      0      0      0      0      2      0      0      0      0      0      0      2      2     6        2        1
+K18 global (non-static) function not inlined: argument/return checks (void* /       0      0      0     16     16     16      0      0      0      0      0     16     16    80       16        7
+K19 range of BPF_DIV/BPF_MOD result not tracked (6.12 verifier; 7.2.8 tracks i      0      0      0      0      4      0      0      0      0      5      5      5      4    23        6        6
+K20 gcc: map-value pointer idioms the verifier cannot bound (ptr+ptr, accesses      0      0      0      0     12      0      0      0      0      0      0     11      3    26       13       13
+K21 NULL check written as `if p == rZero` (register known to be 0): not a null      0      0      0      0      4      0      0      0      0      0      0      0     11    15       11        8
+K23 combined stack of main + callees over 512 bytes (6.12 has no x86 private s      1      2      0      0      0      0      0      0      0      0      0      0      0     3        2        2
+K25 header artifact (6.6 run only): -O0 emits `callx` for helpers (libbpf < 1.    814      0      0      0      0      0      0      0      0      0      0      0      0   814      814      332
+K99 other                                                                           1     17      2      1     12      3      0      0      0      0      0     10      9    55       28       21
+
+## libbpf load errors / unopenable objects (status=loaderr|objerr)
+cause                                                                          c21-O0 c21-O0h gcc-O2 c21-Oz gcc-O1 gcc-Os total  programs(unique)  objs
+K02 BTF-less object (-O0/-Oz: anonymous FUNC_PROTO args / lost extern BTF)         24     24      0      6      0      9    63       35       16
+K17 map-in-map / map creation failure (loader)                                      0      0      8      0      8      8    24        8        5
+

@@ -1,0 +1,12 @@
+RESULT prog=s1h_tc verdict=OK err=0 insns=16 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=31 wall_us=255
+TCSETUP prog_array[0] = tc_target
+TESTRUN prog=s1h_tc err=0 retval=111 repeat=1 duration_ns=541
+RESULT prog=s1h_frep verdict=OK err=0 insns=14 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=29 wall_us=280
+EXT attached ext_g_fr over g_fr
+TESTRUN prog=s1h_frep err=0 retval=111 repeat=1 duration_ns=591
+RESULT prog=s1h_loop_mg verdict=FAIL err=-22 insns=9 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=11 wall_us=212 msg="math between map_value pointer and register with unbounded min value is not allowed"
+RESULT prog=s1h_loop_nomg verdict=FAIL err=-22 insns=6 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=10 wall_us=71 msg="math between map_value pointer and register with unbounded min value is not allowed"
+RESULT prog=s1h_exc verdict=FAIL err=-22 insns=14 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=14 wall_us=203 msg="insn 2 cannot call exception cb directly"
+RESULT prog=s1h_exc2 verdict=FAIL err=-22 insns=4 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=17 wall_us=114 msg="math between map_value pointer and register with unbounded min value is not allowed"
+RESULT prog=s1h_cb verdict=FAIL err=-22 insns=11 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=21 wall_us=134 msg="math between map_value pointer and register with unbounded min value is not allowed"
+RESULT prog=s1h_gcb verdict=FAIL err=-22 insns=5 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=11 wall_us=101 msg="callback function not static"

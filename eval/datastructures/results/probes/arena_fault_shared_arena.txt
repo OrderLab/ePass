@@ -1,0 +1,6 @@
+t_freed_read   rc=0 ret=0 out: 0 0x1111 0 0x1 0 0 0 0
+t_unpopulated  rc=0 ret=0 out: 0 0 0 0 0 0 0 0
+t_fixed_addr   rc=0 ret=0 out: 0x100000005000 0 0 0 0 0 0x100000001000 0
+t_alloc_seq    rc=0 ret=0 out: 0x100000002000 0x100000003000 0x100000004000 0 0 0 0 0
+t_alloc_all    rc=0 ret=0 out: 0 0x100000006000 0 0 0 0 0 0
+t_range_limit  rc=0 ret=0 out: 0x100000007000 0 0 0 0 0 0 0

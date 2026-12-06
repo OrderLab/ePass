@@ -82,6 +82,8 @@ sudo LIBBPF_ENABLE_EPASS=1 LIBBPF_EPASS_GOPT=verbose=2 ./my_loader prog.o
 - [Writing passes](docs/v2/WRITING_PASSES.md)
 - [Design](docs/design.md) and [milestones](docs/v2/MILESTONES.md)
 - [Falcolib build notes](docs/FALCOLIB_BUILD.md)
+- [Evaluation](eval/README.md): scripts, our own benchmark sources and result tables;
+  third-party corpora are fetched by scripts, not stored
 - v1 docs (archived): [docs/v1/](docs/v1/)
 
 ## Status

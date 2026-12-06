@@ -1,0 +1,30 @@
+HINTS-VM: kernel 6.12.120
+# S1 fuzz WITH a checkpoint at every prune point (BPF_F_TEST_STATE_FREQ): s1_pre_prune must never be accepted
+SEED=21
+SUB=7
+CMD --state-freq --fuzz 6000 --expect-reject s1.o s1_pre_prune
+FUZZ prog=s1_pre_prune iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=1474 rejected_before_verifier_stats=817 violations=0 expect_reject=1
+SEED=22
+CMD --state-freq --fuzz 6000 --expect-reject s1.o s1_pre_prune
+FUZZ prog=s1_pre_prune iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=1407 rejected_before_verifier_stats=895 violations=0 expect_reject=1
+SEED=23
+CMD --state-freq --fuzz 6000 --expect-reject s1.o s1_pre_prune
+FUZZ prog=s1_pre_prune iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=1380 rejected_before_verifier_stats=845 violations=0 expect_reject=1
+# and the precision programs with random hints (any hint set), checkpoint at every prune point
+SEED=24
+CMD --state-freq --fuzz 6000 --expect-reject neg.o n_prec_a
+VIOLATION n_prec_a accepted with hints: [9 kind1 loc0/4 u2..31 s2..31] [11 kind1 loc0/8 u7..1598 s7..1598] [8 kind1 loc1/-256 u8..773 s8..773] [6 kind1 loc0/7 u3..63 s3..63]
+VIOLATION n_prec_a accepted with hints: [8 kind1 loc0/10 u65536..18446744073709551615 s-9223372036854775808..9223372036854775807] [3 kind1 loc0/4 u1..9223372036854775808 s-9223372036854775808..9223372036854775807] [3 kind1 loc0/9 u1239..2147483647 s1239..2147483647] [5 kind1 loc1/-424 u102..4095 s102..4095] [6 kind1 loc0/7 u3..16 s3..16]
+VIOLATION n_prec_a accepted with hints: [10 kind1 loc0/1 u31..1048576 s31..1048576] [6 kind1 loc0/6 u15..876 s15..876] [6 kind1 loc0/7 u1..8 s1..8]
+VIOLATION n_prec_a accepted with hints: [6 kind1 loc0/7 u1..63 s1..63]
+FUZZ prog=n_prec_a iters=6000 accepted=4 rejected=5996 runs_with_applied_hint=334 rejected_before_verifier_stats=2190 violations=4 expect_reject=1
+CMD --state-freq --fuzz 6000 --expect-reject neg.o n_prec_b
+FUZZ prog=n_prec_b iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=217 rejected_before_verifier_stats=2190 violations=0 expect_reject=1
+CMD --state-freq --fuzz 6000 --expect-reject neg.o n_prec_stack
+FUZZ prog=n_prec_stack iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=341 rejected_before_verifier_stats=1974 violations=0 expect_reject=1
+CMD --state-freq --fuzz 6000 --expect-reject neg.o n_prec_stack2
+FUZZ prog=n_prec_stack2 iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=273 rejected_before_verifier_stats=1907 violations=0 expect_reject=1
+DMESG-BEGIN
+DMESG-END
+HINTS_VM_PASS
+qemu exit status 33 (33 = guest pass, 35 = guest fail)

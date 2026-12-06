@@ -1,0 +1,14 @@
+stage_t/bpftests__mask.v3.o	prog
+stage_t/bpftests__mask.v4.o	prog
+stage_t/custom__b2b.v3.o	prog
+stage_t/custom__b2b.v4.o	prog
+stage_t/custom__test_asm.v3.o	prog
+stage_t/custom__test_asm.v4.o	prog
+stage_t/evaluation__masking_map_val_rejected.v3.o	handle_tracepoint
+stage_t/evaluation__masking_map_val_rejected.v4.o	handle_tracepoint
+stage_t/evaluation__masking_mask.v3.o	prog
+stage_t/evaluation__masking_mask.v4.o	prog
+stage_t/progs__mask.v3.o	prog
+stage_t/progs__mask.v4.o	prog
+stage_t/rejected__map_val_rejected.v3.o	handle_tracepoint
+stage_t/rejected__map_val_rejected.v4.o	handle_tracepoint

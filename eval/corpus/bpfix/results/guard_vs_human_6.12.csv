@@ -1,0 +1,20 @@
+case_id,outcome,human_fix_type,epass_directive_612,epass_directive_728,same_kind_as_human,insns_added,note
+github-aya-rs-aya-1062,repaired_guard,bounds_check,clamp(size:6:1:64:0),clamp(size:6:1:64:0),same,3,"human: mask/convert length to unsigned; ePass: unsigned compare on the helper length (<=64), aborts instead of masking"
+github-aya-rs-aya-1207,repaired_narrowed,bounds_check,clamp(size:5:3:32:1),clamp(size:5:3:32:1),same,5,human: clamp size to >=1; ePass: guard 1<=size<=32 that ABORTS on size 0 (narrowing: the C program would continue)
+github-aya-rs-aya-1267,repaired_narrowed,bounds_check,clamp(size:5:3:32:1),clamp(size:5:3:32:1),same,5,as aya-1207
+github-aya-rs-aya-863,repaired_guard,bounds_check,clamp(size:21:4:64:0),clamp(size:21:4:64:0),same,1,human: mask/clamp size non-negative; ePass: unsigned guard size<=64
+github-cilium-cilium-36936,repaired_guard,null_check,clamp(nonnull:7:0),clamp(nonnull:7:0),same,2,"human: NULL check before the deref; ePass: nonnull guard at the deref, aborts (throw_ret) where the C intent was an else-path"
+github-cilium-cilium-37478,repaired_guard,null_check,clamp(nonnull:7:0),clamp(nonnull:7:0),same,2,as 36936
+github-commit-bcc-0ae562c8862f,repaired_guard,helper_api,clamp(size:25:1:519:0;ptr:26:0:512),clamp(size:25:1:519:0;ptr:26:0:512),different,4,human: avoid map-value pointer arithmetic / use probe_read after explicit bounds (helper_api); ePass: range guards on index and size
+github-commit-bcc-0cfd665b49d8,repaired_guard,type_cast,clamp(size:10:1:32:0),clamp(size:10:1:32:0),different,6,human: keep data_loc offset/len unsigned (type fix at the source of the value); ePass: value guard len<=32 at the helper call
+github-commit-cilium-46024c6c4a30,repaired_guard,null_check,clamp(nonnull:12:0),clamp(nonnull:12:0),same,4,"human: put the nullable pointer into the branch condition; ePass: nonnull guard at the field read (abort, not the else-branch)"
+github-commit-cilium-f51f4dfac542,repaired_guard,null_check,clamp(nonnull:8:0),clamp(nonnull:8:0),same,2,human: check returned NAT state pointer before use; ePass: nonnull guard at the read
+github-iovisor-bcc-10,repaired_guard,null_check,clamp(nonnull:7:0),clamp(nonnull:7:0),same,3,human: dereference only after a visible null check; ePass: nonnull guard at the deref
+github-iovisor-bcc-3269,repaired_narrowed,bounds_check,clamp(size:17:3:1024:1),clamp(size:17:3:1024:1),same,4,human: clamp helper length to a non-zero bounded range; ePass: guard 1<=len<=1024 (aborts on len 0: narrowing)
+kernel-selftest-iters-iter-err-too-permissive2-raw-tp-177534f5,repaired_guard,null_check,clamp(nonnull:33:0),clamp(nonnull:33:0),same,3,intentional negative test; human: repeat the NULL check on the final lookup; ePass: nonnull guard at the store
+kernel-selftest-iters-iter-err-too-permissive3-raw-tp-969d109d,repaired_guard,null_check,clamp(nonnull:28:0),clamp(nonnull:28:0),same,1,intentional negative test; human: check map_val itself at the deref; ePass: nonnull guard at the store
+stackoverflow-72074115,repaired_guard,bounds_check,clamp(ptr:7:0:63),clamp(ptr:7:0:63),different,3,"fixed/ moves the 64-entry lookup table definition (data change, hunk 9 lines above); ePass: index guard <=63 at the load"
+stackoverflow-77713434,repaired_narrowed,bounds_check,clamp(narrow:25:0:1:70),clamp(narrow:25:0:1:70),same,6,"human: clamp helper read size to the destination map-value size; ePass: clamp narrow (offset<=35 and size<=35 of 70 bytes), loses valid long reads"
+stackoverflow-78196801,repaired_guard,bounds_check,clamp(ptr:13:0:19),clamp(ptr:13:0:19),same,1,human: clamp/validate the offset against the 24-byte value size; ePass: guard offset<=19 at the store
+stackoverflow-78208591,repaired_guard,bounds_check,clamp(ptr:13:0:19),clamp(ptr:13:0:19),same,1,as 78196801 (20-byte value)
+stackoverflow-78236856,repaired_guard,bounds_check,"remat(16:0),clamp(ptr:16:0:16)","remat(16:0),clamp(ptr:16:0:16)",same,4,"human: compare i with the element count 5 instead of sizeof(a); ePass: derives the same bound (offset<=16 bytes => i<=4) as a guard at the store: equivalent bound, abort instead of skip"

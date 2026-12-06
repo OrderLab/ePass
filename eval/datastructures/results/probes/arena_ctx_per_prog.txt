@@ -1,0 +1,26 @@
+t_syscall      arena_ctx.bpf.o  t_syscall  success             52     17       1            18         110|
+
+t_xdp          Failed to load program t_xdp -13|program must be sleepable to call sleepable kfunc bpf_arena_alloc_pages|arena_ctx.bpf.o  t_xdp    failure             29      7       0            18           0|
+
+t_tc           Failed to load program t_tc -13|program must be sleepable to call sleepable kfunc bpf_arena_alloc_pages|arena_ctx.bpf.o  t_tc     failure             30      7       0            18           0|
+
+t_kprobe       Failed to load program t_kprobe -13|program must be sleepable to call sleepable kfunc bpf_arena_alloc_pages|arena_ctx.bpf.o  t_kprobe  failure             28      7       0            18           0|
+
+t_raw_tp       Failed to load program t_raw_tp -13|program must be sleepable to call sleepable kfunc bpf_arena_alloc_pages|arena_ctx.bpf.o  t_raw_tp  failure             28      7       0            18           0|
+
+t_fentry       Failed to load program t_fentry -13|program must be sleepable to call sleepable kfunc bpf_arena_alloc_pages|arena_ctx.bpf.o  t_fentry  failure             38      7       0            18           0|
+
+t_lsm          Failed to load program t_lsm -13|program must be sleepable to call sleepable kfunc bpf_arena_alloc_pages|arena_ctx.bpf.o  t_lsm    failure             40      7       0            18           0|
+
+t_lsm_s        arena_ctx.bpf.o  t_lsm_s  success             57     17       1            18         110|
+
+t_uprobe_s     arena_ctx.bpf.o  t_uprobe_s  success             47     17       1            18         110|
+
+t_fentry_s     Failed to load program t_fentry_s -22|security_file_open is not sleepable|arena_ctx.bpf.o  t_fentry_s  failure             36      0       0            18           0|
+
+t_iter         Failed to load program t_iter -13|program must be sleepable to call sleepable kfunc bpf_arena_alloc_pages|arena_ctx.bpf.o  t_iter   failure             33      7       0            18           0|
+
+t_iter_s       arena_ctx.bpf.o  t_iter_s  success             52     17       1            18         110|
+
+t_structops_s  Failed to load program t_structops_s -524|arena_ctx.bpf.o  t_structops_s  failure             18      0       0            18           0|
+

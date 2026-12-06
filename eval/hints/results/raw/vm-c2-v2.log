@@ -1,0 +1,79 @@
+HINTS-VM: kernel 6.12.120
+# nested L3e with scalar+pointer hints; scalar-only hints
+CMD -l 4 -H hints/l3e_10x10.hint l3.o l3e_10x10
+RESULT prog=l3e_10x10 verdict=FAIL err=-7 insns=36867 total_states=8193 peak_states=8193 max_states_per_insn=65 vtime_us=51150 wall_us=54173 hint_loads=1 hints=3 applied=8193 ignored=4097 msg="The sequence of 8193 jumps is too complex."
+CMD -l 4 -H hints/l3e_10x10_scalar.hint l3.o l3e_10x10
+RESULT prog=l3e_10x10 verdict=FAIL err=-7 insns=36867 total_states=8193 peak_states=8193 max_states_per_insn=65 vtime_us=35222 wall_us=36756 hint_loads=1 hints=2 applied=8193 ignored=0 msg="The sequence of 8193 jumps is too complex."
+CMD -l 4 -H hints/l3e_100x100.hint l3.o l3e_100x100
+RESULT prog=l3e_100x100 verdict=FAIL err=-7 insns=36867 total_states=8193 peak_states=8193 max_states_per_insn=65 vtime_us=39974 wall_us=41383 hint_loads=1 hints=3 applied=8193 ignored=4097 msg="The sequence of 8193 jumps is too complex."
+CMD -l 4 -H hints/l3e_100x100_scalar.hint l3.o l3e_100x100
+RESULT prog=l3e_100x100 verdict=FAIL err=-7 insns=36867 total_states=8193 peak_states=8193 max_states_per_insn=65 vtime_us=35027 wall_us=36258 hint_loads=1 hints=2 applied=8193 ignored=0 msg="The sequence of 8193 jumps is too complex."
+CMD -l 4 -H hints/l3e_1000x1000.hint l3.o l3e_1000x1000
+RESULT prog=l3e_1000x1000 verdict=FAIL err=-7 insns=36867 total_states=8193 peak_states=8193 max_states_per_insn=65 vtime_us=35975 wall_us=37244 hint_loads=1 hints=3 applied=8193 ignored=4097 msg="The sequence of 8193 jumps is too complex."
+CMD -l 4 -H hints/l3e_1000x1000_scalar.hint l3.o l3e_1000x1000
+RESULT prog=l3e_1000x1000 verdict=FAIL err=-7 insns=36867 total_states=8193 peak_states=8193 max_states_per_insn=65 vtime_us=43543 wall_us=44732 hint_loads=1 hints=2 applied=8193 ignored=0 msg="The sequence of 8193 jumps is too complex."
+# runtime per iteration on THIS kernel (3 rounds)
+CMD -l 4 -t 300 rt.o rt_plain_50000
+RESULT prog=rt_plain_50000 verdict=OK err=0 insns=250003 total_states=2501 peak_states=2501 max_states_per_insn=4 vtime_us=42087 wall_us=71009
+TESTRUN prog=rt_plain_50000 err=0 retval=50000 repeat=300 duration_ns=13841
+CMD -l 4 -t 300 -H hints/rt_mg_50000.hint rt.o rt_mg_50000
+RESULT prog=rt_mg_50000 verdict=OK err=0 insns=32 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=29 wall_us=8723 hint_loads=1 hints=1 applied=3 ignored=0
+TESTRUN prog=rt_mg_50000 err=0 retval=50000 repeat=300 duration_ns=31457
+CMD -l 4 -t 300 rt.o rt_iter_50000
+RESULT prog=rt_iter_50000 verdict=OK err=0 insns=91 total_states=8 peak_states=8 max_states_per_insn=2 vtime_us=77 wall_us=37316
+TESTRUN prog=rt_iter_50000 err=0 retval=50000 repeat=300 duration_ns=76520
+CMD -l 4 -t 300 rt.o rt_a2_50000
+RESULT prog=rt_a2_50000 verdict=OK err=0 insns=37 total_states=4 peak_states=4 max_states_per_insn=2 vtime_us=30 wall_us=7422
+TESTRUN prog=rt_a2_50000 err=0 retval=50000 repeat=300 duration_ns=35646
+CMD -l 4 -t 300 rt.o rt_c1_50000
+RESULT prog=rt_c1_50000 verdict=OK err=0 insns=37 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=32 wall_us=7874
+TESTRUN prog=rt_c1_50000 err=0 retval=50000 repeat=300 duration_ns=27027
+CMD -l 4 -t 300 rt.o rt_b2_50000
+RESULT prog=rt_b2_50000 verdict=OK err=0 insns=46 total_states=5 peak_states=5 max_states_per_insn=3 vtime_us=39 wall_us=8045
+TESTRUN prog=rt_b2_50000 err=0 retval=50000 repeat=300 duration_ns=25770
+CMD -l 4 -t 300 rt.o rt_plain_50000
+RESULT prog=rt_plain_50000 verdict=OK err=0 insns=250003 total_states=2501 peak_states=2501 max_states_per_insn=4 vtime_us=42228 wall_us=50058
+TESTRUN prog=rt_plain_50000 err=0 retval=50000 repeat=300 duration_ns=13735
+CMD -l 4 -t 300 -H hints/rt_mg_50000.hint rt.o rt_mg_50000
+RESULT prog=rt_mg_50000 verdict=OK err=0 insns=32 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=38 wall_us=10751 hint_loads=1 hints=1 applied=3 ignored=0
+TESTRUN prog=rt_mg_50000 err=0 retval=50000 repeat=300 duration_ns=26961
+CMD -l 4 -t 300 rt.o rt_iter_50000
+RESULT prog=rt_iter_50000 verdict=OK err=0 insns=91 total_states=8 peak_states=8 max_states_per_insn=2 vtime_us=119 wall_us=12260
+TESTRUN prog=rt_iter_50000 err=0 retval=50000 repeat=300 duration_ns=80269
+CMD -l 4 -t 300 rt.o rt_a2_50000
+RESULT prog=rt_a2_50000 verdict=OK err=0 insns=37 total_states=4 peak_states=4 max_states_per_insn=2 vtime_us=29 wall_us=7477
+TESTRUN prog=rt_a2_50000 err=0 retval=50000 repeat=300 duration_ns=24510
+CMD -l 4 -t 300 rt.o rt_c1_50000
+RESULT prog=rt_c1_50000 verdict=OK err=0 insns=37 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=43 wall_us=8374
+TESTRUN prog=rt_c1_50000 err=0 retval=50000 repeat=300 duration_ns=23310
+CMD -l 4 -t 300 rt.o rt_b2_50000
+RESULT prog=rt_b2_50000 verdict=OK err=0 insns=46 total_states=5 peak_states=5 max_states_per_insn=3 vtime_us=49 wall_us=8064
+TESTRUN prog=rt_b2_50000 err=0 retval=50000 repeat=300 duration_ns=26984
+CMD -l 4 -t 300 rt.o rt_plain_50000
+RESULT prog=rt_plain_50000 verdict=OK err=0 insns=250003 total_states=2501 peak_states=2501 max_states_per_insn=4 vtime_us=44429 wall_us=54061
+TESTRUN prog=rt_plain_50000 err=0 retval=50000 repeat=300 duration_ns=12862
+CMD -l 4 -t 300 -H hints/rt_mg_50000.hint rt.o rt_mg_50000
+RESULT prog=rt_mg_50000 verdict=OK err=0 insns=32 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=38 wall_us=8148 hint_loads=1 hints=1 applied=3 ignored=0
+TESTRUN prog=rt_mg_50000 err=0 retval=50000 repeat=300 duration_ns=25172
+CMD -l 4 -t 300 rt.o rt_iter_50000
+RESULT prog=rt_iter_50000 verdict=OK err=0 insns=91 total_states=8 peak_states=8 max_states_per_insn=2 vtime_us=93 wall_us=8171
+TESTRUN prog=rt_iter_50000 err=0 retval=50000 repeat=300 duration_ns=63391
+CMD -l 4 -t 300 rt.o rt_a2_50000
+RESULT prog=rt_a2_50000 verdict=OK err=0 insns=37 total_states=4 peak_states=4 max_states_per_insn=2 vtime_us=28 wall_us=8068
+TESTRUN prog=rt_a2_50000 err=0 retval=50000 repeat=300 duration_ns=35336
+CMD -l 4 -t 300 rt.o rt_c1_50000
+RESULT prog=rt_c1_50000 verdict=OK err=0 insns=37 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=41 wall_us=8385
+TESTRUN prog=rt_c1_50000 err=0 retval=50000 repeat=300 duration_ns=23715
+CMD -l 4 -t 300 rt.o rt_b2_50000
+RESULT prog=rt_b2_50000 verdict=OK err=0 insns=46 total_states=5 peak_states=5 max_states_per_insn=3 vtime_us=37 wall_us=8226
+TESTRUN prog=rt_b2_50000 err=0 retval=50000 repeat=300 duration_ns=24462
+CMD -l 4 -t 20 -H hints/rt_mg_1000000.hint rt.o rt_mg_1000000
+RESULT prog=rt_mg_1000000 verdict=OK err=0 insns=32 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=48 wall_us=7896 hint_loads=1 hints=1 applied=3 ignored=0
+TESTRUN prog=rt_mg_1000000 err=0 retval=1000000 repeat=20 duration_ns=862250
+CMD -l 4 -t 20 rt.o rt_iter_1000000
+RESULT prog=rt_iter_1000000 verdict=OK err=0 insns=91 total_states=8 peak_states=8 max_states_per_insn=2 vtime_us=92 wall_us=8021
+TESTRUN prog=rt_iter_1000000 err=0 retval=1000000 repeat=20 duration_ns=1353856
+DMESG-BEGIN
+DMESG-END
+HINTS_VM_PASS
+qemu exit status 33 (33 = guest pass, 35 = guest fail)

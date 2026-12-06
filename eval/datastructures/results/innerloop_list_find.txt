@@ -1,0 +1,2 @@
+| p_list_find | A | Ap | B | Bn | C | Cc | D | De | Ad | Ade | Bch | Ach |
+| x86 insns in innermost loop | 15 | 15 | 16 | 20 | - | - | 58 | 46 | 58 | 48 | 14 | 12 |

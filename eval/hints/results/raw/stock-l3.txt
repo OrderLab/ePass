@@ -1,0 +1,17 @@
+RESULT prog=l3a_100 verdict=OK err=0 insns=902 total_states=101 peak_states=101 max_states_per_insn=65 vtime_us=254 wall_us=1498
+RESULT prog=l3a_1000 verdict=OK err=0 insns=9002 total_states=1001 peak_states=1001 max_states_per_insn=65 vtime_us=3164 wall_us=4121
+RESULT prog=l3a_10000 verdict=OK err=0 insns=90002 total_states=10001 peak_states=10001 max_states_per_insn=65 vtime_us=39705 wall_us=40668
+RESULT prog=l3a_100000 verdict=OK err=0 insns=900002 total_states=100001 peak_states=100001 max_states_per_insn=65 vtime_us=319217 wall_us=320258
+RESULT prog=l3a_1000000 verdict=FAIL err=-7 insns=1000001 total_states=111111 peak_states=111111 max_states_per_insn=65 vtime_us=345202 wall_us=346680 msg="BPF program is too large. Processed 1000001 insn"
+RESULT prog=l3b_100 verdict=OK err=0 insns=803 total_states=100 peak_states=100 max_states_per_insn=65 vtime_us=255 wall_us=1329
+RESULT prog=l3b_1000 verdict=OK err=0 insns=8003 total_states=1000 peak_states=1000 max_states_per_insn=65 vtime_us=2946 wall_us=3906
+RESULT prog=l3b_10000 verdict=OK err=0 insns=80003 total_states=10000 peak_states=10000 max_states_per_insn=65 vtime_us=30271 wall_us=31351
+RESULT prog=l3b_100000 verdict=OK err=0 insns=800003 total_states=100000 peak_states=100000 max_states_per_insn=65 vtime_us=307822 wall_us=308923
+RESULT prog=l3b_1000000 verdict=FAIL err=-7 insns=1000001 total_states=125000 peak_states=125000 max_states_per_insn=65 vtime_us=347261 wall_us=348371 msg="BPF program is too large. Processed 1000001 insn"
+RESULT prog=l3c_100 verdict=OK err=0 insns=1105 total_states=103 peak_states=103 max_states_per_insn=65 vtime_us=264 wall_us=1146
+RESULT prog=l3c_1000 verdict=OK err=0 insns=11005 total_states=1003 peak_states=1003 max_states_per_insn=65 vtime_us=3142 wall_us=3977
+RESULT prog=l3c_100000 verdict=FAIL err=-7 insns=1000001 total_states=90911 peak_states=90911 max_states_per_insn=65 vtime_us=300222 wall_us=300966 msg="BPF program is too large. Processed 1000001 insn"
+RESULT prog=l3d_1 verdict=OK err=0 insns=21 total_states=3 peak_states=3 max_states_per_insn=2 vtime_us=44 wall_us=1166
+RESULT prog=l3e_10x10 verdict=OK err=0 insns=1473 total_states=130 peak_states=25 max_states_per_insn=19 vtime_us=227 wall_us=1209
+RESULT prog=l3e_100x100 verdict=FAIL err=-22 insns=93194 total_states=6870 peak_states=2395 max_states_per_insn=65 vtime_us=23761 wall_us=24649 msg="math between map_value pointer and register with unbounded min value is not allowed"
+RESULT prog=l3e_1000x1000 verdict=FAIL err=-22 insns=932894 total_states=68070 peak_states=63595 max_states_per_insn=65 vtime_us=307457 wall_us=308398 msg="math between map_value pointer and register with unbounded min value is not allowed"

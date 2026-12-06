@@ -1,0 +1,29 @@
+program calico__clang-16_-O1_test_to_nat_fib_debug_co-re_v6.o / calico_tc_skb_icmp_inner_nat: 3652 insns; 2 SCCs (loops) covering 205 insns; back-edges only inside SCCs
+kernel  visits total    in SCC   outside  safe total safe in SCC safe outside distinct insns
+  6.12         14281      7481      6800         922         660          262           3211
+  6.17         26676      7577     19099        1320         665          655           3220
+  6.18         80832     54618     26214        5959        4968          991           3220
+ 7.2.8         34658      7983     26675        1301         663          638           3220
+
+largest per-insn visit increases 6.12 -> 6.17 (insn, SCC id or -, visits 6.12, visits 6.17, safe 6.12, safe 6.17):
+  1831 scc=  -       7      68  safe      0      0  op=16
+  1830 scc=  -       7      68  safe      0      0  op=b4
+  1829 scc=  -       7      68  safe      0      0  op=b4
+  1828 scc=  -       7      68  safe      0      0  op=b4
+  1827 scc=  -       7      68  safe     14     12  op=7b
+  1949 scc=  -       7      60  safe      0      0  op=79
+  1948 scc=  -       7      60  safe      0      0  op=16
+  1947 scc=  -       7      60  safe      0      0  op=63
+  1946 scc=  -       7      60  safe      0      0  op=63
+  1945 scc=  -       7      60  safe      0      0  op=dc
+  1944 scc=  -       7      60  safe      0      0  op=61
+  1943 scc=  -       7      60  safe      5     17  op=79
+  1832 scc=  -       6      58  safe      0      7  op=56
+  1951 scc=  -       6      55  safe      0      0  op=bf
+  1950 scc=  -       6      55  safe      1      5  op=16
+
+sum of positive visit increases: inside SCCs 104, outside SCCs 12299
+
+per SCC: id, insns, visits 6.12, visits 6.17, safe 6.12, safe 6.17
+0 101 4903 5007 445 449
+1 104 2578 2570 215 216

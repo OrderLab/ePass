@@ -1,0 +1,12 @@
+[package]
+name = "runprog"
+version = "0.1.0"
+edition = "2021"
+description = "Guest-only measurement helper: load a program as the repair loop does (the original, or compiled with a program option string), run it with BPF_PROG_TEST_RUN on inputs with .bss preset, and print return value, ctx_out and .bss after each run."
+
+[dependencies]
+epass-repair = { path = "../../../../../core-rs/epass-repair" }
+epass-core = { path = "../../../../../core-rs/epass-core", features = ["text"] }
+libbpf-sys = "1"
+
+[workspace]

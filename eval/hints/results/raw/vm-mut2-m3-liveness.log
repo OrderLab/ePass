@@ -1,0 +1,17 @@
+HINTS-VM: kernel 6.12.120
+# EXPECT s1_pre_prune nohint: REJECT
+CMD -l 4 s1.o s1_pre_prune
+RESULT prog=s1_pre_prune verdict=FAIL err=-13 insns=13 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=15 wall_us=214 msg="R2 unbounded memory access, make sure to bounds check any such access"
+# EXPECT s1_pre_prune pre63-prune: REJECT: contract violated on the 500 path, not pruned
+CMD -l 4 -H hints/s1-pre63-prune.hint s1.o s1_pre_prune
+RESULT prog=s1_pre_prune verdict=FAIL err=-13 insns=8 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=26 wall_us=220 hint_loads=1 hints=1 applied=0 ignored=0 msg="R1 violates the contract of func#1 (hint 0: u[0,63] s[0,63])"
+# EXPECT s1_pre_prune nohint: REJECT
+CMD -l 4 --state-freq s1.o s1_pre_prune
+RESULT prog=s1_pre_prune verdict=FAIL err=-13 insns=12 total_states=5 peak_states=5 max_states_per_insn=0 vtime_us=14 wall_us=171 msg="R2 unbounded memory access, make sure to bounds check any such access"
+# EXPECT s1_pre_prune pre63-prune: REJECT: contract violated on the 500 path, not pruned
+CMD -l 4 -H hints/s1-pre63-prune.hint --state-freq s1.o s1_pre_prune
+RESULT prog=s1_pre_prune verdict=FAIL err=-13 insns=8 total_states=5 peak_states=5 max_states_per_insn=1 vtime_us=13 wall_us=143 hint_loads=1 hints=1 applied=0 ignored=0 msg="R1 violates the contract of func#1 (hint 0: u[0,63] s[0,63])"
+DMESG-BEGIN
+DMESG-END
+HINTS_VM_PASS
+qemu exit status 33 (33 = guest pass, 35 = guest fail)

@@ -1,0 +1,828 @@
+### A p_deref1 (x86-64, JITed by 6.12.120; prologue/epilogue included)
+0:	endbr64
+4:	nop    DWORD PTR [rax+rax*1+0x0]
+9:	nop    DWORD PTR [rax]
+c:	push   rbp
+d:	mov    rbp,rsp
+10:	endbr64
+14:	push   r12
+16:	movabs r12,0xffffbad7013e1000
+20:	mov    rsi,QWORD PTR [rdi+0x10]
+24:	movabs rdx,0xffff9b2a6ed23000
+2e:	mov    esi,esi
+30:	mov    rsi,QWORD PTR [rsi+r12*1+0x10]
+35:	mov    QWORD PTR [rdi+0x20],rsi
+39:	xor    eax,eax
+3b:	pop    r12
+3d:	leave
+3e:	ret
+
+### A p_deref4 (x86-64, JITed by 6.12.120; prologue/epilogue included)
+0:	endbr64
+4:	nop    DWORD PTR [rax+rax*1+0x0]
+9:	nop    DWORD PTR [rax]
+c:	push   rbp
+d:	mov    rbp,rsp
+10:	endbr64
+14:	push   r12
+16:	movabs r12,0xffffbad7013e1000
+20:	mov    rsi,QWORD PTR [rdi+0x10]
+24:	movabs rdx,0xffff9b2a6ed23000
+2e:	mov    esi,esi
+30:	mov    rdx,QWORD PTR [rsi+r12*1+0x10]
+35:	mov    rcx,QWORD PTR [rsi+r12*1+0x18]
+3a:	add    rcx,rdx
+3d:	mov    rdx,QWORD PTR [rsi+r12*1+0x0]
+42:	add    rcx,rdx
+45:	mov    rsi,QWORD PTR [rsi+r12*1+0x8]
+4a:	add    rcx,rsi
+4d:	mov    QWORD PTR [rdi+0x20],rcx
+51:	xor    eax,eax
+53:	pop    r12
+55:	leave
+56:	ret
+
+### B p_deref1 (x86-64, JITed by 6.12.120; prologue/epilogue included)
+0:	endbr64
+4:	nop    DWORD PTR [rax+rax*1+0x0]
+9:	nop    DWORD PTR [rax]
+c:	push   rbp
+d:	mov    rbp,rsp
+10:	endbr64
+14:	mov    rsi,QWORD PTR [rdi+0x10]
+18:	and    rsi,0x7fffff
+1f:	movabs rdx,0xffffbad702602000
+29:	add    rdx,rsi
+2c:	mov    rsi,QWORD PTR [rdx+0x10]
+30:	mov    QWORD PTR [rdi+0x20],rsi
+34:	xor    eax,eax
+36:	leave
+37:	ret
+
+### B p_deref4 (x86-64, JITed by 6.12.120; prologue/epilogue included)
+0:	endbr64
+4:	nop    DWORD PTR [rax+rax*1+0x0]
+9:	nop    DWORD PTR [rax]
+c:	push   rbp
+d:	mov    rbp,rsp
+10:	endbr64
+14:	mov    rsi,QWORD PTR [rdi+0x10]
+18:	and    rsi,0x7fffff
+1f:	movabs rdx,0xffffbad702602000
+29:	add    rdx,rsi
+2c:	mov    rsi,QWORD PTR [rdx+0x10]
+30:	mov    rcx,QWORD PTR [rdx+0x18]
+34:	add    rcx,rsi
+37:	mov    rsi,QWORD PTR [rdx+0x0]
+3b:	add    rcx,rsi
+3e:	mov    rsi,QWORD PTR [rdx+0x8]
+42:	add    rcx,rsi
+45:	mov    QWORD PTR [rdi+0x20],rcx
+49:	xor    eax,eax
+4b:	leave
+4c:	ret
+
+### Bn p_deref1 (x86-64, JITed by 6.12.120; prologue/epilogue included)
+0:	endbr64
+4:	nop    DWORD PTR [rax+rax*1+0x0]
+9:	nop    DWORD PTR [rax]
+c:	push   rbp
+d:	mov    rbp,rsp
+10:	endbr64
+14:	mov    rsi,QWORD PTR [rdi+0x10]
+18:	movabs rdx,0xffffbad70e602000
+22:	and    rsi,0x7fffff
+29:	add    rdx,rsi
+2c:	mov    rsi,QWORD PTR [rdx+0x10]
+30:	mov    QWORD PTR [rdi+0x20],rsi
+34:	xor    eax,eax
+36:	leave
+37:	ret
+
+### Bn p_deref4 (x86-64, JITed by 6.12.120; prologue/epilogue included)
+0:	endbr64
+4:	nop    DWORD PTR [rax+rax*1+0x0]
+9:	nop    DWORD PTR [rax]
+c:	push   rbp
+d:	mov    rbp,rsp
+10:	endbr64
+14:	mov    rsi,QWORD PTR [rdi+0x10]
+18:	mov    rcx,rsi
+1b:	and    rcx,0x7fffff
+22:	movabs rdx,0xffffbad70e602000
+2c:	movabs r8,0xffffbad70e602000
+36:	add    r8,rcx
+39:	mov    r8,QWORD PTR [r8+0x10]
+3d:	mov    rcx,rsi
+40:	and    rcx,0x7fffff
+47:	movabs rax,0xffffbad70e602000
+51:	add    rax,rcx
+54:	mov    rcx,QWORD PTR [rax+0x18]
+58:	add    rcx,r8
+5b:	mov    r8,rsi
+5e:	and    r8,0x7fffff
+65:	movabs rax,0xffffbad70e602000
+6f:	add    rax,r8
+72:	mov    r8,QWORD PTR [rax+0x0]
+76:	add    rcx,r8
+79:	and    rsi,0x7fffff
+80:	add    rdx,rsi
+83:	mov    rsi,QWORD PTR [rdx+0x8]
+87:	add    rcx,rsi
+8a:	mov    QWORD PTR [rdi+0x20],rcx
+8e:	xor    eax,eax
+90:	leave
+91:	ret
+
+### C p_deref1 (x86-64, JITed by 6.12.120; prologue/epilogue included)
+0:	endbr64
+4:	nop    DWORD PTR [rax+rax*1+0x0]
+9:	nop    DWORD PTR [rax]
+c:	push   rbp
+d:	mov    rbp,rsp
+10:	endbr64
+14:	sub    rsp,0x8
+1b:	push   rbx
+1c:	push   r13
+1e:	mov    rbx,rdi
+21:	mov    r13,QWORD PTR [rbx+0x10]
+25:	add    r13,0x10
+29:	mov    rdi,r13
+2c:	shr    rdi,0x5
+30:	mov    DWORD PTR [rbp-0x4],edi
+33:	mov    rsi,rbp
+36:	add    rsi,0xfffffffffffffffc
+3a:	movabs rdi,0xffffbad70b603000
+44:	add    rdi,0x108
+4b:	mov    eax,DWORD PTR [rsi+0x0]
+4e:	cmp    rax,0x40000
+55:	jae    0x60
+57:	shl    rax,0x5
+5b:	add    rax,rdi
+5e:	jmp    0x62
+60:	xor    eax,eax
+62:	test   rax,rax
+65:	jne    0x6e
+67:	mov    eax,0xfffffff2
+6c:	jmp    0x7f
+6e:	and    r13,0x18
+72:	add    rax,r13
+75:	mov    rdi,QWORD PTR [rax+0x0]
+79:	mov    QWORD PTR [rbx+0x20],rdi
+7d:	xor    eax,eax
+7f:	pop    r13
+81:	pop    rbx
+82:	leave
+83:	ret
+
+### C p_deref4 (x86-64, JITed by 6.12.120; prologue/epilogue included)
+0:	endbr64
+4:	nop    DWORD PTR [rax+rax*1+0x0]
+9:	nop    DWORD PTR [rax]
+c:	push   rbp
+d:	mov    rbp,rsp
+10:	endbr64
+14:	sub    rsp,0x10
+1b:	push   rbx
+1c:	push   r13
+1e:	push   r14
+20:	push   r15
+22:	mov    rbx,rdi
+25:	mov    r13,QWORD PTR [rbx+0x10]
+29:	mov    r14,r13
+2c:	add    r14,0x10
+30:	mov    rdi,r14
+33:	shr    rdi,0x5
+37:	mov    DWORD PTR [rbp-0x4],edi
+3a:	mov    rsi,rbp
+3d:	add    rsi,0xfffffffffffffffc
+41:	movabs rdi,0xffffbad70b603000
+4b:	add    rdi,0x108
+52:	mov    eax,DWORD PTR [rsi+0x0]
+55:	cmp    rax,0x40000
+5c:	jae    0x67
+5e:	shl    rax,0x5
+62:	add    rax,rdi
+65:	jmp    0x69
+67:	xor    eax,eax
+69:	test   rax,rax
+6c:	jne    0x7c
+6e:	mov    eax,0xfffffff2
+73:	pop    r15
+75:	pop    r14
+77:	pop    r13
+79:	pop    rbx
+7a:	leave
+7b:	ret
+7c:	and    r14,0x18
+80:	add    rax,r14
+83:	mov    r14,QWORD PTR [rax+0x0]
+87:	mov    r15,r13
+8a:	add    r15,0x18
+8e:	mov    rdi,r15
+91:	shr    rdi,0x5
+95:	mov    DWORD PTR [rbp-0x4],edi
+98:	mov    rsi,rbp
+9b:	add    rsi,0xfffffffffffffffc
+9f:	movabs rdi,0xffffbad70b603000
+a9:	add    rdi,0x108
+b0:	mov    eax,DWORD PTR [rsi+0x0]
+b3:	cmp    rax,0x40000
+ba:	jae    0xc5
+bc:	shl    rax,0x5
+c0:	add    rax,rdi
+c3:	jmp    0xc7
+c5:	xor    eax,eax
+c7:	test   rax,rax
+ca:	jne    0xce
+cc:	jmp    0x6e
+ce:	and    r15,0x18
+d2:	add    rax,r15
+d5:	mov    r15,QWORD PTR [rax+0x0]
+d9:	mov    rdi,r13
+dc:	shr    rdi,0x5
+e0:	mov    DWORD PTR [rbp-0x4],edi
+e3:	mov    rsi,rbp
+e6:	add    rsi,0xfffffffffffffffc
+ea:	movabs rdi,0xffffbad70b603000
+f4:	add    rdi,0x108
+fb:	mov    eax,DWORD PTR [rsi+0x0]
+fe:	cmp    rax,0x40000
+105:	jae    0x110
+107:	shl    rax,0x5
+10b:	add    rax,rdi
+10e:	jmp    0x112
+110:	xor    eax,eax
+112:	test   rax,rax
+115:	jne    0x11c
+117:	jmp    0x6e
+11c:	mov    QWORD PTR [rbp-0x10],r14
+120:	mov    rdi,r13
+123:	and    rdi,0x18
+127:	add    rax,rdi
+12a:	mov    r14,QWORD PTR [rax+0x0]
+12e:	add    r13,0x8
+132:	mov    rdi,r13
+135:	shr    rdi,0x5
+139:	mov    DWORD PTR [rbp-0x4],edi
+13c:	mov    rsi,rbp
+13f:	add    rsi,0xfffffffffffffffc
+143:	movabs rdi,0xffffbad70b603000
+14d:	add    rdi,0x108
+154:	mov    eax,DWORD PTR [rsi+0x0]
+157:	cmp    rax,0x40000
+15e:	jae    0x169
+160:	shl    rax,0x5
+164:	add    rax,rdi
+167:	jmp    0x16b
+169:	xor    eax,eax
+16b:	test   rax,rax
+16e:	jne    0x175
+170:	jmp    0x6e
+175:	mov    rdi,QWORD PTR [rbp-0x10]
+179:	add    r15,rdi
+17c:	add    r15,r14
+17f:	and    r13,0x18
+183:	add    rax,r13
+186:	mov    rdi,QWORD PTR [rax+0x0]
+18a:	add    r15,rdi
+18d:	mov    QWORD PTR [rbx+0x20],r15
+191:	xor    eax,eax
+193:	jmp    0x73
+
+### Cc p_deref1 (x86-64, JITed by 6.12.120; prologue/epilogue included)
+0:	endbr64
+4:	nop    DWORD PTR [rax+rax*1+0x0]
+9:	nop    DWORD PTR [rax]
+c:	push   rbp
+d:	mov    rbp,rsp
+10:	endbr64
+14:	sub    rsp,0x8
+1b:	push   rbx
+1c:	push   r13
+1e:	mov    rbx,rdi
+21:	mov    r13,QWORD PTR [rbx+0x10]
+25:	add    r13,0x10
+29:	mov    rdi,r13
+2c:	shr    rdi,0x5
+30:	mov    DWORD PTR [rbp-0x4],edi
+33:	mov    rsi,rbp
+36:	add    rsi,0xfffffffffffffffc
+3a:	movabs rdi,0xffffbad7025fd000
+44:	call   0xffffffffc3e29294
+49:	test   rax,rax
+4c:	jne    0x55
+4e:	mov    eax,0xfffffff2
+53:	jmp    0x66
+55:	and    r13,0x18
+59:	add    rax,r13
+5c:	mov    rdi,QWORD PTR [rax+0x0]
+60:	mov    QWORD PTR [rbx+0x20],rdi
+64:	xor    eax,eax
+66:	pop    r13
+68:	pop    rbx
+69:	leave
+6a:	ret
+
+### Cc p_deref4 (x86-64, JITed by 6.12.120; prologue/epilogue included)
+0:	endbr64
+4:	nop    DWORD PTR [rax+rax*1+0x0]
+9:	nop    DWORD PTR [rax]
+c:	push   rbp
+d:	mov    rbp,rsp
+10:	endbr64
+14:	sub    rsp,0x10
+1b:	push   rbx
+1c:	push   r13
+1e:	push   r14
+20:	push   r15
+22:	mov    rbx,rdi
+25:	mov    r13,QWORD PTR [rbx+0x10]
+29:	mov    r14,r13
+2c:	add    r14,0x10
+30:	mov    rdi,r14
+33:	shr    rdi,0x5
+37:	mov    DWORD PTR [rbp-0x4],edi
+3a:	mov    rsi,rbp
+3d:	add    rsi,0xfffffffffffffffc
+41:	movabs rdi,0xffffbad7025fd000
+4b:	call   0xffffffffc3e291dc
+50:	test   rax,rax
+53:	jne    0x63
+55:	mov    eax,0xfffffff2
+5a:	pop    r15
+5c:	pop    r14
+5e:	pop    r13
+60:	pop    rbx
+61:	leave
+62:	ret
+63:	and    r14,0x18
+67:	add    rax,r14
+6a:	mov    r14,QWORD PTR [rax+0x0]
+6e:	mov    r15,r13
+71:	add    r15,0x18
+75:	mov    rdi,r15
+78:	shr    rdi,0x5
+7c:	mov    DWORD PTR [rbp-0x4],edi
+7f:	mov    rsi,rbp
+82:	add    rsi,0xfffffffffffffffc
+86:	movabs rdi,0xffffbad7025fd000
+90:	call   0xffffffffc3e291dc
+95:	test   rax,rax
+98:	jne    0x9c
+9a:	jmp    0x55
+9c:	and    r15,0x18
+a0:	add    rax,r15
+a3:	mov    r15,QWORD PTR [rax+0x0]
+a7:	mov    rdi,r13
+aa:	shr    rdi,0x5
+ae:	mov    DWORD PTR [rbp-0x4],edi
+b1:	mov    rsi,rbp
+b4:	add    rsi,0xfffffffffffffffc
+b8:	movabs rdi,0xffffbad7025fd000
+c2:	call   0xffffffffc3e291dc
+c7:	test   rax,rax
+ca:	jne    0xce
+cc:	jmp    0x55
+ce:	mov    QWORD PTR [rbp-0x10],r14
+d2:	mov    rdi,r13
+d5:	and    rdi,0x18
+d9:	add    rax,rdi
+dc:	mov    r14,QWORD PTR [rax+0x0]
+e0:	add    r13,0x8
+e4:	mov    rdi,r13
+e7:	shr    rdi,0x5
+eb:	mov    DWORD PTR [rbp-0x4],edi
+ee:	mov    rsi,rbp
+f1:	add    rsi,0xfffffffffffffffc
+f5:	movabs rdi,0xffffbad7025fd000
+ff:	call   0xffffffffc3e291dc
+104:	test   rax,rax
+107:	jne    0x10e
+109:	jmp    0x55
+10e:	mov    rdi,QWORD PTR [rbp-0x10]
+112:	add    r15,rdi
+115:	add    r15,r14
+118:	and    r13,0x18
+11c:	add    rax,r13
+11f:	mov    rdi,QWORD PTR [rax+0x0]
+123:	add    r15,rdi
+126:	mov    QWORD PTR [rbx+0x20],r15
+12a:	xor    eax,eax
+12c:	jmp    0x5a
+
+### D p_deref1 (x86-64, JITed by 6.12.120; prologue/epilogue included)
+0:	endbr64
+4:	nop    DWORD PTR [rax+rax*1+0x0]
+9:	nop    DWORD PTR [rax]
+c:	push   rbp
+d:	mov    rbp,rsp
+10:	endbr64
+14:	mov    rsi,QWORD PTR [rdi+0x10]
+18:	mov    rdx,rsi
+1b:	shr    rdx,0x2
+1f:	and    rdx,0x1ffff8
+26:	movabs rcx,0xffffbad7063da000
+30:	add    rcx,rdx
+33:	mov    eax,0xfffffff2
+38:	mov    rdx,QWORD PTR [rcx+0x0]
+3c:	mov    rcx,rdx
+3f:	xor    rcx,rsi
+42:	mov    r8d,0xffffffff
+48:	cmp    rcx,r8
+4b:	ja     0x83
+4d:	shl    rdx,0x20
+51:	shr    rdx,0x20
+55:	mov    rcx,rsi
+58:	and    rcx,0x1f
+5c:	add    rcx,0x18
+60:	cmp    rcx,rdx
+63:	ja     0x83
+65:	and    rsi,0x7fffff
+6c:	movabs rdx,0xffffbad70c202000
+76:	add    rdx,rsi
+79:	mov    rsi,QWORD PTR [rdx+0x10]
+7d:	mov    QWORD PTR [rdi+0x20],rsi
+81:	xor    eax,eax
+83:	leave
+84:	ret
+
+### D p_deref4 (x86-64, JITed by 6.12.120; prologue/epilogue included)
+0:	endbr64
+4:	nop    DWORD PTR [rax+rax*1+0x0]
+9:	nop    DWORD PTR [rax]
+c:	push   rbp
+d:	mov    rbp,rsp
+10:	endbr64
+14:	push   rbx
+15:	push   r13
+17:	push   r14
+19:	push   r15
+1b:	mov    rbx,QWORD PTR [rdi+0x10]
+1f:	mov    rdx,rbx
+22:	shr    rdx,0x2
+26:	and    rdx,0x1ffff8
+2d:	movabs rsi,0xffffbad7063da000
+37:	add    rsi,rdx
+3a:	mov    eax,0xfffffff2
+3f:	mov    r8,QWORD PTR [rsi+0x0]
+43:	mov    rdx,r8
+46:	shr    rdx,0x20
+4a:	mov    rcx,rbx
+4d:	shr    rcx,0x20
+51:	cmp    rdx,rcx
+54:	jne    0x115
+5a:	shl    r8,0x20
+5e:	shr    r8,0x20
+62:	mov    rcx,rbx
+65:	and    rcx,0x1f
+69:	mov    r13,rcx
+6c:	add    r13,0x18
+70:	cmp    r13,r8
+73:	ja     0x115
+79:	and    rbx,0x7fffff
+80:	movabs r8,0xffffbad70c202000
+8a:	add    r8,rbx
+8d:	mov    rbx,QWORD PTR [r8+0x10]
+91:	mov    r13,QWORD PTR [rsi+0x0]
+95:	mov    r14,r13
+98:	shr    r14,0x20
+9c:	cmp    r14,rdx
+9f:	jne    0x115
+a1:	mov    r14,rcx
+a4:	or     r14,0x20
+a8:	shl    r13,0x20
+ac:	shr    r13,0x20
+b0:	cmp    r14,r13
+b3:	ja     0x115
+b5:	mov    r13,QWORD PTR [r8+0x18]
+b9:	mov    r14,QWORD PTR [rsi+0x0]
+bd:	mov    r15,r14
+c0:	shr    r15,0x20
+c4:	cmp    r15,rdx
+c7:	jne    0x115
+c9:	mov    r15,rcx
+cc:	add    r15,0x8
+d0:	shl    r14,0x20
+d4:	shr    r14,0x20
+d8:	cmp    r15,r14
+db:	ja     0x115
+dd:	mov    r14,QWORD PTR [r8+0x0]
+e1:	mov    rsi,QWORD PTR [rsi+0x0]
+e5:	mov    r15,rsi
+e8:	shr    r15,0x20
+ec:	cmp    r15,rdx
+ef:	jne    0x115
+f1:	add    rcx,0x10
+f5:	shl    rsi,0x20
+f9:	shr    rsi,0x20
+fd:	cmp    rcx,rsi
+100:	ja     0x115
+102:	add    r13,rbx
+105:	add    r13,r14
+108:	mov    rsi,QWORD PTR [r8+0x8]
+10c:	add    r13,rsi
+10f:	mov    QWORD PTR [rdi+0x20],r13
+113:	xor    eax,eax
+115:	pop    r15
+117:	pop    r14
+119:	pop    r13
+11b:	pop    rbx
+11c:	leave
+11d:	ret
+
+### De p_deref1 (x86-64, JITed by 6.12.120; prologue/epilogue included)
+0:	endbr64
+4:	nop    DWORD PTR [rax+rax*1+0x0]
+9:	nop    DWORD PTR [rax]
+c:	push   rbp
+d:	mov    rbp,rsp
+10:	endbr64
+14:	mov    rsi,QWORD PTR [rdi+0x10]
+18:	mov    rdx,rsi
+1b:	shr    rdx,0x2
+1f:	and    rdx,0x1ffff8
+26:	movabs rcx,0xffffbad702c04000
+30:	add    rcx,rdx
+33:	mov    eax,0xfffffff2
+38:	mov    rdx,QWORD PTR [rcx+0x0]
+3c:	mov    rcx,rdx
+3f:	xor    rcx,rsi
+42:	mov    r8d,0xffffffff
+48:	cmp    rcx,r8
+4b:	ja     0x83
+4d:	shl    rdx,0x20
+51:	shr    rdx,0x20
+55:	mov    rcx,rsi
+58:	and    rcx,0x1f
+5c:	or     rcx,0x20
+60:	cmp    rcx,rdx
+63:	ja     0x83
+65:	and    rsi,0x7fffff
+6c:	movabs rdx,0xffffbad70668a000
+76:	add    rdx,rsi
+79:	mov    rsi,QWORD PTR [rdx+0x10]
+7d:	mov    QWORD PTR [rdi+0x20],rsi
+81:	xor    eax,eax
+83:	leave
+84:	ret
+
+### De p_deref4 (x86-64, JITed by 6.12.120; prologue/epilogue included)
+0:	endbr64
+4:	nop    DWORD PTR [rax+rax*1+0x0]
+9:	nop    DWORD PTR [rax]
+c:	push   rbp
+d:	mov    rbp,rsp
+10:	endbr64
+14:	mov    rsi,QWORD PTR [rdi+0x10]
+18:	mov    rdx,rsi
+1b:	shr    rdx,0x2
+1f:	and    rdx,0x1ffff8
+26:	movabs rcx,0xffffbad702c04000
+30:	add    rcx,rdx
+33:	mov    eax,0xfffffff2
+38:	mov    rdx,QWORD PTR [rcx+0x0]
+3c:	mov    rcx,rdx
+3f:	xor    rcx,rsi
+42:	mov    r8d,0xffffffff
+48:	cmp    rcx,r8
+4b:	ja     0x98
+4d:	shl    rdx,0x20
+51:	shr    rdx,0x20
+55:	mov    rcx,rsi
+58:	and    rcx,0x1f
+5c:	or     rcx,0x20
+60:	cmp    rcx,rdx
+63:	ja     0x98
+65:	and    rsi,0x7fffff
+6c:	movabs rdx,0xffffbad70668a000
+76:	add    rdx,rsi
+79:	mov    rsi,QWORD PTR [rdx+0x10]
+7d:	mov    rcx,QWORD PTR [rdx+0x18]
+81:	add    rcx,rsi
+84:	mov    rsi,QWORD PTR [rdx+0x0]
+88:	add    rcx,rsi
+8b:	mov    rsi,QWORD PTR [rdx+0x8]
+8f:	add    rcx,rsi
+92:	mov    QWORD PTR [rdi+0x20],rcx
+96:	xor    eax,eax
+98:	leave
+99:	ret
+
+### Ad p_deref1 (x86-64, JITed by 6.12.120; prologue/epilogue included)
+0:	endbr64
+4:	nop    DWORD PTR [rax+rax*1+0x0]
+9:	nop    DWORD PTR [rax]
+c:	push   rbp
+d:	mov    rbp,rsp
+10:	endbr64
+14:	push   r12
+16:	movabs r12,0xffffbadb086c1000
+20:	mov    rsi,QWORD PTR [rdi+0x10]
+24:	movabs rdx,0xffff9b2a12d4aa00
+2e:	mov    rdx,rsi
+31:	shr    rdx,0x2
+35:	and    rdx,0x3ffff8
+3c:	movabs rcx,0xffffbadb01820000
+46:	add    rcx,rdx
+49:	mov    eax,0xfffffff2
+4e:	mov    rdx,QWORD PTR [rcx+0x0]
+52:	mov    rcx,rdx
+55:	shr    rcx,0x20
+59:	mov    r8,rsi
+5c:	shr    r8,0x30
+60:	cmp    rcx,r8
+63:	jne    0x92
+65:	shl    rdx,0x20
+69:	shr    rdx,0x20
+6d:	mov    rcx,rsi
+70:	and    rcx,0x1f
+74:	add    rcx,0x18
+78:	cmp    rcx,rdx
+7b:	ja     0x92
+7d:	shl    rsi,0x20
+81:	shr    rsi,0x20
+85:	mov    esi,esi
+87:	mov    rsi,QWORD PTR [rsi+r12*1+0x10]
+8c:	mov    QWORD PTR [rdi+0x20],rsi
+90:	xor    eax,eax
+92:	pop    r12
+94:	leave
+95:	ret
+
+### Ad p_deref4 (x86-64, JITed by 6.12.120; prologue/epilogue included)
+0:	endbr64
+4:	nop    DWORD PTR [rax+rax*1+0x0]
+9:	nop    DWORD PTR [rax]
+c:	push   rbp
+d:	mov    rbp,rsp
+10:	endbr64
+14:	push   r12
+16:	push   rbx
+17:	push   r13
+19:	push   r14
+1b:	push   r15
+1d:	movabs r12,0xffffbadb086c1000
+27:	mov    r8,QWORD PTR [rdi+0x10]
+2b:	movabs rsi,0xffff9b2a12d4aa00
+35:	mov    rdx,r8
+38:	shr    rdx,0x2
+3c:	and    rdx,0x3ffff8
+43:	movabs rsi,0xffffbadb01820000
+4d:	add    rsi,rdx
+50:	mov    eax,0xfffffff2
+55:	mov    rbx,QWORD PTR [rsi+0x0]
+59:	mov    rdx,rbx
+5c:	shr    rdx,0x20
+60:	mov    rcx,r8
+63:	shr    rcx,0x30
+67:	cmp    rdx,rcx
+6a:	jne    0x126
+70:	shl    rbx,0x20
+74:	shr    rbx,0x20
+78:	mov    rcx,r8
+7b:	and    rcx,0x1f
+7f:	mov    r13,rcx
+82:	add    r13,0x18
+86:	cmp    r13,rbx
+89:	ja     0x126
+8f:	shl    r8,0x20
+93:	shr    r8,0x20
+97:	mov    r8d,r8d
+9a:	mov    rbx,QWORD PTR [r8+r12*1+0x10]
+9f:	mov    r13,QWORD PTR [rsi+0x0]
+a3:	mov    r14,r13
+a6:	shr    r14,0x20
+aa:	cmp    r14,rdx
+ad:	jne    0x126
+af:	mov    r14,rcx
+b2:	or     r14,0x20
+b6:	shl    r13,0x20
+ba:	shr    r13,0x20
+be:	cmp    r14,r13
+c1:	ja     0x126
+c3:	mov    r13,QWORD PTR [r8+r12*1+0x18]
+c8:	mov    r14,QWORD PTR [rsi+0x0]
+cc:	mov    r15,r14
+cf:	shr    r15,0x20
+d3:	cmp    r15,rdx
+d6:	jne    0x126
+d8:	mov    r15,rcx
+db:	add    r15,0x8
+df:	shl    r14,0x20
+e3:	shr    r14,0x20
+e7:	cmp    r15,r14
+ea:	ja     0x126
+ec:	mov    r14,QWORD PTR [r8+r12*1+0x0]
+f1:	mov    rsi,QWORD PTR [rsi+0x0]
+f5:	mov    r15,rsi
+f8:	shr    r15,0x20
+fc:	cmp    r15,rdx
+ff:	jne    0x126
+101:	add    rcx,0x10
+105:	shl    rsi,0x20
+109:	shr    rsi,0x20
+10d:	cmp    rcx,rsi
+110:	ja     0x126
+112:	add    r13,rbx
+115:	add    r13,r14
+118:	mov    rsi,QWORD PTR [r8+r12*1+0x8]
+11d:	add    r13,rsi
+120:	mov    QWORD PTR [rdi+0x20],r13
+124:	xor    eax,eax
+126:	pop    r15
+128:	pop    r14
+12a:	pop    r13
+12c:	pop    rbx
+12d:	pop    r12
+12f:	leave
+130:	ret
+
+### Ade p_deref1 (x86-64, JITed by 6.12.120; prologue/epilogue included)
+0:	endbr64
+4:	nop    DWORD PTR [rax+rax*1+0x0]
+9:	nop    DWORD PTR [rax]
+c:	push   rbp
+d:	mov    rbp,rsp
+10:	endbr64
+14:	push   r12
+16:	movabs r12,0xffffbae40875a000
+20:	mov    rsi,QWORD PTR [rdi+0x10]
+24:	movabs rdx,0xffff9b2a0508e400
+2e:	mov    rdx,rsi
+31:	shr    rdx,0x2
+35:	and    rdx,0x3ffff8
+3c:	movabs rcx,0xffffbadb04f4a000
+46:	add    rcx,rdx
+49:	mov    eax,0xfffffff2
+4e:	mov    rdx,QWORD PTR [rcx+0x0]
+52:	mov    rcx,rdx
+55:	shr    rcx,0x20
+59:	mov    r8,rsi
+5c:	shr    r8,0x30
+60:	cmp    rcx,r8
+63:	jne    0x92
+65:	shl    rdx,0x20
+69:	shr    rdx,0x20
+6d:	mov    rcx,rsi
+70:	and    rcx,0x1f
+74:	or     rcx,0x20
+78:	cmp    rcx,rdx
+7b:	ja     0x92
+7d:	shl    rsi,0x20
+81:	shr    rsi,0x20
+85:	mov    esi,esi
+87:	mov    rsi,QWORD PTR [rsi+r12*1+0x10]
+8c:	mov    QWORD PTR [rdi+0x20],rsi
+90:	xor    eax,eax
+92:	pop    r12
+94:	leave
+95:	ret
+
+### Ade p_deref4 (x86-64, JITed by 6.12.120; prologue/epilogue included)
+0:	endbr64
+4:	nop    DWORD PTR [rax+rax*1+0x0]
+9:	nop    DWORD PTR [rax]
+c:	push   rbp
+d:	mov    rbp,rsp
+10:	endbr64
+14:	push   r12
+16:	movabs r12,0xffffbae40875a000
+20:	mov    rsi,QWORD PTR [rdi+0x10]
+24:	movabs rdx,0xffff9b2a0508e400
+2e:	mov    rdx,rsi
+31:	shr    rdx,0x2
+35:	and    rdx,0x3ffff8
+3c:	movabs rcx,0xffffbadb04f4a000
+46:	add    rcx,rdx
+49:	mov    eax,0xfffffff2
+4e:	mov    rdx,QWORD PTR [rcx+0x0]
+52:	mov    rcx,rdx
+55:	shr    rcx,0x20
+59:	mov    r8,rsi
+5c:	shr    r8,0x30
+60:	cmp    rcx,r8
+63:	jne    0xaa
+65:	shl    rdx,0x20
+69:	shr    rdx,0x20
+6d:	mov    rcx,rsi
+70:	and    rcx,0x1f
+74:	or     rcx,0x20
+78:	cmp    rcx,rdx
+7b:	ja     0xaa
+7d:	shl    rsi,0x20
+81:	shr    rsi,0x20
+85:	mov    esi,esi
+87:	mov    rdx,QWORD PTR [rsi+r12*1+0x10]
+8c:	mov    rcx,QWORD PTR [rsi+r12*1+0x18]
+91:	add    rcx,rdx
+94:	mov    rdx,QWORD PTR [rsi+r12*1+0x0]
+99:	add    rcx,rdx
+9c:	mov    rsi,QWORD PTR [rsi+r12*1+0x8]
+a1:	add    rcx,rsi
+a4:	mov    QWORD PTR [rdi+0x20],rcx
+a8:	xor    eax,eax
+aa:	pop    r12
+ac:	leave
+ad:	ret
+

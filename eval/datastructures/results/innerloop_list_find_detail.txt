@@ -1,0 +1,63 @@
+| p_list_find | A | B | Bch | Ach |
+--- A: 15 x86 insns
+    mov    rcx,0xfffffffffffffffe
+    mov    r8d,r8d
+    mov    r8,QWORD PTR [r8+r12*1+0x0]
+    test   r8,r8
+    je     0x101
+    mov    r10,QWORD PTR [rbp-0x20]
+    test   r10,r10
+    je     0x101
+    sub    r10,0x1
+    mov    QWORD PTR [rbp-0x20],r10
+    mov    ecx,r8d
+    add    rdx,0x1
+    mov    rax,QWORD PTR [rcx+r12*1+0x10]
+    cmp    rax,r14
+    jne    0xc6
+--- B: 16 x86 insns
+    mov    rcx,0xfffffffffffffffe
+    mov    rax,QWORD PTR [r8+0x0]
+    test   rax,rax
+    je     0x109
+    mov    r10,QWORD PTR [rbp-0x20]
+    test   r10,r10
+    je     0x109
+    sub    r10,0x1
+    mov    QWORD PTR [rbp-0x20],r10
+    and    rax,0x7fffff
+    movabs r8,0xffffbad702602000
+    add    r8,rax
+    add    rdx,0x1
+    mov    rcx,QWORD PTR [r8+0x10]
+    cmp    rcx,r14
+    jne    0xc4
+--- Bch: 14 x86 insns
+    mov    rax,rsi
+    add    rax,0x1
+    mov    r8,QWORD PTR [r13+0x0]
+    cmp    esi,0x3e
+    ja     0x180
+    mov    rsi,rax
+    test   r8,r8
+    je     0x180
+    and    r8,0x7fffff
+    movabs r13,0xffffbad707202000
+    add    r13,r8
+    mov    r8,QWORD PTR [r13+0x10]
+    cmp    r8,r14
+    jne    0x149
+--- Ach: 12 x86 insns
+    mov    rax,rsi
+    add    rax,0x1
+    mov    r8,QWORD PTR [r8+r12*1+0x0]
+    cmp    esi,0x3e
+    ja     0x118
+    mov    rsi,rax
+    test   r8,r8
+    je     0x118
+    mov    r8d,r8d
+    mov    rax,QWORD PTR [r8+r12*1+0x10]
+    cmp    rax,r14
+    jne    0xf0
+| x86 insns in innermost loop | 15 | 16 | 14 | 12 |

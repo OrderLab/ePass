@@ -1,0 +1,28 @@
+work/l2/calS.k614.log: insn 2937: arrivals not pruned (from-lines) 52, pruned via 'from..: safe' 0, pruned via 'T: safe' 8
+items that differ among the arrivals that were not pruned (distinct values):
+        R0   33   e.g. scalar() | scalar(id=211)
+        R7   28   e.g. 0 | scalar(smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff))
+        R6   16   e.g. 0 | scalar(id=209)
+        R8   11   e.g. scalar(id=207,smin=umin=smin32=umin32=1,smax=umax=smax32=umax32=0xffff | scalar(id=273,smin=umin=smin32=umin32=1,smax=umax=smax32=umax32=0xffff
+      fp-8   10   e.g. mmmmscalar(id=205,smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff | mmmmscalar(id=271,smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff
+     fp-72   10   e.g. 0000scalar(id=204,smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff | mmmmscalar(id=270,smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff
+    fp-320   10   e.g. scalar(id=207,smin=umin=smin32=umin32=1,smax=umax=smax32=umax32=0xffff | scalar(id=273,smin=umin=smin32=umin32=1,smax=umax=smax32=umax32=0xffff
+    fp-312   10   e.g. scalar(id=206,smin=smin32=0,smax=umax=smax32=umax32=0xffff,var_off=(0x | scalar(id=272,smin=smin32=0,smax=umax=smax32=umax32=0xffff,var_off=(0x
+    fp-304   10   e.g. scalar(id=202,smin=smin32=0,smax=umax=smax32=umax32=0xffff,var_off=(0x | scalar(id=268,smin=smin32=0,smax=umax=smax32=umax32=0xffff,var_off=(0x
+    fp-288   10   e.g. scalar(id=203,smin=smin32=0,smax=umax=smax32=umax32=0xffff,var_off=(0x | scalar(id=269,smin=smin32=0,smax=umax=smax32=umax32=0xffff,var_off=(0x
+        R5   10   e.g. scalar(id=203,smin=smin32=0,smax=umax=smax32=umax32=0xffff,var_off=(0x | scalar(id=269,smin=smin32=0,smax=umax=smax32=umax32=0xffff,var_off=(0x
+        R4   10   e.g. scalar(id=202,smin=smin32=0,smax=umax=smax32=umax32=0xffff,var_off=(0x | scalar(id=268,smin=smin32=0,smax=umax=smax32=umax32=0xffff,var_off=(0x
+    fp-168    9   e.g. mmmm0xa6425 | m0mmmmmm
+    fp-192    4   e.g. mmmmm02657 | 0x4928666669645f6d
+    fp-184    4   e.g. mmmmmmm0 | 0x78257830203a2950
+    fp-144    4   e.g. 0 | 0000000m
+    fp-328    3   e.g. ????0 | None
+    fp-208    3   e.g. 0x7062203a452d7325 | 0x7550203a452d7325
+    fp-200    3   e.g. 0x7573635f346c5f66 | 0x7461642064656c6c
+    fp-176    3   e.g. 0xa642520746120 | mmmmmm10
+    fp-152    3   e.g. 0 | 0000000m
+    fp-136    3   e.g. 0 | mmmmscalar(id=253,smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff
+     fp-64    2   e.g. 0x6f745f6372732057 | None
+     fp-56    2   e.g. 0x66693e2d7473645f | None
+     fp-48    2   e.g. 0x6425207865646e69 | None
+distinct whole states: 52 of 52

@@ -1,0 +1,29 @@
+RESULT prog=l5d1_100 verdict=OK err=0 insns=32 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=21 wall_us=637
+RESULT prog=l5d1_1000 verdict=OK err=0 insns=32 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=20 wall_us=406
+RESULT prog=l5d1_100000 verdict=OK err=0 insns=32 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=25 wall_us=752
+RESULT prog=l5d1_1000000 verdict=OK err=0 insns=32 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=23 wall_us=487
+RESULT prog=l5d0_100 verdict=OK err=0 insns=708 total_states=9 peak_states=9 max_states_per_insn=4 vtime_us=111 wall_us=558
+RESULT prog=l5d0_1000 verdict=OK err=0 insns=7008 total_states=71 peak_states=71 max_states_per_insn=4 vtime_us=930 wall_us=1353
+RESULT prog=l5d0_100000 verdict=OK err=0 insns=700008 total_states=6899 peak_states=6899 max_states_per_insn=4 vtime_us=90936 wall_us=91451
+RESULT prog=l5a1_100 verdict=OK err=0 insns=1305 total_states=102 peak_states=102 max_states_per_insn=65 vtime_us=282 wall_us=835
+RESULT prog=l5a1_1000 verdict=OK err=0 insns=13005 total_states=1002 peak_states=1002 max_states_per_insn=65 vtime_us=3459 wall_us=3944
+RESULT prog=l5a1_100000 verdict=FAIL err=-7 insns=98308 total_states=8194 peak_states=8194 max_states_per_insn=65 vtime_us=27474 wall_us=28021 msg="The sequence of 8193 jumps is too complex."
+RESULT prog=l5a2_100 verdict=OK err=0 insns=41 total_states=4 peak_states=4 max_states_per_insn=2 vtime_us=23 wall_us=572
+RESULT prog=l5a2_1000 verdict=OK err=0 insns=41 total_states=4 peak_states=4 max_states_per_insn=2 vtime_us=25 wall_us=513
+RESULT prog=l5a2_100000 verdict=OK err=0 insns=41 total_states=4 peak_states=4 max_states_per_insn=2 vtime_us=24 wall_us=487
+RESULT prog=l5a2_1000000 verdict=OK err=0 insns=41 total_states=4 peak_states=4 max_states_per_insn=2 vtime_us=21 wall_us=494
+RESULT prog=l5b1_100 verdict=OK err=0 insns=1303 total_states=102 peak_states=102 max_states_per_insn=65 vtime_us=441 wall_us=871
+RESULT prog=l5b1_1000 verdict=OK err=0 insns=13003 total_states=1002 peak_states=1002 max_states_per_insn=65 vtime_us=4927 wall_us=5359
+RESULT prog=l5b1_100000 verdict=FAIL err=-7 insns=98319 total_states=8195 peak_states=8195 max_states_per_insn=65 vtime_us=38567 wall_us=39061 msg="The sequence of 8193 jumps is too complex."
+RESULT prog=l5b2_100 verdict=OK err=0 insns=51 total_states=5 peak_states=5 max_states_per_insn=3 vtime_us=31 wall_us=562
+RESULT prog=l5b2_1000 verdict=OK err=0 insns=51 total_states=5 peak_states=5 max_states_per_insn=3 vtime_us=28 wall_us=473
+RESULT prog=l5b2_100000 verdict=OK err=0 insns=51 total_states=5 peak_states=5 max_states_per_insn=3 vtime_us=26 wall_us=464
+RESULT prog=l5b2_1000000 verdict=OK err=0 insns=51 total_states=5 peak_states=5 max_states_per_insn=3 vtime_us=24 wall_us=453
+RESULT prog=l5c1_100 verdict=OK err=0 insns=30 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=19 wall_us=442
+RESULT prog=l5c1_1000 verdict=OK err=0 insns=30 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=18 wall_us=424
+RESULT prog=l5c1_100000 verdict=OK err=0 insns=30 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=18 wall_us=435
+RESULT prog=l5c1_1000000 verdict=OK err=0 insns=30 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=19 wall_us=439
+RESULT prog=l5c0_100 verdict=OK err=0 insns=705 total_states=9 peak_states=9 max_states_per_insn=4 vtime_us=98 wall_us=527
+RESULT prog=l5c0_1000 verdict=OK err=0 insns=7005 total_states=71 peak_states=71 max_states_per_insn=4 vtime_us=898 wall_us=1337
+RESULT prog=l5c0_10000 verdict=OK err=0 insns=70005 total_states=692 peak_states=692 max_states_per_insn=4 vtime_us=9087 wall_us=9512
+RESULT prog=l5c0_100000 verdict=OK err=0 insns=700005 total_states=6899 peak_states=6899 max_states_per_insn=4 vtime_us=92197 wall_us=92740

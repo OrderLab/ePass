@@ -1,0 +1,28 @@
+# nested L3e with scalar+pointer hints; scalar-only hints
+-l 4 -H hints/l3e_10x10.hint l3.o l3e_10x10
+-l 4 -H hints/l3e_10x10_scalar.hint l3.o l3e_10x10
+-l 4 -H hints/l3e_100x100.hint l3.o l3e_100x100
+-l 4 -H hints/l3e_100x100_scalar.hint l3.o l3e_100x100
+-l 4 -H hints/l3e_1000x1000.hint l3.o l3e_1000x1000
+-l 4 -H hints/l3e_1000x1000_scalar.hint l3.o l3e_1000x1000
+# runtime per iteration on THIS kernel (3 rounds)
+-l 4 -t 300 rt.o rt_plain_50000
+-l 4 -t 300 -H hints/rt_mg_50000.hint rt.o rt_mg_50000
+-l 4 -t 300 rt.o rt_iter_50000
+-l 4 -t 300 rt.o rt_a2_50000
+-l 4 -t 300 rt.o rt_c1_50000
+-l 4 -t 300 rt.o rt_b2_50000
+-l 4 -t 300 rt.o rt_plain_50000
+-l 4 -t 300 -H hints/rt_mg_50000.hint rt.o rt_mg_50000
+-l 4 -t 300 rt.o rt_iter_50000
+-l 4 -t 300 rt.o rt_a2_50000
+-l 4 -t 300 rt.o rt_c1_50000
+-l 4 -t 300 rt.o rt_b2_50000
+-l 4 -t 300 rt.o rt_plain_50000
+-l 4 -t 300 -H hints/rt_mg_50000.hint rt.o rt_mg_50000
+-l 4 -t 300 rt.o rt_iter_50000
+-l 4 -t 300 rt.o rt_a2_50000
+-l 4 -t 300 rt.o rt_c1_50000
+-l 4 -t 300 rt.o rt_b2_50000
+-l 4 -t 20 -H hints/rt_mg_1000000.hint rt.o rt_mg_1000000
+-l 4 -t 20 rt.o rt_iter_1000000

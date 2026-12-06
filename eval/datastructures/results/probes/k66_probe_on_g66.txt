@@ -1,0 +1,12 @@
+== B
+{"kind":"probe","obj":"B","err":0,"load_ms":20.0,"memfree_delta_kb":10448}
+== Bn
+{"kind":"probe","obj":"Bn","err":0,"load_ms":19.5,"memfree_delta_kb":10392}
+== C
+{"kind":"probe","obj":"C","err":0,"load_ms":18.0,"memfree_delta_kb":10076}
+== Cc
+{"kind":"probe","obj":"Cc","err":0,"load_ms":17.1,"memfree_delta_kb":10564}
+== D
+{"kind":"probe","obj":"D","err":0,"load_ms":25.5,"memfree_delta_kb":11784}
+== De
+{"kind":"probe","obj":"De","err":0,"load_ms":23.5,"memfree_delta_kb":-696}

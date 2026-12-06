@@ -1,0 +1,17 @@
+HINTS-VM: kernel 6.12.120
+# EXPECT n_prec_stack2 nohint: REJECT
+CMD -l 4 neg.o n_prec_stack2
+RESULT prog=n_prec_stack2 verdict=FAIL err=-13 insns=20 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=23 wall_us=262 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_prec_stack2 nohint with a checkpoint at every prune point: REJECT
+CMD -l 4 --state-freq neg.o n_prec_stack2
+RESULT prog=n_prec_stack2 verdict=FAIL err=-13 insns=20 total_states=5 peak_states=5 max_states_per_insn=1 vtime_us=22 wall_us=246 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_prec_stack2 hint [0,10] on fp-8 at insn 9: REJECT (safe path first; unsafe path must not be pruned)
+CMD -l 4 -H hints/neg-prec-stack2.hint neg.o n_prec_stack2
+RESULT prog=n_prec_stack2 verdict=FAIL err=-13 insns=20 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=21 wall_us=239 hint_loads=1 hints=1 applied=1 ignored=1 msg="R1 min value is outside of the allowed memory range"
+# EXPECT same with --state-freq: REJECT
+CMD -l 4 --state-freq -H hints/neg-prec-stack2.hint neg.o n_prec_stack2
+RESULT prog=n_prec_stack2 verdict=FAIL err=-13 insns=20 total_states=5 peak_states=5 max_states_per_insn=1 vtime_us=24 wall_us=253 hint_loads=1 hints=1 applied=1 ignored=1 msg="R1 min value is outside of the allowed memory range"
+DMESG-BEGIN
+DMESG-END
+HINTS_VM_PASS
+qemu exit status 33 (33 = guest pass, 35 = guest fail)

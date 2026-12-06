@@ -1,0 +1,3 @@
+RESULT prog=l2f_10x10 verdict=OK err=0 insns=249 total_states=23 peak_states=20 max_states_per_insn=6 vtime_us=78 wall_us=720
+RESULT prog=l2f_100x100 verdict=OK err=0 insns=249 total_states=23 peak_states=20 max_states_per_insn=6 vtime_us=78 wall_us=609
+RESULT prog=l2f_1000x1000 verdict=OK err=0 insns=249 total_states=23 peak_states=20 max_states_per_insn=6 vtime_us=79 wall_us=754

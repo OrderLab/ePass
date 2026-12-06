@@ -1,0 +1,42 @@
+# EXPECT s1h_loop_mg nohint: REJECT (callee sees an unknown argument)
+-l 4 s1h.o s1h_loop_mg
+# EXPECT s1h_loop_mg pre63: must be REJECTED (back edge to insn 0 must not re-narrow an unknown r1)
+-l 4 -H hints/s1h-pre63.hint s1h.o s1h_loop_mg
+# EXPECT s1h_loop_nomg nohint: REJECT
+-l 4 s1h.o s1h_loop_nomg
+# EXPECT s1h_loop_nomg pre63: must be REJECTED
+-l 4 -H hints/s1h-pre63.hint s1h.o s1h_loop_nomg
+# (c) exception callback
+# EXPECT s1h_exc nohint: REJECT (direct call of the exception callback)
+-l 4 s1h2.o s1h_exc
+# EXPECT s1h_exc POST[0,63] on g_exc: REJECT for the same reason, so no caller can ever assume a POST range of an exception callback
+-l 4 -H hints/s1h-exc-post.hint s1h2.o s1h_exc
+# EXPECT s1h_exc2 nohint: REJECT (cookie unbounded)
+-l 4 s1h2.o s1h_exc2
+# EXPECT s1h_exc2 PRE[0,63] on the exception callback: must be REJECTED (nobody checks the cookie)
+-l 4 -H hints/s1h-exc2-pre.hint s1h2.o s1h_exc2
+# (b) tail call inside a global subprogram
+# EXPECT s1h_tc nohint: ACCEPT; retval 111 => the tail-called program's r0 (1000) comes back to the caller
+-l 4 -t 1 --also tc_target --tcmap jmp s1h2.o s1h_tc
+# EXPECT s1h_tc POST[0,63] on g_tc: must be REJECTED and retval 222 (branch hard-wired although the callee side returned 1000)
+-l 4 -t 1 --also tc_target --tcmap jmp -H hints/s1h-tc-post.hint s1h2.o s1h_tc
+# (d) freplace of a function that carries a POST contract
+# EXPECT s1h_frep nohint + extension returning 1000: retval 111
+-l 4 -t 1 --ext s1h_ext.o:ext_g_fr:g_fr s1h2.o s1h_frep
+# EXPECT s1h_frep POST[0,63] on g_fr + extension returning 1000: extension must be refused (EXT load err), target stays loadable
+-l 4 -t 1 --ext s1h_ext.o:ext_g_fr:g_fr -H hints/s1h-frep-post.hint s1h2.o s1h_frep
+# ===== (a) GENERALIZE at the first insn of a global subprogram / of a callback =====
+# EXPECT s1h_loop_mg GENERALIZE [0,63] on r1 at insn 4 (callee entry and loop header): REJECT, hint ignored (r1 is unknown, never contained)
+-l 4 -H hints/s1h-gen-first-loop.hint s1h.o s1h_loop_mg
+# EXPECT n_sub_global GENERALIZE [0,63] on r1 at the callee's first insn: REJECT, ignored
+-l 4 -H hints/s1h-gen-first-global.hint neg.o n_sub_global
+# EXPECT n_sub_global GENERALIZE with the full range at the callee's first insn: REJECT (applied = identity)
+-l 4 -H hints/s1h-gen-first-global-full.hint neg.o n_sub_global
+# EXPECT s1h_cb GENERALIZE [0,63] on the bpf_loop callback index at its first insn: REJECT (ignored)
+-l 4 s1h2.o s1h_cb
+-l 4 -H hints/s1h-cb-gen.hint s1h2.o s1h_cb
+# ===== (c) global function used as callback and called directly, with a PRE contract =====
+# EXPECT s1h_gcb nohint: REJECT (callback context: index unbounded or global callback refused)
+-l 4 s1h2.o s1h_gcb
+# EXPECT s1h_gcb PRE[0,63]: must stay REJECTED: the contract is not assumed in the callback context
+-l 4 -H hints/s1h-gcb-pre.hint s1h2.o s1h_gcb

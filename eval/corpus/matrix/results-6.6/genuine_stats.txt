@@ -1,0 +1,2 @@
+6.6.163 without configuration(s) c21-O0: rejections 998, distinct programs 679; genuine instances 529, genuine distinct programs 245 (in 144 objects); genuine distinct programs outside -O0 151
+6.6.163 all configurations: rejections 1968, distinct programs 1032; genuine instances 576, genuine distinct programs 245 (in 144 objects); genuine distinct programs outside -O0 151

@@ -1,0 +1,16 @@
+# S1 fuzz WITH a checkpoint at every prune point (BPF_F_TEST_STATE_FREQ): s1_pre_prune must never be accepted
+SEED=21
+SUB=7
+--state-freq --fuzz 6000 --expect-reject s1.o s1_pre_prune
+SEED=22
+--state-freq --fuzz 6000 --expect-reject s1.o s1_pre_prune
+SEED=23
+--state-freq --fuzz 6000 --expect-reject s1.o s1_pre_prune
+# and the precision programs with random hints (any hint set), checkpoint at every prune point
+NOSUB
+SEED=24
+--state-freq --fuzz 6000 --expect-reject neg.o n_prec_a
+--state-freq --fuzz 6000 --expect-reject neg.o n_prec_b
+--state-freq --fuzz 6000 --expect-reject neg.o n_prec_stack
+--state-freq --fuzz 6000 --expect-reject neg.o n_prec_stack2
+

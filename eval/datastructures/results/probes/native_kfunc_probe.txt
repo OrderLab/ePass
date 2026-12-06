@@ -1,0 +1,22 @@
+t_rbtree_root           Failed to load program t_rbtree_root -22|arg#0 reference type('UNKNOWN ') size cannot be determined: -22|2: (85) call unknown#2002000008|invalid func unknown#2002000008|native_missing.bpf.o  t_rbtree_root  failure             11      2       0             5   
+
+t_rbtree_left           Failed to load program t_rbtree_left -22|arg#0 reference type('UNKNOWN ') size cannot be determined: -22|3: (85) call unknown#2002000006|invalid func unknown#2002000006|native_missing.bpf.o  t_rbtree_left  failure             11      3       0             6   
+
+t_rbtree_right          Failed to load program t_rbtree_right -22|arg#0 reference type('UNKNOWN ') size cannot be determined: -22|3: (85) call unknown#2002000007|invalid func unknown#2002000007|native_missing.bpf.o  t_rbtree_right  failure             12      3       0             6 
+
+t_rbtree_first          Failed to load program t_rbtree_first -22|arg#0 reference type('UNKNOWN ') size cannot be determined: -22|bpf_rb_root not found at offset=0|native_missing.bpf.o  t_rbtree_first  failure             29      2       0             5           0|
+
+t_list_front            Failed to load program t_list_front -22|arg#0 reference type('UNKNOWN ') size cannot be determined: -22|2: (85) call unknown#2002000001|invalid func unknown#2002000001|native_missing.bpf.o  t_list_front  failure             10      2       0             5     
+
+t_list_back             Failed to load program t_list_back -22|arg#0 reference type('UNKNOWN ') size cannot be determined: -22|2: (85) call unknown#2002000000|invalid func unknown#2002000000|native_missing.bpf.o  t_list_back  failure             27      2       0             5       
+
+t_list_pop_front        Failed to load program t_list_pop_front -22|arg#0 reference type('UNKNOWN ') size cannot be determined: -22|bpf_list_head not found at offset=16|native_missing.bpf.o  t_list_pop_front  failure             31      2       0             5           0|
+
+t_obj_new               Failed to load program t_obj_new -22|arg#0 reference type('UNKNOWN ') size cannot be determined: -22|2: (85) call unknown#2002000003|invalid func unknown#2002000003|native_missing.bpf.o  t_obj_new  failure             13      3       0             5           
+
+t_obj_new_impl          Failed to load program t_obj_new_impl -22|arg#0 reference type('UNKNOWN ') size cannot be determined: -22|native_missing.bpf.o  t_obj_new_impl  failure             32      3       0             5           0|
+
+t_refcount_acquire      Failed to load program t_refcount_acquire -22|arg#0 reference type('UNKNOWN ') size cannot be determined: -22|1: (85) call unknown#2002000009|invalid func unknown#2002000009|native_missing.bpf.o  t_refcount_acquire  failure             11      2       0       
+
+t_refcount_acquire_impl Failed to load program t_refcount_acquire_impl -13|arg#0 reference type('UNKNOWN ') size cannot be determined: -22|native_missing.bpf.o  t_refcount_acquire_impl  failure             27      3       0             5           0|
+

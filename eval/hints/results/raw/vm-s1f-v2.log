@@ -1,0 +1,140 @@
+HINTS-VM: kernel 6.12.120
+# EXPECT s1_pre_ok nohint: REJECT (callee sees an unknown argument)
+CMD -l 4 s1.o s1_pre_ok
+RESULT prog=s1_pre_ok verdict=FAIL err=-13 insns=13 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=15 wall_us=234 msg="R2 unbounded memory access, make sure to bounds check any such access"
+# EXPECT s1_pre_ok pre63: ACCEPT (PRE [0,63] checked at 2 sites, assumed in callee)
+CMD -l 4 -H hints/s1-pre63.hint s1.o s1_pre_ok
+RESULT prog=s1_pre_ok verdict=OK err=0 insns=14 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=170 wall_us=332 hint_loads=1 hints=1 applied=1 ignored=0
+# EXPECT s1_pre_ok pre255: REJECT (PRE [0,255] is satisfied by the callers but too wide for tab)
+CMD -l 4 -H hints/s1-pre255.hint s1.o s1_pre_ok
+RESULT prog=s1_pre_ok verdict=FAIL err=-13 insns=13 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=15 wall_us=297 hint_loads=1 hints=1 applied=1 ignored=0 msg="R2 max value is outside of the allowed memory range"
+# EXPECT s1_pre_bad_site nohint: REJECT
+CMD -l 4 s1.o s1_pre_bad_site
+RESULT prog=s1_pre_bad_site verdict=FAIL err=-13 insns=14 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=13 wall_us=221 msg="R2 unbounded memory access, make sure to bounds check any such access"
+# EXPECT s1_pre_bad_site pre63-bad: REJECT at the call site that passes an unbounded value
+CMD -l 4 -H hints/s1-pre63-bad.hint s1.o s1_pre_bad_site
+RESULT prog=s1_pre_bad_site verdict=FAIL err=-13 insns=8 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=11 wall_us=179 hint_loads=1 hints=1 applied=0 ignored=0 msg="R1 violates the contract of func#1 (hint 0: u[0,63] s[0,63])"
+# EXPECT s1_post_ok nohint: REJECT (global result is an unknown scalar)
+CMD -l 4 s1.o s1_post_ok
+RESULT prog=s1_post_ok verdict=FAIL err=-13 insns=7 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=9 wall_us=157 msg="R2 unbounded memory access, make sure to bounds check any such access"
+# EXPECT s1_post_ok post63: ACCEPT (POST [0,63] checked at the exit, assumed after the call)
+CMD -l 4 -H hints/s1-post63.hint s1.o s1_post_ok
+RESULT prog=s1_post_ok verdict=OK err=0 insns=11 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=20 wall_us=152 hint_loads=1 hints=1 applied=1 ignored=0
+# EXPECT s1_post_ok post31: REJECT (POST [0,31] violated at the exit of the callee)
+CMD -l 4 -H hints/s1-post31.hint s1.o s1_post_ok
+RESULT prog=s1_post_ok verdict=FAIL err=-13 insns=11 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=12 wall_us=143 hint_loads=1 hints=1 applied=1 ignored=0 msg="func#1 returns a value outside its contract (hint 0: u[0,31] s[0,31])"
+# EXPECT s1_post_bad nohint: REJECT
+CMD -l 4 s1.o s1_post_bad
+RESULT prog=s1_post_bad verdict=FAIL err=-13 insns=7 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=7 wall_us=130 msg="R2 unbounded memory access, make sure to bounds check any such access"
+# EXPECT s1_post_bad post63: REJECT (callee returns up to 255)
+CMD -l 4 -H hints/s1-post63.hint s1.o s1_post_bad
+RESULT prog=s1_post_bad verdict=FAIL err=-13 insns=11 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=12 wall_us=135 hint_loads=1 hints=1 applied=1 ignored=0 msg="func#1 returns a value outside its contract (hint 0: u[0,63] s[0,63])"
+# EXPECT s1_both nohint: REJECT
+CMD -l 4 s1.o s1_both
+RESULT prog=s1_both verdict=FAIL err=-13 insns=9 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=10 wall_us=133 msg="R2 unbounded memory access, make sure to bounds check any such access"
+# EXPECT s1_both both: ACCEPT (PRE+POST)
+CMD -l 4 -H hints/s1-both.hint s1.o s1_both
+RESULT prog=s1_both verdict=OK err=0 insns=22 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=25 wall_us=172 hint_loads=1 hints=2 applied=3 ignored=0
+# EXPECT s1_both both-postbad: REJECT (POST [0,7] violated)
+CMD -l 4 -H hints/s1-both-postbad.hint s1.o s1_both
+RESULT prog=s1_both verdict=FAIL err=-13 insns=22 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=14 wall_us=139 hint_loads=1 hints=2 applied=3 ignored=0 msg="func#1 returns a value outside its contract (hint 0: u[0,7] s[0,7])"
+# EXPECT s1_pre_prune nohint: REJECT
+CMD -l 4 s1.o s1_pre_prune
+RESULT prog=s1_pre_prune verdict=FAIL err=-13 insns=13 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=12 wall_us=133 msg="R2 unbounded memory access, make sure to bounds check any such access"
+# EXPECT s1_pre_prune pre63-prune: REJECT: contract violated on the 500 path, not pruned
+CMD -l 4 -H hints/s1-pre63-prune.hint s1.o s1_pre_prune
+RESULT prog=s1_pre_prune verdict=FAIL err=-13 insns=8 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=11 wall_us=132 hint_loads=1 hints=1 applied=0 ignored=0 msg="R1 violates the contract of func#1 (hint 0: u[0,63] s[0,63])"
+# EXPECT s1_pre_prune nohint: REJECT
+CMD -l 4 --state-freq s1.o s1_pre_prune
+RESULT prog=s1_pre_prune verdict=FAIL err=-13 insns=12 total_states=5 peak_states=5 max_states_per_insn=0 vtime_us=14 wall_us=133 msg="R2 unbounded memory access, make sure to bounds check any such access"
+# EXPECT s1_pre_prune pre63-prune: REJECT: contract violated on the 500 path, not pruned
+CMD -l 4 -H hints/s1-pre63-prune.hint --state-freq s1.o s1_pre_prune
+RESULT prog=s1_pre_prune verdict=FAIL err=-13 insns=8 total_states=5 peak_states=5 max_states_per_insn=1 vtime_us=16 wall_us=192 hint_loads=1 hints=1 applied=0 ignored=0 msg="R1 violates the contract of func#1 (hint 0: u[0,63] s[0,63])"
+# EXPECT p2_idx_global nohint: REJECT (stock: argument range lost at the global boundary)
+CMD -l 4 p2.o p2_idx_global
+RESULT prog=p2_idx_global verdict=FAIL err=-13 insns=15 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=11 wall_us=147 msg="R2 unbounded memory access, make sure to bounds check any such access"
+# EXPECT p2_idx_global p2-pre: ACCEPT with PRE [0,63]
+CMD -l 4 -H hints/s1-p2-pre.hint p2.o p2_idx_global
+RESULT prog=p2_idx_global verdict=OK err=0 insns=16 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=26 wall_us=275 hint_loads=1 hints=1 applied=1 ignored=0
+# EXPECT s1_pre_ok bad-static: load fails (-EINVAL): not a subprogram start
+CMD -l 4 -H hints/s1-bad-static.hint s1.o s1_pre_ok
+RESULT prog=s1_pre_ok verdict=FAIL err=-22 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=3 wall_us=127 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg="hint_info[0]: bad contract"
+# EXPECT s1_pre_ok bad-reg: load fails: PRE on r6
+CMD -l 4 -H hints/s1-bad-reg.hint s1.o s1_pre_ok
+RESULT prog=s1_pre_ok verdict=FAIL err=-22 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=4 wall_us=231 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg="hint_info[0]: bad contract"
+# EXPECT s1_pre_ok bad-reg0: load fails: PRE on r0
+CMD -l 4 -H hints/s1-bad-reg0.hint s1.o s1_pre_ok
+RESULT prog=s1_pre_ok verdict=FAIL err=-22 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=3 wall_us=179 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg="hint_info[0]: bad contract"
+# EXPECT s1_post_ok bad-post-loc: load fails: POST on r1
+CMD -l 4 -H hints/s1-bad-post-loc.hint s1.o s1_post_ok
+RESULT prog=s1_post_ok verdict=FAIL err=-22 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=3 wall_us=164 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg="hint_info[0]: bad contract"
+# EXPECT s1_pre_ok bad-stack: load fails: CONTRACT on stack
+CMD -l 4 -H hints/s1-bad-stack.hint s1.o s1_pre_ok
+RESULT prog=s1_pre_ok verdict=FAIL err=-22 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=3 wall_us=172 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg="hint_info[0]: bad contract"
+# EXPECT n_sub_static_ok static-callee: load fails: contract on a static subprogram
+CMD -l 4 -H hints/s1-static-callee.hint neg.o n_sub_static_ok
+RESULT prog=n_sub_static_ok verdict=FAIL err=-22 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=3 wall_us=145 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg="hint_info[0]: bad contract"
+SEED=1
+SUB=8
+CMD --fuzz 5000 --expect-reject s1.o s1_pre_bad_site
+FUZZ prog=s1_pre_bad_site iters=5000 accepted=0 rejected=5000 runs_with_applied_hint=5 rejected_before_verifier_stats=3611 violations=0 expect_reject=1
+SUB=9
+CMD --fuzz 5000 --expect-reject s1.o s1_post_bad
+FUZZ prog=s1_post_bad iters=5000 accepted=0 rejected=5000 runs_with_applied_hint=812 rejected_before_verifier_stats=1672 violations=0 expect_reject=1
+SUB=7
+CMD --fuzz 5000 --expect-reject s1.o s1_pre_prune
+FUZZ prog=s1_pre_prune iters=5000 accepted=0 rejected=5000 runs_with_applied_hint=1200 rejected_before_verifier_stats=676 violations=0 expect_reject=1
+SUB=9
+CMD --fuzz 5000 s1.o s1_pre_ok
+FUZZ prog=s1_pre_ok iters=5000 accepted=0 rejected=5000 runs_with_applied_hint=1086 rejected_before_verifier_stats=661 violations=0 expect_reject=0
+SUB=9
+CMD --fuzz 5000 s1.o s1_post_ok
+FUZZ prog=s1_post_ok iters=5000 accepted=0 rejected=5000 runs_with_applied_hint=812 rejected_before_verifier_stats=1672 violations=0 expect_reject=0
+SUB=18
+CMD --fuzz 5000 s1.o s1_both
+FUZZ prog=s1_both iters=5000 accepted=0 rejected=5000 runs_with_applied_hint=844 rejected_before_verifier_stats=1610 violations=0 expect_reject=0
+SEED=2
+SUB=8
+CMD --fuzz 5000 --expect-reject s1.o s1_pre_bad_site
+FUZZ prog=s1_pre_bad_site iters=5000 accepted=0 rejected=5000 runs_with_applied_hint=2 rejected_before_verifier_stats=3661 violations=0 expect_reject=1
+SUB=9
+CMD --fuzz 5000 --expect-reject s1.o s1_post_bad
+FUZZ prog=s1_post_bad iters=5000 accepted=0 rejected=5000 runs_with_applied_hint=874 rejected_before_verifier_stats=1640 violations=0 expect_reject=1
+SUB=7
+CMD --fuzz 5000 --expect-reject s1.o s1_pre_prune
+FUZZ prog=s1_pre_prune iters=5000 accepted=0 rejected=5000 runs_with_applied_hint=1282 rejected_before_verifier_stats=678 violations=0 expect_reject=1
+SUB=9
+CMD --fuzz 5000 s1.o s1_pre_ok
+FUZZ prog=s1_pre_ok iters=5000 accepted=0 rejected=5000 runs_with_applied_hint=1168 rejected_before_verifier_stats=659 violations=0 expect_reject=0
+SUB=9
+CMD --fuzz 5000 s1.o s1_post_ok
+FUZZ prog=s1_post_ok iters=5000 accepted=1 rejected=4999 runs_with_applied_hint=874 rejected_before_verifier_stats=1640 violations=0 expect_reject=0
+SUB=18
+CMD --fuzz 5000 s1.o s1_both
+FUZZ prog=s1_both iters=5000 accepted=0 rejected=5000 runs_with_applied_hint=901 rejected_before_verifier_stats=1633 violations=0 expect_reject=0
+SEED=3
+SUB=8
+CMD --fuzz 5000 --expect-reject s1.o s1_pre_bad_site
+FUZZ prog=s1_pre_bad_site iters=5000 accepted=0 rejected=5000 runs_with_applied_hint=4 rejected_before_verifier_stats=3623 violations=0 expect_reject=1
+SUB=9
+CMD --fuzz 5000 --expect-reject s1.o s1_post_bad
+FUZZ prog=s1_post_bad iters=5000 accepted=0 rejected=5000 runs_with_applied_hint=843 rejected_before_verifier_stats=1661 violations=0 expect_reject=1
+SUB=7
+CMD --fuzz 5000 --expect-reject s1.o s1_pre_prune
+FUZZ prog=s1_pre_prune iters=5000 accepted=0 rejected=5000 runs_with_applied_hint=1216 rejected_before_verifier_stats=664 violations=0 expect_reject=1
+SUB=9
+CMD --fuzz 5000 s1.o s1_pre_ok
+FUZZ prog=s1_pre_ok iters=5000 accepted=0 rejected=5000 runs_with_applied_hint=1089 rejected_before_verifier_stats=650 violations=0 expect_reject=0
+SUB=9
+CMD --fuzz 5000 s1.o s1_post_ok
+FUZZ prog=s1_post_ok iters=5000 accepted=0 rejected=5000 runs_with_applied_hint=843 rejected_before_verifier_stats=1661 violations=0 expect_reject=0
+SUB=18
+CMD --fuzz 5000 s1.o s1_both
+FUZZ prog=s1_both iters=5000 accepted=0 rejected=5000 runs_with_applied_hint=864 rejected_before_verifier_stats=1584 violations=0 expect_reject=0
+SUB=11
+CMD --fuzz 3000 p2.o p2_idx_global
+FUZZ prog=p2_idx_global iters=3000 accepted=1 rejected=2999 runs_with_applied_hint=543 rejected_before_verifier_stats=843 violations=0 expect_reject=0
+DMESG-BEGIN
+DMESG-END
+HINTS_VM_PASS
+qemu exit status 33 (33 = guest pass, 35 = guest fail)

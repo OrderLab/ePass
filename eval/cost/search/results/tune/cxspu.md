@@ -1,0 +1,10 @@
+# cxspu
+
+| id | obj | prog | sec | status | orig_processed | base_processed | best_processed | ratio_vs_base | ratio_vs_orig | base_peak | best_peak | base_vtime_us | best_vtime_us | insns_added | kept_sites | kept_flips | kept | cands | probed | loads | search_wall_ms | stopped | time_ratio | complexity_outcome | note |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| cx01 | st__loop6.bpf.o | trace_virtqueue_add_sgs | kprobe/virtqueue_add_sgs | fixed-by-recodegen | 281343 | 10462 | 10462 |  |  | 193 | 193 | 1856 | 1856 | 0 | 0 | 0 |  | 2 | 2 | 2 | 57 | search exhausted |  | accepted after ePass re-codegen alone | c21-O0: The sequence of 8193 jumps is too complex. |
+| cx02 | st__test_cls_redirect_dynptr.bpf.o | cls_redirect | tc | fixed-by-recodegen | 77674 | 6299 | 6299 |  |  | 267 | 267 | 2148 | 2148 | 0 | 0 | 0 |  | 0 | 0 | 0 | 45 | no candidates |  | accepted after ePass re-codegen alone | c21-O0: The sequence of 8193 jumps is too complex. |
+| cx03 | st__test_cls_redirect_subprogs.bpf.o | cls_redirect | tc | still-rejected | 314740 | 288202 | - |  |  | 2225 | 2225 | 84286 | 84286 | 0 | 0 | 0 |  | 0 | 0 | 0 | 173 | no candidates |  | still rejected | c21-O0: The sequence of 8193 jumps is too complex. |
+| cx10 | st__cpumask_success.bpf.o | test_global_mask_nested_deep_rcu | tp_btf/task_newtask | still-rejected | 65534 | 202 | - |  |  | 18 | 18 | 211 | 211 | 0 | 0 | 0 |  | 0 | 0 | 0 | 25 | no candidates |  | still rejected | gcc-O2: The sequence of 8193 jumps is too complex. |
+| cx21 | st__strobemeta_bpf_loop.bpf.o | on_event | raw_tracepoint/kfree_skb | still-rejected | 48 | 47 | - |  |  | 4 | 4 | 40 | 40 | 0 | 0 | 0 |  | 4 | 4 | 8 | 14 | search exhausted |  | original rejected for another reason (loader/BTF) | gcc-O1: BPF program is too large. Processed 1000001 insn |
+| cx24 | st__cpumask_success.bpf.o | test_global_mask_nested_deep_array_rcu | tp_btf/task_newtask | still-rejected | 135138 | 159705 | - |  |  | 3294 | 3294 | 20983 | 20983 | 0 | 0 | 0 |  | 0 | 0 | 0 | 66 | no candidates |  | still rejected | gcc-Os: The sequence of 8193 jumps is too complex. |

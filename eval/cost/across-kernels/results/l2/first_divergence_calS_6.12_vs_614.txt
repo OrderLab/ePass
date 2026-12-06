@@ -1,0 +1,35 @@
+first divergence between the level-2 logs of calS on 6.12.120 and on 6.14.11 (614) at log line 11
+
+6.12.120 | ; __u32 key = 0; @ jump.h:15
+6.12.120 | 2: (63) *(u32 *)(r10 -208) = r6       ; R6_w=0 R10=fp0 fp-208=????0
+6.12.120 | 3: (bf) r2 = r10                      ; R2_w=fp0 R10=fp0
+6.12.120 | 4: (07) r2 += -208                    ; R2_w=fp-208
+6.12.120 | ; CALI_MAP(cali_state, 4, @ jump.h:8
+6.12.120 | 5: (18) r1 = 0xffff9d6bddc41400       ; R1_w=map_ptr(map=cali_state4,ks=4,vs=480)
+6.12.120 | 7: (85) call bpf_map_lookup_elem#1    ; R0_w=map_value_or_null(id=1,map=cali_state4,ks=4,vs=480)
+6.12.120 | 8: (bf) r7 = r0                       ; R0_w=map_value_or_null(id=1,map=cali_state4,ks=4,vs=480) R7_w=map_value_or_null(id=1,map=cali_state4,ks=4,vs=480)
+6.12.120 | ; DECLARE_TC_CTX(_ctx, @ tc.c:1275
+6.12.120 | 9: (55) if r7 != 0x0 goto pc+19       ; R7_w=0
+6.12.120 | 10: (73) *(u8 *)(r10 -178) = r6
+6.12.120 | mark_precise: frame0: last_idx 10 first_idx 0 subseq_idx -1 
+6.12.120 | mark_precise: frame0: regs=r6 stack= before 9: (55) if r7 != 0x0 goto pc+19
+6.12.120 | mark_precise: frame0: regs=r6 stack= before 8: (bf) r7 = r0
+6.12.120 | mark_precise: frame0: regs=r6 stack= before 7: (85) call bpf_map_lookup_elem#1
+6.12.120 | mark_precise: frame0: regs=r6 stack= before 5: (18) r1 = 0xffff9d6bddc41400
+
+6.14.11  | ; __u32 key = 0; @ jump.h:15
+6.14.11  | 2: (63) *(u32 *)(r10 -208) = r6       ; R6_w=0 R10=fp0 fp-208=????0
+6.14.11  | 3: (bf) r2 = r10                      ; R2_w=fp0 R10=fp0
+6.14.11  | 4: (07) r2 += -208                    ; R2_w=fp-208
+6.14.11  | ; CALI_MAP(cali_state, 4, @ jump.h:8
+6.14.11  | 5: (18) r1 = 0xffff8c478a7e4c00       ; R1_w=map_ptr(map=cali_state4,ks=4,vs=480)
+6.14.11  | 7: (85) call bpf_map_lookup_elem#1
+6.14.11  | mark_precise: frame0: last_idx 7 first_idx 0 subseq_idx -1 
+6.14.11  | mark_precise: frame0: regs= stack=-208 before 5: (18) r1 = 0xffff8c478a7e4c00
+6.14.11  | mark_precise: frame0: regs= stack=-208 before 4: (07) r2 += -208
+6.14.11  | mark_precise: frame0: regs= stack=-208 before 3: (bf) r2 = r10
+6.14.11  | mark_precise: frame0: regs= stack=-208 before 2: (63) *(u32 *)(r10 -208) = r6
+6.14.11  | mark_precise: frame0: regs=r6 stack= before 1: (b4) w6 = 0
+6.14.11  | 8: R0_w=map_value(map=cali_state4,ks=4,vs=480)
+6.14.11  | 8: (bf) r7 = r0                       ; R0_w=map_value(map=cali_state4,ks=4,vs=480) R7_w=map_value(map=cali_state4,ks=4,vs=480)
+6.14.11  | ; DECLARE_TC_CTX(_ctx, @ tc.c:1275

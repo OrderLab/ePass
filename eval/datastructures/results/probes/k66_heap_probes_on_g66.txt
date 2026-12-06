@@ -1,0 +1,28 @@
+== probe_B_268435456
+{"kind":"probe","obj":"B_268435456","err":0,"load_ms":237.2,"memfree_delta_kb":265104}
+== probe_B_536870912
+{"kind":"probe","obj":"B_536870912","err":0,"load_ms":460.1,"memfree_delta_kb":266028}
+== probe_B_1073741824
+libbpf: prog 'p_reset': BPF program load failed: -EACCES
+reg type unsupported for arg#0 function p_reset#7
+R1 unbounded memory access, make sure to bounds check any such access
+libbpf: prog 'p_reset': failed to load: -EACCES
+libbpf: failed to load object 'obj66/probe_B_1073741824.bpf.o'
+== probe_Bcmp_16777216
+libbpf: prog 'p_bst_ins': BPF program load failed: -EINVAL
+reg type unsupported for arg#0 function p_bst_ins#29
+math between map_value pointer and register with unbounded min value is not allowed
+libbpf: prog 'p_bst_ins': failed to load: -EINVAL
+libbpf: failed to load object 'obj66/probe_Bcmp_16777216.bpf.o'
+== probe_Bcmpb_268435456
+{"kind":"probe","obj":"Bcmpb_268435456","err":0,"load_ms":214.0,"memfree_delta_kb":35284}
+== probe_Bcmpb_536870912
+{"kind":"probe","obj":"Bcmpb_536870912","err":0,"load_ms":409.8,"memfree_delta_kb":245972}
+== probe_Bcmpb_1073741824
+libbpf: prog 'p_reset': BPF program load failed: -EACCES
+reg type unsupported for arg#0 function p_reset#7
+R7 unbounded memory access, make sure to bounds check any such access
+libbpf: prog 'p_reset': failed to load: -EACCES
+libbpf: failed to load object 'obj66/probe_Bcmpb_1073741824.bpf.o'
+               total        used        free      shared  buff/cache   available
+Mem:            5915        1142        4708           0         134        4772

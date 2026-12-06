@@ -1,0 +1,101 @@
+# round 1  18:58:08 up 6 min,  2 users,  load average: 0.98, 0.44, 0.16
+RESULT prog=rt_plain_50000 verdict=OK err=0 insns=250003 total_states=2501 peak_states=2501 max_states_per_insn=4 vtime_us=39601 wall_us=46521
+TESTRUN prog=rt_plain_50000 err=0 retval=50000 repeat=300 duration_ns=13461
+RESULT prog=rt_mg_50000 verdict=OK err=0 insns=600002 total_states=50002 peak_states=50002 max_states_per_insn=65 vtime_us=172627 wall_us=179413
+TESTRUN prog=rt_mg_50000 err=0 retval=50000 repeat=300 duration_ns=23458
+RESULT prog=rt_iter_50000 verdict=OK err=0 insns=91 total_states=8 peak_states=8 max_states_per_insn=2 vtime_us=86 wall_us=5278
+TESTRUN prog=rt_iter_50000 err=0 retval=50000 repeat=300 duration_ns=60528
+RESULT prog=rt_a2_50000 verdict=OK err=0 insns=37 total_states=4 peak_states=4 max_states_per_insn=2 vtime_us=29 wall_us=5105
+TESTRUN prog=rt_a2_50000 err=0 retval=50000 repeat=300 duration_ns=22740
+RESULT prog=rt_c1_50000 verdict=OK err=0 insns=37 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=45 wall_us=5249
+TESTRUN prog=rt_c1_50000 err=0 retval=50000 repeat=300 duration_ns=22161
+RESULT prog=rt_b2_50000 verdict=OK err=0 insns=46 total_states=5 peak_states=5 max_states_per_insn=3 vtime_us=50 wall_us=5037
+TESTRUN prog=rt_b2_50000 err=0 retval=50000 repeat=300 duration_ns=23781
+RESULT prog=rt_d1_50000 verdict=OK err=0 insns=34 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=42 wall_us=6072
+TESTRUN prog=rt_d1_50000 err=0 retval=50000 repeat=300 duration_ns=22889
+# round 2  18:58:09 up 6 min,  2 users,  load average: 0.98, 0.44, 0.16
+RESULT prog=rt_plain_50000 verdict=OK err=0 insns=250003 total_states=2501 peak_states=2501 max_states_per_insn=4 vtime_us=41876 wall_us=49075
+TESTRUN prog=rt_plain_50000 err=0 retval=50000 repeat=300 duration_ns=11864
+RESULT prog=rt_mg_50000 verdict=OK err=0 insns=600002 total_states=50002 peak_states=50002 max_states_per_insn=65 vtime_us=171137 wall_us=178360
+TESTRUN prog=rt_mg_50000 err=0 retval=50000 repeat=300 duration_ns=26642
+RESULT prog=rt_iter_50000 verdict=OK err=0 insns=91 total_states=8 peak_states=8 max_states_per_insn=2 vtime_us=101 wall_us=4983
+TESTRUN prog=rt_iter_50000 err=0 retval=50000 repeat=300 duration_ns=60419
+RESULT prog=rt_a2_50000 verdict=OK err=0 insns=37 total_states=4 peak_states=4 max_states_per_insn=2 vtime_us=39 wall_us=5506
+TESTRUN prog=rt_a2_50000 err=0 retval=50000 repeat=300 duration_ns=25476
+RESULT prog=rt_c1_50000 verdict=OK err=0 insns=37 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=42 wall_us=5838
+TESTRUN prog=rt_c1_50000 err=0 retval=50000 repeat=300 duration_ns=21617
+RESULT prog=rt_b2_50000 verdict=OK err=0 insns=46 total_states=5 peak_states=5 max_states_per_insn=3 vtime_us=60 wall_us=5206
+TESTRUN prog=rt_b2_50000 err=0 retval=50000 repeat=300 duration_ns=23201
+RESULT prog=rt_d1_50000 verdict=OK err=0 insns=34 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=60 wall_us=5038
+TESTRUN prog=rt_d1_50000 err=0 retval=50000 repeat=300 duration_ns=25061
+# round 3  18:58:09 up 6 min,  2 users,  load average: 0.98, 0.44, 0.16
+RESULT prog=rt_plain_50000 verdict=OK err=0 insns=250003 total_states=2501 peak_states=2501 max_states_per_insn=4 vtime_us=41177 wall_us=49995
+TESTRUN prog=rt_plain_50000 err=0 retval=50000 repeat=300 duration_ns=13382
+RESULT prog=rt_mg_50000 verdict=OK err=0 insns=600002 total_states=50002 peak_states=50002 max_states_per_insn=65 vtime_us=167761 wall_us=174558
+TESTRUN prog=rt_mg_50000 err=0 retval=50000 repeat=300 duration_ns=23159
+RESULT prog=rt_iter_50000 verdict=OK err=0 insns=91 total_states=8 peak_states=8 max_states_per_insn=2 vtime_us=87 wall_us=4977
+TESTRUN prog=rt_iter_50000 err=0 retval=50000 repeat=300 duration_ns=65547
+RESULT prog=rt_a2_50000 verdict=OK err=0 insns=37 total_states=4 peak_states=4 max_states_per_insn=2 vtime_us=61 wall_us=5055
+TESTRUN prog=rt_a2_50000 err=0 retval=50000 repeat=300 duration_ns=36135
+RESULT prog=rt_c1_50000 verdict=OK err=0 insns=37 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=44 wall_us=5780
+TESTRUN prog=rt_c1_50000 err=0 retval=50000 repeat=300 duration_ns=22028
+RESULT prog=rt_b2_50000 verdict=OK err=0 insns=46 total_states=5 peak_states=5 max_states_per_insn=3 vtime_us=60 wall_us=5515
+TESTRUN prog=rt_b2_50000 err=0 retval=50000 repeat=300 duration_ns=23403
+RESULT prog=rt_d1_50000 verdict=OK err=0 insns=34 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=48 wall_us=6865
+TESTRUN prog=rt_d1_50000 err=0 retval=50000 repeat=300 duration_ns=24577
+# round 4  18:58:10 up 6 min,  2 users,  load average: 0.98, 0.44, 0.16
+RESULT prog=rt_plain_50000 verdict=OK err=0 insns=250003 total_states=2501 peak_states=2501 max_states_per_insn=4 vtime_us=43470 wall_us=50918
+TESTRUN prog=rt_plain_50000 err=0 retval=50000 repeat=300 duration_ns=12277
+RESULT prog=rt_mg_50000 verdict=OK err=0 insns=600002 total_states=50002 peak_states=50002 max_states_per_insn=65 vtime_us=169630 wall_us=177206
+TESTRUN prog=rt_mg_50000 err=0 retval=50000 repeat=300 duration_ns=24651
+RESULT prog=rt_iter_50000 verdict=OK err=0 insns=91 total_states=8 peak_states=8 max_states_per_insn=2 vtime_us=99 wall_us=5263
+TESTRUN prog=rt_iter_50000 err=0 retval=50000 repeat=300 duration_ns=60319
+RESULT prog=rt_a2_50000 verdict=OK err=0 insns=37 total_states=4 peak_states=4 max_states_per_insn=2 vtime_us=38 wall_us=5000
+TESTRUN prog=rt_a2_50000 err=0 retval=50000 repeat=300 duration_ns=38649
+RESULT prog=rt_c1_50000 verdict=OK err=0 insns=37 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=39 wall_us=5035
+TESTRUN prog=rt_c1_50000 err=0 retval=50000 repeat=300 duration_ns=21754
+RESULT prog=rt_b2_50000 verdict=OK err=0 insns=46 total_states=5 peak_states=5 max_states_per_insn=3 vtime_us=46 wall_us=4783
+TESTRUN prog=rt_b2_50000 err=0 retval=50000 repeat=300 duration_ns=22547
+RESULT prog=rt_d1_50000 verdict=OK err=0 insns=34 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=40 wall_us=5291
+TESTRUN prog=rt_d1_50000 err=0 retval=50000 repeat=300 duration_ns=22263
+# round 5  18:58:11 up 6 min,  2 users,  load average: 1.14, 0.48, 0.18
+RESULT prog=rt_plain_50000 verdict=OK err=0 insns=250003 total_states=2501 peak_states=2501 max_states_per_insn=4 vtime_us=34008 wall_us=41872
+TESTRUN prog=rt_plain_50000 err=0 retval=50000 repeat=300 duration_ns=10647
+RESULT prog=rt_mg_50000 verdict=OK err=0 insns=600002 total_states=50002 peak_states=50002 max_states_per_insn=65 vtime_us=171602 wall_us=178604
+TESTRUN prog=rt_mg_50000 err=0 retval=50000 repeat=300 duration_ns=22463
+RESULT prog=rt_iter_50000 verdict=OK err=0 insns=91 total_states=8 peak_states=8 max_states_per_insn=2 vtime_us=90 wall_us=5069
+TESTRUN prog=rt_iter_50000 err=0 retval=50000 repeat=300 duration_ns=63765
+RESULT prog=rt_a2_50000 verdict=OK err=0 insns=37 total_states=4 peak_states=4 max_states_per_insn=2 vtime_us=29 wall_us=4593
+TESTRUN prog=rt_a2_50000 err=0 retval=50000 repeat=300 duration_ns=31346
+RESULT prog=rt_c1_50000 verdict=OK err=0 insns=37 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=41 wall_us=7114
+TESTRUN prog=rt_c1_50000 err=0 retval=50000 repeat=300 duration_ns=24194
+RESULT prog=rt_b2_50000 verdict=OK err=0 insns=46 total_states=5 peak_states=5 max_states_per_insn=3 vtime_us=45 wall_us=4892
+TESTRUN prog=rt_b2_50000 err=0 retval=50000 repeat=300 duration_ns=24363
+RESULT prog=rt_d1_50000 verdict=OK err=0 insns=34 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=55 wall_us=5016
+TESTRUN prog=rt_d1_50000 err=0 retval=50000 repeat=300 duration_ns=23911
+# N=100000 (20 repeats)
+RESULT prog=rt_plain_100000 verdict=OK err=0 insns=500003 total_states=5001 peak_states=5001 max_states_per_insn=4 vtime_us=79633 wall_us=87350
+TESTRUN prog=rt_plain_100000 err=0 retval=100000 repeat=20 duration_ns=26034
+RESULT prog=rt_mg_100000 verdict=FAIL err=-7 insns=1000001 total_states=83334 peak_states=83334 max_states_per_insn=65 vtime_us=288839 wall_us=295621 msg="BPF program is too large. Processed 1000001 insn"
+RESULT prog=rt_iter_100000 verdict=OK err=0 insns=91 total_states=8 peak_states=8 max_states_per_insn=2 vtime_us=81 wall_us=5033
+TESTRUN prog=rt_iter_100000 err=0 retval=100000 repeat=20 duration_ns=110533
+RESULT prog=rt_a2_100000 verdict=OK err=0 insns=37 total_states=4 peak_states=4 max_states_per_insn=2 vtime_us=73 wall_us=5076
+TESTRUN prog=rt_a2_100000 err=0 retval=100000 repeat=20 duration_ns=46312
+RESULT prog=rt_c1_100000 verdict=OK err=0 insns=37 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=38 wall_us=4979
+TESTRUN prog=rt_c1_100000 err=0 retval=100000 repeat=20 duration_ns=43576
+RESULT prog=rt_b2_100000 verdict=OK err=0 insns=46 total_states=5 peak_states=5 max_states_per_insn=3 vtime_us=56 wall_us=6260
+TESTRUN prog=rt_b2_100000 err=0 retval=100000 repeat=20 duration_ns=43902
+# N=1000000 / 150000 plain (20 repeats)
+RESULT prog=rt_plain_150000 verdict=OK err=0 insns=750003 total_states=7501 peak_states=7501 max_states_per_insn=4 vtime_us=123951 wall_us=131537
+TESTRUN prog=rt_plain_150000 err=0 retval=150000 repeat=20 duration_ns=45307
+RESULT prog=rt_mg_1000000 verdict=FAIL err=-7 insns=1000001 total_states=83334 peak_states=83334 max_states_per_insn=65 vtime_us=283632 wall_us=290204 msg="BPF program is too large. Processed 1000001 insn"
+RESULT prog=rt_iter_1000000 verdict=OK err=0 insns=91 total_states=8 peak_states=8 max_states_per_insn=2 vtime_us=84 wall_us=4949
+TESTRUN prog=rt_iter_1000000 err=0 retval=1000000 repeat=20 duration_ns=1248174
+RESULT prog=rt_a2_1000000 verdict=OK err=0 insns=37 total_states=4 peak_states=4 max_states_per_insn=2 vtime_us=37 wall_us=4844
+TESTRUN prog=rt_a2_1000000 err=0 retval=1000000 repeat=20 duration_ns=859801
+RESULT prog=rt_c1_1000000 verdict=OK err=0 insns=37 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=61 wall_us=5164
+TESTRUN prog=rt_c1_1000000 err=0 retval=1000000 repeat=20 duration_ns=442619
+RESULT prog=rt_b2_1000000 verdict=OK err=0 insns=46 total_states=5 peak_states=5 max_states_per_insn=3 vtime_us=50 wall_us=5748
+TESTRUN prog=rt_b2_1000000 err=0 retval=1000000 repeat=20 duration_ns=470353
+RESULT prog=rt_d1_1000000 verdict=OK err=0 insns=34 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=76 wall_us=5488
+TESTRUN prog=rt_d1_1000000 err=0 retval=1000000 repeat=20 duration_ns=882368

@@ -1,0 +1,27 @@
+program calico__clang-15_-O1_felix_bin_bpf_from_wep_debug.o / calico_tc_skb_new_flow_entrypoint: 2972 insns; 0 SCCs (loops) covering 0 insns; back-edges only inside SCCs
+kernel  visits total    in SCC   outside  safe total safe in SCC safe outside distinct insns
+  6.12          9876         0      9876         357           0          357           2666
+  6.14         30147         0     30147        1127           0         1127           2639
+  6.18         34498         0     34498        1160           0         1160           2669
+ 7.2.8         46507         0     46507        1381           0         1381           2669
+
+largest per-insn visit increases 6.12 -> 6.14 (insn, SCC id or -, visits 6.12, visits 6.14, safe 6.12, safe 6.14):
+  2939 scc=  -       4      65  safe      0      0  op=56
+  2938 scc=  -       4      65  safe      0      0  op=61
+  2937 scc=  -       4      65  safe      3      8  op=b4
+  2947 scc=  -       2      55  safe      0      0  op=85
+  2946 scc=  -       2      55  safe      0      0  op=b7
+  2945 scc=  -       2      55  safe      0      0  op=b4
+  2944 scc=  -       2      55  safe      0      0  op=bf
+  2943 scc=  -       2      55  safe      0      0  op=79
+  2942 scc=  -       2      55  safe      0      0  op=61
+  2941 scc=  -       2      55  safe      0      0  op=61
+  2940 scc=  -       2      55  safe      2     13  op=79
+  2905 scc=  -       3      52  safe      0      0  op=85
+  2904 scc=  -       3      52  safe      0      0  op=79
+  2903 scc=  -       3      52  safe      0      0  op=b4
+  2902 scc=  -       3      52  safe      0      0  op=07
+
+sum of positive visit increases: inside SCCs 0, outside SCCs 20381
+
+per SCC: id, insns, visits 6.12, visits 6.14, safe 6.12, safe 6.14

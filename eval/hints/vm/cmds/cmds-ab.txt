@@ -1,0 +1,53 @@
+# (a) single counted loops with may_goto: no hint vs hint
+-l 4 l3.o l3a_100
+-l 4 -H hints/l3a_100.hint l3.o l3a_100
+-l 4 l3.o l3a_1000
+-l 4 -H hints/l3a_1000.hint l3.o l3a_1000
+-l 4 l3.o l3a_10000
+-l 4 -H hints/l3a_10000.hint l3.o l3a_10000
+-l 4 l3.o l3a_100000
+-l 4 -H hints/l3a_100000.hint l3.o l3a_100000
+-l 4 l3.o l3a_1000000
+-l 4 -H hints/l3a_1000000.hint l3.o l3a_1000000
+-l 4 l3.o l3b_100
+-l 4 -H hints/l3b_100.hint l3.o l3b_100
+-l 4 l3.o l3b_1000
+-l 4 -H hints/l3b_1000.hint l3.o l3b_1000
+-l 4 l3.o l3b_10000
+-l 4 -H hints/l3b_10000.hint l3.o l3b_10000
+-l 4 l3.o l3b_100000
+-l 4 -H hints/l3b_100000.hint l3.o l3b_100000
+-l 4 l3.o l3b_1000000
+-l 4 -H hints/l3b_1000000.hint l3.o l3b_1000000
+# (a) nested
+-l 4 l3.o l3e_10x10
+-l 4 -H hints/l3e_10x10.hint l3.o l3e_10x10
+-l 4 l3.o l3e_100x100
+-l 4 -H hints/l3e_100x100.hint l3.o l3e_100x100
+-l 4 l3.o l3e_1000x1000
+-l 4 -H hints/l3e_1000x1000.hint l3.o l3e_1000x1000
+# (b) P1 diamonds: no hint vs merge-point hints
+-l 4 p1.o p1x_4
+-l 4 -H hints/p1x_4.hint p1.o p1x_4
+-l 4 p1.o p1x_6
+-l 4 -H hints/p1x_6.hint p1.o p1x_6
+-l 4 p1.o p1x_8
+-l 4 -H hints/p1x_8.hint p1.o p1x_8
+-l 4 p1.o p1x_10
+-l 4 -H hints/p1x_10.hint p1.o p1x_10
+-l 4 p1.o p1x_12
+-l 4 -H hints/p1x_12.hint p1.o p1x_12
+-l 4 p1.o p1x_14
+-l 4 -H hints/p1x_14.hint p1.o p1x_14
+-l 4 p1.o p1x_15
+-l 4 -H hints/p1x_15.hint p1.o p1x_15
+-l 4 p1.o p1x_16
+-l 4 -H hints/p1x_16.hint p1.o p1x_16
+-l 4 p1.o p1x_17
+-l 4 -H hints/p1x_17.hint p1.o p1x_17
+-l 4 p1.o p1x_18
+-l 4 -H hints/p1x_18.hint p1.o p1x_18
+-l 4 p1.o p1x_20
+-l 4 -H hints/p1x_20.hint p1.o p1x_20
+-l 4 p1.o p1x_24
+-l 4 -H hints/p1x_24.hint p1.o p1x_24

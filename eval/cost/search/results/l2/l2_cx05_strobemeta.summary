@@ -1,0 +1,17 @@
+lines=1789829 insn-visits=309639 distinct-insns=13257 safe-prunes=15059 jump-target-states=24564
+  insn   visits    safe  states distinct  varying registers (distinct values; kind)
+  1799      528       0     264      253  R6:253 {'scalar': 264}; fp-8:7 {'scalar': 264}
+  1711      528       0     266      254  R6:254 {'scalar': 262}; fp-8:8 {'scalar': 262}; fp-96:2 {'mmmmmmmm': 262}; fp-88:2 {'mmmmmmmm': 262}; fp-80:2 {'mmmmmmmm': 262}; fp-72:2 {'mmmmmmmm': 262}; fp-64:2 {'mmmmmmmm': 262}; fp-56:2 {'mmmmmmmm': 262}
+  1887      442       0     221      212  R6:212 {'scalar': 221}; fp-8:6 {'scalar': 221}
+  1667      352      87     270      169  R6:169 {'scalar': 171}; fp-8:5 {'scalar': 171}; fp-96:2 {'mmmmmmmm': 171}; fp-88:2 {'mmmmmmmm': 171}; fp-80:2 {'mmmmmmmm': 171}; fp-72:2 {'mmmmmmmm': 171}; fp-64:2 {'mmmmmmmm': 171}; fp-56:2 {'mmmmmmmm': 171}
+  2343      327       0     308      308  R8:287 {'scalar': 308}; R0:150 {'scalar': 308}; R1:22 {'scalar': 294}; R2:16 {'scalar': 21}; fp-8:15 {'scalar': 301, 'const': 7}; R3:2 {'const': 21}
+  2255      327       0     308      308  R8:287 {'scalar': 308}; R0:150 {'scalar': 308}; R1:22 {'scalar': 294}; R2:16 {'scalar': 21}; fp-8:15 {'scalar': 301, 'const': 7}; R3:2 {'const': 21}
+  2475      314       0     309      298  R8:285 {'scalar': 297}; R0:165 {'scalar': 297}; R1:22 {'scalar': 283}; fp-8:16 {'scalar': 296, 'const': 1}; R2:9 {'scalar': 13}; fp-432:3 {'const': 297}; R7:3 {'const': 297}; R6:3 {'map_value': 297}
+  2563      313       0     359      292  R8:279 {'scalar': 291}; R0:157 {'scalar': 291}; R1:22 {'scalar': 275}; fp-8:17 {'scalar': 290, 'const': 1}; R2:9 {'scalar': 13}; fp-432:3 {'const': 291}; R7:3 {'const': 291}; R6:3 {'map_value': 291}
+  2387      313       0     301      301  R8:287 {'scalar': 301}; R0:150 {'scalar': 301}; R1:22 {'scalar': 287}; fp-8:14 {'scalar': 301}; R2:9 {'scalar': 14}; R3:2 {'const': 14}
+  2299      313       0     301      301  R8:287 {'scalar': 301}; R0:150 {'scalar': 301}; R1:22 {'scalar': 287}; fp-8:14 {'scalar': 301}; R2:9 {'scalar': 14}; R3:2 {'const': 14}
+
+example states at insn 1799 (first 3 distinct):
+   R0_w=scalar() R1_w=0 R3_w=0 R6_w=scalar(id=24750,smin=smin32=0,smax=umax=smax32=umax32=328,var_off=(0x0; 0x1ff)) R7_w=map_value(map=sample_heap,ks=4,vs=13872) R8_w=map_value(map=sample_heap,ks=4,vs=13872,off=7816) R9_w=80 R10=fp0 fp-8=scalar(id=24705) fp-16=mmmmmmmm fp-24=mmmmmmmm fp-32=mmmmmmmm fp-40=mmmmmmmm fp-48=mmmmmmmm fp-56=mmmmmmmm fp-64=mmmmmmmm fp-72=mmmmmmmm fp-80=mmmmmmmm fp-88=mmmmmmm
+   R0_w=scalar() R1_w=0 R3_w=0 R6=scalar(id=24749,smin=smin32=0,smax=umax=smax32=umax32=327,var_off=(0x0; 0x1ff)) R7_w=map_value(map=sample_heap,ks=4,vs=13872) R8_w=map_value(map=sample_heap,ks=4,vs=13872,off=7816) R9_w=80 R10=fp0 fp-8=scalar(id=24705) fp-16=mmmmmmmm fp-24=mmmmmmmm fp-32=mmmmmmmm fp-40=mmmmmmmm fp-48=mmmmmmmm fp-56=mmmmmmmm fp-64=mmmmmmmm fp-72=mmmmmmmm fp-80=mmmmmmmm fp-88=mmmmmmmm 
+   R0_w=scalar() R1_w=0 R3_w=0 R6_w=scalar(id=24748,smin=smin32=0,smax=umax=smax32=umax32=326,var_off=(0x0; 0x1ff)) R7_w=map_value(map=sample_heap,ks=4,vs=13872) R8_w=map_value(map=sample_heap,ks=4,vs=13872,off=7816) R9_w=80 R10=fp0 fp-8=scalar(id=24705) fp-16=mmmmmmmm fp-24=mmmmmmmm fp-32=mmmmmmmm fp-40=mmmmmmmm fp-48=mmmmmmmm fp-56=mmmmmmmm fp-64=mmmmmmmm fp-72=mmmmmmmm fp-80=mmmmmmmm fp-88=mmmmmmm

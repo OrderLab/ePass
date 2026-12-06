@@ -1,0 +1,11 @@
+-l 4 l6.o l6a_4096
+-l 4 -H hints/l6a_4096.hint l6.o l6a_4096
+-l 4 l6.o l6a_65535
+-l 4 -H hints/l6a_65535.hint l6.o l6a_65535
+-l 4 l6.o l6a_131072
+-l 4 -H hints/l6a_131072.hint l6.o l6a_131072
+-l 4 l6.o l6a_262144
+-l 4 -H hints/l6a_262144.hint l6.o l6a_262144
+-l 4 -t 200 -H hints/rt_mg_1000000.hint rt.o rt_mg_1000000
+-l 4 -t 200 rt.o rt_d1_1000000
+-l 4 -t 200 rt.o rt_c1_1000000

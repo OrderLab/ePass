@@ -1,0 +1,3 @@
+programs 1192 {'match': 1131, 'ref-load-fail': 46, 'nondeterministic-ref': 13, 'MISMATCH': 2}
+matching; informative (several retvals | packet data modified | maps change): 747 | several retvals: 340 | packet modified: 692 | maps change: 77
+vs unrepaired candidate (stock loader): {'identical': 1097, 'DIFF': 49, '': 46}

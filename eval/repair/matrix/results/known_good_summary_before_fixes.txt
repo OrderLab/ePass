@@ -1,0 +1,6 @@
+[ref_before_fixes] programs=2645 base_success=2569 base_fail=76
+  outcome (all): {'compiled': 2630, 'fallback': 14, 'none': 1}  outcome (base-success): {'compiled': 2555, 'fallback': 14}
+  fallback reasons: {'no stack space: no stack space for ePass slots': 13, 'no stack space: combined stack of a call chain could exceed 512 bytes': 1}
+  regressions: 5  fixes: 0
+  compiled=2555 insn delta: median=0 mean=-7.08 shrunk=810 same=1001 grew=744 total_in=419572 total_out=401487
+  verifier insns processed epass/base (n=2550): p10=0.67 p50=1.00 p90=1.11 max=2.54 sum_base=6955010 sum_epass=6839634 lower=841 equal=1018 higher=691

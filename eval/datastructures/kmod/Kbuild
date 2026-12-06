@@ -1,0 +1,4 @@
+# out-of-tree module for vanilla 6.12.120, built against the 6.12 kernel build directory (see ../Makefile target kmod)
+obj-m := e_ds_kmod.o
+e_ds_kmod-y := kb_main.o kb_fl.o kb_slab.o
+ccflags-y := -I$(src) -I$(src)/../src -Wno-unused-function -Wno-missing-prototypes -Wno-missing-declarations -Wno-frame-larger-than

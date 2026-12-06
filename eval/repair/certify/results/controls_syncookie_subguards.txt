@@ -1,0 +1,29 @@
+### poisoned clamp(size:316:1:15:0) (7.2.8)
+APPLY	ptype=3	loaded=0	errno=13	orig_insns=1395	out_insns=1485	identical=0	fp_exact=7d6dc2c7a15d41c2	fp_struct=36ebb51f0cc83a07	processed=1996	poison=1	gopt=poison	popt=clamp(size:316:1:15:0)
+FAIL	insn=1482	origin=1394	text=r0 = *(u64 *)(r0 +0)	msg=R0 invalid mem access 'scalar'
+### benign clamp(size:316:1:15:0) (7.2.8)
+APPLY	ptype=3	loaded=1	errno=0	orig_insns=1395	out_insns=1481	identical=0	fp_exact=7d6dc2c7a15d41c2	fp_struct=36ebb51f0cc83a07	processed=29297	poison=0	gopt=	popt=clamp(size:316:1:15:0)
+### poisoned clamp(size:331:1:15:0) (7.2.8)
+APPLY	ptype=3	loaded=0	errno=13	orig_insns=1395	out_insns=1485	identical=0	fp_exact=7d6dc2c7a15d41c2	fp_struct=36ebb51f0cc83a07	processed=673	poison=1	gopt=poison	popt=clamp(size:331:1:15:0)
+FAIL	insn=1482	origin=1394	text=r0 = *(u64 *)(r0 +0)	msg=R0 invalid mem access 'scalar'
+### benign clamp(size:331:1:15:0) (7.2.8)
+APPLY	ptype=3	loaded=1	errno=0	orig_insns=1395	out_insns=1481	identical=0	fp_exact=7d6dc2c7a15d41c2	fp_struct=36ebb51f0cc83a07	processed=28330	poison=0	gopt=	popt=clamp(size:331:1:15:0)
+### poisoned clamp(ptr:332:0:6) (7.2.8)
+APPLY	ptype=3	loaded=1	errno=0	orig_insns=1395	out_insns=1480	identical=0	fp_exact=7d6dc2c7a15d41c2	fp_struct=36ebb51f0cc83a07	processed=29220	poison=1	gopt=poison	popt=clamp(ptr:332:0:6)
+### benign clamp(ptr:332:0:6) (7.2.8)
+APPLY	ptype=3	loaded=1	errno=0	orig_insns=1395	out_insns=1478	identical=0	fp_exact=7d6dc2c7a15d41c2	fp_struct=36ebb51f0cc83a07	processed=29220	poison=0	gopt=	popt=clamp(ptr:332:0:6)
+### poisoned clamp(size:316:1:15:0;size:331:1:15:0) (7.2.8)
+APPLY	ptype=3	loaded=0	errno=13	orig_insns=1395	out_insns=1487	identical=0	fp_exact=7d6dc2c7a15d41c2	fp_struct=36ebb51f0cc83a07	processed=675	poison=1	gopt=poison	popt=clamp(size:316:1:15:0;size:331:1:15:0)
+FAIL	insn=1484	origin=1394	text=r0 = *(u64 *)(r0 +0)	msg=R0 invalid mem access 'scalar'
+### benign clamp(size:316:1:15:0;size:331:1:15:0) (7.2.8)
+APPLY	ptype=3	loaded=1	errno=0	orig_insns=1395	out_insns=1483	identical=0	fp_exact=7d6dc2c7a15d41c2	fp_struct=36ebb51f0cc83a07	processed=28457	poison=0	gopt=	popt=clamp(size:316:1:15:0;size:331:1:15:0)
+### poisoned clamp(size:316:1:15:0;ptr:332:0:6) (7.2.8)
+APPLY	ptype=3	loaded=0	errno=13	orig_insns=1395	out_insns=1486	identical=0	fp_exact=7d6dc2c7a15d41c2	fp_struct=36ebb51f0cc83a07	processed=1996	poison=1	gopt=poison	popt=clamp(size:316:1:15:0;ptr:332:0:6)
+FAIL	insn=1483	origin=1394	text=r0 = *(u64 *)(r0 +0)	msg=R0 invalid mem access 'scalar'
+### benign clamp(size:316:1:15:0;ptr:332:0:6) (7.2.8)
+APPLY	ptype=3	loaded=1	errno=0	orig_insns=1395	out_insns=1482	identical=0	fp_exact=7d6dc2c7a15d41c2	fp_struct=36ebb51f0cc83a07	processed=29261	poison=0	gopt=	popt=clamp(size:316:1:15:0;ptr:332:0:6)
+### poisoned clamp(size:331:1:15:0;ptr:332:0:6) (7.2.8)
+APPLY	ptype=3	loaded=0	errno=13	orig_insns=1395	out_insns=1486	identical=0	fp_exact=7d6dc2c7a15d41c2	fp_struct=36ebb51f0cc83a07	processed=673	poison=1	gopt=poison	popt=clamp(size:331:1:15:0;ptr:332:0:6)
+FAIL	insn=1483	origin=1394	text=r0 = *(u64 *)(r0 +0)	msg=R0 invalid mem access 'scalar'
+### benign clamp(size:331:1:15:0;ptr:332:0:6) (7.2.8)
+APPLY	ptype=3	loaded=1	errno=0	orig_insns=1395	out_insns=1482	identical=0	fp_exact=7d6dc2c7a15d41c2	fp_struct=36ebb51f0cc83a07	processed=28340	poison=0	gopt=	popt=clamp(size:331:1:15:0;ptr:332:0:6)

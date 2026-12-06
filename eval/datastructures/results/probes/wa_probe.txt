@@ -1,0 +1,65 @@
+=== wa_B_nocanloop
+libbpf: prog 'p_alloc': BPF program load failed: -E2BIG
+The sequence of 8193 jumps is too complex.
+processed 212893 insns (limit 1000000) max_states_per_insn 4 total_states 2051 peak_states 2051 mark_read 2
+-- END PROG LOAD LOG --
+libbpf: prog 'p_alloc': failed to load: -E2BIG
+libbpf: failed to load object 'obj/wa_B_nocanloop.bpf.o'
+{"kind":"probe","obj":"wa_B_nocanloop.bpf.o","err":-7,"load_ms":654.6,"memfree_delta_kb":10816}
+=== wa_A_nocanloop
+libbpf: prog 'p_alloc': BPF program load failed: -E2BIG
+The sequence of 8193 jumps is too complex.
+processed 196523 insns (limit 1000000) max_states_per_insn 4 total_states 1823 peak_states 1823 mark_read 2
+-- END PROG LOAD LOG --
+libbpf: prog 'p_alloc': failed to load: -E2BIG
+libbpf: failed to load object 'obj/wa_A_nocanloop.bpf.o'
+{"kind":"probe","obj":"wa_A_nocanloop.bpf.o","err":-7,"load_ms":554.0,"memfree_delta_kb":-1492}
+=== wa_A_noprologue
+libbpf: prog 'p_list_find': BPF program load failed: -EINVAL
+addr_space_cast insn can only be used in a program that has an associated arena
+processed 40 insns (limit 1000000) max_states_per_insn 0 total_states 2 peak_states 2 mark_read 1
+-- END PROG LOAD LOG --
+libbpf: prog 'p_list_find': failed to load: -EINVAL
+libbpf: failed to load object 'obj/wa_A_noprologue.bpf.o'
+{"kind":"probe","obj":"wa_A_noprologue.bpf.o","err":-22,"load_ms":8.8,"memfree_delta_kb":8700}
+=== wa_A_nozero
+libbpf: prog 'p_reset': BPF program load failed: -EACCES
+R1 invalid mem access 'scalar'
+processed 67 insns (limit 1000000) max_states_per_insn 0 total_states 5 peak_states 5 mark_read 5
+-- END PROG LOAD LOG --
+libbpf: prog 'p_reset': failed to load: -EACCES
+libbpf: failed to load object 'obj/wa_A_nozero.bpf.o'
+{"kind":"probe","obj":"wa_A_nozero.bpf.o","err":-13,"load_ms":8.5,"memfree_delta_kb":836}
+=== wa_B_nozero
+{"kind":"probe","obj":"wa_B_nozero.bpf.o","err":0,"load_ms":14.4,"memfree_delta_kb":35040}
+=== wa_A_noctxbarrier
+libbpf: prog 'p_reset': BPF program load failed: -EACCES
+dereference of modified ctx ptr R6 off=24 disallowed
+processed 84 insns (limit 1000000) max_states_per_insn 0 total_states 6 peak_states 6 mark_read 6
+-- END PROG LOAD LOG --
+libbpf: prog 'p_reset': failed to load: -EACCES
+libbpf: failed to load object 'obj/wa_A_noctxbarrier.bpf.o'
+{"kind":"probe","obj":"wa_A_noctxbarrier.bpf.o","err":-13,"load_ms":8.8,"memfree_delta_kb":0}
+=== wa_B_noctxbarrier
+{"kind":"probe","obj":"wa_B_noctxbarrier.bpf.o","err":0,"load_ms":14.0,"memfree_delta_kb":10436}
+=== wa_B_noaidx
+libbpf: prog 'p_alloc': BPF program load failed: -EACCES
+invalid access to map value, value_size=262144 off=262144 size=4
+R2 max value is outside of the allowed memory range
+processed 72 insns (limit 1000000) max_states_per_insn 1 total_states 5 peak_states 5 mark_read 3
+-- END PROG LOAD LOG --
+libbpf: prog 'p_alloc': failed to load: -EACCES
+libbpf: failed to load object 'obj/wa_B_noaidx.bpf.o'
+{"kind":"probe","obj":"wa_B_noaidx.bpf.o","err":-13,"load_ms":14.8,"memfree_delta_kb":10320}
+=== wa_C_nocaddr
+libbpf: prog 'p_list_find': BPF program load failed: -EACCES
+R0 pointer arithmetic on map_value_or_null prohibited, null-check it first
+processed 317 insns (limit 1000000) max_states_per_insn 3 total_states 20 peak_states 20 mark_read 9
+-- END PROG LOAD LOG --
+libbpf: prog 'p_list_find': failed to load: -EACCES
+libbpf: failed to load object 'obj/wa_C_nocaddr.bpf.o'
+{"kind":"probe","obj":"wa_C_nocaddr.bpf.o","err":-13,"load_ms":12.3,"memfree_delta_kb":204}
+=== bench_Bch
+{"kind":"probe","obj":"Bch","err":0,"load_ms":15.4,"memfree_delta_kb":-5580}
+=== bench_Ach
+{"kind":"probe","obj":"Ach","err":0,"load_ms":11.1,"memfree_delta_kb":-12532}

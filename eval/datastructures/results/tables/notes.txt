@@ -1,0 +1,11 @@
+6.12 rounds=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10] samples=73290 samples with steal>0: 58, with foreign cpu time >= 20 ms: 0
+6.12 nonzero err counts (excluding alloc_fresh): {}
+6.12 list_find: distinct (sum,aux) across all backends/rounds: 1  [(1760280, 1310720)]  backends: ['A', 'Ach', 'Ad', 'Ade', 'Ap', 'B', 'Bch', 'Bn', 'C', 'Cc', 'D', 'De', 'Kf', 'Ks', 'N']
+6.12 listS_find: distinct (sum,aux) across all backends/rounds: 1  [(1760280, 1310720)]  backends: ['A', 'Ach', 'Ad', 'Ade', 'Ap', 'B', 'Bch', 'Bn', 'C', 'Cc', 'D', 'De', 'Kf', 'Ks', 'N']
+6.12 bst_find: distinct (sum,aux) across all backends/rounds: 1  [(6442549248, 0)]  backends: ['A', 'Ach', 'Ad', 'Ade', 'Ap', 'B', 'Bch', 'Bn', 'C', 'Cc', 'D', 'De', 'Kf', 'Ks']
+6.12 ht_find: distinct (sum,aux) across all backends/rounds: 1  [(6442549248, 0)]  backends: ['A', 'Ach', 'Ad', 'Ade', 'Ap', 'B', 'Bch', 'Bn', 'C', 'Cc', 'D', 'De', 'Kf', 'Ks', 'N']
+7.2.8 rounds=[1, 2, 3, 4] samples=25284
+7.2.8 list_find: distinct (sum,aux): 1
+7.2.8 listS_find: distinct (sum,aux): 1
+7.2.8 bst_find: distinct (sum,aux): 1
+7.2.8 ht_find: distinct (sum,aux): 1

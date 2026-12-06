@@ -1,0 +1,108 @@
+HINTS-VM: kernel 6.12.120
+# (a) single counted loops with may_goto: no hint vs hint
+CMD -l 4 l3.o l3a_100
+RESULT prog=l3a_100 verdict=OK err=0 insns=902 total_states=101 peak_states=101 max_states_per_insn=65 vtime_us=225 wall_us=1207
+CMD -l 4 -H hints/l3a_100.hint l3.o l3a_100
+RESULT prog=l3a_100 verdict=OK err=0 insns=23 total_states=3 peak_states=3 max_states_per_insn=1 vtime_us=24 wall_us=654 hint_loads=1 hints=1 applied=3 ignored=0
+CMD -l 4 l3.o l3a_1000
+RESULT prog=l3a_1000 verdict=OK err=0 insns=9002 total_states=1001 peak_states=1001 max_states_per_insn=65 vtime_us=2469 wall_us=3217
+CMD -l 4 -H hints/l3a_1000.hint l3.o l3a_1000
+RESULT prog=l3a_1000 verdict=OK err=0 insns=23 total_states=3 peak_states=3 max_states_per_insn=1 vtime_us=14 wall_us=763 hint_loads=1 hints=1 applied=3 ignored=0
+CMD -l 4 l3.o l3a_10000
+RESULT prog=l3a_10000 verdict=OK err=0 insns=90002 total_states=10001 peak_states=10001 max_states_per_insn=65 vtime_us=25498 wall_us=26147
+CMD -l 4 -H hints/l3a_10000.hint l3.o l3a_10000
+RESULT prog=l3a_10000 verdict=OK err=0 insns=23 total_states=3 peak_states=3 max_states_per_insn=1 vtime_us=14 wall_us=760 hint_loads=1 hints=1 applied=3 ignored=0
+CMD -l 4 l3.o l3a_100000
+RESULT prog=l3a_100000 verdict=OK err=0 insns=900002 total_states=100001 peak_states=100001 max_states_per_insn=65 vtime_us=299495 wall_us=300207
+CMD -l 4 -H hints/l3a_100000.hint l3.o l3a_100000
+RESULT prog=l3a_100000 verdict=OK err=0 insns=23 total_states=3 peak_states=3 max_states_per_insn=1 vtime_us=30 wall_us=858 hint_loads=1 hints=1 applied=3 ignored=0
+CMD -l 4 l3.o l3a_1000000
+RESULT prog=l3a_1000000 verdict=FAIL err=-7 insns=1000001 total_states=111111 peak_states=111111 max_states_per_insn=65 vtime_us=295797 wall_us=296572 msg="BPF program is too large. Processed 1000001 insn"
+CMD -l 4 -H hints/l3a_1000000.hint l3.o l3a_1000000
+RESULT prog=l3a_1000000 verdict=OK err=0 insns=23 total_states=3 peak_states=3 max_states_per_insn=1 vtime_us=17 wall_us=839 hint_loads=1 hints=1 applied=3 ignored=0
+CMD -l 4 l3.o l3b_100
+RESULT prog=l3b_100 verdict=OK err=0 insns=803 total_states=100 peak_states=100 max_states_per_insn=65 vtime_us=190 wall_us=871
+CMD -l 4 -H hints/l3b_100.hint l3.o l3b_100
+RESULT prog=l3b_100 verdict=OK err=0 insns=25 total_states=2 peak_states=2 max_states_per_insn=1 vtime_us=14 wall_us=712 hint_loads=1 hints=1 applied=3 ignored=0
+CMD -l 4 l3.o l3b_1000
+RESULT prog=l3b_1000 verdict=OK err=0 insns=8003 total_states=1000 peak_states=1000 max_states_per_insn=65 vtime_us=2509 wall_us=3179
+CMD -l 4 -H hints/l3b_1000.hint l3.o l3b_1000
+RESULT prog=l3b_1000 verdict=OK err=0 insns=25 total_states=2 peak_states=2 max_states_per_insn=1 vtime_us=13 wall_us=637 hint_loads=1 hints=1 applied=3 ignored=0
+CMD -l 4 l3.o l3b_10000
+RESULT prog=l3b_10000 verdict=OK err=0 insns=80003 total_states=10000 peak_states=10000 max_states_per_insn=65 vtime_us=26101 wall_us=26730
+CMD -l 4 -H hints/l3b_10000.hint l3.o l3b_10000
+RESULT prog=l3b_10000 verdict=OK err=0 insns=25 total_states=2 peak_states=2 max_states_per_insn=1 vtime_us=13 wall_us=709 hint_loads=1 hints=1 applied=3 ignored=0
+CMD -l 4 l3.o l3b_100000
+RESULT prog=l3b_100000 verdict=OK err=0 insns=800003 total_states=100000 peak_states=100000 max_states_per_insn=65 vtime_us=258299 wall_us=259001
+CMD -l 4 -H hints/l3b_100000.hint l3.o l3b_100000
+RESULT prog=l3b_100000 verdict=OK err=0 insns=25 total_states=2 peak_states=2 max_states_per_insn=1 vtime_us=16 wall_us=788 hint_loads=1 hints=1 applied=3 ignored=0
+CMD -l 4 l3.o l3b_1000000
+RESULT prog=l3b_1000000 verdict=FAIL err=-7 insns=1000001 total_states=125000 peak_states=125000 max_states_per_insn=65 vtime_us=329241 wall_us=329963 msg="BPF program is too large. Processed 1000001 insn"
+CMD -l 4 -H hints/l3b_1000000.hint l3.o l3b_1000000
+RESULT prog=l3b_1000000 verdict=OK err=0 insns=25 total_states=2 peak_states=2 max_states_per_insn=1 vtime_us=17 wall_us=859 hint_loads=1 hints=1 applied=3 ignored=0
+# (a) nested
+CMD -l 4 l3.o l3e_10x10
+RESULT prog=l3e_10x10 verdict=OK err=0 insns=1473 total_states=130 peak_states=25 max_states_per_insn=19 vtime_us=176 wall_us=913
+CMD -l 4 -H hints/l3e_10x10.hint l3.o l3e_10x10
+RESULT prog=l3e_10x10 verdict=FAIL err=-7 insns=36867 total_states=8193 peak_states=8193 max_states_per_insn=65 vtime_us=25743 wall_us=26424 hint_loads=1 hints=3 applied=8193 ignored=4097 msg="The sequence of 8193 jumps is too complex."
+CMD -l 4 l3.o l3e_100x100
+RESULT prog=l3e_100x100 verdict=FAIL err=-22 insns=93194 total_states=6870 peak_states=2395 max_states_per_insn=65 vtime_us=22080 wall_us=22893 msg="math between map_value pointer and register with unbounded min value is not allowed"
+CMD -l 4 -H hints/l3e_100x100.hint l3.o l3e_100x100
+RESULT prog=l3e_100x100 verdict=FAIL err=-7 insns=36867 total_states=8193 peak_states=8193 max_states_per_insn=65 vtime_us=25055 wall_us=25795 hint_loads=1 hints=3 applied=8193 ignored=4097 msg="The sequence of 8193 jumps is too complex."
+CMD -l 4 l3.o l3e_1000x1000
+RESULT prog=l3e_1000x1000 verdict=FAIL err=-22 insns=932894 total_states=68070 peak_states=63595 max_states_per_insn=65 vtime_us=284817 wall_us=285562 msg="math between map_value pointer and register with unbounded min value is not allowed"
+CMD -l 4 -H hints/l3e_1000x1000.hint l3.o l3e_1000x1000
+RESULT prog=l3e_1000x1000 verdict=FAIL err=-7 insns=36867 total_states=8193 peak_states=8193 max_states_per_insn=65 vtime_us=25176 wall_us=26016 hint_loads=1 hints=3 applied=8193 ignored=4097 msg="The sequence of 8193 jumps is too complex."
+# (b) P1 diamonds: no hint vs merge-point hints
+CMD -l 4 p1.o p1x_4
+RESULT prog=p1x_4 verdict=OK err=0 insns=182 total_states=15 peak_states=15 max_states_per_insn=4 vtime_us=30 wall_us=189
+CMD -l 4 -H hints/p1x_4.hint p1.o p1x_4
+RESULT prog=p1x_4 verdict=OK err=0 insns=49 total_states=4 peak_states=4 max_states_per_insn=0 vtime_us=15 wall_us=136 hint_loads=1 hints=4 applied=10 ignored=0
+CMD -l 4 p1.o p1x_6
+RESULT prog=p1x_6 verdict=OK err=0 insns=734 total_states=64 peak_states=33 max_states_per_insn=4 vtime_us=118 wall_us=248
+CMD -l 4 -H hints/p1x_6.hint p1.o p1x_6
+RESULT prog=p1x_6 verdict=OK err=0 insns=70 total_states=6 peak_states=6 max_states_per_insn=0 vtime_us=17 wall_us=126 hint_loads=1 hints=6 applied=16 ignored=0
+CMD -l 4 p1.o p1x_8
+RESULT prog=p1x_8 verdict=OK err=0 insns=2942 total_states=260 peak_states=59 max_states_per_insn=4 vtime_us=325 wall_us=437
+CMD -l 4 -H hints/p1x_8.hint p1.o p1x_8
+RESULT prog=p1x_8 verdict=OK err=0 insns=91 total_states=8 peak_states=8 max_states_per_insn=0 vtime_us=20 wall_us=131 hint_loads=1 hints=8 applied=22 ignored=0
+CMD -l 4 p1.o p1x_10
+RESULT prog=p1x_10 verdict=OK err=0 insns=11774 total_states=1044 peak_states=84 max_states_per_insn=4 vtime_us=1274 wall_us=1385
+CMD -l 4 -H hints/p1x_10.hint p1.o p1x_10
+RESULT prog=p1x_10 verdict=OK err=0 insns=112 total_states=10 peak_states=10 max_states_per_insn=0 vtime_us=22 wall_us=143 hint_loads=1 hints=10 applied=28 ignored=0
+CMD -l 4 p1.o p1x_12
+RESULT prog=p1x_12 verdict=OK err=0 insns=47102 total_states=4180 peak_states=108 max_states_per_insn=4 vtime_us=5200 wall_us=5309
+CMD -l 4 -H hints/p1x_12.hint p1.o p1x_12
+RESULT prog=p1x_12 verdict=OK err=0 insns=133 total_states=12 peak_states=12 max_states_per_insn=0 vtime_us=25 wall_us=143 hint_loads=1 hints=12 applied=34 ignored=0
+CMD -l 4 p1.o p1x_14
+RESULT prog=p1x_14 verdict=OK err=0 insns=188414 total_states=16724 peak_states=132 max_states_per_insn=4 vtime_us=20601 wall_us=20711
+CMD -l 4 -H hints/p1x_14.hint p1.o p1x_14
+RESULT prog=p1x_14 verdict=OK err=0 insns=154 total_states=14 peak_states=14 max_states_per_insn=0 vtime_us=28 wall_us=135 hint_loads=1 hints=14 applied=40 ignored=0
+CMD -l 4 p1.o p1x_15
+RESULT prog=p1x_15 verdict=OK err=0 insns=376830 total_states=33449 peak_states=144 max_states_per_insn=4 vtime_us=41087 wall_us=41197
+CMD -l 4 -H hints/p1x_15.hint p1.o p1x_15
+RESULT prog=p1x_15 verdict=OK err=0 insns=162 total_states=15 peak_states=15 max_states_per_insn=0 vtime_us=29 wall_us=134 hint_loads=1 hints=15 applied=44 ignored=0
+CMD -l 4 p1.o p1x_16
+RESULT prog=p1x_16 verdict=OK err=0 insns=753662 total_states=66900 peak_states=156 max_states_per_insn=4 vtime_us=82326 wall_us=82457
+CMD -l 4 -H hints/p1x_16.hint p1.o p1x_16
+RESULT prog=p1x_16 verdict=OK err=0 insns=175 total_states=16 peak_states=16 max_states_per_insn=0 vtime_us=33 wall_us=168 hint_loads=1 hints=16 applied=46 ignored=0
+CMD -l 4 p1.o p1x_17
+RESULT prog=p1x_17 verdict=FAIL err=-7 insns=1000001 total_states=88768 peak_states=163 max_states_per_insn=4 vtime_us=109920 wall_us=110063 msg="BPF program is too large. Processed 1000001 insn"
+CMD -l 4 -H hints/p1x_17.hint p1.o p1x_17
+RESULT prog=p1x_17 verdict=OK err=0 insns=183 total_states=17 peak_states=17 max_states_per_insn=0 vtime_us=39 wall_us=171 hint_loads=1 hints=17 applied=50 ignored=0
+CMD -l 4 p1.o p1x_18
+RESULT prog=p1x_18 verdict=FAIL err=-7 insns=1000001 total_states=88769 peak_states=163 max_states_per_insn=4 vtime_us=109292 wall_us=109430 msg="BPF program is too large. Processed 1000001 insn"
+CMD -l 4 -H hints/p1x_18.hint p1.o p1x_18
+RESULT prog=p1x_18 verdict=OK err=0 insns=196 total_states=18 peak_states=18 max_states_per_insn=0 vtime_us=37 wall_us=191 hint_loads=1 hints=18 applied=52 ignored=0
+CMD -l 4 p1.o p1x_20
+RESULT prog=p1x_20 verdict=FAIL err=-7 insns=1000001 total_states=88769 peak_states=164 max_states_per_insn=4 vtime_us=109838 wall_us=109988 msg="BPF program is too large. Processed 1000001 insn"
+CMD -l 4 -H hints/p1x_20.hint p1.o p1x_20
+RESULT prog=p1x_20 verdict=OK err=0 insns=217 total_states=20 peak_states=20 max_states_per_insn=0 vtime_us=46 wall_us=179 hint_loads=1 hints=20 applied=58 ignored=0
+CMD -l 4 p1.o p1x_24
+RESULT prog=p1x_24 verdict=FAIL err=-7 insns=1000001 total_states=88769 peak_states=166 max_states_per_insn=4 vtime_us=109412 wall_us=109530 msg="BPF program is too large. Processed 1000001 insn"
+CMD -l 4 -H hints/p1x_24.hint p1.o p1x_24
+RESULT prog=p1x_24 verdict=OK err=0 insns=259 total_states=24 peak_states=24 max_states_per_insn=0 vtime_us=43 wall_us=161 hint_loads=1 hints=24 applied=70 ignored=0
+DMESG-BEGIN
+DMESG-END
+HINTS_VM_PASS
+qemu exit status 33 (33 = guest pass, 35 = guest fail)

@@ -1,0 +1,2 @@
+6.12.120: rejections 1171, distinct programs rejected in >=1 config 754; genuine instances 659, genuine distinct programs 317 (in 181 objects); genuine distinct programs outside -O0 201; genuine instances outside -O0 479
+7.2.8: rejections 916, distinct programs rejected in >=1 config 680; genuine instances 417, genuine distinct programs 237 (in 141 objects); genuine distinct programs outside -O0 129; genuine instances outside -O0 282

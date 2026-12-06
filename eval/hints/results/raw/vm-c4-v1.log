@@ -1,0 +1,30 @@
+HINTS-VM: kernel 6.12.120
+CMD -l 4 l6.o l6a_4096
+RESULT prog=l6a_4096 verdict=OK err=0 insns=4117 total_states=260 peak_states=260 max_states_per_insn=65 vtime_us=866 wall_us=1268
+CMD -l 4 -H hints/l6a_4096.hint l6.o l6a_4096
+RESULT prog=l6a_4096 verdict=OK err=0 insns=40 total_states=5 peak_states=5 max_states_per_insn=1 vtime_us=22 wall_us=392 hint_loads=1 hints=1 applied=3 ignored=0
+CMD -l 4 l6.o l6a_65535
+RESULT prog=l6a_65535 verdict=OK err=0 insns=65558 total_states=4100 peak_states=4100 max_states_per_insn=65 vtime_us=14257 wall_us=14522
+CMD -l 4 -H hints/l6a_65535.hint l6.o l6a_65535
+RESULT prog=l6a_65535 verdict=OK err=0 insns=40 total_states=5 peak_states=5 max_states_per_insn=1 vtime_us=18 wall_us=293 hint_loads=1 hints=1 applied=3 ignored=0
+CMD -l 4 l6.o l6a_131072
+RESULT prog=l6a_131072 verdict=FAIL err=-7 insns=122883 total_states=8195 peak_states=8195 max_states_per_insn=65 vtime_us=27566 wall_us=27837 msg="The sequence of 8193 jumps is too complex."
+CMD -l 4 -H hints/l6a_131072.hint l6.o l6a_131072
+RESULT prog=l6a_131072 verdict=OK err=0 insns=40 total_states=5 peak_states=5 max_states_per_insn=1 vtime_us=17 wall_us=303 hint_loads=1 hints=1 applied=3 ignored=0
+CMD -l 4 l6.o l6a_262144
+RESULT prog=l6a_262144 verdict=FAIL err=-7 insns=122883 total_states=8195 peak_states=8195 max_states_per_insn=65 vtime_us=27884 wall_us=28168 msg="The sequence of 8193 jumps is too complex."
+CMD -l 4 -H hints/l6a_262144.hint l6.o l6a_262144
+RESULT prog=l6a_262144 verdict=OK err=0 insns=40 total_states=5 peak_states=5 max_states_per_insn=1 vtime_us=17 wall_us=279 hint_loads=1 hints=1 applied=3 ignored=0
+CMD -l 4 -t 200 -H hints/rt_mg_1000000.hint rt.o rt_mg_1000000
+RESULT prog=rt_mg_1000000 verdict=OK err=0 insns=32 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=16 wall_us=5631 hint_loads=1 hints=1 applied=3 ignored=0
+TESTRUN prog=rt_mg_1000000 err=0 retval=1000000 repeat=200 duration_ns=393520
+CMD -l 4 -t 200 rt.o rt_d1_1000000
+RESULT prog=rt_d1_1000000 verdict=OK err=0 insns=34 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=22 wall_us=5351
+TESTRUN prog=rt_d1_1000000 err=0 retval=1000000 repeat=200 duration_ns=413857
+CMD -l 4 -t 200 rt.o rt_c1_1000000
+RESULT prog=rt_c1_1000000 verdict=OK err=0 insns=37 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=20 wall_us=5354
+TESTRUN prog=rt_c1_1000000 err=0 retval=1000000 repeat=200 duration_ns=362494
+DMESG-BEGIN
+DMESG-END
+HINTS_VM_PASS
+qemu exit status 33 (33 = guest pass, 35 = guest fail)

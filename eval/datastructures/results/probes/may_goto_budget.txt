@@ -1,0 +1,2 @@
+t_budget       rc=0 ret=0 out: 0x800000 0x1a753c 0 0 0 0 0 0
+t_budget_two_loops rc=0 ret=0 out: 0x800000 0 0 0 0 0 0 0

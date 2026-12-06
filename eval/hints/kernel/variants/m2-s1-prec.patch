@@ -1,0 +1,13 @@
+--- a/kernel/bpf/verifier.c
++++ b/kernel/bpf/verifier.c
+@@ -10505,7 +10505,9 @@
+ 		 * the contract, and it must count as a precise use.
+ 		 */
+ 		err = mark_reg_read(env, &regs[h->loc], regs[h->loc].parent, REG_LIVE_READ64);
+-		err = err ?: mark_chain_precision(env, h->loc);
++		/* MUTATION m2: no mark_chain_precision() for the checked argument
++		 * (the liveness read mark stays)
++		 */
+ 		if (err)
+ 			return err;
+ 		env->hints[i].checked++;

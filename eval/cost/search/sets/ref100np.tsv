@@ -1,0 +1,7 @@
+ref037	ref100	ref/st__pyperf600_bpf_loop.bpf.o	on_event	raw_tracepoint	4251	
+ref038	ref100	ref/st__timer.bpf.o	test1	tracing	4240	
+ref041	ref100	ref/st__strobemeta_bpf_loop.bpf.o	on_event	raw_tracepoint	2735	
+ref054	ref100	ref/st__setget_sockopt.bpf.o	socket_post_create	lsm	1059	
+ref062	ref100	ref/st__verifier_iterating_callbacks.bpf.o	bpf_loop_iter_limit_nested	socket_filter	623	
+ref072	ref100	ref/st__timer.bpf.o	test2	tracing	447	
+ref084	ref100	ref/st__bpf_loop.bpf.o	stack_check	tracing	292	

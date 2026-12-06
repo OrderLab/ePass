@@ -1,0 +1,3 @@
+programs 5 {'match': 5}
+matching; informative (several retvals | packet data modified | maps change): 5 | several retvals: 5 | packet modified: 5 | maps change: 0
+vs unrepaired candidate (stock loader): {'rejected-by-kernel': 5}
