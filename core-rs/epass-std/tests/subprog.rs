@@ -66,6 +66,7 @@ fn assemble(funcs: &[Vec<I>]) -> Vec<u64> {
 struct Out {
     insns: Vec<u64>,
     offsets: Vec<u32>,
+    origins: Vec<u32>,
     starts: Vec<u32>,
 }
 
@@ -86,6 +87,7 @@ fn drive_with(p: &[u64], gopt: Gopt, popt: &str, extra: &[u32]) -> Result<Out, e
     Ok(Out {
         insns: o.insns.iter().map(|i| i.to_u64()).collect(),
         offsets: o.offsets.iter().copied().collect(),
+        origins: o.origins.iter().copied().collect(),
         starts: o.starts.iter().copied().collect(),
     })
 }
@@ -214,6 +216,16 @@ fn check_structure(name: &str, orig: &[u64], out: &Out) {
         for pc in s..o_end {
             let v = out.offsets[pc] as usize;
             assert!(v >= ns[k] && v < n_end, "{name}: offsets[{pc}] = {v} outside function {k} ({}..{n_end})", ns[k]);
+        }
+    }
+    // The origin map covers the output and stays inside each function.
+    assert_eq!(out.origins.len(), out.insns.len(), "{name}: origins length");
+    for k in 0..ns.len() {
+        let n_end = if k + 1 < ns.len() { ns[k + 1] } else { out.insns.len() };
+        let o_end = if k + 1 < os.len() { os[k + 1] } else { orig.len() };
+        for j in ns[k]..n_end {
+            let o = out.origins[j];
+            assert!(o == u32::MAX || (o as usize >= os[k] && (o as usize) < o_end), "{name}: origin of {j} is {o}");
         }
     }
 }
@@ -1001,6 +1013,82 @@ fn may_goto_with_equal_edges_is_not_emitted() {
     let out = drive(&p, 10).unwrap();
     assert_eq!(count(&out.insns, |i| i.code == 0xe5), 0, "{}", disasm(&out.insns));
     assert_eq!(run(&out.insns, &Input::default()).r0(), Some(4));
+}
+
+// ------------------------------------------------- forget and flip per function
+
+#[test]
+fn forget_and_flip_directives_can_be_restricted_to_one_function() {
+    let host = StdHost::new();
+    let heap = Heap::new(&host, 1 << 30);
+    let policy = Policy::permissive(&heap);
+    for ok in ["forget(set:1:r:m@12)", "forget(all@3)", "forget(set:1:a:e@0;set:2:a:e@7)", "flip(set:1@5)", "flip(all@5)", "flip(4@5)"] {
+        assert!(Pipeline::build(&policy, ok, &heap).is_ok(), "{ok}");
+    }
+    for bad in ["forget(set:1:r:m@)", "forget(set:1:r:m@x)", "flip(set:1@zz)"] {
+        assert!(Pipeline::build(&policy, bad, &heap).is_err(), "{bad}");
+    }
+}
+
+/// Instructions `forget` emitted, per output function.
+fn forget_tags_per_function(o: &Out) -> Vec<usize> {
+    (0..o.starts.len())
+        .map(|k| {
+            let end = o.starts.get(k + 1).map_or(o.insns.len(), |&e| e as usize);
+            o.origins[o.starts[k] as usize..end].iter().filter(|&&x| epass_core::passes::forget::is_forget_origin(x)).count()
+        })
+        .collect()
+}
+
+#[test]
+fn a_function_qualified_forget_applies_only_in_that_function() {
+    // main calls a function with a diamond (a phi of r0 at the join), the callee starts at slot 2.
+    let p = assemble(&[
+        func![I::Call(1), exit()],
+        func![
+            ldx(Size::DW, R2, R1, 0),
+            mov64_imm(R0, 1),
+            jmp_imm(Jmp::Jeq, R2, 0, 1),
+            mov64_imm(R0, 2),
+            exit(),
+        ],
+    ]);
+    let base = drive_with(&p, gopt(10), "!phi", &[]).unwrap_or_else(|e| panic!("{e}"));
+    let hit = drive_with(&p, gopt(10), "!phi,forget(set:1:a:m@2)", &[]).unwrap_or_else(|e| panic!("{e}"));
+    let miss = drive_with(&p, gopt(10), "!phi,forget(set:1:a:m@3)", &[]).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(forget_tags_per_function(&hit)[0], 0);
+    assert!(forget_tags_per_function(&hit)[1] > 0, "the directive for the callee's start slot must apply");
+    assert_eq!(forget_tags_per_function(&miss), vec![0, 0], "a directive for another function must not apply");
+    assert_eq!(miss.insns, base.insns);
+    assert!(hit.insns.len() > base.insns.len());
+    for input in some_inputs() {
+        compare(&run(&p, &input), &run(&hit.insns, &input)).unwrap();
+    }
+}
+
+/// `forget(AT:REG@START)` applies only in the function that starts at START
+/// (a single item, like the `set:`/`all` selections).
+#[test]
+fn a_qualified_single_forget_item_applies_in_its_function_only() {
+    // main: r6 = ctx.u32[0]; r0 = 1; if r6 > 5 goto +1; r0 = 2; (join at 4: phi of r0 in {1,2}); r1 = r0; call sub; exit
+    // sub:  r6 = r1;         r0 = 1; if r6 > 5 goto +1; r0 = 2; (join at 4); r0 += r6; exit
+    let p = assemble(&[
+        func![ldx(Size::W, R6, R1, 0), mov64_imm(R0, 1), jmp_imm(Jmp::Jgt, R6, 5, 1), mov64_imm(R0, 2), mov64_reg(R1, R0), I::Call(1), exit()],
+        func![mov64_reg(R6, R1), mov64_imm(R0, 1), jmp_imm(Jmp::Jgt, R6, 5, 1), mov64_imm(R0, 2), alu64_reg(Alu::Add, R0, R6), exit()],
+    ]);
+    let sub = functions(&p).0[1];
+    let tags = |popt: &str| forget_tags_per_function(&drive_with(&p, gopt(10), popt, &[]).unwrap_or_else(|e| panic!("{popt}: {e}")));
+    assert!(tags("!phi,forget(4:0:x:m)").iter().all(|&n| n > 0), "an unqualified item is function-local and applies in every function");
+    let main_only = tags("!phi,forget(4:0:x:m@0)");
+    assert!(main_only[0] > 0 && main_only[1] == 0, "@0: main only {main_only:?}");
+    let sub_only = tags(&format!("!phi,forget(4:0:x:m@{sub})"));
+    assert!(sub_only[0] == 0 && sub_only[1] > 0, "@{sub}: sub only {sub_only:?}");
+    let o = drive_with(&p, gopt(10), &format!("!phi,forget(4:0:x:m@{sub})"), &[]).unwrap();
+    for w in [0u32, 5, 6, 100] {
+        let mut i = Input::default();
+        i.ctx[..4].copy_from_slice(&w.to_le_bytes());
+        assert_eq!(run(&p, &i).r0(), run(&o.insns, &i).r0(), "w={w}");
+    }
 }
 
 // ------------------------------------------------------------- IR round trips

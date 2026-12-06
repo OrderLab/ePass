@@ -214,6 +214,13 @@ pub struct Output<'h> {
     /// surviving one), and `offsets[n]` is the output length. Not monotonic
     /// in general: block layout may reorder code. Empty for IR input.
     pub offsets: FVec<'h, u32>,
+    /// For bytecode input, `origins[j]` is the original instruction slot the
+    /// output slot `j` was generated from (`u32::MAX` if unknown). Unlike
+    /// `offsets` it is defined for inserted code (guards, spills): those carry
+    /// the origin of the instruction they protect. Instructions that `forget`
+    /// emits carry its tag instead (`passes::forget::TAG`). Empty for IR
+    /// input.
+    pub origins: FVec<'h, u32>,
     /// For bytecode input, the output slot where each function starts (one
     /// entry for a program without subprograms). Empty for IR input.
     pub starts: FVec<'h, u32>,
@@ -297,6 +304,7 @@ pub fn compile<'h>(
         allow_ecall: policy.allow_ecall,
         big_endian: g.big_endian,
         isa,
+        func_start: 0,
     };
     let co = CgOptions {
         isa,
@@ -333,15 +341,15 @@ pub fn compile<'h>(
         enc.insns.len(),
         co.isa as u8
     );
-    let starts = match req.input {
+    let (origins, starts) = match req.input {
         Input::Bytecode(_) => {
             let mut st = FVec::new(ctx.heap);
             st.push(0)?;
-            st
+            (enc.origins, st)
         }
-        Input::Ir(_) => FVec::new(ctx.heap),
+        Input::Ir(_) => (FVec::new(ctx.heap), FVec::new(ctx.heap)),
     };
-    Ok(Output { insns: enc.insns, offsets, starts })
+    Ok(Output { insns: enc.insns, offsets, origins, starts })
 }
 
 /// A program with subprograms: lift, optimize and generate code for each
@@ -378,7 +386,10 @@ fn compile_program<'h>(
             // (dead for the verifier, but its calls and function references
             // still count as edges of the verifier's CFG).
             let before = referenced_in_code(ctx, code, start, table)?;
-            pipeline.run(&mut f, cx)?;
+            // Directives that name a function by its first slot (`@START`).
+            let opts_k = Options { func_start: start as u32, ..*cx.opts };
+            let cx_k = PassCx { ctx: cx.ctx, facts: cx.facts, opts: &opts_k };
+            pipeline.run(&mut f, &cx_k)?;
             keep_references(&mut f, ctx, &before)?;
             cg::compile_with(&mut f, ctx, co, Some(reach.as_slice()))
         };
@@ -400,9 +411,10 @@ fn compile_program<'h>(
         funcs.push(subprog::Compiled { enc })?;
     }
     let linked = subprog::link(ctx, table, funcs.as_slice())?;
-    // Original slot -> output slot.
+    // Original slot -> output slot, and output slot -> original slot.
     let n_out = linked.insns.len();
     let mut offsets: FVec<'h, u32> = FVec::with_capacity(heap, p.len() + 1)?;
+    let mut origins: FVec<'h, u32> = FVec::with_capacity(heap, n_out)?;
     for (k, c) in funcs.iter().enumerate() {
         ctx.tick()?;
         let start = *table.starts.get(k).ok_or(Error::internal("function start"))?;
@@ -415,6 +427,11 @@ fn compile_program<'h>(
         for &v in local.iter().take((end - start) as usize) {
             offsets.push(base + v)?;
         }
+        // Function-local origins become program slots (a `forget` tag gets
+        // the same offset; the search driver subtracts it again).
+        for &o in c.enc.origins.iter() {
+            origins.push(if o == u32::MAX { o } else { o + start })?;
+        }
     }
     offsets.push(u32::try_from(n_out).map_err(|_| Error::limit("output too long"))?)?;
     crate::ctx_log!(
@@ -426,7 +443,7 @@ fn compile_program<'h>(
         nf,
         co.isa as u8
     );
-    Ok(Output { insns: linked.insns, offsets, starts: linked.starts })
+    Ok(Output { insns: linked.insns, offsets, origins, starts: linked.starts })
 }
 
 /// The slots `[start, end)` of function `k`.

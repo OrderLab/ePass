@@ -275,11 +275,17 @@ impl<'a, 'h> Enc<'a, 'h> {
         })
     }
 
-    fn base(&self, b: Base) -> Result<u8> {
+    /// Base register and the offset to add to the instruction's own.
+    fn base(&self, b: Base) -> Result<(u8, i32)> {
         match b {
-            Base::V(v) => self.r(v),
-            Base::Fp => Ok(10),
+            Base::V(v) => Ok((self.r(v)?, 0)),
+            Base::Fp => Ok((10, 0)),
+            Base::Slot(s, o) => Ok((10, self.frame.offset(s)?.checked_add(o).ok_or(Error::internal("slot offset"))?)),
         }
+    }
+
+    fn slot_off(off: i16, extra: i32) -> Result<i16> {
+        i16::try_from(i32::from(off) + extra).map_err(|_| Error::internal("slot access offset"))
     }
 
     fn pmove(&mut self, mv: PMove) -> Result<()> {
@@ -397,7 +403,9 @@ impl<'a, 'h> Enc<'a, 'h> {
                 self.put(BpfInsn::new(enc, d, 0, 0, bits as i32))?;
             }
             MOp::Load { size, signed, dst, base, off } => {
-                let (d, b) = (self.r(dst)?, self.base(base)?);
+                let d = self.r(dst)?;
+                let (b, extra) = self.base(base)?;
+                let off = Self::slot_off(off, extra)?;
                 if signed && isa < Isa::V4 {
                     let sh = 64 - size.bits() as i32;
                     self.put(BpfInsn::new(class::LDX | mode::MEM | size_code(size), d, b, off, 0))?;
@@ -409,7 +417,8 @@ impl<'a, 'h> Enc<'a, 'h> {
                 }
             }
             MOp::Store { size, base, off, val } => {
-                let b = self.base(base)?;
+                let (b, extra) = self.base(base)?;
+                let off = Self::slot_off(off, extra)?;
                 match val {
                     Src::Imm(i) => self.put(BpfInsn::new(class::ST | mode::MEM | size_code(size), b, 0, off, i))?,
                     Src::V(v) => {
@@ -484,6 +493,12 @@ pub struct Encoded<'h> {
     pub insns: FVec<'h, BpfInsn>,
     /// (original bytecode index, first emitted index), ascending by origin.
     pub offsets: FVec<'h, (u32, u32)>,
+    /// For every emitted instruction slot, the original bytecode index of the
+    /// IR instruction it was generated from (`u32::MAX` when none is known;
+    /// instructions without an origin inherit the previous one). This is the
+    /// inverse map a repair loop needs to translate a verifier-reported
+    /// instruction index back to the original program.
+    pub origins: FVec<'h, u32>,
     /// `(instruction index, function index)` of every bpf-to-bpf call and
     /// function reference (`ld_imm64`, index of its first slot); their
     /// immediates are left 0 for the linker.
@@ -655,17 +670,21 @@ pub fn encode<'h>(
             // Final encoding.
             let mut insns: FVec<'h, BpfInsn> = FVec::with_capacity(heap, p as usize)?;
             let mut offsets: FVec<'h, (u32, u32)> = FVec::new(heap);
+            let mut origins: FVec<'h, u32> = FVec::with_capacity(heap, p as usize)?;
             let mut relocs: FVec<'h, (u32, u32)> = FVec::new(heap);
+            let mut last_origin = u32::MAX;
             for (k, it) in items.iter().enumerate() {
                 let here = *pos.get(k).ok_or(Error::internal("pos"))?;
                 if let Some(o) = it.origin {
                     offsets.push((o, here))?;
+                    last_origin = o;
                 }
                 if it.dropped {
                     continue;
                 }
+                let before = insns.len();
                 if let Some(fidx) = it.reloc {
-                    relocs.push((insns.len() as u32, fidx))?;
+                    relocs.push((before as u32, fidx))?;
                 }
                 match (it.target, it.long) {
                     (None, _) => {
@@ -696,6 +715,9 @@ pub fn encode<'h>(
                         }
                     }
                 }
+                for _ in before..insns.len() {
+                    origins.push(last_origin)?;
+                }
             }
             // Keep the first emitted index per origin.
             offsets.as_mut_slice().sort_unstable();
@@ -713,6 +735,7 @@ pub fn encode<'h>(
             return Ok(Encoded {
                 insns,
                 offsets,
+                origins,
                 relocs,
                 stack: StackUse::default(),
             });

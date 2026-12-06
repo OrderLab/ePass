@@ -44,6 +44,9 @@ pub enum Src {
 pub enum Base {
     V(VReg),
     Fp,
+    /// `r10 + frame offset of the slot + the given byte offset`: an ePass
+    /// slot address that is only used as a load/store base needs no register.
+    Slot(MSlot, i32),
 }
 
 /// Stack slots owned by ePass.
@@ -514,8 +517,25 @@ impl<'a, 'h> Lower<'a, 'h> {
     fn base(&mut self, v: Value) -> Result<Base> {
         match v {
             Value::FramePtr => Ok(Base::Fp),
+            Value::Insn(i) => match self.folded_slot_addr(i)? {
+                Some((slot, off)) => Ok(Base::Slot(MSlot::Ir(slot), off)),
+                None => Ok(Base::V(self.reg(v)?)),
+            },
             v => Ok(Base::V(self.reg(v)?)),
         }
+    }
+
+    /// A `slot_addr` whose every use is the base of a load or store is folded
+    /// into the access (`[r10 + slot + off]`): no register, no `mov`/`add`.
+    fn folded_slot_addr(&self, i: InsnId) -> Result<Option<(crate::ir::SlotId, i32)>> {
+        let Op::SlotAddr { slot, off } = self.f.op(i)? else { return Ok(None) };
+        for o in self.f.uses(i) {
+            let (user, k) = self.f.locate_opnd(o)?;
+            if k != 0 || !matches!(self.f.op(user)?, Op::Load { .. } | Op::Store { .. }) {
+                return Ok(None);
+            }
+        }
+        Ok(Some((slot, off)))
     }
 
     /// Copy `v` into fixed register `r` (no-op for undef).
@@ -675,6 +695,7 @@ impl<'a, 'h> Lower<'a, 'h> {
                     src_reg: kind.src_reg(),
                 })?;
             }
+            Op::SlotAddr { .. } if self.folded_slot_addr(i)?.is_some() => {}
             Op::SlotAddr { slot, off } => {
                 let dst = self.vreg(i)?;
                 self.push(MOp::FrameAddr {

@@ -6,6 +6,8 @@ pub mod dce;
 pub mod divmod_range;
 pub mod dump_ir;
 pub mod edge_facts;
+pub mod flip;
+pub mod forget;
 pub mod gcc_idioms;
 pub mod helper_args;
 pub mod lower_throw;

@@ -46,6 +46,10 @@ pub struct Options {
     /// ISA level of the code generation target (passes that lower an
     /// instruction the target lacks, e.g. `sdiv_lower`, consult it).
     pub isa: Isa,
+    /// First slot of the function being compiled inside a program with
+    /// subprograms (0 for a single function): `forget` and `flip` directives
+    /// can be restricted to one function with `@START`.
+    pub func_start: u32,
 }
 
 impl Default for Options {
@@ -56,6 +60,7 @@ impl Default for Options {
             allow_ecall: false,
             big_endian: false,
             isa: Isa::V4,
+            func_start: 0,
         }
     }
 }
@@ -129,6 +134,8 @@ pub static REGISTRY: &[PassInfo] = &[
     crate::passes::sdiv_lower::INFO,
     crate::passes::xadd_dead::INFO,
     crate::passes::divmod_range::INFO,
+    crate::passes::forget::INFO,
+    crate::passes::flip::INFO,
     crate::passes::lower_throw::INFO,
 ];
 

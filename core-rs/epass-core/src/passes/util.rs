@@ -1,10 +1,24 @@
-//! Helpers shared by passes that edit the control flow or clean up after
-//! themselves: block splitting and an in-pass sweep of orphaned values.
+//! Helpers shared by passes: directive parsing, block splitting and an
+//! in-pass sweep of orphaned values.
 
 use crate::error::{Error, Result};
 use crate::ir::func::At;
 use crate::ir::{BlockId, Function, InsnId, Op, Value};
 use crate::mem::FVec;
+
+/// Parse a decimal or `0x` hexadecimal unsigned number.
+pub fn parse_u64(s: &str) -> Option<u64> {
+    let s = s.trim();
+    match s.strip_prefix("0x") {
+        Some(h) => u64::from_str_radix(h, 16).ok(),
+        None => s.parse::<u64>().ok(),
+    }
+}
+
+/// Iterate `;`-separated directive items of a pass argument string.
+pub fn items(arg: Option<&str>) -> impl Iterator<Item = &str> {
+    arg.unwrap_or("").split(';').map(str::trim).filter(|s| !s.is_empty())
+}
 
 /// Split the block of `at` in front of `at`: the head keeps everything before
 /// it and has no terminator afterwards; the new tail block gets `at` and the

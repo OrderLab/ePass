@@ -433,6 +433,33 @@ fn random_program(seed: u64) -> Vec<u64> {
                 f.push(I::Raw(alu64_imm(Alu::Mul, R8, 3)));
             }
         }
+        // Control flow for the optional passes: a diamond that merges a
+        // scalar (a `forget` candidate, a branch `flip` can invert) and
+        // writes through the pointer on one side, and a counted loop.
+        if rng.below(2) == 0 {
+            let w = -32 + 8 * rng.below(6) as i16;
+            f.extend(func![
+                I::J(jmp_imm(Jmp::Jset, R8, 1, 0), "odd"),
+                mov64_imm(R9, 5),
+                I::J(ja(0), "join"),
+                I::Label("odd"),
+                mov64_imm(R9, 7),
+                st(Size::DW, R6, w, 9),
+                I::Label("join"),
+                alu64_reg(Alu::Add, R8, R9),
+            ]);
+        }
+        if rng.below(3) == 0 {
+            let w = -32 + 8 * rng.below(6) as i16;
+            f.extend(func![
+                mov64_imm(R9, 1 + rng.below(3) as i32),
+                I::Label("loop"),
+                ldx(Size::DW, R7, R6, w),
+                alu64_reg(Alu::Add, R8, R7),
+                alu64_imm(Alu::Sub, R9, 1),
+                I::J(jmp_imm(Jmp::Jne, R9, 0, 0), "loop"),
+            ]);
+        }
         if k + 1 < depth {
             let shift = -8 * rng.below(4) as i32;
             f.push(I::Raw(mov64_reg(R1, R6)));
@@ -483,33 +510,43 @@ fn random_program(seed: u64) -> Vec<u64> {
     assemble(&all)
 }
 
+/// Pipelines the random test runs: the default one (with the passes that are
+/// on by default, `stack_promote` among them) and the optional passes that add
+/// frame slots or code (`forget`'s stack round trip and xor idioms, `flip`).
+const RANDOM_POPTS: &[&str] = &["", "forget(all:s:e)", "forget(all:x:m),flip(all)"];
+
 #[test]
 fn random_callee_chains_around_a_frame_pointer() {
     let seeds: u64 = std::env::var("REACH_SEEDS").ok().and_then(|v| v.parse().ok()).unwrap_or(if cfg!(debug_assertions) { 100 } else { 1_500 });
-    let (mut compiled, mut fallback) = (0u32, 0u32);
+    let (mut compiled, mut fallback, mut changed) = (0u32, 0u32, 0u32);
     for seed in 1..=seeds {
         let p = random_program(seed);
+        let default: Vec<Option<Vec<u64>>> = [10u8, 6, 4].iter().map(|&c| compile(&p, c, "").ok()).collect();
         assert!(epass_interp::uninit_reads(&p).is_empty(), "seed {seed}\n{}", disasm(&p));
-        for colors in [10u8, 6, 4] {
-            let out = match compile(&p, colors, "") {
+        for (popt, colors) in RANDOM_POPTS.iter().flat_map(|&o| [10u8, 6, 4].map(|c| (o, c))) {
+            let out = match compile(&p, colors, popt) {
                 Ok(o) => o,
                 Err(e) => {
-                    assert_eq!(e.kind, ErrorKind::NoStack, "seed {seed} colors {colors}: {e}");
+                    assert_eq!(e.kind, ErrorKind::NoStack, "seed {seed} colors {colors} popt {popt:?}: {e}");
                     fallback += 1;
                     continue;
                 }
             };
             compiled += 1;
+            let k = [10u8, 6, 4].iter().position(|&c| c == colors).unwrap_or(0);
+            if !popt.is_empty() && default[k].as_ref() != Some(&out) {
+                changed += 1;
+            }
             for input in inputs().iter().take(3) {
                 let (a, b) = (run(&p, input), run(&out, input));
                 assert!(matches!(a.outcome, Outcome::Exit(_)), "seed {seed}: {:?}\n{}", a.outcome, disasm(&p));
                 if let Err(m) = compare(&a, &b) {
-                    panic!("seed {seed} colors {colors}: {m}\noriginal:\n{}rewritten:\n{}", disasm(&p), disasm(&out));
+                    panic!("seed {seed} colors {colors} popt {popt:?}: {m}\noriginal:\n{}rewritten:\n{}", disasm(&p), disasm(&out));
                 }
             }
         }
     }
-    eprintln!("random frame reach: {seeds} programs, {compiled} compiled, {fallback} fell back");
+    eprintln!("random frame reach: {seeds} programs, {compiled} compiled ({changed} differ from the default pipeline), {fallback} fell back");
     assert!(compiled > fallback, "{compiled} compiled vs {fallback} fallbacks");
 }
 
