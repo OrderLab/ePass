@@ -122,6 +122,7 @@ pub static REGISTRY: &[PassInfo] = &[
     crate::passes::edge_facts::EDGE_EQ,
     crate::passes::undef_init::INFO,
     crate::passes::dce::INFO,
+    crate::passes::divmod_range::INFO,
     crate::passes::lower_throw::INFO,
 ];
 

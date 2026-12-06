@@ -3,6 +3,7 @@
 
 pub mod const_prop;
 pub mod dce;
+pub mod divmod_range;
 pub mod dump_ir;
 pub mod edge_facts;
 pub mod gcc_idioms;
