@@ -350,7 +350,7 @@ const CALLBACK_HELPERS: [i32; 5] = [164, 170, 180, 181, 209];
 
 /// Values that are function references: `ld_imm64` of a function and the
 /// phis that merge them.
-fn func_values<'h>(f: &Function<'h>, ctx: &Ctx<'_>) -> Result<IdxVec<'h, InsnId, bool>> {
+pub(crate) fn func_values<'h>(f: &Function<'h>, ctx: &Ctx<'_>) -> Result<IdxVec<'h, InsnId, bool>> {
     let mut fv: IdxVec<'h, InsnId, bool> = IdxVec::filled(f.heap(), f.insn_id_bound(), false)?;
     let mut work: crate::mem::FVec<'h, InsnId> = crate::mem::FVec::new(f.heap());
     for b in f.blocks() {
@@ -372,6 +372,26 @@ fn func_values<'h>(f: &Function<'h>, ctx: &Ctx<'_>) -> Result<IdxVec<'h, InsnId,
         }
     }
     Ok(fv)
+}
+
+/// Whether the call instruction `i` runs code of the program itself: a local
+/// call, a helper that invokes a callback, or any call that also receives a
+/// function reference (kfuncs that take a callback). `funcs` is
+/// [`func_values`] of `f`. `stack_promote` treats a frame pointer handed to
+/// such a call as exposing the whole frame (it does not use the frame-reach
+/// summaries below).
+pub(crate) fn call_runs_code<'h>(f: &Function<'h>, i: InsnId, callee: Callee, funcs: &IdxVec<'h, InsnId, bool>) -> Result<bool> {
+    let mut runs_code = match callee {
+        Callee::Local(_) => true,
+        Callee::Helper(id) => CALLBACK_HELPERS.contains(&id),
+        Callee::Kfunc { .. } => false,
+    };
+    for v in f.operands(i) {
+        if let Value::Insn(x) = v {
+            runs_code |= *funcs.at(x)?;
+        }
+    }
+    Ok(runs_code)
 }
 
 // ------------------------------------------------------------ frame reach

@@ -39,6 +39,9 @@ pub struct Gopt {
     /// `nosubprog`: refuse programs with subprograms (bpf-to-bpf calls,
     /// function references) instead of compiling them function by function.
     pub subprog: bool,
+    /// `norefine`: do not store a range-checked reload of a spilled value
+    /// back into its slot (`CgOptions::refine_spills`). For ablation runs.
+    pub refine_spills: bool,
 }
 
 impl Default for Gopt {
@@ -52,6 +55,7 @@ impl Default for Gopt {
             verify_each: cfg!(debug_assertions),
             big_endian: cfg!(target_endian = "big"),
             subprog: true,
+            refine_spills: true,
         }
     }
 }
@@ -114,6 +118,10 @@ impl Gopt {
                 "nosubprog" => {
                     flag()?;
                     g.subprog = false;
+                }
+                "norefine" => {
+                    flag()?;
+                    g.refine_spills = false;
                 }
                 "endian" => {
                     g.big_endian = match val {
@@ -235,7 +243,22 @@ pub fn run<'h>(ctx: &Ctx<'h>, facts: &dyn Facts, policy: &Policy<'_>, req: &Requ
     // Option and policy conflicts always reject: the loader asked for
     // something it cannot have.
     let pipeline = Pipeline::build(policy, req.popt, ctx.heap).map_err(|e| log_err(ctx, e))?;
-    match compile(ctx, facts, policy, &pipeline, req) {
+    let mut result = compile(ctx, facts, policy, &pipeline, req);
+    // `stack_promote` keeps values in registers that the program parked in
+    // frame slots; the registers it needs can force ePass to add spill slots
+    // that do not fit (a call chain over 512 bytes, a frame that is full).
+    // The program is no worse off without the pass, so try that before
+    // giving up on it.
+    if matches!(&result, Err(e) if e.kind == ErrorKind::NoStack) {
+        if let Some(p2) = pipeline.without("stack_promote", ctx.heap)? {
+            crate::ctx_log!(ctx, Level::Info, "epass: no stack space; retrying without stack_promote\n");
+            let second = compile(ctx, facts, policy, &p2, req);
+            if second.is_ok() {
+                result = second;
+            }
+        }
+    }
+    match result {
         Ok(out) => Ok(Outcome::Compiled(out)),
         Err(e) => {
             let e = log_err(ctx, e);
@@ -278,6 +301,7 @@ pub fn compile<'h>(
         big_endian: g.big_endian,
         ra_colors: g.ra_colors,
         check: g.check,
+        refine_spills: g.refine_spills,
     };
     let cx = PassCx { ctx, facts, opts: &opts };
     if let Input::Bytecode(p) = req.input {

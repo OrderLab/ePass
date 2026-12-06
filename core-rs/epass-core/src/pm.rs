@@ -110,9 +110,17 @@ pub fn no_args(arg: Option<&str>) -> Result<()> {
 /// The built-in passes, in registration order.
 pub static REGISTRY: &[PassInfo] = &[
     crate::passes::dump_ir::INFO,
+    crate::passes::gcc_idioms::ALIGN,
+    crate::passes::stack_promote::INFO,
     crate::passes::const_prop::INFO,
     crate::passes::phi::INFO,
     crate::passes::zext_elim::INFO,
+    crate::passes::zext_args::INFO,
+    crate::passes::gcc_idioms::BOOL,
+    crate::passes::edge_facts::CTX_CSE,
+    crate::passes::edge_facts::EXT_CSE,
+    crate::passes::edge_facts::EDGE_EQ,
+    crate::passes::undef_init::INFO,
     crate::passes::dce::INFO,
     crate::passes::lower_throw::INFO,
 ];
@@ -472,6 +480,20 @@ impl<'a> Pipeline<'a> {
             }
         }
         Ok(Pipeline { steps, enforced })
+    }
+
+    /// The same pipeline without the named pass, or `None` when it does not
+    /// contain the pass or the policy forces some pass (`enforced`: the
+    /// administrator's pipeline is not ours to change).
+    pub fn without(&self, name: &str, heap: &'a Heap<'a>) -> Result<Option<Pipeline<'a>>> {
+        if self.enforced || !self.steps.iter().any(|s| s.info.name == name) {
+            return Ok(None);
+        }
+        let mut steps = FVec::new(heap);
+        for s in self.steps.iter().filter(|s| s.info.name != name) {
+            steps.push(*s)?;
+        }
+        Ok(Some(Pipeline { steps, enforced: false }))
     }
 
     /// What to do if compiling with this pipeline fails.

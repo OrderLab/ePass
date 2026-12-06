@@ -266,7 +266,8 @@ fn heap_and_time_limits() {
 /// oracle), including under register pressure.
 #[test]
 fn large_programs_keep_semantics() {
-    use epass_interp::{compare, run};
+    // stack_promote deletes dead stack stores and codegen reuses the freed bytes: observable comparison
+    use epass_interp::{compare_observable, run};
     let n = if cfg!(debug_assertions) { 3_000 } else { 30_000 };
     for (name, p) in [("straight", straight(n)), ("diamonds", diamonds(n / 4))] {
         for colors in [10u8, 5] {
@@ -289,7 +290,7 @@ fn large_programs_keep_semantics() {
             for seed in [1u64, 7, 1 << 40] {
                 let ctx_bytes: Vec<u8> = (0..64).map(|k| (seed.wrapping_mul(k + 3) >> 3) as u8).collect();
                 let input = epass_interp::Input { ctx: ctx_bytes, ..Default::default() };
-                compare(&run(&p, &input), &run(&out, &input))
+                compare_observable(&run(&p, &input), &run(&out, &input))
                     .unwrap_or_else(|m| panic!("{name} colors={colors} seed={seed}: {m:?}"));
             }
         }

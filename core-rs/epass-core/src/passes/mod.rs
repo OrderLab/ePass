@@ -4,6 +4,13 @@
 pub mod const_prop;
 pub mod dce;
 pub mod dump_ir;
+pub mod edge_facts;
+pub mod gcc_idioms;
+pub mod helper_args;
 pub mod lower_throw;
 pub mod phi;
+pub mod stack_promote;
+pub mod undef_init;
+pub mod util;
+pub mod zext_args;
 pub mod zext_elim;

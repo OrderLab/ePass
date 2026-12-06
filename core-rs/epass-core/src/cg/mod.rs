@@ -27,6 +27,9 @@ pub struct CgOptions {
     pub ra_colors: u8,
     /// Run the post-allocation checker.
     pub check: bool,
+    /// Store a range-checked reload of a spilled value back into its slot
+    /// (see `ra::spill`); off only for ablation runs.
+    pub refine_spills: bool,
 }
 
 impl Default for CgOptions {
@@ -36,6 +39,7 @@ impl Default for CgOptions {
             big_endian: false,
             ra_colors: 10,
             check: cfg!(debug_assertions),
+            refine_spills: true,
         }
     }
 }
@@ -83,6 +87,7 @@ pub fn compile_with<'h>(f: &mut Function<'h>, ctx: &Ctx<'_>, o: &CgOptions, reac
     let prov = Provenance::compute(f, &cfg, &mag, ctx)?;
     let ext = frame_extent_with(f, &prov, &cfg, reach, ctx)?;
     let mut m = mir::lower(f, o.isa, o.big_endian)?;
+    m.refine_spills = o.refine_spills;
     let alloc = ra::allocate(&mut m, o.ra_colors, ctx)?;
     if o.check {
         ra::check(&m, &alloc, ctx)?;

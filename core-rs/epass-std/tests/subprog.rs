@@ -14,7 +14,7 @@ use epass_core::facts::DefaultFacts;
 use epass_core::pm::{Pipeline, Policy};
 use epass_core::{Ctx, ErrorKind, Heap, Level, Limits};
 use epass_interp::asm::*;
-use epass_interp::{compare, run, Input};
+use epass_interp::{compare, compare_observable, run, Input, Mismatch, RunResult};
 use epass_std::StdHost;
 
 // ----------------------------------------------------------------- assembler
@@ -94,8 +94,23 @@ fn gopt(colors: u8) -> Gopt {
     Gopt { ra_colors: colors, check: true, verify_each: true, ..Gopt::default() }
 }
 
+/// The tests of ePass's own stack accounting (spill slots, frame chains) pin
+/// the pipeline without `stack_promote`: it deletes stack traffic of the
+/// original, which changes the frames these tests measure and the strict
+/// "every stack byte the original wrote is unchanged" comparison. The default
+/// pipeline is covered by `check_equal`, the random test and the `promote_*`
+/// tests, which compare r0, ctx and helper events.
 fn drive(p: &[u64], colors: u8) -> Result<Out, epass_core::Error> {
-    drive_with(p, gopt(colors), "", &[])
+    drive_with(p, gopt(colors), "!stack_promote", &[])
+}
+
+/// Strict comparison when `stack_promote` is off, observable behavior otherwise.
+fn cmp_for(popt: &str, a: &RunResult, b: &RunResult) -> Result<(), Mismatch> {
+    if popt.contains("!stack_promote") {
+        compare(a, b)
+    } else {
+        compare_observable(a, b)
+    }
 }
 
 /// Function starts and, per function, the functions it calls or references,
@@ -208,7 +223,7 @@ fn check_structure(name: &str, orig: &[u64], out: &Out) {
 /// the original on `inputs`.
 fn check_equal(name: &str, p: &[u64], inputs: &[Input]) {
     assert!(epass_interp::uninit_reads(p).is_empty(), "{name}: the test program reads an uninitialized register");
-    for popt in ["", "!phi", "!const_prop,!phi,!zext_elim,!dce"] {
+    for popt in ["!stack_promote", "", "!phi", "!const_prop,!phi,!zext_elim,!dce"] {
         for colors in [10u8, 6, 4] {
             let out = match drive_with(p, gopt(colors), popt, &[]) {
                 Ok(o) => o,
@@ -219,7 +234,7 @@ fn check_equal(name: &str, p: &[u64], inputs: &[Input]) {
             assert!(bad.is_empty(), "{name} (popt={popt:?}, colors={colors}): uninitialized reads {bad:?}\n{}", disasm(&out.insns));
             for input in inputs {
                 let (a, b) = (run(p, input), run(&out.insns, input));
-                if let Err(m) = compare(&a, &b) {
+                if let Err(m) = cmp_for(popt, &a, &b) {
                     panic!(
                         "{name} (popt={popt:?}, colors={colors}): {m}\noriginal:\n{}rewritten:\n{}",
                         disasm(p),
@@ -612,6 +627,198 @@ fn a_callee_that_moves_its_pointer_by_an_unknown_amount_exposes_the_whole_frame(
     }
     let e = drive(&p, 4).err().expect("must fall back");
     assert_eq!(e.kind, ErrorKind::NoStack, "{e}");
+}
+
+// ------------------------------------------------- stack_promote and callees
+//
+// `stack_promote` forwards values stored in frame slots and deletes the
+// stores. A frame address handed to code of the program itself (a local call,
+// a callback) exposes the whole frame to it (it does not use the frame-reach
+// summaries): that code may read or write below the pointer it was given. These programs have the slot the callee
+// touches *below* the pointer; only the default pipeline (with
+// `stack_promote`) can get them wrong, `check_equal` runs both.
+
+#[test]
+fn promote_keeps_a_slot_that_a_callee_overwrites_below_its_pointer() {
+    let p = assemble(&[
+        func![
+            st(Size::DW, R10, -16, 1),
+            st(Size::DW, R10, -8, 7),
+            mov64_reg(R1, R10),
+            alu64_imm(Alu::Add, R1, -8),
+            I::Call(1),
+            ldx(Size::DW, R0, R10, -16),
+            exit(),
+        ],
+        func![st(Size::DW, R1, -8, 99), mov64_imm(R0, 0), exit()],
+    ]);
+    check_equal("callee_writes_below", &p, &some_inputs());
+    let out = drive_with(&p, gopt(10), "", &[]).unwrap();
+    let r = run(&out.insns, &some_inputs()[0]);
+    assert_eq!(r.r0(), Some(99), "{}", disasm(&out.insns));
+}
+
+#[test]
+fn promote_keeps_a_store_that_a_callee_reads_below_its_pointer() {
+    let p = assemble(&[
+        func![
+            st(Size::DW, R10, -16, 42),
+            st(Size::DW, R10, -8, 7),
+            mov64_reg(R1, R10),
+            alu64_imm(Alu::Add, R1, -8),
+            I::Call(1),
+            exit(),
+        ],
+        func![ldx(Size::DW, R0, R1, -8), exit()],
+    ]);
+    check_equal("callee_reads_below", &p, &some_inputs());
+    let out = drive_with(&p, gopt(10), "", &[]).unwrap();
+    assert_eq!(run(&out.insns, &some_inputs()[0]).r0(), Some(42), "{}", disasm(&out.insns));
+}
+
+#[test]
+fn promote_keeps_a_slot_that_a_callback_overwrites_below_its_context() {
+    // bpf_loop passes its context pointer to a function of the program
+    let p = assemble(&[
+        func![
+            st(Size::DW, R10, -16, 1),
+            st(Size::DW, R10, -8, 0),
+            mov64_imm(R1, 2),
+            I::LdFunc(R2, 1),
+            mov64_reg(R3, R10),
+            alu64_imm(Alu::Add, R3, -8),
+            mov64_imm(R4, 0),
+            call(181),
+            ldx(Size::DW, R0, R10, -16),
+            exit(),
+        ],
+        func![st(Size::DW, R2, -8, 55), mov64_imm(R0, 0), exit()],
+    ]);
+    check_equal("callback_writes_below", &p, &some_inputs());
+    let out = drive_with(&p, gopt(10), "", &[]).unwrap();
+    assert_eq!(run(&out.insns, &some_inputs()[0]).r0(), Some(55), "{}", disasm(&out.insns));
+}
+
+#[test]
+fn the_compiler_fix_passes_run_in_every_function() {
+    // clang -O0 shape in the callee: a constant parked in a slot and reloaded
+    // sign-extended; and in main the same. Both slots are promoted.
+    let p = assemble(&[
+        func![
+            st(Size::W, R10, -4, 4),
+            ldxs(Size::W, R6, R10, -4),
+            mov64_imm(R1, 7),
+            I::Call(1),
+            alu64_reg(Alu::Add, R0, R6),
+            exit(),
+        ],
+        func![
+            st(Size::W, R10, -4, 3),
+            ldxs(Size::W, R2, R10, -4),
+            alu64_reg(Alu::Add, R1, R2),
+            mov64_reg(R0, R1),
+            exit(),
+        ],
+    ]);
+    check_equal("promote_in_callee", &p, &some_inputs());
+    let out = drive_with(&p, gopt(10), "", &[]).unwrap();
+    assert!(!disasm(&out.insns).contains("r10"), "both frames are promoted:\n{}", disasm(&out.insns));
+    assert_eq!(run(&out.insns, &some_inputs()[0]).r0(), Some(14), "{}", disasm(&out.insns));
+}
+
+#[test]
+fn promote_still_works_when_no_frame_address_reaches_a_callee() {
+    // The slot is private to main: the call passes only a scalar.
+    let p = assemble(&[
+        func![
+            st(Size::DW, R10, -16, 5),
+            mov64_imm(R1, 3),
+            I::Call(1),
+            ldx(Size::DW, R2, R10, -16),
+            alu64_reg(Alu::Add, R0, R2),
+            exit(),
+        ],
+        func![mov64_reg(R0, R1), alu64_imm(Alu::Mul, R0, 2), exit()],
+    ]);
+    check_equal("private_slot", &p, &some_inputs());
+    let out = drive_with(&p, gopt(10), "", &[]).unwrap();
+    assert!(!disasm(&out.insns).contains("r10"), "the private slot is promoted:\n{}", disasm(&out.insns));
+    assert_eq!(run(&out.insns, &some_inputs()[0]).r0(), Some(11));
+}
+
+/// `driver::run` (the entry point libepass uses): compile at `colors` registers, default pipeline.
+fn run_driver(p: &[u64], colors: u8) -> Result<Vec<u64>, String> {
+    let host = StdHost::new();
+    let heap = Heap::new(&host, 1 << 30);
+    let ctx = Ctx::new(&heap, Limits { log_bytes: 1 << 12, ..Limits::USERSPACE }, Level::Error).unwrap();
+    let facts = DefaultFacts::default();
+    let policy = Policy::permissive(&heap);
+    let ins = insns(p);
+    let req = Request { input: DInput::Bytecode(&ins), gopt: gopt(colors), popt: "", requested: true, func_starts: &[] };
+    let out = driver::run(&ctx, &facts, &policy, &req).map_err(|e| e.to_string())?;
+    let res = match out {
+        driver::Outcome::Compiled(o) => Ok(o.insns.iter().map(|i| i.to_u64()).collect()),
+        driver::Outcome::LoadOriginal(e) => Err(format!("fell back: {e:?}")),
+    };
+    res
+}
+
+#[test]
+fn promotion_that_needs_spill_slots_is_retried_without_it() {
+    // main hands the address of a local to `g`, which moves it by an amount
+    // the frame-reach analysis cannot bound, so main's frame (and every chain
+    // through it) has an unknown extent; `f` keeps 8 values in its own frame
+    // across helper calls. `stack_promote` turns them into SSA values, which
+    // with few registers need spill slots: the frame grows past its rounding
+    // and the chain cannot be proven to stay under 512 bytes. Without the
+    // pass nothing grows. The driver retries without `stack_promote`.
+    // The slot at -64 is handed to a helper (not promotable) and keeps the frame
+    // extent at 64 bytes; the seven above it are promoted and their registers
+    // need spill slots, which go below the extent.
+    let mut f: Vec<I> = func![
+        st(Size::DW, R10, -64, 1),
+        mov64_reg(R1, R10),
+        alu64_imm(Alu::Add, R1, -64),
+        mov64_imm(R2, 8),
+        call(16),
+    ];
+    for k in 0..7i16 {
+        f.push(I::Raw(call(5)));
+        f.push(I::Raw(stx(Size::DW, R10, R0, -8 * (k + 1))));
+    }
+    f.push(I::Raw(call(5)));
+    f.push(I::Raw(ldx(Size::DW, R0, R10, -64)));
+    for k in 0..7i16 {
+        f.push(I::Raw(ldx(Size::DW, R2, R10, -8 * (k + 1))));
+        f.push(I::Raw(alu64_reg(Alu::Add, R0, R2)));
+    }
+    f.push(I::Raw(exit()));
+    let p = assemble(&[
+        func![
+            st(Size::DW, R10, -8, 7),
+            mov64_reg(R1, R10),
+            alu64_imm(Alu::Add, R1, -8),
+            I::Call(1),
+            I::Call(2),
+            exit(),
+        ],
+        // q = p - (p[0] & 0): the same address, but moved by an amount the
+        // frame-reach analysis cannot bound, so main's frame is unknown.
+        func![ldx(Size::DW, R2, R1, 0), alu64_imm(Alu::And, R2, 0), alu64_reg(Alu::Sub, R1, R2), ldx(Size::DW, R0, R1, 0), exit()],
+        f,
+    ]);
+    // the pipeline alone cannot place its spill slots
+    let e = drive_with(&p, gopt(10), "", &[]).err().expect("promotion needs slots");
+    assert_eq!(e.kind, ErrorKind::NoStack, "{e}");
+    assert!(e.to_string().contains("combined stack"), "{e}");
+    // without the pass it compiles
+    let plain = drive_with(&p, gopt(10), "!stack_promote", &[]).unwrap();
+    // and the driver gets there by itself
+    let out = run_driver(&p, 10).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(out, plain.insns, "the retry is the pipeline without stack_promote");
+    for input in some_inputs() {
+        compare_observable(&run(&p, &input), &run(&out, &input)).unwrap();
+    }
 }
 
 #[test]
@@ -1190,8 +1397,8 @@ fn random_programs_with_subprograms() {
         }
         let mut irng = Rng(seed ^ 0xfeed_beef_dead_cafe);
         let inputs = [random_ctx(&mut irng), random_ctx(&mut irng), random_ctx(&mut irng)];
-        for colors in [10u8, 6, 4] {
-            let out = match drive(&p, colors) {
+        for (popt, colors) in [("!stack_promote", 10u8), ("!stack_promote", 6), ("!stack_promote", 4), ("", 10), ("", 6), ("", 4)] {
+            let out = match drive_with(&p, gopt(colors), popt, &[]) {
                 Ok(o) => o,
                 Err(e) => {
                     assert!(
@@ -1210,8 +1417,8 @@ fn random_programs_with_subprograms() {
             assert!(bad.is_empty(), "seed {seed} colors {colors}: uninitialized reads {bad:?}\n{}", disasm(&out.insns));
             for input in &inputs {
                 let (a, b) = (run(&p, input), run(&out.insns, input));
-                if let Err(m) = compare(&a, &b) {
-                    panic!("seed {seed} colors {colors}: {m}\noriginal:\n{}rewritten:\n{}", disasm(&p), disasm(&out.insns));
+                if let Err(m) = cmp_for(popt, &a, &b) {
+                    panic!("seed {seed} colors {colors} popt {popt:?}: {m}\noriginal:\n{}rewritten:\n{}", disasm(&p), disasm(&out.insns));
                 }
             }
         }
@@ -1546,7 +1753,7 @@ fn r0_after_a_call_to_a_function_that_returns_nothing_is_not_read() {
         func![mov64_imm(R2, 3), exit()],
     ]);
     for colors in [10u8, 6, 4] {
-        for popt in [""] {
+        for popt in ["!stack_promote", ""] {
             let out = drive_with(&p, gopt(colors), popt, &[]).unwrap_or_else(|e| panic!("{e}"));
             let bad = r0_reads_after_a_call_to(&out, 1);
             assert!(bad.is_empty(), "colors {colors} popt {popt:?}: r0 read at {bad:?} after the call\n{}", disasm(&out.insns));

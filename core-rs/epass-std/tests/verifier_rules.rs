@@ -16,13 +16,24 @@ use epass_core::lift::lift;
 use epass_core::pm::{Options, PassCx, Pipeline, Policy};
 use epass_core::{Ctx, Heap, Level, Limits};
 use epass_interp::asm::*;
-use epass_interp::{compare, prog, run, Input};
+use epass_interp::{compare, compare_observable, prog, run, Input, Mismatch, RunResult};
 use epass_std::StdHost;
 
 fn limits() -> Limits {
     Limits {
         log_bytes: 1 << 12,
         ..Limits::USERSPACE
+    }
+}
+
+/// `stack_promote` deletes dead stack traffic, so the strict "every stack
+/// byte the original wrote is unchanged" comparison only holds when it is
+/// off; with it on (the default pipeline) compare r0, ctx and helper events.
+fn cmp_for(popt: &str, a: &RunResult, b: &RunResult) -> Result<(), Mismatch> {
+    if popt.contains("!stack_promote") {
+        compare(a, b)
+    } else {
+        compare_observable(a, b)
     }
 }
 
@@ -610,7 +621,7 @@ fn correlated_branch_reads_a_conditionally_defined_register() {
     ];
     let inputs = [ctx_input(&[0, 0]), ctx_input(&[1 | (0x55 << 32)]), ctx_input(&[2])];
     let orig_bad = epass_interp::uninit_reads(&p).len();
-    for popt in ["", "!phi", "!const_prop,!phi,!zext_elim,!dce"] {
+    for popt in ["", "!stack_promote", "!phi", "!const_prop,!phi,!zext_elim,!dce"] {
         for colors in [10u8, 6, 4] {
             let out = compile_opts(&p, popt, colors).unwrap_or_else(|e| panic!("({popt},{colors}): {e}"));
             assert!(
@@ -619,7 +630,7 @@ fn correlated_branch_reads_a_conditionally_defined_register() {
                 disasm(&out)
             );
             for input in &inputs {
-                assert!(compare(&run(&p, input), &run(&out, input)).is_ok(), "({popt},{colors})");
+                assert!(cmp_for(popt, &run(&p, input), &run(&out, input)).is_ok(), "({popt},{colors})");
             }
         }
     }
@@ -708,14 +719,14 @@ fn undef_handling_fuzz() {
         let inputs: Vec<Input> = (0..4u64)
             .map(|k| ctx_input(&[k & 1 | ((k >> 1) << 32), (k * 3) | 1 << 32, 0x1234_5678_9abc]))
             .collect();
-        for popt in ["", "!phi"] {
+        for popt in ["", "!stack_promote", "!phi"] {
             for colors in [10u8, 5] {
                 let out = compile_opts(&v, popt, colors)
                     .unwrap_or_else(|e| panic!("seed {seed} ({popt},{colors}): {e}\n{}", disasm(&v)));
                 let bad = epass_interp::uninit_reads(&out);
                 assert!(bad.is_empty(), "seed {seed} ({popt},{colors}): {bad:?}\n{}\n{}", disasm(&v), disasm(&out));
                 for input in &inputs {
-                    if let Err(m) = compare(&run(&v, input), &run(&out, input)) {
+                    if let Err(m) = cmp_for(popt, &run(&v, input), &run(&out, input)) {
                         panic!("seed {seed} ({popt},{colors}): {m}\n{}\n{}", disasm(&v), disasm(&out));
                     }
                 }

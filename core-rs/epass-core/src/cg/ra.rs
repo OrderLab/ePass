@@ -10,7 +10,7 @@
 use super::mir::{MFunc, MOp, PVal, Src, VReg, NREG};
 use crate::ctx::Ctx;
 use crate::error::{Error, ErrorKind, Result};
-use crate::ir::BlockId;
+use crate::ir::{BlockId, Cond};
 use crate::mem::{FVec, IdxVec, SparseSet};
 
 /// "No color".
@@ -368,7 +368,45 @@ fn mcs<'h>(m: &MFunc<'h>, g: &Graph<'h>, ctx: &Ctx<'_>) -> Result<FVec<'h, VReg>
 }
 
 /// Spill `v` everywhere: store after its def, reload before each use.
-fn spill(m: &mut MFunc<'_>, v: VReg, order: &[BlockId], ctx: &Ctx<'_>) -> Result<()> {
+///
+/// A conditional branch that compares a reload refines the reload, not the
+/// slot: the verifier before Linux 6.12 does not link a copy to the stack
+/// slot it came from (an unbounded scalar spilled to the stack is recorded
+/// as unknown bytes, and even a bounded one is not updated when a copy is
+/// range-checked), so a later reload of the same value is as unbounded as
+/// before the check, where the program had checked the register that stayed
+/// live. With `refine_spills` the refined reload is stored back into the
+/// slot at the start of the successor of the branch that bounds the value
+/// from above, when that successor has the branch as its only predecessor
+/// and `v` is live on entry to it (`live`: this round's liveness, computed
+/// before `v` is rewritten). Only a compare with a constant whose two edges
+/// differ counts: that is what a verifier-visible range check looks like (a
+/// branch with both edges to one block is emitted as a plain jump).
+///
+/// Why the store is a no-op at run time under every slot-sharing decision.
+/// `share_slots` gives `v`'s slot only to values that do not interfere with
+/// `v` in the first round's graph (a value's live range does not change until
+/// it is spilled, and only original values are spilled). In SSA two values
+/// that are both live at one point interfere, unless one is a copy of the
+/// other and holds the same value, so at every point where `v` is live no
+/// other value of the slot is live, and none writes it there: a def store
+/// happens at a def (an interfering one if `v` is live), a memory phi's edge
+/// copy at the start of its block (the phi interferes with what is live
+/// there) or at the end of a predecessor where `v` is live only as an input of
+/// that parallel copy (read before written). So wherever `v` is live the slot
+/// holds `v`. The reload `t` in front of the branch therefore holds `v`, and
+/// nothing writes `t`'s register between the branch and the store: the edge
+/// copies at the start of the successor see `t` as live-in (the store reads
+/// it), so the sequentializer never takes its register as a temporary (the
+/// `Scratch2` fallback saves and restores the register it borrows) and no
+/// register phi of the successor gets its color. With `v` live on entry the
+/// store writes the value the slot already holds. Without that condition the
+/// store can clobber a value: if `v` is dead on entry to the successor (a
+/// loop where the only later reload is reached through `v`'s definition), a
+/// memory phi of the successor does not interfere with `v` and may share its
+/// slot; its edge copy runs at the start of the block, before the store, and
+/// the store overwrites it with `v`'s stale value.
+fn spill(m: &mut MFunc<'_>, v: VReg, order: &[BlockId], live: &Liveness<'_>, ctx: &Ctx<'_>) -> Result<()> {
     let slot = m.spill_slots;
     m.spill_slots = m
         .spill_slots
@@ -379,6 +417,8 @@ fn spill(m: &mut MFunc<'_>, v: VReg, order: &[BlockId], ctx: &Ctx<'_>) -> Result
     let heap = m.heap;
     let mut defs = [VReg(0); 8];
     let mut uses = [VReg(0); 8];
+    // (block of the branch, reload it compared, the edge target that bounds it, origin)
+    let mut refined: FVec<'_, (BlockId, VReg, BlockId, Option<u32>)> = FVec::new(heap);
     for &b in order {
         ctx.tick()?;
         // A spilled phi becomes a memory phi: no register at all.
@@ -400,6 +440,20 @@ fn spill(m: &mut MFunc<'_>, v: VReg, order: &[BlockId], ctx: &Ctx<'_>) -> Result
                     origin: ins.origin,
                 })?;
                 op.replace_use(v, t);
+                if let MOp::CondBr { cond, a, b: Src::Imm(_), t: tb, f: fb, .. } = op {
+                    // The edge that bounds the reload from above (the one a
+                    // bounds check keeps), when the reload is the tested value.
+                    // Both edges to one block: no compare is emitted.
+                    let edge = match cond {
+                        _ if tb == fb => None,
+                        Cond::Ult | Cond::Ule | Cond::Slt | Cond::Sle | Cond::Eq => Some(tb),
+                        Cond::Ugt | Cond::Uge | Cond::Sgt | Cond::Sge | Cond::Ne => Some(fb),
+                        Cond::Set => None,
+                    };
+                    if let (Some(e), true) = (edge, a == t) {
+                        refined.push((b, t, e, ins.origin))?;
+                    }
+                }
             }
             out.push(super::mir::MInsn { op, origin: ins.origin })?;
             let nd = ins.op.defs(&mut defs);
@@ -424,7 +478,27 @@ fn spill(m: &mut MFunc<'_>, v: VReg, order: &[BlockId], ctx: &Ctx<'_>) -> Result
             }
         }
     }
+    if m.refine_spills {
+        for &(b, t, s, origin) in refined.iter() {
+            ctx.tick()?;
+            // Only where the branch is the block's only way in (the store has
+            // no other path to pollute) and `v` is live on entry, i.e. its
+            // slot is read again before `v` is defined anew and still holds
+            // `v` (see above). "Some path reaches a reload of the slot" is not
+            // enough: in a loop that path can run through `v`'s definition.
+            if s == b || m.block(s)?.preds.as_slice() != [b] || !live_in(live, s, v)? {
+                continue;
+            }
+            let at = &mut m.block_mut(s)?.insns;
+            at.insert(0, super::mir::MInsn { op: MOp::SlotStore { slot: sslot, src: t }, origin })?;
+        }
+    }
     Ok(())
+}
+
+/// `v` is live on entry to `b` (after `b`'s phis).
+fn live_in(live: &Liveness<'_>, b: BlockId, v: VReg) -> Result<bool> {
+    Ok(live.live_in.at(b)?.as_slice().binary_search(&v.0).is_ok())
 }
 
 /// Allocation result.
@@ -564,7 +638,7 @@ pub fn allocate<'h>(m: &mut MFunc<'h>, colors: u8, ctx: &Ctx<'_>) -> Result<Allo
         }
         for &x in victims.iter() {
             crate::ctx_log!(ctx, crate::Level::Debug, "ra: spilling v{} ({} neighbors)\n", x.0, g.neighbors(x).len());
-            spill(m, x, order.as_slice(), ctx)?;
+            spill(m, x, order.as_slice(), &live, ctx)?;
         }
     }
 }

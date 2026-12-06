@@ -1418,6 +1418,25 @@ impl fmt::Display for Mismatch {
 /// wrote. Addresses only the rewritten program wrote (its spill slots) are
 /// allowed to differ.
 pub fn compare(orig: &RunResult, new: &RunResult) -> Result<(), Mismatch> {
+    compare_observable(orig, new)?;
+    for (i, (&w, (&a, &b))) in orig
+        .stack_written
+        .iter()
+        .zip(orig.stack.iter().zip(&new.stack))
+        .enumerate()
+    {
+        if w && a != b {
+            let off = i as i64 - STACK_SIZE as i64;
+            return Err(Mismatch(format!("stack byte r10{off:+} differs: {a:#x} vs {b:#x}")));
+        }
+    }
+    Ok(())
+}
+
+/// Like [`compare`] without the stack-byte check: r0 (or both faulted), ctx
+/// bytes and helper events. For passes that delete dead stack traffic
+/// (`stack_promote`), after which codegen reuses the freed frame bytes.
+pub fn compare_observable(orig: &RunResult, new: &RunResult) -> Result<(), Mismatch> {
     match (&orig.outcome, &new.outcome) {
         (Outcome::Exit(a), Outcome::Exit(b)) if a != b => {
             return Err(Mismatch(format!("r0 differs: original {a:#x}, rewritten {b:#x}")));
@@ -1445,17 +1464,6 @@ pub fn compare(orig: &RunResult, new: &RunResult) -> Result<(), Mismatch> {
             orig.events.get(n),
             new.events.get(n)
         )));
-    }
-    for (i, (&w, (&a, &b))) in orig
-        .stack_written
-        .iter()
-        .zip(orig.stack.iter().zip(&new.stack))
-        .enumerate()
-    {
-        if w && a != b {
-            let off = i as i64 - STACK_SIZE as i64;
-            return Err(Mismatch(format!("stack byte r10{off:+} differs: {a:#x} vs {b:#x}")));
-        }
     }
     Ok(())
 }

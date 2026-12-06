@@ -18,7 +18,7 @@ use epass_core::lift::lift;
 use epass_core::pm::{Options, PassCx, Pipeline, Policy};
 use epass_core::{Ctx, ErrorKind, Heap, Level, Limits};
 use epass_interp::asm::*;
-use epass_interp::{compare, prog, run, Input};
+use epass_interp::{compare, compare_observable, prog, run, Input};
 use epass_std::StdHost;
 
 fn limits() -> Limits {
@@ -30,6 +30,10 @@ fn limits() -> Limits {
 
 /// Lift, run the default pipeline, compile.
 fn compile_with(p: &[u64], colors: u8) -> Result<Vec<u64>, String> {
+    compile_popt(p, colors, "")
+}
+
+fn compile_popt(p: &[u64], colors: u8, popt: &str) -> Result<Vec<u64>, String> {
     let host = StdHost::new();
     let heap = Heap::new(&host, 1 << 30);
     let ctx = Ctx::new(&heap, limits(), Level::Error).unwrap();
@@ -37,7 +41,7 @@ fn compile_with(p: &[u64], colors: u8) -> Result<Vec<u64>, String> {
     let facts = DefaultFacts::default();
     let mut f = lift(&insns, &facts, &ctx).map_err(|e| format!("lift: {e}"))?;
     let policy = Policy::permissive(&heap);
-    let pl = Pipeline::build(&policy, "", &heap).map_err(|e| e.to_string())?;
+    let pl = Pipeline::build(&policy, popt, &heap).map_err(|e| e.to_string())?;
     let o = Options::default();
     pl.run(
         &mut f,
@@ -75,26 +79,34 @@ fn disasm(p: &[u64]) -> String {
     s
 }
 
-/// Compile `p` with each color budget and compare on each input.
+/// Compile `p` with each color budget and compare on each input, twice: with
+/// `stack_promote` off and the strict comparison (every stack byte the
+/// original wrote must be unchanged, which checks that ePass's own slots
+/// never clobber the original frame), and with the default pipeline and the
+/// observable comparison (r0, ctx, helper events: `stack_promote` deletes
+/// stack stores and codegen then reuses the freed bytes).
 fn check_equiv(name: &str, p: &[u64], inputs: &[Input], colors: &[u8]) -> Result<(), String> {
     let clean = epass_interp::uninit_reads(p).is_empty();
-    for &c in colors {
-        let out = compile_with(p, c).map_err(|e| format!("{name} (colors={c}): {e}"))?;
-        // The verifier would reject reads of uninitialized registers that
-        // the original never made.
-        let bad = epass_interp::uninit_reads(&out);
-        if clean && !bad.is_empty() {
-            return Err(format!("{name} (colors={c}): output reads uninitialized registers {bad:?}\n{}", disasm(&out)));
-        }
-        for input in inputs {
-            let a = run(p, input);
-            let b = run(&out, input);
-            if let Err(m) = compare(&a, &b) {
-                return Err(format!(
-                    "{name} (colors={c}): {m}\noriginal:\n{}rewritten:\n{}",
-                    disasm(p),
-                    disasm(&out)
-                ));
+    for (popt, strict) in [("!stack_promote", true), ("", false)] {
+        for &c in colors {
+            let out = compile_popt(p, c, popt).map_err(|e| format!("{name} (colors={c}, popt='{popt}'): {e}"))?;
+            // The verifier would reject reads of uninitialized registers that
+            // the original never made.
+            let bad = epass_interp::uninit_reads(&out);
+            if clean && !bad.is_empty() {
+                return Err(format!("{name} (colors={c}, popt='{popt}'): output reads uninitialized registers {bad:?}\n{}", disasm(&out)));
+            }
+            for input in inputs {
+                let a = run(p, input);
+                let b = run(&out, input);
+                let r = if strict { compare(&a, &b) } else { compare_observable(&a, &b) };
+                if let Err(m) = r {
+                    return Err(format!(
+                        "{name} (colors={c}, popt='{popt}'): {m}\noriginal:\n{}rewritten:\n{}",
+                        disasm(p),
+                        disasm(&out)
+                    ));
+                }
             }
         }
     }

@@ -300,6 +300,9 @@ pub struct MFunc<'h> {
     pub needs_scratch: bool,
     pub isa: Isa,
     pub big_endian: bool,
+    /// After a branch on a spill reload, store the refined copy back into the
+    /// slot (`CgOptions::refine_spills`).
+    pub refine_spills: bool,
 }
 
 impl<'h> MFunc<'h> {
@@ -805,6 +808,7 @@ pub fn lower<'h>(f: &Function<'h>, isa: Isa, big_endian: bool) -> Result<MFunc<'
         needs_scratch: false,
         isa,
         big_endian,
+        refine_spills: true,
     };
     for _ in 0..NREG {
         m.new_vreg()?;
