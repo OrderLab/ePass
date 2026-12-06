@@ -12,6 +12,10 @@ path = "src/lib.rs"
 name = "epass-load"
 path = "src/main.rs"
 
+[[bin]]
+name = "epass-tune"
+path = "src/tune_main.rs"
+
 [dependencies]
 epass-core = { path = "../epass-core", features = ["text"] }
 epass-std = { path = "../epass-std" }

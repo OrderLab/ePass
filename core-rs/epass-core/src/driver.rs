@@ -363,6 +363,60 @@ pub fn compile<'h>(
     Ok(Output { insns: enc.insns, offsets, origins, starts })
 }
 
+/// Run `pipeline` over every function of the request exactly as [`compile`]
+/// does before code generation (the same lifting, parameters and per-function
+/// options), and hand each result to `visit(k, start, &f, &cx)` in program
+/// order: function index, first slot, function, pass context. A program
+/// without subprograms is one call with `k = 0, start = 0`. Search drivers
+/// use it to enumerate the directive candidates of `forget` and `flip` with
+/// the numbering the compile of the same request will see.
+pub fn visit_functions<'h>(
+    ctx: &Ctx<'h>,
+    facts: &dyn Facts,
+    policy: &Policy<'_>,
+    pipeline: &Pipeline<'_>,
+    req: &Request<'_>,
+    visit: &mut dyn FnMut(usize, u32, &Function<'h>, &PassCx<'_, 'h>) -> Result<()>,
+) -> Result<()> {
+    let g = &req.gopt;
+    let opts = Options {
+        throw_ret: g.throw_ret,
+        poison_throw: g.poison,
+        verify_each: g.verify_each,
+        allow_ecall: policy.allow_ecall,
+        big_endian: g.big_endian,
+        isa: target_isa(g, facts, &req.input),
+        func_start: 0,
+        func_end: u32::MAX,
+    };
+    let cx = PassCx { ctx, facts, opts: &opts };
+    if let Input::Bytecode(p) = req.input {
+        let table = subprog::find_functions(ctx, p, req.func_starts)?;
+        let nf = table.len();
+        if nf > 1 {
+            let params = function_params(ctx, facts, p, &table)?;
+            for k in 0..nf {
+                let (start, code) = function_code(p, &table, k)?;
+                let end = start + code.len();
+                let env = lift::FuncEnv { starts: table.starts.as_slice(), index: k, params: params.as_slice() };
+                let mut f = lift::lift_function(code, &env, facts, ctx).map_err(|e| match e.pos {
+                    Some(pc) if e.kind != ErrorKind::OutOfMemory => e.at(pc + start as u32),
+                    _ => e,
+                })?;
+                let func_end = if k + 1 < nf { end as u32 } else { u32::MAX };
+                let opts_k = Options { func_start: start as u32, func_end, ..opts };
+                let cx_k = PassCx { ctx, facts, opts: &opts_k };
+                pipeline.run(&mut f, &cx_k)?;
+                visit(k, start as u32, &f, &cx_k)?;
+            }
+            return Ok(());
+        }
+    }
+    let mut f = load(ctx, facts, req.input)?;
+    pipeline.run(&mut f, &cx)?;
+    visit(0, 0, &f, &cx)
+}
+
 /// A program with subprograms: lift, optimize and generate code for each
 /// function on its own, then link them in their original order.
 fn compile_program<'h>(
