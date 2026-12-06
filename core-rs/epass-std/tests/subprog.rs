@@ -1450,3 +1450,112 @@ fn a_poison_call_forwards_nothing() {
         compare(&run(&p, &input), &run(&out.insns, &input)).unwrap();
     }
 }
+
+// ------------------------------------------------- calls to functions that return nothing
+
+/// Reads of r0 in the main function of `out` where r0 may be the result of a
+/// call to output function `void_fn` (which never sets r0): the verifier says
+/// `R0 !read_ok` there.
+fn r0_reads_after_a_call_to(out: &Out, void_fn: usize) -> Vec<usize> {
+    let p: Vec<BpfInsn> = out.insns.iter().map(|&r| BpfInsn::from_u64(r)).collect();
+    let end = out.starts.get(1).map_or(p.len(), |&e| e as usize);
+    let target = out.starts[void_fn] as i64;
+    let mut unset = vec![false; end + 1];
+    let mut bad = Vec::new();
+    let mut work: Vec<(usize, bool)> = vec![(0, false)];
+    let mut seen = std::collections::HashSet::new();
+    while let Some((pc, u)) = work.pop() {
+        if pc >= end || !seen.insert((pc, u)) {
+            continue;
+        }
+        unset[pc] |= u;
+        let i = p[pc];
+        let (class, op, x) = (i.code & 7, i.code & 0xf0, i.code & 8 != 0);
+        let reads0 = match class {
+            4 | 7 => (i.dst == 0 && op != 0xb0) || (x && i.src == 0),
+            1 => i.src == 0,
+            2 => i.dst == 0,
+            3 => i.dst == 0 || i.src == 0,
+            5 | 6 => match op {
+                // `exit` with r0 unset is what a program that returns
+                // nothing does: the original did the same there.
+                0x90 => false,
+                0x80 | 0x00 => false,               // call, ja
+                _ => i.dst == 0 || (x && i.src == 0),
+            },
+            _ => false,
+        };
+        if u && reads0 {
+            bad.push(pc);
+        }
+        let writes0 = (matches!(class, 0 | 1 | 4 | 7) && i.dst == 0) || (class == 5 && op == 0x80);
+        let after = if class == 5 && op == 0x80 && i.src == 1 {
+            pc as i64 + 1 + i.imm as i64 == target
+        } else if writes0 {
+            false
+        } else {
+            u
+        };
+        let next = if class == 0 { pc + 2 } else { pc + 1 };
+        match (class, op) {
+            (5, 0x90) => {}
+            (5, 0x00) => work.push(((pc as i64 + 1 + i.off as i64) as usize, after)),
+            (6, 0x00) => work.push(((pc as i64 + 1 + i.imm as i64) as usize, after)),
+            (5 | 6, 0x80) => work.push((next, after)),
+            (5 | 6, _) => {
+                work.push((next, after));
+                work.push(((pc as i64 + 1 + i.off as i64) as usize, after));
+            }
+            _ => work.push((next, after)),
+        }
+    }
+    bad
+}
+
+/// A static function that returns nothing leaves r0 not initialised in its
+/// caller (the verifier hands back the callee's r0). A program that returns
+/// nothing itself (a void struct_ops hook) may then exit with r0 unset; the
+/// output must not read r0 on that path either (a phi copy at a shared exit
+/// whose register the allocator gives to other values in between).
+#[test]
+fn r0_after_a_call_to_a_function_that_returns_nothing_is_not_read() {
+    let p = assemble(&[
+        func![
+            ldx(Size::DW, R6, R1, 0),
+            ldx(Size::DW, R7, R1, 8),
+            ldx(Size::DW, R8, R1, 16),
+            jmp_imm(Jmp::Jeq, R6, 0, 2),
+            I::Call(1),
+            ja(1),
+            mov64_imm(R0, 5),
+            // join: r0 is the void call's (unset) or 5, returned below
+            mov64_reg(R1, R7),
+            alu64_reg(Alu::Mul, R1, R8),
+            alu64_reg(Alu::Add, R1, R6),
+            mov64_reg(R2, R1),
+            alu64_imm(Alu::Rsh, R2, 3),
+            alu64_reg(Alu::Xor, R2, R7),
+            stx(Size::DW, R10, R2, -8),
+            stx(Size::DW, R10, R1, -16),
+            jmp_imm(Jmp::Jeq, R7, 0, 1),
+            exit(),
+            ldx(Size::DW, R3, R10, -8),
+            stx(Size::DW, R10, R3, -24),
+            exit(),
+        ],
+        func![mov64_imm(R2, 3), exit()],
+    ]);
+    for colors in [10u8, 6, 4] {
+        for popt in [""] {
+            let out = drive_with(&p, gopt(colors), popt, &[]).unwrap_or_else(|e| panic!("{e}"));
+            let bad = r0_reads_after_a_call_to(&out, 1);
+            assert!(bad.is_empty(), "colors {colors} popt {popt:?}: r0 read at {bad:?} after the call\n{}", disasm(&out.insns));
+            // r0 is only defined (5) on the path that does not call the function
+            for w in [[0u64, 7, 9], [0, 0, 3]] {
+                let input = ctx_input(&w);
+                let (a, b) = (run(&p, &input), run(&out.insns, &input));
+                assert_eq!(a.r0(), b.r0(), "colors {colors} popt {popt:?}");
+            }
+        }
+    }
+}

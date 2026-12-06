@@ -54,7 +54,8 @@ pub struct FuncEnv<'a> {
     /// be set: the verifier copies r1..r5 of the caller into the callee's
     /// frame and checks the callee's reads there, so a function that forwards
     /// a register to a callee without touching it needs it as much as the
-    /// callee does. Empty (or too short): calls require nothing.
+    /// callee does. Empty (or too short): calls require nothing. Bit
+    /// [`RETURNS_NOTHING`]: the function leaves r0 unset at every `exit`.
     pub params: &'a [u16],
 }
 
@@ -74,13 +75,27 @@ impl FuncEnv<'_> {
     }
 }
 
+/// Bit of [`param_mask`] / [`FuncEnv::params`]: the function leaves r0
+/// unset at every `exit` (a static function returning nothing, which the
+/// verifier accepts). The verifier hands the callee's r0 back to the caller
+/// (`prepare_func_exit`), so after a call to it r0 is not initialised.
+pub const RETURNS_NOTHING: u16 = 1 << 15;
+
 /// The parameters of a lifted function: the argument registers it reads
 /// before writing them on some path (`%arg1..%arg5` in the IR), as a mask of
-/// bits 1..5.
+/// bits 1..5, and [`RETURNS_NOTHING`] when every `ret` of the function
+/// returns `undef`.
 pub fn param_mask(f: &Function<'_>) -> u16 {
     let mut m = 0u16;
+    let (mut rets, mut undef_rets) = (0u32, 0u32);
     for b in f.blocks() {
         for i in f.iter_block(b) {
+            if let Ok(Op::Ret) = f.op(i) {
+                rets += 1;
+                if f.operand(i, 0).is_ok_and(|v| v == Value::Undef) {
+                    undef_rets += 1;
+                }
+            }
             for v in f.operands(i) {
                 if let Value::Param(r) = v {
                     if (1..=5).contains(&r) {
@@ -89,6 +104,9 @@ pub fn param_mask(f: &Function<'_>) -> u16 {
                 }
             }
         }
+    }
+    if rets > 0 && rets == undef_rets {
+        m |= RETURNS_NOTHING;
     }
     m
 }
@@ -1420,5 +1438,9 @@ fn lift_local_call(
     for r in 1..=5u8 {
         write(bld, g, stacks, r, Value::Undef, pc)?;
     }
-    write(bld, g, stacks, bpf::R0, Value::Insn(id), pc)
+    // A callee that never sets r0 leaves it not initialised in the caller
+    // (as a void helper does): the program cannot read it, and nothing in
+    // the output may (no phi copy at a join, for instance).
+    let nothing = e.params.get(callee).is_some_and(|&m| m & RETURNS_NOTHING != 0);
+    write(bld, g, stacks, bpf::R0, if nothing { Value::Undef } else { Value::Insn(id) }, pc)
 }
