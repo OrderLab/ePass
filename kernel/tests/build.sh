@@ -3,14 +3,19 @@
 #   epass_selftest, p1.blob   kernel ePass selftest (links libepass.a)
 #   bpftool                   ePass-bpftool on ePass-libbpf (acceptance.sh)
 #   epass_logs                per-program in-kernel ePass outcome (libbpf)
-# Needs the uapi headers of the ePass kernel (default: the submodule
-# third-party/ePass-kernel):
+# Needs the uapi headers of an ePass kernel, the branch refactor/kernel of
+# ePass-kernel (Linux 7.2.8, in-kernel integration). Pass that checkout; the
+# default, the submodule third-party/ePass-kernel, is only right while it is
+# on that branch (the default kernel is unmodified Linux 6.12, see
+# kernel/userspace):
 #   kernel/tests/build.sh <out dir> [kernel tree]
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/../.." && pwd)"
 out="$(mkdir -p "${1:?out dir}" && cd "$1" && pwd)"
 tree="$(cd "${2:-$root/third-party/ePass-kernel}" && pwd)"
+[ -f "$tree/kernel/bpf/epass/epass_core.rs" ] ||
+  { echo "build.sh: $tree has no in-kernel ePass (kernel/bpf/epass); pass a refactor/kernel checkout of ePass-kernel" >&2; exit 1; }
 
 make -s -C "$tree" O="$out/hdr-build" headers_install INSTALL_HDR_PATH="$out/hdr" >/dev/null
 cargo build -q --release --manifest-path "$root/core-rs/Cargo.toml" -p epass-capi -p epasstool

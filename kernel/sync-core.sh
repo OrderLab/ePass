@@ -2,12 +2,15 @@
 # Sync core-rs/epass-core into a kernel tree as the built-in Rust crate
 # kernel/bpf/epass/ (epass_core.rs plus its module tree and epass.h).
 # The kernel side (glue, hooks, Kconfig, kernel/bpf/epass/Makefile) lives
-# in the ePass-kernel repository, the submodule third-party/ePass-kernel.
+# in the branch refactor/kernel of the ePass-kernel repository (Linux 7.2.8).
+# The default kernel, the submodule third-party/ePass-kernel, is unmodified
+# Linux 6.12 and has no such tree, so it is refused: pass a refactor/kernel
+# checkout (or have the submodule on that branch).
 #
 #   kernel/sync-core.sh [kernel tree]     (default: third-party/ePass-kernel)
 #
 # Then commit the result in the kernel tree, e.g.
-#   git -C third-party/ePass-kernel commit -am "bpf: epass: sync core from ePass <sha>"
+#   git -C <kernel tree> commit -am "bpf: epass: sync core from ePass <sha>"
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"

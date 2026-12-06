@@ -1,12 +1,23 @@
 # ePass in the kernel (Linux 7.2.y)
 
-The kernel runs ePass inside `BPF_PROG_LOAD`, before the verifier.
+**This is the in-kernel integration. It is not the default.** The development
+kernel is unmodified Linux 6.12.120, the submodule `third-party/ePass-kernel`
+(branch `linux-6.12` of [OrderLab/ePass-kernel](https://github.com/OrderLab/ePass-kernel)),
+and ePass runs in user space there: the hook in `third-party/ePass-libbpf`
+(`LIBBPF_ENABLE_EPASS=1`) and the static library `libepass`
+([`docs/DEV_ENVIRONMENT.md`](../docs/DEV_ENVIRONMENT.md)). The integration
+described below is kept on the kernel branch `refactor/kernel` (Linux 7.2.8). It
+is not re-synced with the current core and not ported to 6.12.
+`sync-core.sh` and `tests/` in this directory belong to it. `userspace/` is the
+test build for the default kernel.
+
+With this integration the kernel runs ePass inside `BPF_PROG_LOAD`, before the verifier.
 
 - **Input.** Loaders submit bytecode with options, or ePass IR instead of bytecode.
 - **Policy.** An administrator policy decides what runs.
 - **Implementation.** The compiler is the same `core-rs/epass-core` source as in userspace, built into the kernel as a Rust object. The kernel side (`kernel/bpf/epass.c`) is plain C on top of the C ABI in `epass-core/include/epass.h`.
 
-The kernel tree is the submodule **`third-party/ePass-kernel`**, branch `refactor/kernel` of [OrderLab/ePass-kernel](https://github.com/OrderLab/ePass-kernel). Its commits are:
+The kernel tree is the branch **`refactor/kernel`** of [OrderLab/ePass-kernel](https://github.com/OrderLab/ePass-kernel). Check it out separately (the submodule `third-party/ePass-kernel` is on `linux-6.12`) and point `EPASS_KERNEL_TREE`, or the arguments of `sync-core.sh` and `tests/build.sh`, at it. `scripts/dev/epass-dev` treats any tree that has `kernel/bpf/epass/epass_core.rs` as an in-kernel tree and builds it as before. Its commits are:
 
 | Commit | Contents |
 |---|---|
@@ -15,12 +26,13 @@ The kernel tree is the submodule **`third-party/ePass-kernel`**, branch `refacto
 | `bpf: run ePass in BPF_PROG_LOAD` | the `bpf_prog_load()` hook, line_info remap, verifier log, `bpf_epass_func_proto()`, `kernel/bpf/epass.c` (host, facts, policy sysctl, load glue), `include/linux/bpf_epass.h`, Kconfig/Makefile, `kernel/configs/epass.config` |
 | `bpf: epass: sync core from ePass <rev>` | generated: the compiler crate `kernel/bpf/epass/epass_core.rs` and its modules, and `epass.h` |
 
-Edit the kernel side directly in the submodule and commit there. The compiler itself is never edited in the kernel tree: change `core-rs/epass-core`, then sync it.
+Edit the kernel side directly in that checkout and commit there. The compiler itself is never edited in the kernel tree: change `core-rs/epass-core`, then sync it.
 
 ```bash
-kernel/sync-core.sh                       # core-rs/epass-core -> third-party/ePass-kernel/kernel/bpf/epass/
-git -C third-party/ePass-kernel commit -am "bpf: epass: sync core from ePass $(git log -1 --format=%h -- core-rs/epass-core)"
-git -C third-party/ePass-kernel push       # then commit the new submodule pointer here
+K=/path/to/ePass-kernel                   # a checkout of refactor/kernel
+kernel/sync-core.sh "$K"                  # core-rs/epass-core -> $K/kernel/bpf/epass/
+git -C "$K" commit -am "bpf: epass: sync core from ePass $(git log -1 --format=%h -- core-rs/epass-core)"
+git -C "$K" push
 ```
 
 The sync makes these changes to the core:
@@ -28,7 +40,7 @@ The sync makes these changes to the core:
 - `epass.h` is copied alongside;
 - the userspace-only text parser is dropped.
 
-This repository's `kernel/` holds only `sync-core.sh` and `tests/`.
+This repository's `kernel/` holds `sync-core.sh` and `tests/` (this integration) and `userspace/` (the default kernel).
 
 ## Interface
 
@@ -65,13 +77,12 @@ The syntax and the precedence table are in [docs/v2/USAGE.md](../docs/v2/USAGE.m
 ## Build and boot (incus VM)
 
 ```bash
-# one-time: the kernel tree and an Ubuntu VM
-git submodule update --init third-party/ePass-kernel
+# one-time: the kernel tree (a checkout of refactor/kernel) and an Ubuntu VM
 sudo incus launch images:ubuntu/noble epass-vm --vm -c limits.cpu=16 -c limits.memory=16GiB \
      -c security.secureboot=false -d root,size=40GiB
 
 # configure from the VM's own config, build packages
-cd third-party/ePass-kernel
+cd /path/to/ePass-kernel
 O=~/dev/linux/build-vm; mkdir -p $O
 sudo incus exec epass-vm -- sh -c 'cat /boot/config-$(uname -r)' > $O/.config
 sudo incus exec epass-vm -- lsmod > $O/../lsmod-vm
@@ -98,7 +109,7 @@ Notes:
 ## Test
 
 ```bash
-kernel/tests/build.sh /tmp/epass-selftest     # uapi headers from the submodule
+kernel/tests/build.sh /tmp/epass-selftest /path/to/ePass-kernel   # uapi headers of the refactor/kernel checkout
 sudo incus file push /tmp/epass-selftest/{epass_selftest,p1.blob} epass-vm/root/
 sudo incus exec epass-vm -- /root/epass_selftest /root
 ```

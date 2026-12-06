@@ -11,7 +11,7 @@ Date: 2026-09-30. Kernel: Linux 7.2.8 with ePass (OrderLab/ePass-kernel `refacto
    - `epass_logs`.
 
    ```bash
-   kernel/tests/build.sh /tmp/tb        # uapi headers from third-party/ePass-kernel
+   kernel/tests/build.sh /tmp/tb <refactor/kernel checkout>   # its uapi headers
    ```
 
 3. Build the test objects. `vmlinux.h` must come from the VM's kernel.

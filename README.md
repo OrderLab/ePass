@@ -6,8 +6,9 @@ ePass is an SSA-based compiler framework for eBPF programs. It lifts eBPF
 bytecode into an SSA IR, runs passes under an administrator policy, and lowers
 the IR back to bytecode for the kernel verifier and JIT.
 
-**v2** (branches `dev` and `refactor/kernel`) is a rewrite whose core runs unchanged in
-userspace and inside the Linux kernel. It's in [`core-rs/`](core-rs/), the design is in
+**v2** (branches `dev` and `refactor/kernel`) is a rewrite whose core is `no_std`, so the same
+source runs in userspace and, on a kernel branch, inside the Linux kernel. By default it runs in
+userspace, on an unmodified Linux 6.12.120. It's in [`core-rs/`](core-rs/), the design is in
 [`docs/design.md`](docs/design.md), and the plan is in
 [`docs/v2/MILESTONES.md`](docs/v2/MILESTONES.md). The old C core under
 `deprecated/core/` is historical reference.
@@ -28,11 +29,15 @@ bytecode or IR blob ─▶ lift / decode + validate ─▶ SSA IR ─▶ passes 
   against it.
 - `third-party/ePass-libbpf` (branch `refactor/kernel`): libbpf that runs ePass
   before loading, and remaps `func_info`/`line_info`.
-- [`third-party/ePass-kernel`](kernel/README.md) (branch `refactor/kernel` of
-  OrderLab/ePass-kernel): Linux 7.2.8 with ePass; [`kernel/`](kernel/) has the
-  core sync script and the in-VM tests. ePass runs inside `BPF_PROG_LOAD` under the policy in
-  `/proc/sys/kernel/bpf_epass_policy`; loaders pass options or IR in new
-  `BPF_PROG_LOAD` fields.
+- `third-party/ePass-kernel` (branch `linux-6.12` of OrderLab/ePass-kernel): unmodified
+  Linux 6.12.120, the kernel the development workflow builds and boots. ePass runs in userspace:
+  the libbpf hook (`LIBBPF_ENABLE_EPASS=1`) and `libepass`. [`kernel/userspace/`](kernel/userspace/)
+  has the loader and test build for this kernel.
+- The in-kernel integration is kept on branch `refactor/kernel` of OrderLab/ePass-kernel (Linux
+  7.2.8, [`kernel/README.md`](kernel/README.md)): ePass runs inside `BPF_PROG_LOAD` under the policy
+  in `/proc/sys/kernel/bpf_epass_policy`, and loaders pass options or IR in new `BPF_PROG_LOAD`
+  fields. It is not re-synced with the current core; `kernel/sync-core.sh` and `kernel/tests`
+  belong to it.
 
 ## Build and test
 
@@ -47,6 +52,10 @@ cargo build --release
 
 cd ../third-party/ePass-libbpf/src && make -j   # links core-rs libepass.a
 ```
+
+To build and boot the kernel and run the user-space path against it in a guest
+(`configure`, `build`, `tests`, `smoke`), see
+[`docs/DEV_ENVIRONMENT.md`](docs/DEV_ENVIRONMENT.md).
 
 ## Quick start
 
@@ -77,18 +86,18 @@ sudo LIBBPF_ENABLE_EPASS=1 LIBBPF_EPASS_GOPT=verbose=2 ./my_loader prog.o
   - the v2 core (lifter, IR, passes, codegen);
   - the C ABI, epasstool, and libbpf userspace mode;
   - the semantic and structural test gates (M0–M6);
-  - the kernel integration on Linux 7.2.8 (M7): boots in an incus VM, the
-    selftest passes 56/56 with kernel output byte-identical to userspace, and
-    337/339 Falco programs compile in-kernel.
+  - the kernel integration on Linux 7.2.8 (M7, branch `refactor/kernel` of the kernel; not
+    ported to Linux 6.12): boots in an incus VM, the selftest passes 56/56 with kernel output
+    byte-identical to userspace, and 337/339 Falco programs compile in-kernel.
 - Programs with subprograms (bpf-to-bpf calls, callbacks taken with
   `ld_imm64` `BPF_PSEUDO_FUNC`, exception callbacks) and `may_goto` are
-  compiled one function at a time in userspace (epasstool, libbpf); the kernel
-  copy is not re-synced yet. Not supported yet: recursion; a function that
-  needs an ePass stack slot while one of its frame addresses reaches code whose
-  reach in that frame cannot be bounded; without kfunc prototypes from the
-  loader, a subprogram that may pass an incoming register on to a kfunc. Such
-  programs fall back to the original.
-- In-VM acceptance (M8, [report](docs/v2/ACCEPTANCE.md)):
+  compiled one function at a time in userspace (epasstool, libbpf); the copy
+  in the `refactor/kernel` kernel branch is not re-synced. Not supported yet:
+  recursion; a function that needs an ePass stack slot while one of its frame
+  addresses reaches code whose reach in that frame cannot be bounded; without
+  kfunc prototypes from the loader, a subprogram that may pass an incoming
+  register on to a kfunc. Such programs fall back to the original.
+- In-VM acceptance (M8, [report](docs/v2/ACCEPTANCE.md); Linux 7.2.8 with the in-kernel integration):
   - libbpf and bpftool support kernel mode;
   - the set of accepted objects is unchanged in userspace, kernel and `mode=always` runs (81 of 111; all 69 CORRECT_PROGS);
   - in-kernel ePass compiles all 121 programs of those objects, and dmesg stays clean.
