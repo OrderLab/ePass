@@ -25,6 +25,10 @@ bytecode or IR blob ─▶ lift / decode + validate ─▶ SSA IR ─▶ passes 
   `epass_compile` (`core-rs/epass-core/include/epass.h`).
 - `core-rs/epass-capi`: `libepass.a`/`.so` for userspace loaders.
 - `core-rs/epasstool`: CLI for ELF objects, dump files, `.epir` text and IR blobs.
+- `core-rs/epass-repair`: two drivers that load programs in the running kernel.
+  `epass-load` reads the verifier's log after a rejection, plans a repair,
+  recompiles and reloads. `epass-tune` searches for directives that lower the
+  verifier's work. See `docs/v2/USAGE.md`.
 - `core-rs/epass-interp`: reference interpreter. All of codegen is tested
   against it.
 - `third-party/ePass-libbpf` (branch `refactor/kernel`): libbpf that runs ePass

@@ -13,6 +13,8 @@ core-rs/
 ├── epass-interp/  reference eBPF interpreter: the semantic oracle for tests
 ├── epass-capi/    libepass.a / libepass.so for userspace loaders (ePass-libbpf)
 ├── epasstool/     CLI: ELF, dump, .epir and blob inputs
+├── epass-repair/  drivers that load in the running kernel: epass-load (repair from the
+│                  verifier's log) and epass-tune (search for lower verification cost)
 └── scripts/check.sh   every gate (tests, clippy, no_std, kernel intrinsics, C ABI, optional Miri)
 ```
 

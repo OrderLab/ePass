@@ -78,6 +78,9 @@ Comma-separated `key` or `key=value`. An unknown key is an error.
 | `check` / `nocheck` | post-allocation checker | on in debug builds |
 | `verify_each` | validate the IR after every pass | on in debug builds |
 | `endian=little\|big` | target byte order | the host's |
+| `poison` | every lowered `throw` starts with a load through 0, so a kernel that accepts the program has proven that no guard fires (certificates of the repair driver) | off |
+| `norefine` | codegen does not store a range-checked reload of a spilled value back into its slot (ablation) | off |
+| `nosubprog` | refuse programs with subprograms instead of compiling them function by function | off |
 
 ## Pass options (popt)
 
@@ -91,10 +94,24 @@ You never specify the order: it's fixed by each pass's phase and its after/befor
 | Pass | Phase | Default | Notes |
 |---|---|---|---|
 | `dump_ir` | canonicalize | off | prints the IR into the log at the info level (use `verbose=2`) |
+| `frame_align` | canonicalize | on | gcc's over-aligned frame address `(r10 + c) & -2^k` becomes `r10 + (c & -2^k)` |
+| `stack_promote` | canonicalize | on | values the program parks in frame slots stay in SSA values (clang `-O0`, gcc partial fills); if ePass then needs spill slots that do not fit, the program is compiled again without it |
 | `const_prop` | optimize | on | exact constant folding (RFC 9669 semantics), branch folding |
 | `phi` | optimize | on | removes trivial phis |
-| `zext_elim` | optimize | on | drops `zext.32` of values whose upper half is already zero |
+| `zext_elim` | optimize | on | drops `zext.32` of values whose upper half is already zero, and a narrower extension of a value that already fits |
+| `zext_args` | optimize | on | `w = w` before a helper call for a 32-bit size argument whose upper half is not known to be zero (gcc) |
+| `ptr_bool` | optimize | on | gcc's branch-free `p != NULL` becomes a branch |
+| `ctx_cse`, `ext_cse` | optimize | on | identical context loads (packet pointers) and identical extensions are merged into the dominating one, so the checked copy is the one used |
+| `edge_eq` | optimize | on | after `if x == C`, values computed from `x` are folded to constants on that edge; `if p == x` becomes `if p == C` (gcc's null check against a register that holds 0) |
+| `undef_init` | optimize | on | an undefined phi input that is read becomes 0 |
+| `remat(AT:OPND;...)` | optimize | off | recompute a value from the one the program checked (repair driver) |
+| `sdiv_lower` | optimize | on | signed division/remainder for targets below ISA v4 |
 | `dce` | optimize | on | mark-and-sweep, including dead phi cycles and unreachable blocks |
+| `xadd_dead` | optimize | on | a fetching atomic add whose result is unused becomes a plain atomic add (kernels before 5.12) |
+| `clamp(...)` | instrument | off | runtime guards before accesses the verifier cannot prove (repair driver) |
+| `divmod_range` | instrument | off | a guard that cannot fire after an unsigned division or remainder by a constant, for verifiers without range tracking for them |
+| `loop_counter(N)` | instrument | off | bounds every loop by a counter (narrowing) |
+| `forget(...)`, `flip(...)` | instrument | off | verification-cost directives of the search driver `epass-tune` |
 | `lower_throw` | finalize | mandatory | `throw` → release outstanding ringbuf reservations, then `ret throw_ret` |
 
 ## Administrator policy
@@ -139,12 +156,62 @@ sudo LIBBPF_ENABLE_EPASS=1 \
 ```
 
 - `func_info` and `line_info` are remapped through ePass's offset map.
+- `LIBBPF_EPASS_POPT_<program name>` overrides `LIBBPF_EPASS_POPT` for that program.
+- `LIBBPF_EPASS_DUMP_DIR=<dir>` writes `<object>__<program>.in.bin`, `.out.bin` and `.offsets` for each program ePass compiles.
 - With `LIBBPF_ENABLE_AUTORELOAD=1`, a verifier rejection of ePass's output retries with the original instructions and records.
 
 **Kernel mode** (only on a kernel with the in-kernel integration, branch `refactor/kernel` of ePass-kernel; the default Linux 6.12 kernel rejects `BPF_F_EPASS`). Add `LIBBPF_EPASS_KERNEL=1` and libbpf doesn't run ePass itself. It loads with `BPF_F_EPASS` and passes `LIBBPF_EPASS_GOPT`/`LIBBPF_EPASS_POPT` in the new `BPF_PROG_LOAD` fields. The kernel then runs ePass under its policy and remaps line_info itself; see [kernel/README.md](../../kernel/README.md).
 
 - Programs can also set the options directly: `bpf_prog_load_opts` has `epass_gopt`, `epass_popt`, `epass_ir` and `epass_ir_len`.
 - ePass-bpftool works in both modes through the same variables, e.g. `LIBBPF_ENABLE_EPASS=1 LIBBPF_EPASS_KERNEL=1 bpftool prog loadall prog.o /sys/fs/bpf/p`.
+
+## Repair and search drivers (`epass-repair`)
+
+Both drivers load programs with `BPF_PROG_LOAD`, so they need root and should run
+in a test machine or guest. They take one program of an object (`-p PROG`).
+
+**`epass-load`** loads a program through the default pipeline. If the verifier
+rejects it, the driver parses the log, plans directives for `remat`, `clamp` or
+`loop_counter`, recompiles and loads again, for up to `-r` rounds.
+
+```sh
+sudo core-rs/target/release/epass-load -p PROG --tsv obj.o
+```
+
+- The result line says whether the program loaded, after how many rounds, with
+  which popt, and whether the repair is *narrowing*. A narrowing repair can
+  change a valid execution: `loop_counter`, `clamp` with `narrow` or a lower
+  size bound, and any guard whose bound comes from the failing verifier state
+  but sits in a function that several call paths enter. Every other repair
+  either computes the same values (`remat`) or adds a guard that fires only
+  where the guarded access would have been outside the bound the verifier
+  needs.
+- `--apply POPT` compiles once with exactly that popt and loads once. With
+  `--poison`, every lowered trap starts with a load through 0, so a kernel that
+  accepts the result has proven that no guard can fire. Loading the poisoned
+  variant on a kernel with a stronger verifier is how a guard is certified.
+- `--ranges FILE` gives the planner the value ranges a newer verifier holds for
+  the original program (one line `AT REG UMIN UMAX SMIN SMAX` per instruction
+  and register, from its level-2 log). They are used for instructions of the
+  main function only.
+- `--raw` loads the original without ePass; `--run` test-runs the loaded
+  program on given inputs.
+
+**`epass-tune`** treats the verifier's processed-instruction count as a cost
+and searches for `forget` and `flip` directives that lower it. It compiles,
+loads, reads the count and keeps the directives that pay, within a budget of
+loads (`-b`) and seconds (`-s`).
+
+```sh
+sudo core-rs/target/release/epass-tune -p PROG -b 400 -s 240 --diff obj.o
+```
+
+- Output: `SUMMARY` (processed instructions of the original, the baseline and
+  the best result), `BESTPOPT` (the directives to pass as popt), and with
+  `--diff` a test-run comparison of the result against the original.
+- The base pipeline of the search is `!phi` (`-P` changes it).
+- A result is tied to one kernel version: the same directives can cost more on
+  another verifier.
 
 ## Tests
 

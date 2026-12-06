@@ -9,7 +9,7 @@
 use epass_repair::drive::{repair, Config};
 
 fn usage() -> ! {
-    eprintln!("usage: epass-load [-p PROG] [-r ROUNDS] [-g GOPT] [-P BASE_POPT] [-o OUT.bin] [-t TYPE] [-v] [--tsv] [--run HEX,..] [--apply POPT [--poison] [--tighten K] | --raw] [--level 1|2] [--full-log F] obj.o");
+    eprintln!("usage: epass-load [-p PROG] [-r ROUNDS] [-g GOPT] [-P BASE_POPT] [-o OUT.bin] [-t TYPE] [-v] [--tsv] [--run HEX,..] [--apply POPT [--poison] [--tighten K] | --raw] [--level 1|2] [--full-log F] [--ranges FILE] obj.o");
     std::process::exit(2);
 }
 
