@@ -290,14 +290,16 @@ pub fn compile<'h>(
     req: &Request<'_>,
 ) -> Result<Output<'h>> {
     let g = &req.gopt;
+    let isa = target_isa(g, facts, &req.input);
     let opts = Options {
         throw_ret: g.throw_ret,
         verify_each: g.verify_each,
         allow_ecall: policy.allow_ecall,
         big_endian: g.big_endian,
+        isa,
     };
     let co = CgOptions {
-        isa: target_isa(g, facts, &req.input),
+        isa,
         big_endian: g.big_endian,
         ra_colors: g.ra_colors,
         check: g.check,

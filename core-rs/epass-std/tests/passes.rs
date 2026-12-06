@@ -38,7 +38,7 @@ fn registry_order_is_valid_and_deterministic() {
     let got: Vec<_> = order.iter().map(|&i| REGISTRY[i].name).collect();
     assert_eq!(
         got,
-        ["dump_ir", "frame_align", "stack_promote", "const_prop", "phi", "zext_elim", "zext_args", "ptr_bool", "ctx_cse", "ext_cse", "edge_eq", "undef_init", "dce", "divmod_range", "lower_throw"]
+        ["dump_ir", "frame_align", "stack_promote", "const_prop", "phi", "zext_elim", "zext_args", "ptr_bool", "ctx_cse", "ext_cse", "edge_eq", "undef_init", "sdiv_lower", "dce", "xadd_dead", "divmod_range", "lower_throw"]
     );
 }
 
@@ -53,7 +53,7 @@ fn policy_precedence_table() {
     };
     // allowed (default): loader silent -> defaults; enable -> on; disable -> off
     let (n, enf) = build("", "").unwrap();
-    assert_eq!(n, ["frame_align", "stack_promote", "const_prop", "phi", "zext_elim", "zext_args", "ptr_bool", "ctx_cse", "ext_cse", "edge_eq", "undef_init", "dce", "lower_throw"]);
+    assert_eq!(n, ["frame_align", "stack_promote", "const_prop", "phi", "zext_elim", "zext_args", "ptr_bool", "ctx_cse", "ext_cse", "edge_eq", "undef_init", "sdiv_lower", "dce", "xadd_dead", "lower_throw"]);
     assert!(!enf);
     assert!(build("", "dump_ir").unwrap().0.contains(&"dump_ir"));
     assert!(!build("", "!const_prop").unwrap().0.contains(&"const_prop"));

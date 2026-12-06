@@ -17,7 +17,7 @@
 
 use crate::ctx::Ctx;
 use crate::error::{Error, ErrorKind, Result};
-use crate::facts::Facts;
+use crate::facts::{Facts, Isa};
 use crate::ir::verify::verify;
 use crate::ir::Function;
 use crate::mem::{FVec, Heap};
@@ -43,6 +43,9 @@ pub struct Options {
     pub allow_ecall: bool,
     /// Target byte order (affects folding of `bswap.le`/`bswap.be`).
     pub big_endian: bool,
+    /// ISA level of the code generation target (passes that lower an
+    /// instruction the target lacks, e.g. `sdiv_lower`, consult it).
+    pub isa: Isa,
 }
 
 impl Default for Options {
@@ -52,6 +55,7 @@ impl Default for Options {
             verify_each: cfg!(debug_assertions),
             allow_ecall: false,
             big_endian: false,
+            isa: Isa::V4,
         }
     }
 }
@@ -122,6 +126,8 @@ pub static REGISTRY: &[PassInfo] = &[
     crate::passes::edge_facts::EDGE_EQ,
     crate::passes::undef_init::INFO,
     crate::passes::dce::INFO,
+    crate::passes::sdiv_lower::INFO,
+    crate::passes::xadd_dead::INFO,
     crate::passes::divmod_range::INFO,
     crate::passes::lower_throw::INFO,
 ];

@@ -115,6 +115,7 @@ fn process(o: &Opts, name: &str, p: Prog) -> Result<(), String> {
                     verify_each: gopt.verify_each,
                     allow_ecall: policy.allow_ecall,
                     big_endian: gopt.big_endian,
+                    isa: gopt.isa.unwrap_or(facts.isa).min(facts.isa),
                 };
                 pl.run(&mut f, &PassCx { ctx: &ctx, facts: &facts, opts: &opts }).map_err(|e| format!("passes: {e}"))?;
                 emit(o, Format::Epir, Content::Ir(&f))
