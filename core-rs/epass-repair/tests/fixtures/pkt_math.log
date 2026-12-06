@@ -1,0 +1,11 @@
+0: R1=ctx() R10=fp0
+; return arr[(ctx->data % 5)]; @ q_nonlin_mem_access.c:9
+0: (61) r1 = *(u32 *)(r1 +0)          ; R1=pkt(r=0)
+1: (18) r2 = 0xcccccccd               ; R2=0xcccccccd
+3: (bf) r3 = r1                       ; R1=pkt(r=0) R3=pkt(r=0)
+4: (2f) r3 *= r2
+math between pkt pointer and 3435973837 is not allowed
+verification time 22 usec
+stack depth 0 max 0
+insns processed 4
+processed 4 insns (limit 1000000) max_states_per_insn 0 total_states 0 peak_states 0 mark_read 0

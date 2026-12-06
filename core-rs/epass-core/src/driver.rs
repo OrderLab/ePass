@@ -30,6 +30,10 @@ pub struct Gopt {
     pub ra_colors: u8,
     /// `throw_ret=N`: return value of a lowered `throw`.
     pub throw_ret: i32,
+    /// `poison`: the lowered `throw` block starts with a load through the
+    /// scalar 0, which the verifier rejects whenever the block is reachable
+    /// (a certificate that a guard never fires).
+    pub poison: bool,
     /// `check` / `nocheck`: run the post-allocation checker.
     pub check: bool,
     /// `verify_each`: validate the IR after every pass.
@@ -51,6 +55,7 @@ impl Default for Gopt {
             isa: None,
             ra_colors: 10,
             throw_ret: 0,
+            poison: false,
             check: cfg!(debug_assertions),
             verify_each: cfg!(debug_assertions),
             big_endian: cfg!(target_endian = "big"),
@@ -103,6 +108,10 @@ impl Gopt {
                 }
                 "ra_colors" => g.ra_colors = num(4, 10)? as u8,
                 "throw_ret" => g.throw_ret = num(i32::MIN as i64, i32::MAX as i64)? as i32,
+                "poison" => {
+                    flag()?;
+                    g.poison = true;
+                }
                 "check" => {
                     flag()?;
                     g.check = true;
@@ -300,11 +309,13 @@ pub fn compile<'h>(
     let isa = target_isa(g, facts, &req.input);
     let opts = Options {
         throw_ret: g.throw_ret,
+        poison_throw: g.poison,
         verify_each: g.verify_each,
         allow_ecall: policy.allow_ecall,
         big_endian: g.big_endian,
         isa,
         func_start: 0,
+        func_end: u32::MAX,
     };
     let co = CgOptions {
         isa,
@@ -386,8 +397,10 @@ fn compile_program<'h>(
             // (dead for the verifier, but its calls and function references
             // still count as edges of the verifier's CFG).
             let before = referenced_in_code(ctx, code, start, table)?;
-            // Directives that name a function by its first slot (`@START`).
-            let opts_k = Options { func_start: start as u32, ..*cx.opts };
+            // The slot range this function owns: directives that name a
+            // function by its first slot (`@START`) or an original index.
+            let func_end = if k + 1 < nf { end as u32 } else { u32::MAX };
+            let opts_k = Options { func_start: start as u32, func_end, ..*cx.opts };
             let cx_k = PassCx { ctx: cx.ctx, facts: cx.facts, opts: &opts_k };
             pipeline.run(&mut f, &cx_k)?;
             keep_references(&mut f, ctx, &before)?;

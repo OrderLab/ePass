@@ -1,6 +1,7 @@
 //! Built-in passes. Each module exports an `INFO` descriptor for the
 //! registry in [`crate::pm`].
 
+pub mod clamp;
 pub mod const_prop;
 pub mod dce;
 pub mod divmod_range;
@@ -10,8 +11,10 @@ pub mod flip;
 pub mod forget;
 pub mod gcc_idioms;
 pub mod helper_args;
+pub mod loop_counter;
 pub mod lower_throw;
 pub mod phi;
+pub mod remat;
 pub mod sdiv_lower;
 pub mod stack_promote;
 pub mod undef_init;

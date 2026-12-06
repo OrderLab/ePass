@@ -1,0 +1,91 @@
+func#0 @0
+0: R1=ctx(off=0,imm=0) R10=fp0
+0: (72) *(u8 *)(r10 -1) = 1           ; R10=fp0 fp-8=m???????
+1: (bf) r2 = r10                      ; R2_w=fp0 R10=fp0
+2: (07) r2 += -1                      ; R2_w=fp-1
+3: (18) r1 = 0xffff90d2f19c4800       ; R1_w=map_ptr(off=0,ks=1,vs=104,imm=0)
+5: (85) call bpf_map_lookup_elem#1    ; R0_w=map_value_or_null(id=1,off=0,ks=1,vs=104,imm=0)
+6: (55) if r0 != 0x0 goto pc+36       ; R0_w=0
+7: (62) *(u32 *)(r10 -104) = 0        ; R10=fp0 fp-104=????0000
+8: (62) *(u32 *)(r10 -100) = 0        ; R10=fp0 fp-104=00000000
+9: (62) *(u32 *)(r10 -12) = 0         ; R10=fp0 fp-16=0000????
+10: (62) *(u32 *)(r10 -16) = 0        ; R10=fp0 fp-16=00000000
+11: (62) *(u32 *)(r10 -20) = 0        ; R10=fp0 fp-24=0000????
+12: (62) *(u32 *)(r10 -24) = 0        ; R10=fp0 fp-24=00000000
+13: (62) *(u32 *)(r10 -28) = 0        ; R10=fp0 fp-32=0000????
+14: (62) *(u32 *)(r10 -32) = 0        ; R10=fp0 fp-32=00000000
+15: (62) *(u32 *)(r10 -36) = 0        ; R10=fp0 fp-40=0000????
+16: (62) *(u32 *)(r10 -40) = 0        ; R10=fp0 fp-40=00000000
+17: (62) *(u32 *)(r10 -44) = 0        ; R10=fp0 fp-48=0000????
+18: (62) *(u32 *)(r10 -48) = 0        ; R10=fp0 fp-48=00000000
+19: (62) *(u32 *)(r10 -52) = 0        ; R10=fp0 fp-56=0000????
+20: (62) *(u32 *)(r10 -56) = 0        ; R10=fp0 fp-56=00000000
+21: (62) *(u32 *)(r10 -60) = 0        ; R10=fp0 fp-64=0000????
+22: (62) *(u32 *)(r10 -64) = 0        ; R10=fp0 fp-64=00000000
+23: (62) *(u32 *)(r10 -68) = 0        ; R10=fp0 fp-72=0000????
+24: (62) *(u32 *)(r10 -72) = 0        ; R10=fp0 fp-72=00000000
+25: (62) *(u32 *)(r10 -76) = 0        ; R10=fp0 fp-80=0000????
+26: (62) *(u32 *)(r10 -80) = 0        ; R10=fp0 fp-80=00000000
+27: (62) *(u32 *)(r10 -84) = 0        ; R10=fp0 fp-88=0000????
+28: (62) *(u32 *)(r10 -88) = 0        ; R10=fp0 fp-88=00000000
+29: (62) *(u32 *)(r10 -92) = 0        ; R10=fp0 fp-96=0000????
+30: (62) *(u32 *)(r10 -96) = 0        ; R10=fp0 fp-96=00000000
+31: (62) *(u32 *)(r10 -8) = 0         ; R10=fp0 fp-8=m???0000
+32: (62) *(u32 *)(r10 -108) = 1       ; R10=fp0 fp-112=mmmm????
+33: (72) *(u8 *)(r10 -104) = 44       ; R10=fp0 fp-104=44
+34: (bf) r2 = r10                     ; R2_w=fp0 R10=fp0
+35: (07) r2 += -1                     ; R2_w=fp-1
+36: (bf) r3 = r10                     ; R3_w=fp0 R10=fp0
+37: (07) r3 += -108                   ; R3_w=fp-108
+38: (18) r1 = 0xffff90d2f19c4800      ; R1_w=map_ptr(off=0,ks=1,vs=104,imm=0)
+40: (b7) r4 = 1                       ; R4_w=1
+41: (85) call bpf_map_update_elem#2   ; R0=scalar()
+42: (05) goto pc+17
+60: (b4) w0 = 0                       ; R0_w=0
+61: (95) exit
+
+from 6 to 43: R0_w=map_value(off=0,ks=1,vs=104,imm=0) R10=fp0 fp-8=m???????
+43: R0_w=map_value(off=0,ks=1,vs=104,imm=0) R10=fp0 fp-8=m???????
+43: (61) r1 = *(u32 *)(r0 +0)         ; R0_w=map_value(off=0,ks=1,vs=104,imm=0) R1_w=scalar(umax=4294967295,var_off=(0x0; 0xffffffff))
+44: (bc) w3 = w1                      ; R1_w=scalar(id=2,umax=4294967295,var_off=(0x0; 0xffffffff)) R3_w=scalar(id=2,umax=4294967295,var_off=(0x0; 0xffffffff))
+45: (26) if w1 > 0x63 goto pc+13      ; R1_w=scalar(id=2,umax=99,var_off=(0x0; 0x7f))
+46: (bf) r2 = r0                      ; R0_w=map_value(off=0,ks=1,vs=104,imm=0) R2_w=map_value(off=0,ks=1,vs=104,imm=0)
+47: (07) r2 += 4                      ; R2_w=map_value(off=4,ks=1,vs=104,imm=0)
+48: (bf) r3 = r2                      ; R2_w=map_value(off=4,ks=1,vs=104,imm=0) R3_w=map_value(off=4,ks=1,vs=104,imm=0)
+49: (0f) r3 += r1
+mark_precise: frame0: last_idx 49 first_idx 0 subseq_idx -1 
+mark_precise: frame0: regs=r1 stack= before 48: (bf) r3 = r2
+mark_precise: frame0: regs=r1 stack= before 47: (07) r2 += 4
+mark_precise: frame0: regs=r1 stack= before 46: (bf) r2 = r0
+mark_precise: frame0: regs=r1 stack= before 45: (26) if w1 > 0x63 goto pc+13
+mark_precise: frame0: regs=r1,r3 stack= before 44: (bc) w3 = w1
+mark_precise: frame0: regs=r1 stack= before 43: (61) r1 = *(u32 *)(r0 +0)
+50: R1_w=scalar(id=2,umax=99,var_off=(0x0; 0x7f)) R3_w=map_value(off=4,ks=1,vs=104,umax=99,var_off=(0x0; 0x7f),s32_max=127,u32_max=127)
+50: (72) *(u8 *)(r3 +0) = 44          ; R3_w=map_value(off=4,ks=1,vs=104,umax=99,var_off=(0x0; 0x7f),s32_max=127,u32_max=127)
+51: (b4) w3 = 100                     ; R3=100
+52: (16) if w1 == 0x63 goto pc+6      ; R1=scalar(id=2,umax=99,var_off=(0x0; 0x7f))
+53: (bc) w3 = w1                      ; R1=scalar(id=2,umax=99,var_off=(0x0; 0x7f)) R3_w=scalar(id=2,umax=99,var_off=(0x0; 0x7f))
+54: (04) w3 += 1                      ; R3_w=scalar(umin=1,umax=100,var_off=(0x0; 0x7f))
+55: (0f) r2 += r3
+mark_precise: frame0: last_idx 55 first_idx 52 subseq_idx -1 
+mark_precise: frame0: regs=r3 stack= before 54: (04) w3 += 1
+mark_precise: frame0: regs=r3 stack= before 53: (bc) w3 = w1
+mark_precise: frame0: regs=r1 stack= before 52: (16) if w1 == 0x63 goto pc+6
+mark_precise: frame0: parent state regs=r1 stack=:  R0_w=map_value(off=0,ks=1,vs=104,imm=0) R1_rw=Pscalar(id=2,umax=99,var_off=(0x0; 0x7f)) R2_rw=map_value(off=4,ks=1,vs=104,imm=0) R3_w=100 R10=fp0 fp-8=m???????
+mark_precise: frame0: last_idx 51 first_idx 0 subseq_idx 52 
+mark_precise: frame0: regs=r1 stack= before 51: (b4) w3 = 100
+mark_precise: frame0: regs=r1 stack= before 50: (72) *(u8 *)(r3 +0) = 44
+mark_precise: frame0: regs=r1 stack= before 49: (0f) r3 += r1
+mark_precise: frame0: regs=r1 stack= before 48: (bf) r3 = r2
+mark_precise: frame0: regs=r1 stack= before 47: (07) r2 += 4
+mark_precise: frame0: regs=r1 stack= before 46: (bf) r2 = r0
+mark_precise: frame0: regs=r1 stack= before 45: (26) if w1 > 0x63 goto pc+13
+mark_precise: frame0: regs=r1,r3 stack= before 44: (bc) w3 = w1
+mark_precise: frame0: regs=r1 stack= before 43: (61) r1 = *(u32 *)(r0 +0)
+56: R2_w=map_value(off=4,ks=1,vs=104,umin=1,umax=100,var_off=(0x0; 0x7f),s32_min=0,s32_max=127,u32_max=127) R3_w=scalar(umin=1,umax=100,var_off=(0x0; 0x7f))
+56: (72) *(u8 *)(r2 +0) = 44
+invalid access to map value, value_size=104 off=104 size=1
+R2 max value is outside of the allowed memory range
+verification time 180 usec
+stack depth 112
+processed 57 insns (limit 1000000) max_states_per_insn 0 total_states 2 peak_states 2 mark_read 1

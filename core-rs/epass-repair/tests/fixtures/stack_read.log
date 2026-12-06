@@ -1,0 +1,16 @@
+arg#0 reference type('UNKNOWN ') size cannot be determined: -22
+0: R1=ctx() R10=fp0
+; bpf_printk("r10 - 8: %p: %d\n", &a, a); @ stackmem.c:10
+0: (61) r4 = *(u32 *)(r10 -4)         ; R4=scalar(smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff)) R10=fp0
+1: (bf) r3 = r10                      ; R3=fp0 R10=fp0
+2: (07) r3 += -4                      ; R3=fp-4
+3: (18) r1 = 0xffff9886fbddb728       ; R1=map_value(map=bpftests.rodata,ks=4,vs=60)
+5: (b4) w2 = 17                       ; R2=17
+6: (85) call bpf_trace_printk#6       ;
+; bpf_printk("r10: %p: %d\n", r10, *r10); // Invalid @ stackmem.c:12
+7: (79) r4 = *(u64 *)(r10 +0)
+invalid read from stack R10 off=0 size=8
+verification time 34 usec
+stack depth 8 max 0
+insns processed 7
+processed 7 insns (limit 1000000) max_states_per_insn 0 total_states 0 peak_states 0 mark_read 0

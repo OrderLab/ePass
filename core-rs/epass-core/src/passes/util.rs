@@ -1,6 +1,15 @@
-//! Helpers shared by passes: directive parsing, block splitting and an
-//! in-pass sweep of orphaned values.
+//! Helpers shared by passes: directive parsing, instruction lookup by
+//! original bytecode index, block splitting, the "definite pointer" test and
+//! an in-pass sweep of orphaned values.
+//!
+//! A *directive* of a repair pass (`clamp`, `remat`) names a spot in the
+//! original program by the bytecode index the verifier reported (translated
+//! to the original program by the driver) and the operand of the IR
+//! instruction generated from it. The passes never trust the directive for
+//! safety: they only decide where to put a check or a recomputation. The
+//! kernel verifier re-verifies every candidate.
 
+use crate::analysis::{Class, Classes};
 use crate::error::{Error, Result};
 use crate::ir::func::At;
 use crate::ir::{BlockId, Function, InsnId, Op, Value};
@@ -14,6 +23,55 @@ pub fn parse_u64(s: &str) -> Option<u64> {
         None => s.parse::<u64>().ok(),
     }
 }
+
+/// The IR instruction generated from the bytecode instruction at `at` that has
+/// at least `min_operands` operands and is a memory access, call, ALU or
+/// compare. The last such instruction wins (the lifter may emit helper
+/// extensions in front of the instruction proper). `at` is compared with the
+/// instructions' origins, which are function-local in a program with
+/// subprograms: directive-driven passes go through [`resolve_directive`].
+pub fn find_by_origin(f: &Function<'_>, at: u32, min_operands: usize) -> Result<Option<InsnId>> {
+    let mut found = None;
+    for b in f.blocks() {
+        for i in f.iter_block(b) {
+            let d = f.insn(i)?;
+            if d.origin != Some(at) {
+                continue;
+            }
+            let ok = matches!(
+                d.op,
+                Op::Load { .. } | Op::Store { .. } | Op::Call { .. } | Op::Bin { .. } | Op::CondBr { .. }
+            );
+            if ok && d.operand_count() >= min_operands {
+                found = Some(i);
+            }
+        }
+    }
+    Ok(found)
+}
+
+/// The instruction a repair directive names, in the function being compiled.
+///
+/// `at` is an index of the original program (the verifier log's numbering, mapped back by the driver), but a
+/// function lifted from its own slice of a program with subprograms carries function-local origins. The
+/// directive belongs to exactly one function, the one whose slot range contains `at`
+/// ([`Options::local_index`](crate::pm::Options::local_index)), and is looked up there at the local index:
+///
+/// * `Ok(None)`: `at` belongs to another function (that function applies it; nothing happens here);
+/// * `Ok(Some(i))`: the instruction (as [`find_by_origin`]);
+/// * `Err(InvalidInput, pos = at)`: `at` belongs to this function but names no instruction of the needed shape.
+///   A directive that resolves nowhere is an error, never silently ignored and never applied elsewhere.
+pub fn resolve_directive(f: &Function<'_>, opts: &crate::pm::Options, at: u32, min_operands: usize, unresolved: &'static str) -> Result<Option<InsnId>> {
+    let Some(local) = opts.local_index(at) else { return Ok(None) };
+    match find_by_origin(f, local, min_operands)? {
+        Some(i) => Ok(Some(i)),
+        None => Err(Error::invalid_input(unresolved).at(at)),
+    }
+}
+
+/// Message prefix of the errors of [`resolve_directive`] (`clamp: ...`, `remat: ...`): the repair driver
+/// recognises it to treat a directive that names no instruction like one that changed nothing.
+pub const UNRESOLVED: &str = "directive names no instruction";
 
 /// Iterate `;`-separated directive items of a pass argument string.
 pub fn items(arg: Option<&str>) -> impl Iterator<Item = &str> {
@@ -77,6 +135,46 @@ pub fn split_before<'h>(f: &mut Function<'h>, at: InsnId) -> Result<(BlockId, Bl
     }
     f.remove(term)?;
     Ok((head, tail))
+}
+
+/// A value that is certainly a pointer (not a loaded scalar the class
+/// analysis could not type).
+pub fn is_definite_pointer(c: &Classes<'_>, v: Value) -> bool {
+    matches!(
+        c.of(v).class,
+        Class::Ctx | Class::Stack | Class::Map | Class::MapValue | Class::Mem
+    )
+}
+
+/// Whether `v` is a pointer, or a 64-bit `add` with exactly one operand that
+/// has a pointer base. The class analysis types `base + loaded_scalar` as
+/// unknown (a loaded value might itself be a pointer), so the structure of the
+/// `add` chain decides which operand is the base.
+pub fn has_ptr_base(f: &Function<'_>, c: &Classes<'_>, v: Value, depth: u8) -> Result<bool> {
+    if is_definite_pointer(c, v) {
+        return Ok(true);
+    }
+    if depth == 0 {
+        return Ok(false);
+    }
+    let Value::Insn(i) = v else { return Ok(false) };
+    let Op::Bin { op: crate::ir::BinOp::Add, w: crate::ir::Width::W64 } = f.op(i)? else { return Ok(false) };
+    let (a, b) = (f.operand(i, 0)?, f.operand(i, 1)?);
+    let (pa, pb) = (has_ptr_base(f, c, a, depth - 1)?, has_ptr_base(f, c, b, depth - 1)?);
+    Ok(pa != pb)
+}
+
+/// Whether the function calls `bpf_ringbuf_reserve` (then every `throw` needs
+/// its own block, because `lower_throw` releases per-block reservations).
+pub fn has_ringbuf_reserve(f: &Function<'_>) -> Result<bool> {
+    for b in f.blocks() {
+        for i in f.iter_block(b) {
+            if let Op::Call { callee: crate::ir::Callee::Helper(131), .. } = f.op(i)? {
+                return Ok(true);
+            }
+        }
+    }
+    Ok(false)
 }
 
 /// Remove `start` and, transitively, the operands that become unused, as long

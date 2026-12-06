@@ -1,0 +1,18 @@
+arg#0 reference type('UNKNOWN ') size cannot be determined: -22
+0: R1=ctx() R10=fp0
+; int prog(void *ctx) @ readmap.c:14
+0: (b4) w1 = 0                        ; R1=0
+; int i = 0; @ readmap.c:16
+1: (63) *(u32 *)(r10 -4) = r1         ; R1=0 R10=fp0 fp-8=0000????
+2: (bf) r2 = r10                      ; R2=fp0 R10=fp0
+3: (07) r2 += -4                      ; R2=fp-4
+; char *head = bpf_map_lookup_elem(&data, &i); @ readmap.c:17
+4: (18) r1 = 0xffff9886d7d47800       ; R1=map_ptr(map=data,ks=4,vs=1024)
+6: (85) call bpf_map_lookup_elem#1    ; R0=map_value_or_null(id=1,map=data,ks=4,vs=1024)
+; bpf_printk("read: %c\n", head[9]); @ readmap.c:18
+7: (71) r3 = *(u8 *)(r0 +9)
+R0 invalid mem access 'map_value_or_null'
+verification time 30 usec
+stack depth 8 max 0
+insns processed 7
+processed 7 insns (limit 1000000) max_states_per_insn 0 total_states 0 peak_states 0 mark_read 0

@@ -1,0 +1,18 @@
+[package]
+name = "epass-repair"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Verifier-log-driven repair loop for ePass v2: log parser, repair planner and the epass-load driver."
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "epass-load"
+path = "src/main.rs"
+
+[dependencies]
+epass-core = { path = "../epass-core", features = ["text"] }
+epass-std = { path = "../epass-std" }
+libbpf-sys = "1"

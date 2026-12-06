@@ -1,0 +1,146 @@
+func#0 @0
+0: R1=ctx() R10=fp0
+;  @ :0
+0: (61) r6 = *(u32 *)(r1 +4)          ; R1=ctx() R6_w=pkt_end()
+1: (61) r8 = *(u32 *)(r1 +0)          ; R1=ctx() R8_w=pkt(r=0)
+2: (62) *(u32 *)(r10 -8) = 0          ; R10=fp0 fp-8=????0
+3: (bf) r2 = r10                      ; R2_w=fp0 R10=fp0
+4: (07) r2 += -8                      ; R2_w=fp-8
+5: (18) r1 = 0xffff9d6bf0deaa00       ; R1_w=map_ptr(map=scratch,ks=4,vs=512)
+7: (85) call bpf_map_lookup_elem#1    ; R0_w=map_value_or_null(id=1,map=scratch,ks=4,vs=512)
+8: (b4) w1 = 2                        ; R1_w=2
+9: (15) if r0 == 0x0 goto pc+36       ; R0_w=map_value(map=scratch,ks=4,vs=512)
+10: (bf) r2 = r8                      ; R2_w=pkt(r=0) R8_w=pkt(r=0)
+11: (07) r2 += 12                     ; R2=pkt(off=12,r=0)
+12: (2d) if r2 > r6 goto pc+33        ; R2=pkt(off=12,r=12) R6=pkt_end()
+13: (61) r7 = *(u32 *)(r8 +4)         ; R7_w=scalar(smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff)) R8=pkt(r=12)
+14: (61) r6 = *(u32 *)(r8 +8)         ; R6_w=scalar(smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff)) R8=pkt(r=12)
+15: (61) r1 = *(u32 *)(r8 +0)         ; R1_w=scalar(smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff)) R8=pkt(r=12)
+16: (63) *(u32 *)(r10 -4) = r1        ; R1_w=scalar(smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff)) R10=fp0 fp-8=mmmmmmmm
+17: (26) if w7 > 0x3ff goto pc+24     ; R7_w=scalar(smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff))
+18: (26) if w6 > 0x200 goto pc+23     ; R6_w=scalar(smin=smin32=0,smax=umax=smax32=umax32=512,var_off=(0x0; 0x3ff))
+19: (bf) r2 = r10                     ; R2_w=fp0 R10=fp0
+20: (07) r2 += -4                     ; R2_w=fp-4
+21: (18) r1 = 0xffffbd0202f22000      ; R1_w=map_ptr(map=data_store,ks=4,vs=1024)
+23: (bf) r8 = r0                      ; R0=map_value(map=scratch,ks=4,vs=512) R8_w=map_value(map=scratch,ks=4,vs=512)
+24: (85) call bpf_map_lookup_elem#1   ; R0=map_value_or_null(id=2,map=data_store,ks=4,vs=1024)
+25: (bf) r1 = r0                      ; R0=map_value_or_null(id=2,map=data_store,ks=4,vs=1024) R1_w=map_value_or_null(id=2,map=data_store,ks=4,vs=1024)
+26: (bf) r0 = r8                      ; R0_w=map_value(map=scratch,ks=4,vs=512) R8=map_value(map=scratch,ks=4,vs=512)
+27: (15) if r1 == 0x0 goto pc+14      ; R1_w=map_value(map=data_store,ks=4,vs=1024)
+28: (bc) w2 = w6                      ; R2_w=scalar(id=3,smin=smin32=0,smax=umax=smax32=umax32=512,var_off=(0x0; 0x3ff)) R6=scalar(id=3,smin=smin32=0,smax=umax=smax32=umax32=512,var_off=(0x0; 0x3ff))
+29: (0c) w2 += w7                     ; R2_w=scalar(smin=smin32=0,smax=umax=smax32=umax32=1535,var_off=(0x0; 0x7ff)) R7=scalar(smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff))
+30: (26) if w2 > 0x400 goto pc+11     ; R2_w=scalar(smin=smin32=0,smax=umax=smax32=umax32=1024,var_off=(0x0; 0x7ff))
+31: (16) if w6 == 0x0 goto pc+10      ; R6=scalar(id=3,smin=umin=smin32=umin32=1,smax=umax=smax32=umax32=512,var_off=(0x0; 0x3ff))
+32: (0f) r1 += r7
+mark_precise: frame0: last_idx 32 first_idx 25 subseq_idx -1 
+mark_precise: frame0: regs=r7 stack= before 31: (16) if w6 == 0x0 goto pc+10
+mark_precise: frame0: regs=r7 stack= before 30: (26) if w2 > 0x400 goto pc+11
+mark_precise: frame0: regs=r7 stack= before 29: (0c) w2 += w7
+mark_precise: frame0: regs=r7 stack= before 28: (bc) w2 = w6
+mark_precise: frame0: regs=r7 stack= before 27: (15) if r1 == 0x0 goto pc+14
+mark_precise: frame0: regs=r7 stack= before 26: (bf) r0 = r8
+mark_precise: frame0: regs=r7 stack= before 25: (bf) r1 = r0
+mark_precise: frame0: parent state regs=r7 stack=:  R0_rw=map_value_or_null(id=2,map=data_store,ks=4,vs=1024) R6_rw=scalar(smin=smin32=0,smax=umax=smax32=umax32=512,var_off=(0x0; 0x3ff)) R7_rw=Pscalar(smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff)) R8_rw=map_value(map=scratch,ks=4,vs=512) R10=fp0 fp-8=mmmmmmmm
+mark_precise: frame0: last_idx 24 first_idx 12 subseq_idx 25 
+mark_precise: frame0: regs=r7 stack= before 24: (85) call bpf_map_lookup_elem#1
+mark_precise: frame0: regs=r7 stack= before 23: (bf) r8 = r0
+mark_precise: frame0: regs=r7 stack= before 21: (18) r1 = 0xffffbd0202f22000
+mark_precise: frame0: regs=r7 stack= before 20: (07) r2 += -4
+mark_precise: frame0: regs=r7 stack= before 19: (bf) r2 = r10
+mark_precise: frame0: regs=r7 stack= before 18: (26) if w6 > 0x200 goto pc+23
+mark_precise: frame0: regs=r7 stack= before 17: (26) if w7 > 0x3ff goto pc+24
+mark_precise: frame0: regs=r7 stack= before 16: (63) *(u32 *)(r10 -4) = r1
+mark_precise: frame0: regs=r7 stack= before 15: (61) r1 = *(u32 *)(r8 +0)
+mark_precise: frame0: regs=r7 stack= before 14: (61) r6 = *(u32 *)(r8 +8)
+mark_precise: frame0: regs=r7 stack= before 13: (61) r7 = *(u32 *)(r8 +4)
+33: R1_w=map_value(map=data_store,ks=4,vs=1024,smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff)) R7=scalar(smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff))
+33: (b7) r2 = 0                       ; R2=0
+34: (bf) r3 = r0                      ; R0=map_value(map=scratch,ks=4,vs=512) R3_w=map_value(map=scratch,ks=4,vs=512)
+35: (0f) r3 += r2
+mark_precise: frame0: last_idx 35 first_idx 34 subseq_idx -1 
+mark_precise: frame0: regs=r2 stack= before 34: (bf) r3 = r0
+mark_precise: frame0: parent state regs=r2 stack=:  R0_rw=map_value(map=scratch,ks=4,vs=512) R1_w=map_value(map=data_store,ks=4,vs=1024,smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff)) R2_rw=P0 R6=scalar(id=3,smin=umin=smin32=umin32=1,smax=umax=smax32=umax32=512,var_off=(0x0; 0x3ff)) R7=scalar(smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff)) R8=map_value(map=scratch,ks=4,vs=512) R10=fp0 fp-8=mmmmmmmm
+mark_precise: frame0: last_idx 33 first_idx 25 subseq_idx 34 
+mark_precise: frame0: regs=r2 stack= before 33: (b7) r2 = 0
+36: R2=0 R3_w=map_value(map=scratch,ks=4,vs=512)
+36: (bf) r4 = r1                      ; R1=map_value(map=data_store,ks=4,vs=1024,smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff)) R4_w=map_value(map=data_store,ks=4,vs=1024,smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff))
+37: (0f) r4 += r2
+mark_precise: frame0: last_idx 37 first_idx 34 subseq_idx -1 
+mark_precise: frame0: regs=r2 stack= before 36: (bf) r4 = r1
+mark_precise: frame0: regs=r2 stack= before 35: (0f) r3 += r2
+mark_precise: frame0: regs=r2 stack= before 34: (bf) r3 = r0
+mark_precise: frame0: parent state regs= stack=:  R0_rw=map_value(map=scratch,ks=4,vs=512) R1_rw=map_value(map=data_store,ks=4,vs=1024,smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff)) R2_rw=P0 R6=scalar(id=3,smin=umin=smin32=umin32=1,smax=umax=smax32=umax32=512,var_off=(0x0; 0x3ff)) R7=scalar(smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff)) R8=map_value(map=scratch,ks=4,vs=512) R10=fp0 fp-8=mmmmmmmm
+38: R2=0 R4_w=map_value(map=data_store,ks=4,vs=1024,smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff))
+38: (71) r4 = *(u8 *)(r4 +0)          ; R4_w=scalar(smin=smin32=0,smax=umax=smax32=umax32=255,var_off=(0x0; 0xff))
+39: (73) *(u8 *)(r3 +0) = r4          ; R3_w=map_value(map=scratch,ks=4,vs=512) R4_w=scalar(smin=smin32=0,smax=umax=smax32=umax32=255,var_off=(0x0; 0xff))
+40: (07) r2 += 1                      ; R2_w=1
+41: (ad) if r2 < r6 goto pc-8         ; R2_w=1 R6=1
+42: (71) r2 = *(u8 *)(r0 +0)          ; R0=map_value(map=scratch,ks=4,vs=512) R2_w=scalar(smin=smin32=0,smax=umax=smax32=umax32=255,var_off=(0x0; 0xff))
+43: (b4) w1 = 1                       ; R1_w=1
+44: (16) if w2 == 0x0 goto pc+1       ; R2_w=scalar(smin=umin=smin32=umin32=1,smax=umax=smax32=umax32=255,var_off=(0x0; 0xff))
+45: (b4) w1 = 2                       ; R1=2
+46: (bc) w0 = w1                      ; R0_w=2 R1=2
+47: (95) exit
+
+from 44 to 46: safe
+
+from 41 to 34: R0=map_value(map=scratch,ks=4,vs=512) R1=map_value(map=data_store,ks=4,vs=1024,smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff)) R2_w=1 R3_w=map_value(map=scratch,ks=4,vs=512) R4_w=scalar(smin=smin32=0,smax=umax=smax32=umax32=255,var_off=(0x0; 0xff)) R6=scalar(id=3,smin=umin=smin32=umin32=2,smax=umax=smax32=umax32=512,var_off=(0x0; 0x3ff)) R7=scalar(smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff)) R8=map_value(map=scratch,ks=4,vs=512) R10=fp0 fp-8=mmmmmmmm
+34: R0=map_value(map=scratch,ks=4,vs=512) R1=map_value(map=data_store,ks=4,vs=1024,smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff)) R2_w=1 R3_w=map_value(map=scratch,ks=4,vs=512) R4_w=scalar(smin=smin32=0,smax=umax=smax32=umax32=255,var_off=(0x0; 0xff)) R6=scalar(id=3,smin=umin=smin32=umin32=2,smax=umax=smax32=umax32=512,var_off=(0x0; 0x3ff)) R7=scalar(smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff)) R8=map_value(map=scratch,ks=4,vs=512) R10=fp0 fp-8=mmmmmmmm
+34: (bf) r3 = r0                      ; R0=map_value(map=scratch,ks=4,vs=512) R3_w=map_value(map=scratch,ks=4,vs=512)
+35: (0f) r3 += r2
+mark_precise: frame0: last_idx 35 first_idx 34 subseq_idx -1 
+mark_precise: frame0: regs=r2 stack= before 34: (bf) r3 = r0
+mark_precise: frame0: regs=r2 stack= before 41: (ad) if r2 < r6 goto pc-8
+mark_precise: frame0: regs=r2,r6 stack= before 40: (07) r2 += 1
+mark_precise: frame0: regs=r2,r6 stack= before 39: (73) *(u8 *)(r3 +0) = r4
+mark_precise: frame0: regs=r2,r6 stack= before 38: (71) r4 = *(u8 *)(r4 +0)
+mark_precise: frame0: regs=r2,r6 stack= before 37: (0f) r4 += r2
+mark_precise: frame0: regs=r2,r6 stack= before 36: (bf) r4 = r1
+mark_precise: frame0: regs=r2,r6 stack= before 35: (0f) r3 += r2
+mark_precise: frame0: regs=r2,r6 stack= before 34: (bf) r3 = r0
+mark_precise: frame0: parent state regs=r6 stack=:  R0_rw=map_value(map=scratch,ks=4,vs=512) R1_rw=map_value(map=data_store,ks=4,vs=1024,smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff)) R2_rw=P0 R6_r=Pscalar(id=3,smin=umin=smin32=umin32=1,smax=umax=smax32=umax32=512,var_off=(0x0; 0x3ff)) R7=scalar(smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff)) R8=map_value(map=scratch,ks=4,vs=512) R10=fp0 fp-8=mmmmmmmm
+mark_precise: frame0: last_idx 33 first_idx 25 subseq_idx 34 
+mark_precise: frame0: regs=r6 stack= before 33: (b7) r2 = 0
+mark_precise: frame0: regs=r6 stack= before 32: (0f) r1 += r7
+mark_precise: frame0: regs=r6 stack= before 31: (16) if w6 == 0x0 goto pc+10
+mark_precise: frame0: regs=r6 stack= before 30: (26) if w2 > 0x400 goto pc+11
+mark_precise: frame0: regs=r6 stack= before 29: (0c) w2 += w7
+mark_precise: frame0: regs=r6 stack= before 28: (bc) w2 = w6
+mark_precise: frame0: regs=r6 stack= before 27: (15) if r1 == 0x0 goto pc+14
+mark_precise: frame0: regs=r6 stack= before 26: (bf) r0 = r8
+mark_precise: frame0: regs=r6 stack= before 25: (bf) r1 = r0
+mark_precise: frame0: parent state regs=r6 stack=:  R0_rw=map_value_or_null(id=2,map=data_store,ks=4,vs=1024) R6_rw=Pscalar(smin=smin32=0,smax=umax=smax32=umax32=512,var_off=(0x0; 0x3ff)) R7_rw=Pscalar(smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff)) R8_rw=map_value(map=scratch,ks=4,vs=512) R10=fp0 fp-8=mmmmmmmm
+mark_precise: frame0: last_idx 24 first_idx 12 subseq_idx 25 
+mark_precise: frame0: regs=r6 stack= before 24: (85) call bpf_map_lookup_elem#1
+mark_precise: frame0: regs=r6 stack= before 23: (bf) r8 = r0
+mark_precise: frame0: regs=r6 stack= before 21: (18) r1 = 0xffffbd0202f22000
+mark_precise: frame0: regs=r6 stack= before 20: (07) r2 += -4
+mark_precise: frame0: regs=r6 stack= before 19: (bf) r2 = r10
+mark_precise: frame0: regs=r6 stack= before 18: (26) if w6 > 0x200 goto pc+23
+mark_precise: frame0: regs=r6 stack= before 17: (26) if w7 > 0x3ff goto pc+24
+mark_precise: frame0: regs=r6 stack= before 16: (63) *(u32 *)(r10 -4) = r1
+mark_precise: frame0: regs=r6 stack= before 15: (61) r1 = *(u32 *)(r8 +0)
+mark_precise: frame0: regs=r6 stack= before 14: (61) r6 = *(u32 *)(r8 +8)
+36: R2_w=1 R3_w=map_value(map=scratch,ks=4,vs=512,off=1)
+36: (bf) r4 = r1                      ; R1=map_value(map=data_store,ks=4,vs=1024,smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff)) R4_w=map_value(map=data_store,ks=4,vs=1024,smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff))
+37: (0f) r4 += r2
+mark_precise: frame0: last_idx 37 first_idx 34 subseq_idx -1 
+mark_precise: frame0: regs=r2 stack= before 36: (bf) r4 = r1
+mark_precise: frame0: regs=r2 stack= before 35: (0f) r3 += r2
+mark_precise: frame0: regs=r2 stack= before 34: (bf) r3 = r0
+mark_precise: frame0: regs=r2 stack= before 41: (ad) if r2 < r6 goto pc-8
+mark_precise: frame0: regs=r2,r6 stack= before 40: (07) r2 += 1
+mark_precise: frame0: regs=r2,r6 stack= before 39: (73) *(u8 *)(r3 +0) = r4
+mark_precise: frame0: regs=r2,r6 stack= before 38: (71) r4 = *(u8 *)(r4 +0)
+mark_precise: frame0: regs=r2,r6 stack= before 37: (0f) r4 += r2
+mark_precise: frame0: regs=r2,r6 stack= before 36: (bf) r4 = r1
+mark_precise: frame0: regs=r2,r6 stack= before 35: (0f) r3 += r2
+mark_precise: frame0: regs=r2,r6 stack= before 34: (bf) r3 = r0
+mark_precise: frame0: parent state regs= stack=:  R0_rw=map_value(map=scratch,ks=4,vs=512) R1_rw=map_value(map=data_store,ks=4,vs=1024,smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff)) R2_rw=P0 R6_r=Pscalar(id=3,smin=umin=smin32=umin32=1,smax=umax=smax32=umax32=512,var_off=(0x0; 0x3ff)) R7=scalar(smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff)) R8=map_value(map=scratch,ks=4,vs=512) R10=fp0 fp-8=mmmmmmmm
+38: R2_w=1 R4_w=map_value(map=data_store,ks=4,vs=1024,off=1,smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff))
+38: (71) r4 = *(u8 *)(r4 +0)
+invalid access to map value, value_size=1024 off=1024 size=1
+R4 max value is outside of the allowed memory range
+verification time 92 usec
+stack depth 8
+processed 52 insns (limit 1000000) max_states_per_insn 1 total_states 4 peak_states 4 mark_read 2

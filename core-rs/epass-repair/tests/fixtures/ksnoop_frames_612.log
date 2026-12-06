@@ -1,0 +1,113 @@
+func#0 @0
+func#1 @4
+func#2 @1135
+0: R1=ctx() R10=fp0
+0: (b7) r2 = 0                        ; R2_w=0
+1: (85) call pc+2
+caller:
+ R10=fp0
+callee:
+ frame1: R1=ctx() R2_w=0 R10=fp0
+4: frame1: R1=ctx() R2_w=0 R10=fp0
+4: (7b) *(u64 *)(r10 -168) = r1       ; frame1: R1=ctx() R10=fp0 fp-168_w=ctx()
+5: (bf) r8 = r2                       ; frame1: R2_w=0 R8_w=0
+6: (57) r8 &= 255                     ; frame1: R8_w=0
+7: (7a) *(u64 *)(r10 -160) = 0        ; frame1: R10=fp0 fp-160_w=0
+8: (85) call bpf_get_current_task#35          ; frame1: R0=scalar()
+9: (bf) r2 = r10                      ; frame1: R2_w=fp0 R10=fp0
+10: (7b) *(u64 *)(r10 -152) = r0      ; frame1: R0=scalar(id=1) R10=fp0 fp-152_w=scalar(id=1)
+11: (07) r2 += -152                   ; frame1: R2_w=fp-152
+12: (18) r1 = 0xffff9d6bc1f00000      ; frame1: R1_w=map_ptr(map=ksnoop_func_sta,ks=8,vs=144)
+14: (85) call bpf_map_lookup_elem#1   ; frame1: R0_w=map_value_or_null(id=2,map=ksnoop_func_sta,ks=8,vs=144)
+15: (bf) r7 = r0                      ; frame1: R0_w=map_value_or_null(id=2,map=ksnoop_func_sta,ks=8,vs=144) R7_w=map_value_or_null(id=2,map=ksnoop_func_sta,ks=8,vs=144)
+16: (15) if r0 == 0x0 goto pc+860     ; frame1: R0_w=map_value(map=ksnoop_func_sta,ks=8,vs=144)
+17: (71) r6 = *(u8 *)(r7 +136)        ; frame1: R6=scalar(smin=smin32=0,smax=umax=smax32=umax32=255,var_off=(0x0; 0xff)) R7=map_value(map=ksnoop_func_sta,ks=8,vs=144)
+18: (26) if w6 > 0x10 goto pc+579     ; frame1: R6=scalar(smin=smin32=0,smax=umax=smax32=umax32=16,var_off=(0x0; 0x1f))
+19: (15) if r8 == 0x0 goto pc+579
+mark_precise: frame1: last_idx 19 first_idx 18 subseq_idx -1 
+mark_precise: frame1: regs=r8 stack= before 18: (26) if w6 > 0x10 goto pc+579
+mark_precise: frame1: parent state regs=r8 stack=:  frame1: R0_w=map_value(map=ksnoop_func_sta,ks=8,vs=144) R6_rw=scalar(smin=smin32=0,smax=umax=smax32=umax32=255,var_off=(0x0; 0xff)) R7_w=map_value(map=ksnoop_func_sta,ks=8,vs=144) R8_r=P0 R10=fp0 fp-152_w=mmmmmmmm fp-160=0 fp-168=ctx()
+mark_precise: frame0: parent state regs= stack=:  R10=fp0
+mark_precise: frame1: last_idx 17 first_idx 9 subseq_idx 18 
+mark_precise: frame1: regs=r8 stack= before 17: (71) r6 = *(u8 *)(r7 +136)
+mark_precise: frame1: regs=r8 stack= before 16: (15) if r0 == 0x0 goto pc+860
+mark_precise: frame1: regs=r8 stack= before 15: (bf) r7 = r0
+mark_precise: frame1: regs=r8 stack= before 14: (85) call bpf_map_lookup_elem#1
+mark_precise: frame1: regs=r8 stack= before 12: (18) r1 = 0xffff9d6bc1f00000
+mark_precise: frame1: regs=r8 stack= before 11: (07) r2 += -152
+mark_precise: frame1: regs=r8 stack= before 10: (7b) *(u64 *)(r10 -152) = r0
+mark_precise: frame1: regs=r8 stack= before 9: (bf) r2 = r10
+mark_precise: frame1: parent state regs=r8 stack=:  frame1: R0_rw=scalar() R8_rw=P0 R10=fp0 fp-160_w=0 fp-168_w=ctx()
+mark_precise: frame0: parent state regs= stack=:  R10=fp0
+mark_precise: frame1: last_idx 8 first_idx 0 subseq_idx 9 
+mark_precise: frame1: regs=r8 stack= before 8: (85) call bpf_get_current_task#35
+mark_precise: frame1: regs=r8 stack= before 7: (7a) *(u64 *)(r10 -160) = 0
+mark_precise: frame1: regs=r8 stack= before 6: (57) r8 &= 255
+mark_precise: frame1: regs=r8 stack= before 5: (bf) r8 = r2
+mark_precise: frame1: regs=r2 stack= before 4: (7b) *(u64 *)(r10 -168) = r1
+mark_precise: frame1: regs=r2 stack= before 1: (85) call pc+2
+mark_precise: frame0: regs=r2 stack= before 0: (b7) r2 = 0
+19: frame1: R8=0
+599: (bf) r5 = r6                     ; frame1: R5_w=scalar(id=3,smin=smin32=0,smax=umax=smax32=umax32=16,var_off=(0x0; 0x1f)) R6=scalar(id=3,smin=smin32=0,smax=umax=smax32=umax32=16,var_off=(0x0; 0x1f))
+600: (04) w5 += -1                    ; frame1: R5_w=scalar(smin=0,smax=umax=0xffffffff,smin32=-1,smax32=15,var_off=(0x0; 0xffffffff))
+601: (57) r5 &= 255                   ; frame1: R5_w=scalar(smin=smin32=0,smax=umax=smax32=umax32=255,var_off=(0x0; 0xff))
+602: (26) if w5 > 0xe goto pc-5       ; frame1: R5_w=scalar(smin=smin32=0,smax=umax=smax32=umax32=14,var_off=(0x0; 0xf))
+603: (bf) r1 = r5                     ; frame1: R1_w=scalar(id=4,smin=smin32=0,smax=umax=smax32=umax32=14,var_off=(0x0; 0xf)) R5_w=scalar(id=4,smin=smin32=0,smax=umax=smax32=umax32=14,var_off=(0x0; 0xf))
+604: (bf) r3 = r7                     ; frame1: R3_w=map_value(map=ksnoop_func_sta,ks=8,vs=144) R7=map_value(map=ksnoop_func_sta,ks=8,vs=144)
+605: (67) r1 <<= 3                    ; frame1: R1_w=scalar(smin=smin32=0,smax=umax=smax32=umax32=112,var_off=(0x0; 0x78))
+606: (bf) r2 = r7                     ; frame1: R2_w=map_value(map=ksnoop_func_sta,ks=8,vs=144) R7=map_value(map=ksnoop_func_sta,ks=8,vs=144)
+607: (bf) r4 = r6                     ; frame1: R4_w=scalar(id=3,smin=smin32=0,smax=umax=smax32=umax32=16,var_off=(0x0; 0x1f)) R6=scalar(id=3,smin=smin32=0,smax=umax=smax32=umax32=16,var_off=(0x0; 0x1f))
+608: (0f) r2 += r1
+mark_precise: frame1: last_idx 608 first_idx 18 subseq_idx -1 
+mark_precise: frame1: regs=r1 stack= before 607: (bf) r4 = r6
+mark_precise: frame1: regs=r1 stack= before 606: (bf) r2 = r7
+mark_precise: frame1: regs=r1 stack= before 605: (67) r1 <<= 3
+mark_precise: frame1: regs=r1 stack= before 604: (bf) r3 = r7
+mark_precise: frame1: regs=r1 stack= before 603: (bf) r1 = r5
+mark_precise: frame1: regs=r5 stack= before 602: (26) if w5 > 0xe goto pc-5
+mark_precise: frame1: regs=r5 stack= before 601: (57) r5 &= 255
+mark_precise: frame1: regs=r5 stack= before 600: (04) w5 += -1
+mark_precise: frame1: regs=r5 stack= before 599: (bf) r5 = r6
+mark_precise: frame1: regs=r6 stack= before 19: (15) if r8 == 0x0 goto pc+579
+mark_precise: frame1: regs=r6 stack= before 18: (26) if w6 > 0x10 goto pc+579
+mark_precise: frame1: parent state regs=r6 stack=:  frame1: R0_w=map_value(map=ksnoop_func_sta,ks=8,vs=144) R6_rw=Pscalar(smin=smin32=0,smax=umax=smax32=umax32=255,var_off=(0x0; 0xff)) R7_rw=map_value(map=ksnoop_func_sta,ks=8,vs=144) R8_r=P0 R10=fp0 fp-152_w=mmmmmmmm fp-160=0 fp-168=ctx()
+mark_precise: frame0: parent state regs= stack=:  R10=fp0
+mark_precise: frame1: last_idx 17 first_idx 9 subseq_idx 18 
+mark_precise: frame1: regs=r6 stack= before 17: (71) r6 = *(u8 *)(r7 +136)
+609: frame1: R1_w=scalar(smin=smin32=0,smax=umax=smax32=umax32=112,var_off=(0x0; 0x78)) R2_w=map_value(map=ksnoop_func_sta,ks=8,vs=144,smin=smin32=0,smax=umax=smax32=umax32=112,var_off=(0x0; 0x78))
+609: (67) r4 <<= 3                    ; frame1: R4_w=scalar(smin=smin32=0,smax=umax=smax32=umax32=128,var_off=(0x0; 0xf8))
+610: (0f) r3 += r4
+mark_precise: frame1: last_idx 610 first_idx 18 subseq_idx -1 
+mark_precise: frame1: regs=r4 stack= before 609: (67) r4 <<= 3
+mark_precise: frame1: regs=r4 stack= before 608: (0f) r2 += r1
+mark_precise: frame1: regs=r4 stack= before 607: (bf) r4 = r6
+mark_precise: frame1: regs=r6 stack= before 606: (bf) r2 = r7
+mark_precise: frame1: regs=r6 stack= before 605: (67) r1 <<= 3
+mark_precise: frame1: regs=r6 stack= before 604: (bf) r3 = r7
+mark_precise: frame1: regs=r6 stack= before 603: (bf) r1 = r5
+mark_precise: frame1: regs=r6 stack= before 602: (26) if w5 > 0xe goto pc-5
+mark_precise: frame1: regs=r6 stack= before 601: (57) r5 &= 255
+mark_precise: frame1: regs=r6 stack= before 600: (04) w5 += -1
+mark_precise: frame1: regs=r6 stack= before 599: (bf) r5 = r6
+mark_precise: frame1: regs=r6 stack= before 19: (15) if r8 == 0x0 goto pc+579
+mark_precise: frame1: regs=r6 stack= before 18: (26) if w6 > 0x10 goto pc+579
+mark_precise: frame1: parent state regs= stack=:  frame1: R0_w=map_value(map=ksnoop_func_sta,ks=8,vs=144) R6_rw=Pscalar(smin=smin32=0,smax=umax=smax32=umax32=255,var_off=(0x0; 0xff)) R7_rw=map_value(map=ksnoop_func_sta,ks=8,vs=144) R8_r=P0 R10=fp0 fp-152_w=mmmmmmmm fp-160=0 fp-168=ctx()
+mark_precise: frame0: parent state regs= stack=:  R10=fp0
+611: frame1: R3_w=map_value(map=ksnoop_func_sta,ks=8,vs=144,smin=smin32=0,smax=umax=smax32=umax32=128,var_off=(0x0; 0xf8)) R4_w=scalar(smin=smin32=0,smax=umax=smax32=umax32=128,var_off=(0x0; 0xf8))
+611: (79) r9 = *(u64 *)(r3 +8)        ; frame1: R3_w=map_value(map=ksnoop_func_sta,ks=8,vs=144,smin=smin32=0,smax=umax=smax32=umax32=128,var_off=(0x0; 0xf8)) R9_w=scalar()
+612: (7b) *(u64 *)(r10 -160) = r9     ; frame1: R9_w=scalar(id=5) R10=fp0 fp-160_w=scalar(id=5)
+613: (79) r0 = *(u64 *)(r2 +8)        ; frame1: R0_w=scalar() R2_w=map_value(map=ksnoop_func_sta,ks=8,vs=144,smin=smin32=0,smax=umax=smax32=umax32=112,var_off=(0x0; 0x78))
+614: (7b) *(u64 *)(r10 -144) = r0     ; frame1: R0_w=scalar(id=6) R10=fp0 fp-144_w=scalar(id=6)
+615: (73) *(u8 *)(r7 +136) = r5       ; frame1: R5_w=scalar(id=4,smin=smin32=0,smax=umax=smax32=umax32=14,var_off=(0x0; 0xf)) R7=map_value(map=ksnoop_func_sta,ks=8,vs=144)
+616: (bf) r2 = r10                    ; frame1: R2_w=fp0 R10=fp0
+617: (18) r1 = 0xffff9d6bc1f01000     ; frame1: R1_w=map_ptr(map=ksnoop_func_map,ks=8,vs=16296)
+619: (07) r2 += -144                  ; frame1: R2_w=fp-144
+620: (7b) *(u64 *)(r10 -200) = r2     ; frame1: R2_w=fp-144 R10=fp0 fp-200_w=fp-144
+621: (85) call bpf_map_lookup_elem#1          ; frame1: R0=map_value_or_null(id=7,map=ksnoop_func_map,ks=8,vs=16296)
+622: (bf) r7 = r0                     ; frame1: R0=map_value_or_null(id=7,map=ksnoop_func_map,ks=8,vs=16296) R7_w=map_value_or_null(id=7,map=ksnoop_func_map,ks=8,vs=16296)
+623: (1d) if r0 == r8 goto pc-26      ; frame1: R0=map_value_or_null(id=7,map=ksnoop_func_map,ks=8,vs=16296) R8=0
+624: (79) r5 = *(u64 *)(r0 +3816)
+R0 invalid mem access 'map_value_or_null'
+verification time 149 usec
+stack depth 0+200+0
+processed 42 insns (limit 1000000) max_states_per_insn 0 total_states 3 peak_states 3 mark_read 2

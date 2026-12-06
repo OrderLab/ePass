@@ -38,7 +38,7 @@ fn registry_order_is_valid_and_deterministic() {
     let got: Vec<_> = order.iter().map(|&i| REGISTRY[i].name).collect();
     assert_eq!(
         got,
-        ["dump_ir", "frame_align", "stack_promote", "const_prop", "phi", "zext_elim", "zext_args", "ptr_bool", "ctx_cse", "ext_cse", "edge_eq", "undef_init", "sdiv_lower", "dce", "xadd_dead", "divmod_range", "forget", "flip", "lower_throw"]
+        ["dump_ir", "frame_align", "stack_promote", "const_prop", "phi", "zext_elim", "zext_args", "ptr_bool", "ctx_cse", "ext_cse", "edge_eq", "undef_init", "remat", "sdiv_lower", "dce", "xadd_dead", "clamp", "divmod_range", "loop_counter", "forget", "flip", "lower_throw"]
     );
 }
 
@@ -279,4 +279,16 @@ fn lower_throw_does_not_release_the_reservation_that_the_guard_found_to_be_null(
     let src = "func main {\nbb0:\n  %0 = ldsym.map_fd 3\n  %1 = call helper#131(%0, 16, 0)\n  condbr.64.eq %1, 0, bb1, bb2\nbb1:\n  throw\nbb2:\n  condbr.64.eq %arg2, 0, bb3, bb4\nbb3:\n  throw\nbb4:\n  %2 = call helper#132(%1, 0)\n  ret 0\n}";
     let t = run_pass(src, "lower_throw", opts());
     assert_eq!(t.matches("call helper#133").count(), 1, "{t}");
+}
+
+/// `poison`: every lowered trap starts with a load through the scalar 0, which
+/// the verifier rejects on every path that reaches it.
+#[test]
+fn lower_throw_poison_starts_every_trap_with_a_load_through_the_scalar_zero() {
+    let o = Options { poison_throw: true, ..opts() };
+    let t = run_pass("func main {\nbb0:\n  condbr.64.ugt %arg2, 5, bb1, bb2\nbb1:\n  throw\nbb2:\n  ret 1\n}", "lower_throw", o);
+    assert!(t.contains("load"), "{t}");
+    assert!(t.contains("ret 0"), "{t}");
+    let plain = run_pass("func main {\nbb0:\n  condbr.64.ugt %arg2, 5, bb1, bb2\nbb1:\n  throw\nbb2:\n  ret 1\n}", "lower_throw", opts());
+    assert!(!plain.contains("load"), "{plain}");
 }

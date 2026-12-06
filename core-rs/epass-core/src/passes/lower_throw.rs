@@ -11,7 +11,7 @@
 use crate::analysis::Cfg;
 use crate::error::{Error, Result};
 use crate::ir::func::At;
-use crate::ir::{BlockId, Callee, Function, InsnId, Op, Value};
+use crate::ir::{BlockId, Callee, Function, InsnId, Op, Size, Value};
 use crate::mem::{BitSet, FVec, IdxVec};
 use crate::pm::{no_args, PassCx, PassInfo, Phase};
 
@@ -58,6 +58,15 @@ fn run<'h>(f: &mut Function<'h>, cx: &PassCx<'_, 'h>, _args: Option<&str>) -> Re
         return Ok(());
     }
     let ret = Value::Const(cx.opts.throw_ret as i64 as u64);
+    if cx.opts.poison_throw {
+        // The first instruction of every trap block is a load through the
+        // scalar 0. The verifier rejects it ("invalid mem access 'scalar'")
+        // on every path that reaches the block; a program that still loads
+        // has therefore been proven unable to reach any throw.
+        for &t in throws.iter() {
+            f.insert(At::Before(t), Op::Load { size: Size::B8, signed: false, off: 0 }, &[Value::Const(0)])?;
+        }
+    }
     if reserves.is_empty() {
         for &t in throws.iter() {
             f.set_terminator_with(t, Op::Ret, &[ret])?;

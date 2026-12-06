@@ -38,6 +38,11 @@ pub enum Phase {
 pub struct Options {
     /// Return value of a lowered `throw`.
     pub throw_ret: i32,
+    /// Put `r = *(u64 *)(0 + 0)` at the start of every lowered `throw` block:
+    /// the kernel verifier rejects the program exactly when a throw is
+    /// reachable, so a program that still loads carries a certificate that
+    /// none of its guards can fire (gopt `poison`).
+    pub poison_throw: bool,
     /// Validate after every pass (always on in debug builds).
     pub verify_each: bool,
     pub allow_ecall: bool,
@@ -50,17 +55,46 @@ pub struct Options {
     /// subprograms (0 for a single function): `forget` and `flip` directives
     /// can be restricted to one function with `@START`.
     pub func_start: u32,
+    /// End (exclusive) of the slots of the original program that belong to
+    /// the function being compiled: the next function's first slot,
+    /// `u32::MAX` for the last (or only) function. Together with
+    /// `func_start` it decides which function a repair directive belongs to
+    /// (see [`Options::local_index`]).
+    pub func_end: u32,
 }
 
 impl Default for Options {
     fn default() -> Self {
         Options {
             throw_ret: 0,
+            poison_throw: false,
             verify_each: cfg!(debug_assertions),
             allow_ecall: false,
             big_endian: false,
             isa: Isa::V4,
             func_start: 0,
+            func_end: u32::MAX,
+        }
+    }
+}
+
+impl Options {
+    /// A repair directive (`clamp`, `remat`) names an instruction by its index
+    /// in the *original program* (the numbering of the verifier log, mapped
+    /// back by the driver), while the instructions of a function lifted from
+    /// its own slice of a program with subprograms carry function-local
+    /// origins. The directive belongs to the one function whose slot range
+    /// `[func_start, func_end)` contains `at`: this returns the function-local
+    /// index there, and `None` in every other function. The ranges of the
+    /// functions of a program cover every index exactly once (the last
+    /// function's range is open), so an index past the end of the program
+    /// falls into the last function, where it names nothing and is reported
+    /// as an error.
+    pub fn local_index(&self, at: u32) -> Option<u32> {
+        if at >= self.func_start && at < self.func_end {
+            Some(at - self.func_start)
+        } else {
+            None
         }
     }
 }
@@ -130,10 +164,13 @@ pub static REGISTRY: &[PassInfo] = &[
     crate::passes::edge_facts::EXT_CSE,
     crate::passes::edge_facts::EDGE_EQ,
     crate::passes::undef_init::INFO,
+    crate::passes::remat::INFO,
     crate::passes::dce::INFO,
     crate::passes::sdiv_lower::INFO,
     crate::passes::xadd_dead::INFO,
+    crate::passes::clamp::INFO,
     crate::passes::divmod_range::INFO,
+    crate::passes::loop_counter::INFO,
     crate::passes::forget::INFO,
     crate::passes::flip::INFO,
     crate::passes::lower_throw::INFO,

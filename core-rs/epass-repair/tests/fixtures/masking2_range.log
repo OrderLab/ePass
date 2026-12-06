@@ -1,0 +1,59 @@
+0: R1=ctx() R10=fp0
+; int handle_exit_read(struct trace_event_raw_sys_exit *ctx) @ masking2_full.c:56
+0: (bf) r6 = r1                       ; R1=ctx() R6=ctx()
+; u64 id = bpf_get_current_pid_tgid(); @ masking2_full.c:58
+1: (85) call bpf_get_current_pid_tgid#14      ; R0=scalar()
+2: (7b) *(u64 *)(r10 -8) = r0         ; R0=scalar(id=1) R10=fp0 fp-8=scalar(id=1)
+3: (b4) w1 = 0                        ; R1=0
+; u32 zero = 0; @ masking2_full.c:59
+4: (63) *(u32 *)(r10 -12) = r1        ; R1=0 R10=fp0 fp-16=0000????
+5: (bf) r2 = r10                      ; R2=fp0 R10=fp0
+6: (07) r2 += -8                      ; R2=fp-8
+; struct ReadArgs *args = bpf_map_lookup_elem(&read_args, &id); @ masking2_full.c:60
+7: (18) r1 = 0xffff9886fc5e3400       ; R1=map_ptr(map=read_args,ks=8,vs=16)
+9: (85) call bpf_map_lookup_elem#1    ; R0=map_value_or_null(id=2,map=read_args,ks=8,vs=16)
+10: (bf) r7 = r0                      ; R0=map_value_or_null(id=2,map=read_args,ks=8,vs=16) R7=map_value_or_null(id=2,map=read_args,ks=8,vs=16)
+11: (bf) r2 = r10                     ; R2=fp0 R10=fp0
+12: (07) r2 += -12                    ; R2=fp-12
+; struct ReadEvent *ev = bpf_map_lookup_elem(&events, &zero); @ masking2_full.c:61
+13: (18) r1 = 0xffff9886e817a600      ; R1=map_ptr(map=events,ks=4,vs=4108)
+15: (85) call bpf_map_lookup_elem#1   ; R0=map_value(map=events,ks=4,vs=4108)
+; if (!args || !ev) @ masking2_full.c:62
+16: (15) if r7 == 0x0 goto pc+38      ; R7=map_value(id=2,map=read_args,ks=8,vs=16)
+17: (15) if r0 == 0x0 goto pc+37      ; R0=map_value(map=events,ks=4,vs=4108)
+; readData(args, ev, (int)ctx->ret); @ masking2_full.c:64
+18: (79) r1 = *(u64 *)(r6 +16)        ; R1=scalar() R6=ctx()
+; if((void *) args->buf == NULL){ @ masking2_full.c:30
+19: (79) r3 = *(u64 *)(r7 +8)         ; R3=scalar() R7=map_value(id=2,map=read_args,ks=8,vs=16)
+20: (15) if r3 == 0x0 goto pc+29      ; R3=scalar(umin=1)
+; event->fd = args->fd; @ masking2_full.c:33
+21: (61) r2 = *(u32 *)(r7 +0)         ; R2=scalar(smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff)) R7=map_value(id=2,map=read_args,ks=8,vs=16)
+22: (63) *(u32 *)(r0 +4) = r2         ; R0=map_value(map=events,ks=4,vs=4108) R2=scalar(smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff))
+; if(event->len > MAX_READ_CONTENT_LENGTH){ @ masking2_full.c:34
+23: (61) r2 = *(u32 *)(r0 +8)         ; R0=map_value(map=events,ks=4,vs=4108) R2=scalar(smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff))
+24: (66) if w2 s> 0x1000 goto pc+25   ; R2=scalar(smin=0,smax=umax=0xffffffff,smax32=4096,var_off=(0x0; 0xffffffff))
+25: (b4) w6 = 4095                    ; R6=4095
+; if(read > MAX_READ_CONTENT_LENGTH){ @ masking2_full.c:39
+26: (66) if w1 s> 0x1000 goto pc+2    ; R1=scalar(smax32=4096)
+27: (54) w1 &= 4095                   ; R1=scalar(smin=smin32=0,smax=umax=smax32=umax32=4095,var_off=(0x0; 0xfff))
+28: (bc) w6 = w1                      ; R6=scalar(smin=smin32=0,smax=umax=smax32=umax32=4095,var_off=(0x0; 0xfff))
+; event->len &= (MAX_READ_CONTENT_LENGTH-1); @ masking2_full.c:37
+29: (54) w2 &= 4095                   ; R2=scalar(smin=smin32=0,smax=umax=smax32=umax32=4095,var_off=(0x0; 0xfff))
+30: (63) *(u32 *)(r0 +8) = r2         ; R0=map_value(map=events,ks=4,vs=4108) R2=scalar(smin=smin32=0,smax=umax=smax32=umax32=4095,var_off=(0x0; 0xfff))
+; if(event->len + read < MAX_READ_CONTENT_LENGTH) { @ masking2_full.c:44
+31: (bc) w1 = w2                      ; R1=scalar(id=4,smin=smin32=0,smax=umax=smax32=umax32=4095,var_off=(0x0; 0xfff)) R2=scalar(id=4,smin=smin32=0,smax=umax=smax32=umax32=4095,var_off=(0x0; 0xfff))
+32: (0c) w1 += w6                     ; R1=scalar(smin=smin32=0,smax=umax=smax32=umax32=8190,var_off=(0x0; 0x1fff)) R6=scalar(smin=smin32=0,smax=umax=smax32=umax32=4095,var_off=(0x0; 0xfff))
+33: (26) if w1 > 0xfff goto pc+16     ; R1=scalar(smin=smin32=0,smax=umax=smax32=umax32=4095,var_off=(0x0; 0xfff))
+34: (bf) r7 = r0                      ; R0=map_value(map=events,ks=4,vs=4108) R7=map_value(map=events,ks=4,vs=4108)
+; long res = bpf_probe_read_user(&event->content[event->len], read, (const void *) args->buf);    // failed at here @ masking2_full.c:45
+35: (bf) r1 = r0                      ; R0=map_value(map=events,ks=4,vs=4108) R1=map_value(map=events,ks=4,vs=4108)
+36: (0f) r1 += r2                     ; R1=map_value(map=events,ks=4,vs=4108,smin=smin32=0,smax=umax=smax32=umax32=4095,var_off=(0x0; 0xfff)) R2=scalar(id=4,smin=smin32=0,smax=umax=smax32=umax32=4095,var_off=(0x0; 0xfff))
+37: (07) r1 += 12                     ; R1=map_value(map=events,ks=4,vs=4108,smin=umin=smin32=umin32=12,smax=umax=smax32=umax32=4107,var_off=(0x0; 0x1fff))
+38: (bc) w2 = w6                      ; R2=scalar(id=5,smin=smin32=0,smax=umax=smax32=umax32=4095,var_off=(0x0; 0xfff)) R6=scalar(id=5,smin=smin32=0,smax=umax=smax32=umax32=4095,var_off=(0x0; 0xfff))
+39: (85) call bpf_probe_read_user#112
+invalid access to map value, value_size=4108 off=4107 size=4095
+R1 max value is outside of the allowed memory range
+verification time 144 usec
+stack depth 16 max 0
+insns processed 38
+processed 38 insns (limit 1000000) max_states_per_insn 0 total_states 3 peak_states 3 mark_read 0

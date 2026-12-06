@@ -67,7 +67,7 @@ use crate::pm::{PassCx, PassInfo, Phase};
 pub const INFO: PassInfo = PassInfo {
     name: "forget",
     phase: Phase::Instrument,
-    after: &[],
+    after: &["clamp", "loop_counter"],
     before: &[],
     default_on: false,
     user_controllable: true,

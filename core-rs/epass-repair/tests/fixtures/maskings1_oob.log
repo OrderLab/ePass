@@ -1,0 +1,60 @@
+2: (b4) w1 = 0                        ; R1=0
+; __u32 zero = 0; @ maskings1_full.c:53
+3: (63) *(u32 *)(r10 -8) = r1         ; R1=0 R10=fp0 fp-8=????0
+4: (bf) r2 = r10                      ; R2=fp0 R10=fp0
+5: (07) r2 += -8                      ; R2=fp-8
+; char *dst = bpf_map_lookup_elem(&scratch, &zero); @ maskings1_full.c:54
+6: (18) r1 = 0xffff9886d8c7ce00       ; R1=map_ptr(map=scratch,ks=4,vs=512)
+8: (85) call bpf_map_lookup_elem#1    ; R0=map_value(map=scratch,ks=4,vs=512)
+9: (b4) w1 = 2                        ; R1=2
+; if (!dst || data + 12 > end) @ maskings1_full.c:55
+10: (15) if r0 == 0x0 goto pc+36      ; R0=map_value(map=scratch,ks=4,vs=512)
+11: (bf) r2 = r8                      ; R2=pkt(r=0) R8=pkt(r=0)
+12: (07) r2 += 12                     ; R2=pkt(r=0,imm=12)
+13: (2d) if r2 > r6 goto pc+33        ; R2=pkt(r=12,imm=12) R6=pkt_end()
+; read_data(((__u32 *)data)[0], ((__u32 *)data)[1], dst, ((__u32 *)data)[2]); @ maskings1_full.c:57
+14: (61) r7 = *(u32 *)(r8 +4)         ; R7=scalar(smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff)) R8=pkt(r=12)
+15: (61) r6 = *(u32 *)(r8 +8)         ; R6=scalar(smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff)) R8=pkt(r=12)
+16: (61) r1 = *(u32 *)(r8 +0)         ; R1=scalar(smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff)) R8=pkt(r=12)
+17: (63) *(u32 *)(r10 -4) = r1        ; R10=fp0 fp-8=mmmmpppp
+; if (size > 512 || offset >= 1024) { @ maskings1_full.c:26
+18: (26) if w7 > 0x3ff goto pc+24     ; R7=scalar(smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff))
+19: (26) if w6 > 0x200 goto pc+23     ; R6=scalar(smin=smin32=0,smax=umax=smax32=umax32=512,var_off=(0x0; 0x3ff))
+20: (bf) r2 = r10                     ; R2=fp0 R10=fp0
+21: (07) r2 += -4                     ; R2=fp-4
+; void *b = bpf_map_lookup_elem(&data_store, &idx); @ maskings1_full.c:30
+22: (18) r1 = 0xffffb441d3049000      ; R1=map_ptr(map=data_store,ks=4,vs=1024)
+24: (bf) r8 = r0                      ; R0=map_value(map=scratch,ks=4,vs=512) R8=map_value(map=scratch,ks=4,vs=512)
+25: (85) call bpf_map_lookup_elem#1   ; R0=map_value_or_null(id=1,map=data_store,ks=4,vs=1024)
+26: (bf) r1 = r0                      ; R0=map_value_or_null(id=1,map=data_store,ks=4,vs=1024) R1=map_value_or_null(id=1,map=data_store,ks=4,vs=1024)
+27: (bf) r0 = r8                      ; R0=map_value(map=scratch,ks=4,vs=512)
+; if (!b) { @ maskings1_full.c:31
+28: (15) if r1 == 0x0 goto pc+14      ; R1=map_value(id=1,map=data_store,ks=4,vs=1024)
+29: (bc) w2 = w6                      ; R2=scalar(id=2,smin=smin32=0,smax=umax=smax32=umax32=512,var_off=(0x0; 0x3ff)) R6=scalar(id=2,smin=smin32=0,smax=umax=smax32=umax32=512,var_off=(0x0; 0x3ff))
+30: (0c) w2 += w7                     ; R2=scalar(smin=smin32=0,smax=umax=smax32=umax32=1535,var_off=(0x0; 0x7ff)) R7=scalar(smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff))
+31: (26) if w2 > 0x400 goto pc+11     ; R2=scalar(smin=smin32=0,smax=umax=smax32=umax32=1024,var_off=(0x0; 0x7ff))
+32: (16) if w6 == 0x0 goto pc+10      ; R6=scalar(id=2,smin=umin=smin32=umin32=1,smax=umax=smax32=umax32=512,var_off=(0x0; 0x3ff))
+33: (0f) r1 += r7                     ; R1=map_value(id=1,map=data_store,ks=4,vs=1024,smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff)) R7=scalar(smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff))
+34: (b7) r2 = 0                       ; R2=0
+; __builtin_memcpy(dst + i, b + offset + i, sizeof(__u8)); @ maskings1_full.c:42
+35: (bf) r3 = r0                      ; R0=map_value(map=scratch,ks=4,vs=512) R3=map_value(map=scratch,ks=4,vs=512)
+36: (0f) r3 += r2                     ; R2=0 R3=map_value(map=scratch,ks=4,vs=512)
+37: (bf) r4 = r1                      ; R1=map_value(id=1,map=data_store,ks=4,vs=1024,smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff)) R4=map_value(id=1,map=data_store,ks=4,vs=1024,smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff))
+38: (0f) r4 += r2                     ; R2=0 R4=map_value(id=1,map=data_store,ks=4,vs=1024,smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff))
+39: (71) r4 = *(u8 *)(r4 +0)          ; R4=scalar(smin=smin32=0,smax=umax=smax32=umax32=255,var_off=(0x0; 0xff))
+40: (73) *(u8 *)(r3 +0) = r4          ; R3=map_value(map=scratch,ks=4,vs=512) R4=scalar(smin=smin32=0,smax=umax=smax32=umax32=255,var_off=(0x0; 0xff))
+; for (__u32 i = 0; i < size && i < 512; ++i) { @ maskings1_full.c:37
+41: (07) r2 += 1                      ; R2=1
+42: (ad) if r2 < r6 goto pc-8 35: R0=map_value(map=scratch,ks=4,vs=512) R1=map_value(id=1,map=data_store,ks=4,vs=1024,smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff)) R2=1 R6=scalar(smin=umin=smin32=umin32=2,smax=umax=smax32=umax32=512,var_off=(0x0; 0x3ff)) R10=fp0
+; __builtin_memcpy(dst + i, b + offset + i, sizeof(__u8)); @ maskings1_full.c:42
+35: (bf) r3 = r0                      ; R0=map_value(map=scratch,ks=4,vs=512) R3=map_value(map=scratch,ks=4,vs=512)
+36: (0f) r3 += r2                     ; R2=1 R3=map_value(map=scratch,ks=4,vs=512,imm=1)
+37: (bf) r4 = r1                      ; R1=map_value(id=1,map=data_store,ks=4,vs=1024,smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff)) R4=map_value(id=1,map=data_store,ks=4,vs=1024,smin=smin32=0,smax=umax=smax32=umax32=1023,var_off=(0x0; 0x3ff))
+38: (0f) r4 += r2                     ; R2=1 R4=map_value(id=1,map=data_store,ks=4,vs=1024,smin=umin=smin32=umin32=1,smax=umax=smax32=umax32=1024,var_off=(0x0; 0x7ff))
+39: (71) r4 = *(u8 *)(r4 +0)
+invalid access to map value, value_size=1024 off=1024 size=1
+R4 max value is outside of the allowed memory range
+verification time 129 usec
+stack depth 8 max 0
+insns processed 53
+processed 53 insns (limit 1000000) max_states_per_insn 1 total_states 4 peak_states 4 mark_read 0

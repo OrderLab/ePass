@@ -512,8 +512,9 @@ fn random_program(seed: u64) -> Vec<u64> {
 
 /// Pipelines the random test runs: the default one (with the passes that are
 /// on by default, `stack_promote` among them) and the optional passes that add
-/// frame slots or code (`forget`'s stack round trip and xor idioms, `flip`).
-const RANDOM_POPTS: &[&str] = &["", "forget(all:s:e)", "forget(all:x:m),flip(all)"];
+/// frame slots or code (`forget`'s stack round trip and xor idioms, `flip`,
+/// `loop_counter`'s counter slot and trap).
+const RANDOM_POPTS: &[&str] = &["", "forget(all:s:e)", "forget(all:x:m),flip(all)", "loop_counter(1000)", "loop_counter(1000),forget(all:s:e)"];
 
 #[test]
 fn random_callee_chains_around_a_frame_pointer() {
@@ -780,5 +781,40 @@ fn a_callee_that_fetches_its_spilled_pointer_with_an_atomic_and_writes_below_it(
         ];
         let p = assemble(&[caller(-8, vec![], func![I::Call(1)], &[]), callee]);
         assert_eq!(check(&format!("atomic_reach {name}"), &p), [true; 3], "{name}");
+    }
+}
+
+// --------------------------------------------- repair passes in a callee
+
+/// `clamp` puts a guard into a callee in front of the pointer arithmetic of a
+/// write through its pointer argument (`p + (idx & 0xff)`, the caller's frame
+/// from r10 - 64 up): the
+/// summary, taken from the function as lifted, still bounds what the output
+/// reaches, and every input inside the bound behaves as before.
+#[test]
+fn a_clamp_guard_in_a_callee_keeps_the_callers_frame() {
+    let callee = func![
+        alu64_imm(Alu::And, R2, 0xff),
+        mov64_reg(R3, R1),
+        alu64_reg(Alu::Add, R3, R2),
+        st(Size::B, R3, 0, 1),
+        mov64_imm(R0, 0),
+        exit(),
+    ];
+    // idx = ctx[5] & 0x38 (0..56), passed in r2
+    let call = func![ldx(Size::DW, R2, R6, 40), alu64_imm(Alu::And, R2, 0x38), I::Call(1)];
+    let p = assemble(&[caller(-64, vec![], call, &[-56, -48]), callee]);
+    // The guard bounds the scalar operand of the pointer add (a subprogram's
+    // parameters are not known to be pointers, so the `size` form).
+    let at = p.iter().position(|&r| r == alu64_reg(Alu::Add, R3, R2)).unwrap();
+    for (popt, colors) in [(format!("clamp(size:{at}:1:56)"), 10u8), (format!("clamp(size:{at}:1:56)"), 4), (format!("clamp(size:{at}:1:56),loop_counter(9)"), 4)] {
+        let out = compile(&p, colors, &popt).unwrap_or_else(|e| panic!("{popt} at {colors}: {e}"));
+        assert!(out.len() > compile(&p, colors, "").unwrap().len(), "{popt}: the guard is there\n{}", disasm(&out));
+        for input in inputs() {
+            let (a, b) = (run(&p, &input), run(&out, &input));
+            if let Err(m) = compare(&a, &b) {
+                panic!("{popt} at {colors}: {m}\noriginal:\n{}rewritten:\n{}", disasm(&p), disasm(&out));
+            }
+        }
     }
 }
