@@ -45,7 +45,6 @@ u2004,mod/m_atomic_xadd.bpf.o,prog,lost,applied,,BPF_STX uses reserved fields,st
 u2004,st/loop6.bpf.o,trace_virtqueue_add_sgs,lost,applied,,infinite loop detected at insn 143,stock-v2 stock-v1
 u2004,st/strobemeta.bpf.o,on_event,lost,applied,,math between map_value pointer and register with unbounded min value is not allowed,stock-v3 stock-v2 stock-v1
 u2004,st/strobemeta_nounroll2.bpf.o,on_event,strict,applied,,BPF program is too large. Processed 1000001 insn,stock-v4 stock-v3 stock-v2 stock-v1
-u2004,st/test_l4lb_noinline.bpf.o,balancer_ingress,lost,fallback,epass: no stack space: no stack space for ePass slots,unknown opcode d7,stock-v3 stock-v2 stock-v1
 u2004,st/test_xdp_noinline.bpf.o,balancer_ingress_v4,lost,applied,,R7 invalid mem access 'inv',stock-v3 stock-v2 stock-v1
 u2004,st/test_xdp_noinline.bpf.o,balancer_ingress_v6,lost,applied,,R7 invalid mem access 'inv',stock-v3 stock-v2 stock-v1
 d11,lbt/biolatency.bpf.o,block_rq_complete,lost,applied,,BPF_STX uses reserved fields,stock-v2 stock-v1
@@ -106,13 +105,4 @@ d11,lbt/tcpsynbl.bpf.o,tcp_v4_syn_recv_kprobe,lost,applied,,BPF_STX uses reserve
 d11,lbt/tcpsynbl.bpf.o,tcp_v6_syn_recv,lost,applied,,BPF_STX uses reserved fields,stock-v2 stock-v1
 d11,lbt/tcpsynbl.bpf.o,tcp_v6_syn_recv_kprobe,lost,applied,,BPF_STX uses reserved fields,stock-v2 stock-v1
 d11,mod/m_atomic_xadd.bpf.o,prog,lost,applied,,BPF_STX uses reserved fields,stock-v2 stock-v1
-d11,st/test_l4lb_noinline.bpf.o,balancer_ingress,lost,fallback,epass: no stack space: no stack space for ePass slots,unknown opcode d7,stock-v3 stock-v2 stock-v1
 u2204,st/strobemeta_nounroll2.bpf.o,on_event,strict,applied,,BPF program is too large. Processed 1000001 insn,stock-v4 stock-v3 stock-v2 stock-v1
-u2204,st/test_cls_redirect_subprogs.bpf.o,cls_redirect,lost,fallback,epass: no stack space: no stack space for ePass slots,unknown opcode d7,stock-v3 stock-v2 stock-v1
-u2204,st/test_l4lb_noinline.bpf.o,balancer_ingress,lost,fallback,epass: no stack space: no stack space for ePass slots,unknown opcode d7,stock-v3 stock-v2 stock-v1
-d12,lbt/memleak.bpf.o,memleak__kmalloc_node,lost,fallback,epass: unsupported: a subprogram lost its last reference,BPF_LDX uses reserved fields,stock-v3 stock-v2 stock-v1
-d12,lbt/memleak.bpf.o,memleak__kmem_cache_alloc_node,lost,fallback,epass: unsupported: a subprogram lost its last reference,BPF_LDX uses reserved fields,stock-v3 stock-v2 stock-v1
-d12,st/strobemeta_bpf_loop.bpf.o,on_event,strict,applied,,math between map_value pointer and register with unbounded min value is not allowed,stock-v4 stock-v3 stock-v2 stock-v1
-d12,st/test_cls_redirect_subprogs.bpf.o,cls_redirect,lost,fallback,epass: no stack space: no stack space for ePass slots,unknown opcode d7,stock-v3 stock-v2 stock-v1
-d12,st/test_l4lb_noinline.bpf.o,balancer_ingress,lost,fallback,epass: no stack space: no stack space for ePass slots,unknown opcode d7,stock-v3 stock-v2 stock-v1
-u2404,st/strobemeta_bpf_loop.bpf.o,on_event,strict,applied,,math between map_value pointer and register with unbounded min value is not allowed,stock-v4 stock-v3 stock-v2 stock-v1

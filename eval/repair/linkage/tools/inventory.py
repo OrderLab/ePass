@@ -64,6 +64,7 @@ def objects(setname):
 
 
 def main():
+    os.makedirs(Z + "/results", exist_ok=True)
     fcsv = open(Z + "/results/inventory_functions.csv", "w", newline="")
     pcsv = open(Z + "/results/inventory_programs.csv", "w", newline="")
     fw = csv.writer(fcsv)

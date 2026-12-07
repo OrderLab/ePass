@@ -23,9 +23,9 @@ mkdir -p "$out" "$EVAL_TMP"
 if ! "$VM" ssh "$name" true 2>/dev/null; then "$VM" up "$name" || exit 1; fi
 tar czf "$EVAL_TMP/port_corpus.tgz" -C "$OBJS" --transform 's,^,corpus/,' v4 v3 v2 v1 2>/dev/null
 "$VM" ssh "$name" 'sudo rm -rf ~/g; mkdir -p ~/g'
-cp "$GLOAD_EPASS" "$EVAL_TMP/port_gload-epass"
-"$VM" scp "$name" "$EVAL_TMP/port_corpus.tgz" "$GLOAD_STOCK" "$EVAL_TMP/port_gload-epass" "$here/$gs" "$U:g/"
-"$VM" ssh "$name" "cd ~/g && tar xzf port_corpus.tgz && rm port_corpus.tgz && mv port_gload-epass gload-epass && chmod +x $gs"
+cp "$GLOAD_EPASS" "$EVAL_TMP/port_gload-epass"; cp "$GLOAD_STOCK" "$EVAL_TMP/port_gload-stock"      # the guest scripts call ./gload-stock whatever the host file is called
+"$VM" scp "$name" "$EVAL_TMP/port_corpus.tgz" "$EVAL_TMP/port_gload-stock" "$EVAL_TMP/port_gload-epass" "$here/$gs" "$U:g/"
+"$VM" ssh "$name" "cd ~/g && tar xzf port_corpus.tgz && rm port_corpus.tgz && mv port_gload-epass gload-epass && mv port_gload-stock gload-stock && chmod +x $gs"
 benv=; [ "$flow" = base ] && benv="BASE_POPT='${PORT_BASE_POPT-!sdiv_lower,!xadd_dead}'"
 "$VM" ssh "$name" "cd ~/g && $benv ./$gs $lv $q" > "$out/guest_run.out" 2>&1
 "$VM" ssh "$name" 'cd ~/g && tar czf - out' > "$out/out.tgz"

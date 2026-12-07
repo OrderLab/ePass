@@ -68,3 +68,11 @@ by `stack_promote`.
   are ISA v4 and fail).
 * `strobemeta_nounroll2` stays at the instruction limit on 5.4 and 5.15 (the stock objects already need 779k to 834k instructions
   there; any code-generation change tips it).
+
+## Repeated on the repository tree
+
+`strobemeta_bpf_loop:on_event` (the v4 object), default pipeline, `--gopt norefine` (`refine_spills` off) and `--popt '!stack_promote'`, one load each
+on Debian 12 (6.1.0-57), vanilla 6.6.163 and Ubuntu 24.04 (6.8.0-147): the default output (898 instructions) loads (1,551 / 2,939 / 2,939 processed
+instructions); with `norefine` (896 instructions) the kernel rejects it with `math between map_value pointer and register with unbounded min value
+is not allowed` (150 / 244 / 244 processed); without `stack_promote` (893 instructions) it loads. The same as on the earlier tree. The counts in the
+table above are those of the earlier tree; `repository_tree.md` has the repository tree's.

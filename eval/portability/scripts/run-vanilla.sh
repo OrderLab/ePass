@@ -15,13 +15,13 @@ mkdir -p "$out" "$EVAL_TMP"
 was_up=0; "$K/vm.sh" status "$g" 2>&1 | grep -q running && was_up=1
 "$K/vm.sh" up "$g" || exit 1
 tar czf "$EVAL_TMP/port_corpus.tgz" -C "$OBJS" --transform 's,^,corpus/,' v4 v3 v2 v1
-cp "$GLOAD_EPASS" "$EVAL_TMP/port_gload-epass"
-"$K/gssh" "$g" "rm -rf ~/$GD; mkdir -p ~/$GD/g"
-"$K/gscp" "$g" "$EVAL_TMP/port_corpus.tgz" "$GLOAD_STOCK" "$EVAL_TMP/port_gload-epass" "$here/guest-run-vanilla.sh" ":~/$GD/g/"
-"$K/gssh" "$g" "cd ~/$GD/g && tar xzf port_corpus.tgz && rm port_corpus.tgz && mv port_gload-epass gload-epass && chmod +x guest-run-vanilla.sh"
+cp "$GLOAD_EPASS" "$EVAL_TMP/port_gload-epass"; cp "$GLOAD_STOCK" "$EVAL_TMP/port_gload-stock"
+"$K/gssh" "$g" "sudo rm -rf ~/$GD; mkdir -p ~/$GD/g"
+"$K/gscp" "$g" "$EVAL_TMP/port_corpus.tgz" "$EVAL_TMP/port_gload-stock" "$EVAL_TMP/port_gload-epass" "$here/guest-run-vanilla.sh" ":~/$GD/g/"
+"$K/gssh" "$g" "cd ~/$GD/g && tar xzf port_corpus.tgz && rm port_corpus.tgz && mv port_gload-epass gload-epass && mv port_gload-stock gload-stock && chmod +x guest-run-vanilla.sh"
 "$K/gssh" "$g" "cd ~/$GD/g && EVAL_GUEST_DIR=$EVAL_GUEST_DIR ./guest-run-vanilla.sh" > "$out/guest_run.out" 2>&1
 "$K/gssh" "$g" "cd ~/$GD/g && tar czf - out" > "$out/out.tgz"
 mkdir -p "$out/raw" && tar xzf "$out/out.tgz" -C "$out/raw"
 "$K/gssh" "$g" 'uname -r' > "$out/kernel.txt"
-"$K/gssh" "$g" "rm -rf ~/$GD"
+"$K/gssh" "$g" "sudo rm -rf ~/$GD"
 if [ $was_up = 0 ]; then "$K/vm.sh" down "$g"; else echo "$g was already up: left running"; fi

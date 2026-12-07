@@ -97,6 +97,7 @@ reference programs through `corpus/matrix/scripts/run_guest.sh` (20 of 20 verifi
   value next to the merged tree's) the repair by class, the log-driven loop, BPFix, the original programs, the version-induced corpus
   with proof transfer, the certificates and controls, the per-pass ablation, the differential test of loop outputs and `divmod_range`
   on the known-good sets. On the 1,171 compiler-matrix rejections it differs from the merged tree on three instances (245 against
-  246 loads), and in how the loop classifies nine repairs (narrowing instead of guard), listed there. The linkage, portability,
-  search-driver, `may_goto` and tracexec-repair tables have not been repeated on the repository's code. Two options of the measured
+  246 loads), and in how the loop classifies nine repairs (narrowing instead of guard), listed there. The portability tables and
+  linkage flipping were repeated too (`portability/results/repository_tree.md`). The search-driver, `may_goto` and tracexec-repair
+  tables have not been repeated on the repository's code. Two options of the measured
   builds do not exist here: the lifter option `trustframe` (replaced by an analysis) and the ablation gopt `noundefzero`.

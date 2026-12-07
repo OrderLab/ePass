@@ -32,4 +32,41 @@ jobs with the stock veristat, one JSON line per job), `run_batch.sh`, `callpaths
 `kernels/gssh` (default guest `EVAL_GUEST_LINKAGE`).
 
 The table generators (`report_s2.py`, `report_s3.py`, `inventory_summary.py`, `compare_66.py`) are not staged: the tables in
-`results/` are the output of our run. The scripts here were not run in this tree (syntax-checked only).
+`results/` are the output of our run.
+
+## Reproduction
+
+The scripts were run on a 6.12.120 guest (`EVAL_GUEST_LINKAGE`) with the objects of the corpora; nothing here uses ePass code (the patcher,
+the stock static `veristat` and the kernel are the whole chain), so the tables were the same when the rest of the evaluation was
+repeated on the repository tree: the inventory, `baseline_612.csv`, `s2_programs_all.csv`, `s2_functions_all.csv`, the 245 global to static
+variants (174 programs, 109 load) and the 55 repaired -O0 variants gave the recorded verdicts and instruction counts. Run order (every step after
+the inventory loads programs in the guest only; use a sacrificial guest, see the hazards above):
+
+```
+. eval/env.sh; Z=$EVAL_RAW/repair/linkage; mkdir -p $Z/results/raw $Z/work/batches
+cp repair/linkage/lists/matrix_extra_rows.csv $Z/work/     # compiler-matrix rejections added to the inventory (see below)
+bash tools/test_sanity.sh                                  # gate: a flip takes effect (needs the kernels/ headers; ends with btf_flip.py --selftest)
+python3 -I tools/inventory.py                              # results/inventory_*.csv, no kernel needed
+python3 -I tools/mk_baseline.py;  ZOPTS=--validated bash tools/run_batch.sh baseline start;  bash tools/run_batch.sh baseline fetch
+python3 -I tools/analyze_baseline.py                       # results/baseline_612.csv
+python3 -I tools/mk_s3.py s3;     bash tools/run_batch.sh s3 start;     bash tools/run_batch.sh s3 fetch;   python3 -I tools/analyze_s3.py
+python3 -I tools/mk_s2.py single s2all;  ZOPTS=--validated bash tools/run_batch.sh s2all start;  bash tools/run_batch.sh s2all fetch
+python3 -I tools/mk_s2.py all s2all_all $Z/results/raw/s2all.6.12.jsonl $Z/work/batches/s2all
+ZOPTS=--validated bash tools/run_batch.sh s2all_all start;  bash tools/run_batch.sh s2all_all fetch
+python3 -I tools/mk_s2.py single s2b --cx;  ZOPTS=--validated bash tools/run_batch.sh s2b start;  bash tools/run_batch.sh s2b fetch       # step 2b
+python3 -I tools/mk_s2.py all s2b_all $Z/results/raw/s2b.6.12.jsonl $Z/work/batches/s2b --cx
+ZOPTS=--validated bash tools/run_batch.sh s2b_all start;  bash tools/run_batch.sh s2b_all fetch
+python3 -I tools/mk_btffix.py;    ZOPTS=--validated bash tools/run_batch.sh btffix start;  bash tools/run_batch.sh btffix fetch    # the -O0 objects
+python3 -I tools/analyze_s2.py all s2all s2all_all
+```
+
+`run_batch.sh <batch> status` shows a running batch (each batch takes under a minute to three minutes of guest time; the step-2 batch of single flips
+is the longest). The baseline batch must be started with `ZOPTS=--validated`: without it the column `btf_err` of `baseline_612.csv` is empty for accepted
+programs, and the two accepted programs whose `.BTF` the kernel refuses are counted among the 329 programs with a static function instead of being left out
+(327, as in `results/static_to_global.md`). The step-2 batches use it too, because the table of "did the verifier really validate the function as
+global" reads their level-2 re-runs.
+The guard against variants with a very large call tree (`WORK_LIMIT` in `zlib_z.py`) skips the seven single flips and the all-static flip of the
+selftest `verifier_liveness_exp`; the table of step 2b in `static_to_global.md` has a row for that program (seven complexity rejections) that these
+scripts do not reproduce, because loading the all-static variant hangs the kernel.
+`lists/matrix_extra_rows.csv` (148 rows) lists the compiler-matrix rejections the inventory adds: the rows of `corpus/matrix/results/rejected.csv`
+in clusters K11, K16, K18 and K24 (146) and two `arg_tag_dynptr` rows of cluster K99.

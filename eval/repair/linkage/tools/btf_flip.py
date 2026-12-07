@@ -140,8 +140,7 @@ def list_funcs(path, out=sys.stdout):
 
 def selftest():
     import subprocess, tempfile, shutil
-    here = os.path.dirname(os.path.abspath(__file__))
-    work = os.path.join(here, "..", "work", "sanity")
+    work = os.path.join(Z, "work", "sanity")      # where test_sanity.sh compiles san.bpf.o
     src = os.path.join(work, "san.bpf.o")
     if not os.path.exists(src):
         print("compile %s first (see tools/test_sanity.sh)" % src, file=sys.stderr)

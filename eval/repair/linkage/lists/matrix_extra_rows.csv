@@ -1,0 +1,149 @@
+cfg,obj,prog,cluster,err_class,msg
+c21-O0,bcc__klockstat.bpf.o,down_read_exit,K16,ctx_access,func 'down_read' doesn't have 3-th argument | invalid bpf_context access off=8 size=8
+c21-O0,bcc__klockstat.bpf.o,down_write_exit,K16,ctx_access,func 'down_write' doesn't have 3-th argument | invalid bpf_context access off=8 size=8
+c21-O0,bcc__klockstat.bpf.o,mutex_lock_exit,K16,ctx_access,func 'mutex_lock' doesn't have 3-th argument | invalid bpf_context access off=8 size=8
+c21-O0,epbt__test_asm_easy.bpf.o,prog,K11,too_large,The sequence of 8193 jumps is too complex.
+c21-O0,st__crypto_bench.bpf.o,crypto_decrypt,K16,other,"arg#0 pointer type STRUCT bpf_crypto_ctx must point to scalar, or struct with scalar"
+c21-O0,st__crypto_bench.bpf.o,crypto_encrypt,K16,other,"arg#0 pointer type STRUCT bpf_crypto_ctx must point to scalar, or struct with scalar"
+c21-O0,st__kfree_skb.bpf.o,fentry_eth_type_trans,K16,ctx_access,func 'eth_type_trans' doesn't have 3-th argument | invalid bpf_context access off=16 size=8
+c21-O0,st__loop6.bpf.o,trace_virtqueue_add_sgs,K11,too_large,The sequence of 8193 jumps is too complex.
+c21-O0,st__test_cls_redirect_dynptr.bpf.o,cls_redirect,K11,too_large,The sequence of 8193 jumps is too complex.
+c21-O0,st__test_cls_redirect_subprogs.bpf.o,cls_redirect,K11,too_large,The sequence of 8193 jumps is too complex.
+c21-O0,st__test_d_path.bpf.o,prog_stat,K16,ctx_access,func 'security_inode_getattr' doesn't have 2-th argument | invalid bpf_context access off=8 size=8
+c21-O1,st__pyperf600_nounroll.bpf.o,on_event,K11,too_large,The sequence of 8193 jumps is too complex.
+c21-O1,st__strobemeta.bpf.o,on_event,K11,too_large,BPF program is too large. Processed 1000001 insn
+c21-O1,xdptools__xdp-trafficgen_xdp_trafficgen.bpf.o,xdp_redirect_update_port,K11,too_large,38: (16) if w2 == 0xffff goto pc-5 BPF program is too large. Processed 1000001 insn
+c21-Os,st__cgroup_tcp_skb.bpf.o,client_egress,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Os,st__cgroup_tcp_skb.bpf.o,client_egress_srv,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Os,st__cgroup_tcp_skb.bpf.o,client_ingress,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Os,st__cgroup_tcp_skb.bpf.o,client_ingress_srv,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Os,st__cgroup_tcp_skb.bpf.o,server_egress,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Os,st__cgroup_tcp_skb.bpf.o,server_egress_srv,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Os,st__cgroup_tcp_skb.bpf.o,server_ingress,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Os,st__cgroup_tcp_skb.bpf.o,server_ingress_srv,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Os,st__connect_force_port4.bpf.o,getpeername4,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Os,st__connect_force_port4.bpf.o,getsockname4,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Os,st__connect_force_port6.bpf.o,getpeername6,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Os,st__connect_force_port6.bpf.o,getsockname6,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Os,st__recvmsg4_prog.bpf.o,recvmsg4_prog,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Os,st__recvmsg6_prog.bpf.o,recvmsg6_prog,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Os,st__sendmsg4_prog.bpf.o,sendmsg_v4_prog,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Os,st__sendmsg6_prog.bpf.o,sendmsg_v6_prog,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O2,epbt__loop2.bpf.o,prog,K11,too_large,The sequence of 8193 jumps is too complex.
+gcc-O2,eptp__loop2.bpf.o,prog,K11,too_large,The sequence of 8193 jumps is too complex.
+gcc-O2,st__arena_htab_asm.bpf.o,arena_htab_asm,K24,other,Global function htab_init() doesn't return scalar. Only those are supported. | Caller passes invalid args into func#2 ('htab_init')
+gcc-O2,st__bpf_iter_unix.bpf.o,dump_unix,K11,too_large,The sequence of 8193 jumps is too complex.
+gcc-O2,st__cgroup_tcp_skb.bpf.o,client_egress,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O2,st__cgroup_tcp_skb.bpf.o,client_egress_srv,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O2,st__cgroup_tcp_skb.bpf.o,client_ingress,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O2,st__cgroup_tcp_skb.bpf.o,client_ingress_srv,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O2,st__cgroup_tcp_skb.bpf.o,server_egress,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O2,st__cgroup_tcp_skb.bpf.o,server_egress_srv,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O2,st__cgroup_tcp_skb.bpf.o,server_ingress,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O2,st__cgroup_tcp_skb.bpf.o,server_ingress_srv,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O2,st__connect_force_port4.bpf.o,getpeername4,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O2,st__connect_force_port4.bpf.o,getsockname4,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O2,st__connect_force_port6.bpf.o,getpeername6,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O2,st__connect_force_port6.bpf.o,getsockname6,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O2,st__cpumask_success.bpf.o,test_global_mask_nested_deep_rcu,K11,too_large,The sequence of 8193 jumps is too complex.
+gcc-O2,st__dynptr_success.bpf.o,test_dynptr_skb_no_buff,K16,helper_arg,"R3 type=scalar expected=fp | arg#2 arg#3 memory, len pair leads to invalid memory access"
+gcc-O2,st__dynptr_success.bpf.o,test_dynptr_skb_strcmp,K16,helper_arg,"R3 type=scalar expected=fp | arg#2 arg#3 memory, len pair leads to invalid memory access"
+gcc-O2,st__pyperf100.bpf.o,on_event,K11,other,insn 8623 cannot be patched due to 16-bit range
+gcc-O2,st__pyperf180.bpf.o,on_event,K11,other,insn 38057 cannot be patched due to 16-bit range
+gcc-O2,st__recursion.bpf.o,on_delete,K16,helper_arg,R1 type=ptr_ expected=map_ptr
+gcc-O2,st__recvmsg4_prog.bpf.o,recvmsg4_prog,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O2,st__recvmsg6_prog.bpf.o,recvmsg6_prog,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O2,st__sendmsg4_prog.bpf.o,sendmsg_v4_prog,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O2,st__sendmsg6_prog.bpf.o,sendmsg_v6_prog,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O2,st__strncmp_bench.bpf.o,strncmp_no_helper,K11,too_large,The sequence of 8193 jumps is too complex.
+gcc-O2,st__strobemeta.bpf.o,on_event,K11,too_large,BPF program is too large. Processed 1000001 insn
+gcc-O2,st__strobemeta_nounroll1.bpf.o,on_event,K11,too_large,BPF program is too large. Processed 1000001 insn
+gcc-O2,st__strobemeta_nounroll2.bpf.o,on_event,K11,too_large,BPF program is too large. Processed 1000001 insn
+gcc-O2,st__tailcall_bpf2bpf2.bpf.o,classifier_0,K16,other,at the time of BPF_LD_ABS|IND R6 != pointer to skb
+gcc-O2,st__tailcall_bpf2bpf3.bpf.o,classifier_0,K16,other,at the time of BPF_LD_ABS|IND R6 != pointer to skb
+gcc-O2,st__test_cls_redirect_dynptr.bpf.o,cls_redirect,K16,helper_arg,"R3 type=scalar expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O2,st__test_misc_tcp_hdr_options.bpf.o,misc_estab,K16,ctx_access,invalid bpf_context access off=68 size=2
+gcc-O2,st__verifier_global_subprogs.bpf.o,arg_tag_dynptr,K99,other,arg#0 expected pointer to stack or const struct bpf_dynptr
+gcc-O2,st__verifier_sockmap_mutate.bpf.o,test_trace_iter,K16,other,invalid func unknown#195896080
+c21-Oz,st__arena_htab.bpf.o,arena_htab_llvm,K24,other,Global function htab_init() doesn't return scalar. Only those are supported. | Caller passes invalid args into func#2 ('htab_init')
+c21-Oz,st__arena_htab_asm.bpf.o,arena_htab_asm,K24,other,Global function htab_init() doesn't return scalar. Only those are supported. | Caller passes invalid args into func#2 ('htab_init')
+c21-Oz,st__cgroup_tcp_skb.bpf.o,client_egress,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Oz,st__cgroup_tcp_skb.bpf.o,client_egress_srv,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Oz,st__cgroup_tcp_skb.bpf.o,client_ingress,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Oz,st__cgroup_tcp_skb.bpf.o,client_ingress_srv,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Oz,st__cgroup_tcp_skb.bpf.o,server_egress,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Oz,st__cgroup_tcp_skb.bpf.o,server_egress_srv,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Oz,st__cgroup_tcp_skb.bpf.o,server_ingress,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Oz,st__cgroup_tcp_skb.bpf.o,server_ingress_srv,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Oz,st__connect_force_port4.bpf.o,getpeername4,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Oz,st__connect_force_port4.bpf.o,getsockname4,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Oz,st__connect_force_port6.bpf.o,getpeername6,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Oz,st__connect_force_port6.bpf.o,getsockname6,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Oz,st__pyperf600_nounroll.bpf.o,on_event,K11,too_large,The sequence of 8193 jumps is too complex.
+c21-Oz,st__recvmsg4_prog.bpf.o,recvmsg4_prog,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Oz,st__recvmsg6_prog.bpf.o,recvmsg6_prog,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Oz,st__sendmsg4_prog.bpf.o,sendmsg_v4_prog,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Oz,st__sendmsg6_prog.bpf.o,sendmsg_v6_prog,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O1,epbt__loop2.bpf.o,prog,K11,too_large,The sequence of 8193 jumps is too complex.
+gcc-O1,eptp__loop2.bpf.o,prog,K11,too_large,The sequence of 8193 jumps is too complex.
+gcc-O1,st__arena_htab_asm.bpf.o,arena_htab_asm,K24,other,Global function htab_init() doesn't return scalar. Only those are supported. | Caller passes invalid args into func#2 ('htab_init')
+gcc-O1,st__bpf_iter_unix.bpf.o,dump_unix,K11,too_large,The sequence of 8193 jumps is too complex.
+gcc-O1,st__cgroup_tcp_skb.bpf.o,client_egress,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O1,st__cgroup_tcp_skb.bpf.o,client_egress_srv,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O1,st__cgroup_tcp_skb.bpf.o,client_ingress,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O1,st__cgroup_tcp_skb.bpf.o,client_ingress_srv,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O1,st__cgroup_tcp_skb.bpf.o,server_egress,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O1,st__cgroup_tcp_skb.bpf.o,server_egress_srv,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O1,st__cgroup_tcp_skb.bpf.o,server_ingress,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O1,st__cgroup_tcp_skb.bpf.o,server_ingress_srv,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O1,st__connect_force_port4.bpf.o,getpeername4,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O1,st__connect_force_port4.bpf.o,getsockname4,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O1,st__connect_force_port6.bpf.o,getpeername6,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O1,st__connect_force_port6.bpf.o,getsockname6,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O1,st__recvmsg4_prog.bpf.o,recvmsg4_prog,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O1,st__recvmsg6_prog.bpf.o,recvmsg6_prog,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O1,st__sendmsg4_prog.bpf.o,sendmsg_v4_prog,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O1,st__sendmsg6_prog.bpf.o,sendmsg_v6_prog,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O1,st__strobemeta_bpf_loop.bpf.o,on_event,K11,too_large,BPF program is too large. Processed 1000001 insn
+gcc-O1,st__test_cls_redirect_dynptr.bpf.o,cls_redirect,K16,helper_arg,"R3 type=scalar expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O1,st__test_misc_tcp_hdr_options.bpf.o,misc_estab,K16,ctx_access,invalid bpf_context access off=68 size=2
+gcc-O1,st__verifier_sockmap_mutate.bpf.o,test_trace_iter,K16,other,invalid func unknown#195896080
+gcc-O1,st__xdp_synproxy_kern.bpf.o,syncookie_tc,K16,helper_arg,"R1 type=scalar expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-Os,epbt__loop2.bpf.o,prog,K11,too_large,The sequence of 8193 jumps is too complex.
+gcc-Os,eptp__loop2.bpf.o,prog,K11,too_large,The sequence of 8193 jumps is too complex.
+gcc-Os,st__arena_htab_asm.bpf.o,arena_htab_asm,K24,other,Global function htab_init() doesn't return scalar. Only those are supported. | Caller passes invalid args into func#2 ('htab_init')
+gcc-Os,st__cgroup_tcp_skb.bpf.o,client_egress,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-Os,st__cgroup_tcp_skb.bpf.o,client_egress_srv,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-Os,st__cgroup_tcp_skb.bpf.o,client_ingress,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-Os,st__cgroup_tcp_skb.bpf.o,client_ingress_srv,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-Os,st__cgroup_tcp_skb.bpf.o,server_egress,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-Os,st__cgroup_tcp_skb.bpf.o,server_egress_srv,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-Os,st__cgroup_tcp_skb.bpf.o,server_ingress,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-Os,st__cgroup_tcp_skb.bpf.o,server_ingress_srv,K18,helper_arg,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-Os,st__connect_force_port4.bpf.o,getpeername4,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-Os,st__connect_force_port4.bpf.o,getsockname4,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-Os,st__connect_force_port6.bpf.o,getpeername6,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-Os,st__connect_force_port6.bpf.o,getsockname6,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-Os,st__cpumask_success.bpf.o,test_global_mask_nested_deep_array_rcu,K11,too_large,The sequence of 8193 jumps is too complex.
+gcc-Os,st__cpumask_success.bpf.o,test_insert_remove_release,K16,helper_arg,"R2 type=scalar expected=ptr_, trusted_ptr_, rcu_ptr_"
+gcc-Os,st__dynptr_success.bpf.o,test_dynptr_skb_no_buff,K16,helper_arg,"R3 type=scalar expected=fp | arg#2 arg#3 memory, len pair leads to invalid memory access"
+gcc-Os,st__dynptr_success.bpf.o,test_dynptr_skb_strcmp,K16,helper_arg,"R3 type=scalar expected=fp | arg#2 arg#3 memory, len pair leads to invalid memory access"
+gcc-Os,st__pyperf600_nounroll.bpf.o,on_event,K11,too_large,The sequence of 8193 jumps is too complex.
+gcc-Os,st__recursion.bpf.o,on_delete,K16,helper_arg,R1 type=ptr_ expected=map_ptr
+gcc-Os,st__recvmsg4_prog.bpf.o,recvmsg4_prog,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-Os,st__recvmsg6_prog.bpf.o,recvmsg6_prog,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-Os,st__sendmsg4_prog.bpf.o,sendmsg_v4_prog,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-Os,st__sendmsg6_prog.bpf.o,sendmsg_v6_prog,K18,other,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-Os,st__tailcall_bpf2bpf2.bpf.o,classifier_0,K16,other,at the time of BPF_LD_ABS|IND R6 != pointer to skb
+gcc-Os,st__tailcall_bpf2bpf3.bpf.o,classifier_0,K16,other,at the time of BPF_LD_ABS|IND R6 != pointer to skb
+gcc-Os,st__task_kfunc_success.bpf.o,test_task_xchg_release,K16,helper_arg,"R2 type=scalar expected=ptr_, trusted_ptr_, rcu_ptr_"
+gcc-Os,st__test_global_func_ctx_args.bpf.o,arg_tag_ctx_perf,K16,helper_arg,R1 type=ctx expected=fp | Caller passes invalid args into func#2 ('kprobe_typedef_ctx_subprog')
+gcc-Os,st__test_global_func_ctx_args.bpf.o,arg_tag_ctx_raw_tp,K16,ctx_access,invalid bpf_context access off=167 size=1 | Caller passes invalid args into func#2 ('kprobe_typedef_ctx_subprog')
+gcc-Os,st__test_global_func_ctx_args.bpf.o,perf_event_ctx,K16,helper_arg,R1 type=ctx expected=fp | Caller passes invalid args into func#2 ('kprobe_typedef_ctx_subprog')
+gcc-Os,st__test_global_func_ctx_args.bpf.o,raw_tp_ctx,K16,ctx_access,invalid bpf_context access off=167 size=1 | Caller passes invalid args into func#2 ('kprobe_typedef_ctx_subprog')
+gcc-Os,st__test_global_func_ctx_args.bpf.o,raw_tp_writable_ctx,K16,ctx_access,invalid bpf_context access off=167 size=1 | Caller passes invalid args into func#2 ('kprobe_typedef_ctx_subprog')
+gcc-Os,st__test_misc_tcp_hdr_options.bpf.o,misc_estab,K16,ctx_access,invalid bpf_context access off=68 size=2
+gcc-Os,st__verifier_global_subprogs.bpf.o,arg_tag_dynptr,K99,other,arg#0 expected pointer to stack or const struct bpf_dynptr
+gcc-Os,st__verifier_sockmap_mutate.bpf.o,test_trace_iter,K16,other,invalid func unknown#195896080
+gcc-Os,xdptools__xdp-forward_xdp_forward.bpf.o,xdp_fwd_fib_direct,K11,too_large,The sequence of 8193 jumps is too complex.
+gcc-Os,xdptools__xdp-forward_xdp_forward.bpf.o,xdp_fwd_fib_full,K11,too_large,The sequence of 8193 jumps is too complex.

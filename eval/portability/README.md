@@ -50,7 +50,7 @@ so the kernel inside a freshly fetched image may differ from the table (`third-p
 | `scripts/build-corpus.sh`, `build-gload.sh` | compile the corpus for `-mcpu=v4,v3,v2,v1`; build `gload-stock`, `gload-epass`, `trun-epass` |
 | `scripts/vm.sh`, `run-kernel.sh`, `run-all.sh`, `guest-run-*.sh` | boot a guest, run one flow of the matrix, fetch the raw output |
 | `scripts/run-vanilla.sh`, `run-trun.sh` | the vanilla 6.6.163 column; the kernel-level check |
-| `scripts/classify.py`, `headline.py`, `tables-subprograms.py`, `tables-lowerings.py`, `trun-compare.py` | verdict classification and the tables |
+| `scripts/classify.py`, `headline.py`, `tables-subprograms.py`, `tables-lowerings.py`, `trun-compare.py`, `memleak-count.py` | verdict classification and the tables |
 | `results/` | `headline.md`, `subprograms.md`, `lowerings.md`, `regressions.csv`, `trun.md`, `spill-regression.md` |
 
 ## How to run
@@ -90,32 +90,50 @@ were measured with; check them against the hook of the tool you build.
 | Ubuntu 20.04, 5.4 | 265 | 187 (71%) | 246 (93%) | **257 (97%)** |
 | Debian 11, 5.10 | 354 | 259 (73%) | 335 (95%) | **347 (98%)** |
 | Ubuntu 22.04, 5.15 | 357 | 311 (87%) | 353 (99%) | **353 (99%)** |
-| Debian 12, 6.1 | 356 | 310 (87%) | 355 (100%) | **353 (99%)** |
+| Debian 12, 6.1 | 356 | 310 (87%) | 355 (100%) | **355 (100%)** |
 | vanilla 6.6.163 | 359 | 358 | 358 | **358** |
 | Ubuntu 24.04, 6.8 | 361 | 361 | 361 | **361** |
 
-* Subprogram support alone is worth 12 to 36 accepted programs per kernel (ablation in `subprograms.md`, S6).
+* Subprogram support alone is worth 13 to 41 accepted programs per kernel on 5.4 to 6.1 (ablation in `subprograms.md`, S6: 13, 17, 33, 41; none on 6.8 and 6.12).
 * `xadd_dead` flips 54 programs on 5.4 and 70 on 5.10 (53 and 69 of them real tools) and none on 5.15 and later; `sdiv_lower` flips one
   program (`m_sdiv`) on each kernel below 6.6. No program the lowerings flow accepts without them is rejected with them (`lowerings.md`, T2).
 * A rebuild cannot do what the lowerings do for two groups: 107 selftests written as inline assembly with v4 instructions (ePass loads
-  106 on 5.4 to 6.1, a rebuild 0 to 2), and 12 `memleak` programs for which clang emits a fetching atomic at every `-mcpu` (found by inspecting the rebuilt objects; no staged table lists them).
+  106 on 5.4 to 6.1, a rebuild 0 to 2), and 12 `memleak` programs for which clang emits a fetching atomic at every `-mcpu` (found by inspecting the rebuilt objects, counted from the
+  verdict files by `scripts/memleak-count.py`: no rebuild loads 13 of the 32 reference programs of `memleak` on 5.4 and on 5.10, ePass loads 12 of them).
 * Kernel-level check: `port_run.v4.o` through the ePass hook at isa=v3 and isa=v1 on 5.4 to 6.12 with `BPF_PROG_TEST_RUN`: 1,029 signed
   division cases and 30 atomic cases, every output equal to native execution on 6.12 (`trun.md`).
-* Strict regressions (the kernel accepts the stock v4 object and rejects the ePass output) on the reference set: 5.4 one, 5.10 none,
-  5.15 one, 6.1 one, 6.6 one, 6.8 one, 6.12 none. Two are `strobemeta_nounroll2` at the instruction limit (5.4, 5.15; no pass is
-  responsible); the other three are `strobemeta_bpf_loop` and `stack_promote`, fixed by `refine_spills` (`results/spill-regression.md`).
+* Strict regressions (the kernel accepts the stock v4 object and rejects the ePass output), over the reference set and over all 844
+  programs of the corpus alike: 5.4 one, 5.15 one, none on 5.10, 6.1, 6.6, 6.8 and 6.12 (vanilla 6.12.120 too). Both are
+  `strobemeta_nounroll2:on_event` at the instruction limit (the stock object needs 158,610 and 833,793 verifier instructions on 5.4 and
+  5.15, the ePass output is over 1,000,000; no pass is responsible). `strobemeta_bpf_loop` and `stack_promote` regress on 6.1, 6.6
+  and 6.8 only with `refine_spills` off (`--gopt norefine`, `results/spill-regression.md`).
 
 ## Caveats
 
 * Programs were loaded, not attached or run (except the check above). Distribution kernels only (Debian and Ubuntu), two real projects
   (bcc libbpf-tools, libbpf-bootstrap) plus selftests and micro-programs.
-* `headline.md` and `lowerings.md` were measured before `refine_spills` was added; with it, `strobemeta_bpf_loop` loads on 6.1, 6.6 and 6.8
-  (the real-tool rows do not change).
+* The tables were measured on the repository tree (`results/repository_tree.md` has every number next to the earlier one); `refine_spills`
+  is part of it, so `strobemeta_bpf_loop` loads on 6.1, 6.6 and 6.8. The repository no longer emits a `may_goto` whose two edges coincide
+  (Linux 6.12 rejects `may_goto +0`): the four `verifier_may_goto_1` selftests load with ePass on every kernel and `may_goto_c_code` on
+  6.12, but all five are rejected as stock objects, so they are outside the reference set.
 * Not implemented, so nothing flips for them: the `may_goto` lowering (20 reference programs, none a real tool), arena and kfunc substitutes.
-  Between 1 and 7 programs per kernel are loaded by a rebuild and not by ePass (output rejected on complexity or bounds, or ePass declines
-  to compile); two to eleven "subprogram lost its last reference" fallbacks and the `strobemeta_nounroll2` limit case were not root-caused.
+  A rebuild loads and ePass does not for 6 programs on 5.4 (four rejected on bounds, one on a loop, one the
+  `strobemeta_nounroll2` limit case), for one program on 5.15 (the same limit case) and for none on 5.10, 6.1, 6.8 and 6.12. The
+  "subprogram lost its last reference" and "no stack space for ePass slots" fallbacks of the earlier table no longer occur (the
+  repository keeps a function that only dead code after a libbpf poison call refers to, and bounds what a callee reaches in its caller's
+  frame); the `strobemeta_nounroll2` limit case is not root-caused.
+* A function that is referenced only from code after a libbpf poison call (a CO-RE access that failed on this kernel, under a
+  field-existence check that is false) is kept alive by a synthetic `ld_imm64` function reference. When that function has global
+  linkage, Linux 6.12.120 rejects the output (`callback function not static`) although it loads without ePass; kernels without
+  callback support reject the reference form itself (5.4: `unrecognized bpf_ld_imm64 insn`; 5.10: `number of funcs in func_info
+  doesn't match number of subprogs`). No reference program is affected (0 regressions above); programs that the kernel rejects anyway
+  for a missing kfunc now fail with these messages instead of the kfunc error (5 on 5.4, 11 on 5.10, 2 each on 5.15 and 6.1; the
+  ePass output was dumped and checked for one of them). The earlier tree fell back to the original program here.
 * The "earlier core" column and the 5.4 to 6.12 numbers come from guests booted from images of 2026-12-01; the stock rows of the recorded run
   were re-run as a control on all six kernels (20,106 verdicts, none differing from the first run).
+* `build-gload.sh` builds `gload-stock` against libbpf 1.8; the recorded run used libbpf 1.6.3. In a test run on 5.4 the stock row of the 1.8
+  loader had 25 more lines than the 1.6.3 loader's (870 against 845); the tables here use the 1.6.3 loader. `run-kernel.sh` and
+  `run-vanilla.sh` upload the stock loader as `gload-stock` whatever the host file is called.
 * Inputs of `build-corpus.sh` differ from the recorded run: libbpf headers are libbpf 1.8 (recorded: 1.6.3), UAPI headers come from the 7.2.8 tools
   tree, `vmlinux.h` of the selftest and micro suites is generated from a 7.2 or 6.12 kernel build (recorded: BTF of a 7.0 distribution kernel);
   `port_run.v4.o` is built with a reconstructed command line. The reference set can therefore differ slightly: compare the first table of a
