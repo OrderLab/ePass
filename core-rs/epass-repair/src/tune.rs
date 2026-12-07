@@ -33,7 +33,7 @@ use std::time::Instant;
 
 use epass_core::bpf::BpfInsn;
 use epass_core::driver::{self, Gopt, Input};
-use epass_core::facts::DefaultFacts;
+use epass_core::facts::Facts;
 use epass_core::passes::flip;
 use epass_core::passes::forget::{self, Candidate};
 use epass_core::pm::{PassCx, Pipeline, Policy};
@@ -242,18 +242,20 @@ impl TuneReport {
 /// enumerated function by function, in program order, lifted and optimised exactly as the compile of the same
 /// request (`driver::visit_functions`); the directives of every function are qualified with `@START` (see
 /// `popt_for`).
-pub fn list_candidates(insns: &[BpfInsn], gopt: &str, base_popt: &str) -> Result<Vec<Candidate>, String> {
+pub fn list_candidates(insns: &[BpfInsn], facts: &dyn Facts, gopt: &str, base_popt: &str) -> Result<Vec<Candidate>, String> {
     let mut out: Vec<Candidate> = Vec::new();
-    visit(insns, gopt, base_popt, &mut |_, _, f, cx| {
+    visit(insns, facts, gopt, base_popt, &mut |_, _, f, cx| {
         out.extend_from_slice(forget::candidates(f, cx)?.as_slice());
         Ok(())
     })?;
     Ok(out)
 }
 
-/// Run `base_popt` over every function of `insns` as a compile with `gopt` does (see `driver::visit_functions`).
+/// Run `base_popt` over every function of `insns` as a compile with `facts` and `gopt` does (see
+/// `driver::visit_functions`).
 fn visit(
     insns: &[BpfInsn],
+    facts: &dyn Facts,
     gopt: &str,
     base_popt: &str,
     each: &mut dyn for<'h> FnMut(usize, u32, &epass_core::ir::Function<'h>, &PassCx<'_, 'h>) -> epass_core::Result<()>,
@@ -262,11 +264,10 @@ fn visit(
     let heap = Heap::new(&host, Limits::USERSPACE.max_bytes);
     let g = Gopt::parse(gopt).map_err(|e| format!("gopt: {e}"))?;
     let ctx = Ctx::new(&heap, Limits::USERSPACE, g.level).map_err(|e| e.to_string())?;
-    let facts = DefaultFacts::default();
     let policy = Policy::permissive(&heap);
     let pipeline = Pipeline::build(&policy, base_popt, &heap).map_err(|e| e.to_string())?;
     let req = driver::Request { input: Input::Bytecode(insns), gopt: g, popt: base_popt, requested: true, func_starts: &[] };
-    driver::visit_functions(&ctx, &facts, &policy, &pipeline, &req, &mut |k, start, f, cx| each(k, start, f, cx)).map_err(|e| e.to_string())
+    driver::visit_functions(&ctx, facts, &policy, &pipeline, &req, &mut |k, start, f, cx| each(k, start, f, cx)).map_err(|e| e.to_string())
 }
 
 /// The error line of a rejected load (state dumps after it are skipped).
@@ -280,9 +281,9 @@ pub fn headline(msgs: &[String]) -> String {
 
 /// Conditional branches the `flip` pass may invert: `(first slot of the function, bytecode index of the jump
 /// inside the function)`, functions in program order.
-pub fn list_flips(insns: &[BpfInsn], gopt: &str, base_popt: &str) -> Result<Vec<(u32, u32)>, String> {
+pub fn list_flips(insns: &[BpfInsn], facts: &dyn Facts, gopt: &str, base_popt: &str) -> Result<Vec<(u32, u32)>, String> {
     let mut out: Vec<(u32, u32)> = Vec::new();
-    visit(insns, gopt, base_popt, &mut |_, start, f, cx| {
+    visit(insns, facts, gopt, base_popt, &mut |_, start, f, cx| {
         out.extend(flip::candidates(f, cx)?.iter().map(|&(a, _)| (start, a)));
         Ok(())
     })?;
@@ -480,7 +481,7 @@ impl Tuner<'_> {
         if !self.cur_flips.is_empty() {
             t.note = format!("flips={}", self.cur_flips.len());
         }
-        let c = match compile(&self.o.insns, &self.cfg.gopt, &popt) {
+        let c = match compile(&self.o.insns, &self.o.facts, &self.cfg.gopt, &popt) {
             Ok(c) => c,
             Err(e) => {
                 // A full frame has no room for the 8-byte slot: use the helper-supplied `u` instead.
@@ -813,7 +814,7 @@ pub fn tune(cfg: &TuneConfig) -> Result<TuneReport, String> {
     rep.orig = ot.clone();
     tu.record(ot);
     // ePass without forgetting: the baseline every gain is measured against.
-    let base = match compile(&tu.o.insns, &cfg.gopt, &cfg.base_popt) {
+    let base = match compile(&tu.o.insns, &tu.o.facts, &cfg.gopt, &cfg.base_popt) {
         Ok(c) => c,
         Err(e) => {
             rep.baseline_error = Some(e.lines().next().unwrap_or("").to_string());
@@ -831,7 +832,7 @@ pub fn tune(cfg: &TuneConfig) -> Result<TuneReport, String> {
     rep.baseline_insns = base.insns.clone();
     tu.record(bt.clone());
     // Candidates.
-    match list_candidates(&tu.o.insns, &cfg.gopt, &cfg.base_popt) {
+    match list_candidates(&tu.o.insns, &tu.o.facts, &cfg.gopt, &cfg.base_popt) {
         Ok(c) => tu.cands = c,
         Err(e) => {
             rep.baseline_error = Some(format!("candidates: {e}"));
@@ -911,7 +912,7 @@ pub fn tune(cfg: &TuneConfig) -> Result<TuneReport, String> {
     }
     // Branch flips on top of the best forget set (or on the baseline).
     if cfg.flip_budget > 0 && (bt.accepted || rep.best.place.is_some() || base_cost == u64::MAX) {
-        if let Ok(fl) = list_flips(&tu.o.insns, &cfg.gopt, &cfg.base_popt) {
+        if let Ok(fl) = list_flips(&tu.o.insns, &tu.o.facts, &cfg.gopt, &cfg.base_popt) {
             tu.flips = fl.iter().map(|&(f, a)| f + a).collect();
             tu.flip_funcs = fl.iter().map(|&(f, _)| f).collect();
         }

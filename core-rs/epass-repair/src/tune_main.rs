@@ -103,13 +103,13 @@ fn main() {
         });
         let mut insns = o.insns.clone();
         if which == "base" {
-            insns = epass_repair::drive::compile(&o.insns, &cfg.gopt, &cfg.base_popt).unwrap_or_else(|e| {
+            insns = epass_repair::drive::compile(&o.insns, &o.facts, &cfg.gopt, &cfg.base_popt).unwrap_or_else(|e| {
                 eprintln!("epass-tune: {e}");
                 std::process::exit(2)
             }).insns;
         } else if let Some(p) = which.strip_prefix("popt:") {
             let popt = if cfg.base_popt.is_empty() { p.to_string() } else { format!("{},{p}", cfg.base_popt) };
-            insns = epass_repair::drive::compile(&o.insns, &cfg.gopt, &popt).unwrap_or_else(|e| {
+            insns = epass_repair::drive::compile(&o.insns, &o.facts, &cfg.gopt, &popt).unwrap_or_else(|e| {
                 eprintln!("epass-tune: {e}");
                 std::process::exit(2)
             }).insns;
@@ -131,7 +131,7 @@ fn main() {
                 std::process::exit(2);
             }
         };
-        match list_candidates(&o.insns, &cfg.gopt, &cfg.base_popt) {
+        match list_candidates(&o.insns, &o.facts, &cfg.gopt, &cfg.base_popt) {
             Ok(c) => {
                 println!("INFO\t{}\t{}\tinsns={}\tcands={}", name, o.sec, o.insns.len(), c.len());
                 for (k, c) in c.iter().enumerate() {
@@ -155,7 +155,7 @@ fn main() {
             }
         };
         let popt = if cfg.base_popt.is_empty() { p.clone() } else { format!("{},{p}", cfg.base_popt) };
-        match epass_repair::drive::compile(&o.insns, &cfg.gopt, &popt) {
+        match epass_repair::drive::compile(&o.insns, &o.facts, &cfg.gopt, &popt) {
             Err(e) => {
                 println!("ONE\t{name}\tcompile-error\t{}", e.lines().next().unwrap_or(""));
                 std::process::exit(1);

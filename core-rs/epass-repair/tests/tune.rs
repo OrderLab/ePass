@@ -4,6 +4,7 @@
 //! the same candidates.
 
 use epass_core::bpf::BpfInsn;
+use epass_core::facts::DefaultFacts;
 use epass_core::passes::forget;
 use epass_repair::drive::compile;
 use epass_repair::tune::list_candidates;
@@ -36,7 +37,7 @@ fn two_functions() -> Vec<BpfInsn> {
 fn candidates_of_each_function_select_the_same_phis_in_the_compile() {
     let p = two_functions();
     for base in ["", "!phi"] {
-        let cands = list_candidates(&p, "", base).unwrap();
+        let cands = list_candidates(&p, &DefaultFacts::default(), "", base).unwrap();
         let funcs: Vec<u32> = cands.iter().map(|c| c.func).collect();
         assert!(funcs.contains(&0) && funcs.contains(&7), "base {base:?}: a candidate in each function: {funcs:?}");
         for f in [0u32, 7] {
@@ -45,7 +46,7 @@ fn candidates_of_each_function_select_the_same_phis_in_the_compile() {
             assert!(n <= 4);
             let sep = if base.is_empty() { "" } else { "," };
             let popt = format!("{base}{sep}forget(set:1:x:m@{f})");
-            let c = compile(&p, "", &popt).unwrap_or_else(|e| panic!("{popt}: {e}"));
+            let c = compile(&p, &DefaultFacts::default(), "", &popt).unwrap_or_else(|e| panic!("{popt}: {e}"));
             let tagged: Vec<u32> = c.origins.iter().copied().filter(|&o| forget::is_forget_origin(o)).collect();
             assert!(!tagged.is_empty(), "{popt}: the selection applies");
             // the tag is `TAG | candidate index` plus the function's start in the linked table

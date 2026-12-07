@@ -2,7 +2,9 @@
 //!
 //! 1. libbpf opens the object, creates its maps and relocates the program
 //!    (`bpf_object__prepare`); the relocated instructions are the *original*
-//!    program for every round.
+//!    program for every round. The prototypes of its kfunc calls are read from
+//!    the kernel's BTF ([`crate::kfunc`]), so ePass compiles it with the facts
+//!    the libbpf hook gives it.
 //! 2. Round 0 loads the original with `log_level=1`. If it loads, nothing else
 //!    happens (zero overhead for programs the verifier accepts).
 //! 3. On rejection the log is parsed ([`crate::vlog`]), the failing
@@ -24,12 +26,13 @@ use std::time::Instant;
 
 use epass_core::bpf::BpfInsn;
 use epass_core::driver::{self, Gopt, Input, Outcome, Request};
-use epass_core::facts::DefaultFacts;
+use epass_core::facts::Facts;
 use epass_core::pm::Policy;
 use epass_core::{Ctx, Heap, Limits};
 use epass_std::StdHost;
 use libbpf_sys as bpf;
 
+use crate::kfunc::{Btf, KernelFacts};
 use crate::plan::{plan_ctx, CallGraph, Directives, Plan, PlanCtx, PlanState, Ranges};
 use crate::vlog::{self, ErrClass, Parsed};
 
@@ -135,6 +138,8 @@ pub struct Obj {
     pub license: CString,
     /// The relocated original program.
     pub insns: Vec<BpfInsn>,
+    /// What ePass is told about the program's calls: the hook's facts with the prototypes of its kfuncs.
+    pub facts: KernelFacts,
     /// Section name of the program (`xdp`, `fentry/foo`, ...).
     pub sec: String,
     /// Vmlinux BTF id of the attach target for tracing/LSM programs (0 = none).
@@ -349,7 +354,8 @@ fn open_skipping(cfg: &Config, skip: &[String]) -> Result<Obj, String> {
         }
         let cnt = bpf::bpf_program__insn_cnt(target);
         let raw = bpf::bpf_program__insns(target).cast::<u64>();
-        let insns = (0..cnt as usize).map(|k| BpfInsn::from_u64(raw.add(k).read_unaligned())).collect();
+        let insns: Vec<BpfInsn> = (0..cnt as usize).map(|k| BpfInsn::from_u64(raw.add(k).read_unaligned())).collect();
+        let facts = if KernelFacts::calls_vmlinux_kfunc(&insns) { KernelFacts::of_program(&insns, Btf::vmlinux().as_ref()) } else { KernelFacts::default() };
         let sec = CStr::from_ptr(bpf::bpf_program__section_name(target)).to_string_lossy().into_owned();
         let first = sec.split('/').next().unwrap_or("");
         // What libbpf's prepare-load hook would add to the load attributes.
@@ -406,6 +412,7 @@ fn open_skipping(cfg: &Config, skip: &[String]) -> Result<Obj, String> {
             name: CString::new(CStr::from_ptr(bpf::bpf_program__name(target)).to_bytes()).map_err(|e| e.to_string())?,
             license: CString::new(elf_license(&cfg.obj)).map_err(|e| e.to_string())?,
             insns,
+            facts,
         })
     }
 }
@@ -516,17 +523,17 @@ pub fn func_types_of(types: &[u32], orig: &[BpfInsn], out: &[BpfInsn]) -> Vec<u3
     types.to_vec()
 }
 
-/// Run ePass on the original relocated bytecode with `popt`.
-pub fn compile(insns: &[BpfInsn], gopt: &str, popt: &str) -> Result<Compiled, String> {
+/// Run ePass on the original relocated bytecode with `popt`, telling it `facts` about its calls (the drivers pass
+/// [`Obj::facts`]).
+pub fn compile(insns: &[BpfInsn], facts: &dyn Facts, gopt: &str, popt: &str) -> Result<Compiled, String> {
     let t0 = Instant::now();
     let host = StdHost::new();
     let heap = Heap::new(&host, Limits::USERSPACE.max_bytes);
     let g = Gopt::parse(gopt).map_err(|e| format!("gopt: {e}"))?;
     let ctx = Ctx::new(&heap, Limits::USERSPACE, g.level).map_err(|e| e.to_string())?;
-    let facts = DefaultFacts::default();
     let policy = Policy::permissive(&heap);
     let req = Request { input: Input::Bytecode(insns), gopt: g, popt, requested: true, func_starts: &[] };
-    let r = driver::run(&ctx, &facts, &policy, &req);
+    let r = driver::run(&ctx, facts, &policy, &req);
     let log = {
         let l = ctx.log.borrow();
         let (a, b) = l.parts();
@@ -638,7 +645,7 @@ pub fn repair(cfg: &Config) -> Result<Report, String> {
     // ePass without directives re-encodes the program; a candidate that equals
     // it changed nothing and is not worth a verifier run.
     let mut base_cand: Option<(Vec<BpfInsn>, Vec<u32>)> = None;
-    match compile(&o.insns, &cfg.gopt, &cfg.base_popt) {
+    match compile(&o.insns, &o.facts, &cfg.gopt, &cfg.base_popt) {
         Ok(c) => {
             rep.baseline_insns = Some(c.insns.len());
             prev_tried.push(c.insns.clone());
@@ -744,7 +751,7 @@ pub fn repair(cfg: &Config) -> Result<Report, String> {
                 }
                 Plan::Apply { what, narrowing: nw, .. } => {
                     let popt = [cfg.base_popt.as_str(), dirs.popt().as_str()].iter().filter(|s| !s.is_empty()).cloned().collect::<Vec<_>>().join(",");
-                    match compile(&o.insns, &cfg.gopt, &popt) {
+                    match compile(&o.insns, &o.facts, &cfg.gopt, &popt) {
                         Err(e) if is_unresolved_directive(&e) => {
                             // The passes report a directive whose index names no instruction of the
                             // function that index belongs to as an error (before, they ignored it, or applied it to
@@ -879,7 +886,7 @@ pub fn apply(cfg: &Config, raw: bool) -> Result<ApplyReport, String> {
         }
         let full = [cfg.base_popt.as_str(), popt.as_str()].iter().filter(|s| !s.is_empty()).cloned().collect::<Vec<_>>().join(",");
         rep.popt = full.clone();
-        let c = compile(&o.insns, &cfg.gopt, &full)?;
+        let c = compile(&o.insns, &o.facts, &cfg.gopt, &full)?;
         origins = Some(c.origins);
         c.insns
     };

@@ -169,6 +169,11 @@ sudo LIBBPF_ENABLE_EPASS=1 \
 
 Both drivers load programs with `BPF_PROG_LOAD`, so they need root and should run
 in a test machine or guest. They take one program of an object (`-p PROG`).
+libbpf relocates the program; ePass then compiles it with what the libbpf hook
+tells it, including the prototype of every kfunc the program calls, read from
+the running kernel's BTF (`/sys/kernel/btf/vmlinux`). A kfunc in a module's BTF
+stays a call of unknown signature, and the drivers pass no `fd_array`, so the
+kernel refuses a program that calls one.
 
 **`epass-load`** loads a program through the default pipeline. If the verifier
 rejects it, the driver parses the log, plans directives for `remat`, `clamp` or

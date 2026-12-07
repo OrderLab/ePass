@@ -3,6 +3,7 @@
 //! a directive that changed nothing (drop it, advance the ladder) and any other compile error as before (give up).
 
 use epass_core::bpf::BpfInsn;
+use epass_core::facts::DefaultFacts;
 use epass_repair::drive::{compile, is_unresolved_directive};
 
 // A few encoders (this crate does not depend on `epass-interp`).
@@ -76,26 +77,26 @@ fn twin() -> Vec<BpfInsn> {
 fn an_unresolved_directive_is_recognised_and_other_errors_are_not() {
     let p = twin();
     // resolves: an index of main, one of sub
-    let a = compile(&p, "", "clamp(size:9:1:63:0)").expect("main index");
-    let b = compile(&p, "", "clamp(size:23:1:255:0)").expect("sub index (14 + 9 = 23 is the add)");
+    let a = compile(&p, &DefaultFacts::default(), "", "clamp(size:9:1:63:0)").expect("main index");
+    let b = compile(&p, &DefaultFacts::default(), "", "clamp(size:23:1:255:0)").expect("sub index (14 + 9 = 23 is the add)");
     let _ = (a, b);
     for popt in ["clamp(size:999:1:63:0)", "clamp(size:14:0:63:0)", "clamp(nonnull:26:0)", "remat(999:0)", "remat(5:0)"] {
-        let e = compile(&p, "", popt).err().unwrap_or_else(|| panic!("{popt} must not compile"));
+        let e = compile(&p, &DefaultFacts::default(), "", popt).err().unwrap_or_else(|| panic!("{popt} must not compile"));
         assert!(is_unresolved_directive(&e), "{popt}: {e}");
     }
     // other failures are not mistaken for it
     assert!(!is_unresolved_directive("gopt: invalid input: unknown gopt option"));
-    let e = compile(&p, "bogus", "clamp(size:9:1:63:0)").err().expect("bad gopt");
+    let e = compile(&p, &DefaultFacts::default(), "bogus", "clamp(size:9:1:63:0)").err().expect("bad gopt");
     assert!(!is_unresolved_directive(&e), "{e}");
-    let e = compile(&p, "", "clamp(size:9:1)").err().expect("bad directive syntax");
+    let e = compile(&p, &DefaultFacts::default(), "", "clamp(size:9:1)").err().expect("bad directive syntax");
     assert!(!is_unresolved_directive(&e), "{e}");
 }
 
 #[test]
 fn the_same_index_in_main_does_not_change_the_subprogram() {
     let p = twin();
-    let base = compile(&p, "", "").unwrap();
-    let c = compile(&p, "", "clamp(size:9:1:63:0)").unwrap();
+    let base = compile(&p, &DefaultFacts::default(), "", "").unwrap();
+    let c = compile(&p, &DefaultFacts::default(), "", "clamp(size:9:1:63:0)").unwrap();
     // the subprogram is the tail after the last `call` target; compare it, masking nothing (it has no calls)
     let sub_start = |ins: &[BpfInsn]| -> usize {
         let k = ins.iter().position(|i| i.code == 0x85 && i.src == 1).unwrap();

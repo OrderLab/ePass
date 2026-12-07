@@ -2,6 +2,7 @@
 //! `func_info` types of the functions that are still there.
 
 use epass_core::bpf::BpfInsn;
+use epass_core::facts::DefaultFacts;
 use epass_repair::drive::{compile, func_types_of, kept_functions, subprog_starts};
 
 fn raw(code: u8, dst: u8, src: u8, off: i16, imm: i32) -> BpfInsn {
@@ -32,13 +33,13 @@ fn program() -> Vec<BpfInsn> {
 fn the_func_info_types_follow_the_functions_left() {
     let p = program();
     assert_eq!(subprog_starts(&p), vec![0, 7, 10]);
-    let c = compile(&p, "", "").unwrap();
+    let c = compile(&p, &DefaultFacts::default(), "", "").unwrap();
     assert_eq!(c.kept, vec![true, true, false], "g lost its only call");
     assert_eq!(kept_functions(&p, &c.offsets), c.kept);
     assert_eq!(subprog_starts(&c.insns).len(), 2);
     assert_eq!(func_types_of(&[21, 22, 23], &p, &c.insns), vec![21, 22]);
     // Without constant folding the call stays and so does every type.
-    let c2 = compile(&p, "", "!const_prop").unwrap();
+    let c2 = compile(&p, &DefaultFacts::default(), "", "!const_prop").unwrap();
     assert_eq!(c2.kept, vec![true, true, true]);
     assert_eq!(func_types_of(&[21, 22, 23], &p, &c2.insns), vec![21, 22, 23]);
     // The original program and an unrelated one keep their types.
