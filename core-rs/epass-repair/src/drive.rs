@@ -431,11 +431,13 @@ impl Obj {
         let mut buf = vec![0u8; log_bytes];
         let mut finfo = vec![bpf::bpf_func_info { insn_off: 0, type_id: self.func_type_id }];
         let mut with_btf = self.use_btf && self.btf_fd >= 0 && self.func_type_id > 0;
-        // Several subprograms: full func_info, offsets taken from this program's own bytecode.
+        // Several subprograms: full func_info, offsets taken from this program's own bytecode, types of the
+        // functions it still has.
         if self.func_types.len() > 1 && self.btf_fd >= 0 {
             let starts = subprog_starts(insns);
-            if starts.len() == self.func_types.len() {
-                finfo = starts.iter().zip(self.func_types.iter()).map(|(&o, &t)| bpf::bpf_func_info { insn_off: o, type_id: t }).collect();
+            let types = func_types_of(&self.func_types, &self.insns, insns);
+            if starts.len() == types.len() {
+                finfo = starts.iter().zip(types.iter()).map(|(&o, &t)| bpf::bpf_func_info { insn_off: o, type_id: t }).collect();
                 with_btf = true;
             }
         }
@@ -474,8 +476,44 @@ pub struct Compiled {
     /// Output slot -> original slot.
     pub origins: Vec<u32>,
     pub offsets: Vec<u32>,
+    /// Per function of the original ([`subprog_starts`] order), whether the output still has it
+    /// ([`kept_functions`]).
+    pub kept: Vec<bool>,
     pub log: String,
     pub us: u64,
+}
+
+/// Which functions of `orig` ([`subprog_starts`] order) a program compiled from it still has, read from the
+/// compile's offset map: ePass does not emit a function whose every call and function reference it removed (a
+/// folded branch, code after a libbpf poison call), and maps each of its slots to the output length.
+pub fn kept_functions(orig: &[BpfInsn], offsets: &[u32]) -> Vec<bool> {
+    let end = offsets.last().copied().unwrap_or(0);
+    subprog_starts(orig).iter().map(|&s| offsets.get(s as usize).is_some_and(|&o| o < end)).collect()
+}
+
+fn insns_hash(p: &[BpfInsn]) -> u64 {
+    p.iter().fold(0xcbf2_9ce4_8422_2325u64, |h, i| (h ^ i.to_u64()).wrapping_mul(0x0100_0000_01b3))
+}
+
+/// Outputs of [`compile`] in this process that leave functions out: (hash of the input, output, [`kept_functions`]).
+/// Loading such an output needs the `func_info` types of the functions it still has ([`func_types_of`]); the
+/// loaders take programs as bare instructions, so the compile records them here.
+static LEFT_OUT: std::sync::Mutex<Vec<LeftOut>> = std::sync::Mutex::new(Vec::new());
+
+/// (hash of the input, output, [`kept_functions`])
+type LeftOut = (u64, Vec<BpfInsn>, Vec<bool>);
+
+/// The `func_info` types of the functions of `out`, a program compiled from `orig` whose functions have the types
+/// `types` (one per function of `orig`): the types of the functions a [`compile`] of `orig` that produced `out`
+/// kept, or `types` unchanged when no compile in this process left a function of `orig` out of `out`.
+pub fn func_types_of(types: &[u32], orig: &[BpfInsn], out: &[BpfInsn]) -> Vec<u32> {
+    let key = insns_hash(orig);
+    if let Ok(l) = LEFT_OUT.lock() {
+        if let Some((_, _, kept)) = l.iter().find(|(k, o, kept)| *k == key && o.as_slice() == out && kept.len() == types.len()) {
+            return types.iter().zip(kept).filter(|(_, &k)| k).map(|(&t, _)| t).collect();
+        }
+    }
+    types.to_vec()
 }
 
 /// Run ePass on the original relocated bytecode with `popt`.
@@ -497,13 +535,25 @@ pub fn compile(insns: &[BpfInsn], gopt: &str, popt: &str) -> Result<Compiled, St
         String::from_utf8_lossy(&v).into_owned()
     };
     match r {
-        Ok(Outcome::Compiled(out)) => Ok(Compiled {
-            insns: out.insns.as_slice().to_vec(),
-            origins: out.origins.as_slice().to_vec(),
-            offsets: out.offsets.as_slice().to_vec(),
-            log,
-            us: t0.elapsed().as_micros() as u64,
-        }),
+        Ok(Outcome::Compiled(out)) => {
+            let kept = kept_functions(insns, out.offsets.as_slice());
+            if kept.contains(&false) {
+                if let Ok(mut l) = LEFT_OUT.lock() {
+                    let e = (insns_hash(insns), out.insns.as_slice().to_vec(), kept.clone());
+                    if !l.contains(&e) {
+                        l.push(e);
+                    }
+                }
+            }
+            Ok(Compiled {
+                insns: out.insns.as_slice().to_vec(),
+                origins: out.origins.as_slice().to_vec(),
+                offsets: out.offsets.as_slice().to_vec(),
+                kept,
+                log,
+                us: t0.elapsed().as_micros() as u64,
+            })
+        }
         Ok(Outcome::LoadOriginal(e)) => Err(format!("ePass failed open: {}", e.map_or("policy".to_string(), |e| e.to_string()))),
         Err(e) => Err(format!("ePass: {e}: {log}")),
     }

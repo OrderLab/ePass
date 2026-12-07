@@ -450,9 +450,8 @@ impl Op {
     /// adds the map to the program's used maps even if the value is never
     /// read, and the verifier finds the program's arena there (an
     /// `addr_space_cast` without an arena is rejected). It stays. So does a
-    /// function reference: the verifier rejects a subprogram that no
-    /// instruction refers to ("unreachable insn"), so dropping the last
-    /// reference of a callback would make the output unloadable.
+    /// function reference: an unused one stays where the original program
+    /// had it, and so does the function it names.
     pub fn is_pure(&self) -> bool {
         match self {
             Op::LdSym { kind, .. } => matches!(kind, SymKind::BtfId),

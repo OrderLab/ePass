@@ -12,9 +12,12 @@
 //! The verifier enforces a few program-wide rules that a function-at-a-time
 //! compiler must re-establish at link time; each failure is a clean fallback:
 //!
-//! * every subprogram must still be referenced (an unreferenced one is
+//! * every subprogram must be referenced (an unreferenced one is
 //!   "unreachable insn"), apart from roots that were not referenced to begin
-//!   with, such as an exception callback named by a BTF decl tag;
+//!   with, such as an exception callback named by a BTF decl tag. A function
+//!   whose every reference was in code that ePass removed (a branch a pass
+//!   folded, code after a libbpf poison call) is not emitted at all; see
+//!   [`link`];
 //! * every function ends in `exit` or a jump;
 //! * the combined stack of any call chain stays within 512 bytes, counting
 //!   32 bytes per frame granularity as the interpreter does (the JIT rounds
@@ -128,8 +131,11 @@ pub struct Compiled<'h> {
 #[derive(Debug)]
 pub struct Linked<'h> {
     pub insns: FVec<'h, BpfInsn>,
-    /// Output slot where each function starts.
+    /// Output slot where each function starts; `insns.len()` for a function
+    /// that is not emitted (see `kept`).
     pub starts: FVec<'h, u32>,
+    /// Whether each function is emitted.
+    pub kept: FVec<'h, bool>,
 }
 
 fn is_exit_or_jump(i: BpfInsn) -> bool {
@@ -139,26 +145,66 @@ fn is_exit_or_jump(i: BpfInsn) -> bool {
 /// Concatenate the functions in order and resolve the relocations of calls
 /// and function references against the new function starts; then check the
 /// program-wide rules listed in the module documentation.
+///
+/// A function that the original program referenced and that no emitted
+/// function references any more is left out. Every call and function
+/// reference to it was in code that ePass removed as unreachable (a branch
+/// a pass folded, code after a libbpf poison call), so it never runs. When
+/// the verifier does not enter that code either (a branch on a constant it
+/// knows, a path through a poison call), the kernel removes the function
+/// from the original program after verification (`opt_remove_dead_code`,
+/// which drops its `func_info` record too). No reference form can stand in
+/// for the lost one on every kernel: a bare `ld_imm64` of the function is
+/// refused for a global function ("callback function not static") and by
+/// every kernel before 5.13, and a call that is never taken is still
+/// verified on the speculative path of a loader without `CAP_PERFMON`, with
+/// arguments nobody set up.
 pub fn link<'h>(ctx: &Ctx<'h>, table: &Table<'h>, funcs: &[Compiled<'h>]) -> Result<Linked<'h>> {
     let heap = ctx.heap;
     let nf = funcs.len();
     if nf != table.len() {
         return Err(Error::internal("function count mismatch"));
     }
+    // The call graph in the output: (caller, callee) of every call and
+    // function reference. A function that refers to itself (a timer callback
+    // re-arming itself) is not a nested call: the verifier forbids
+    // recursion, so such an edge is asynchronous and neither makes the
+    // function reachable nor lengthens a call chain.
+    let mut edges: FVec<'h, (u32, u32)> = FVec::new(heap);
+    for (k, c) in funcs.iter().enumerate() {
+        for &(_, target) in c.enc.relocs.iter() {
+            ctx.tick()?;
+            if target as usize >= nf {
+                return Err(Error::internal("relocation target"));
+            }
+            if target as usize != k {
+                edges.push((k as u32, target))?;
+            }
+        }
+    }
+    let kept = reachable(ctx, table, &edges)?;
     let mut starts: FVec<'h, u32> = FVec::new(heap);
     let mut total: u64 = 0;
-    for c in funcs {
+    for (k, c) in funcs.iter().enumerate() {
         starts.push(u32::try_from(total).map_err(|_| Error::limit("program too large"))?)?;
-        total += c.enc.insns.len() as u64;
+        if kept.get(k).copied().unwrap_or(false) {
+            total += c.enc.insns.len() as u64;
+        }
     }
     if total > u64::from(ctx.limits.max_insns) {
         return Err(Error::limit("program too large after code generation"));
     }
+    let end = u32::try_from(total).map_err(|_| Error::limit("program too large"))?;
     let mut insns: FVec<'h, BpfInsn> = FVec::with_capacity(heap, total as usize)?;
-    // The call graph in the output: edges[k] lists the callees of function k.
-    let mut edges: FVec<'h, (u32, u32)> = FVec::new(heap);
     for (k, c) in funcs.iter().enumerate() {
         ctx.tick()?;
+        if !kept.get(k).copied().unwrap_or(false) {
+            crate::ctx_log!(ctx, crate::log::Level::Info, "epass: function {} lost its last reference; it is not emitted\n", k);
+            if let Some(s) = starts.get_mut(k) {
+                *s = end;
+            }
+            continue;
+        }
         let base = *starts.get(k).ok_or(Error::internal("function start"))?;
         let code = c.enc.insns.as_slice();
         match code.last() {
@@ -168,35 +214,33 @@ pub fn link<'h>(ctx: &Ctx<'h>, table: &Table<'h>, funcs: &[Compiled<'h>]) -> Res
         insns.extend_from_slice(code)?;
         for &(at, target) in c.enc.relocs.iter() {
             ctx.tick()?;
+            // An emitted function references only emitted functions: that
+            // is what makes them reachable.
+            if !kept.get(target as usize).copied().unwrap_or(false) {
+                return Err(Error::internal("reference to a function that is not emitted"));
+            }
             let tstart = *starts.get(target as usize).ok_or(Error::internal("relocation target"))?;
             let here = i64::from(base) + i64::from(at);
             let rel = i32::try_from(i64::from(tstart) - here - 1).map_err(|_| Error::limit("call offset too large"))?;
             let slot = insns.get_mut(here as usize).ok_or(Error::internal("relocation slot"))?;
             slot.imm = rel;
-            // A function that refers to itself (a timer callback re-arming
-            // itself) is not a nested call: the verifier forbids recursion,
-            // so such an edge is asynchronous and neither makes the function
-            // reachable nor lengthens a call chain.
-            if target as usize != k {
-                edges.push((k as u32, target))?;
-            }
         }
     }
-    check_references(ctx, table, &edges)?;
-    check_stack_chains(ctx, funcs, &edges)?;
-    Ok(Linked { insns, starts })
+    check_stack_chains(ctx, funcs, &edges, kept.as_slice())?;
+    Ok(Linked { insns, starts, kept })
 }
 
-/// Every function that the original program referenced must still be
-/// reachable from a root (main, or a function nothing referenced).
-fn check_references<'h>(ctx: &Ctx<'h>, table: &Table<'h>, edges: &FVec<'h, (u32, u32)>) -> Result<()> {
+/// The functions that the output reaches from a root (main, or a function
+/// the original program did not reference, such as an exception callback)
+/// over `edges`. Roots are always kept.
+fn reachable<'h>(ctx: &Ctx<'h>, table: &Table<'h>, edges: &FVec<'h, (u32, u32)>) -> Result<FVec<'h, bool>> {
     let heap = ctx.heap;
     let nf = table.len();
     let mut seen: FVec<'h, bool> = FVec::new(heap);
     seen.resize(nf, false)?;
     let mut work: FVec<'h, u32> = FVec::new(heap);
     for (k, &r) in table.refs_in.iter().enumerate() {
-        if r == 0 {
+        if r == 0 || k == 0 {
             if let Some(s) = seen.get_mut(k) {
                 *s = true;
             }
@@ -216,10 +260,7 @@ fn check_references<'h>(ctx: &Ctx<'h>, table: &Table<'h>, edges: &FVec<'h, (u32,
             }
         }
     }
-    if seen.iter().any(|&s| !s) {
-        return Err(Error::unsupported("a subprogram lost its last reference"));
-    }
-    Ok(())
+    Ok(seen)
 }
 
 /// The combined-stack limit of a call chain.
@@ -262,17 +303,20 @@ fn frame_of(s: &StackUse, granularity: u32) -> Frame {
 /// no room), so a chain through it is safe exactly when no function of the
 /// chain grew after rounding: then the chain is as long as before. Any
 /// other chain must fit by its computed length.
-fn check_stack_chains<'h>(ctx: &Ctx<'h>, funcs: &[Compiled<'h>], edges: &FVec<'h, (u32, u32)>) -> Result<()> {
-    if !funcs.iter().any(|c| c.enc.stack.added) {
+fn check_stack_chains<'h>(ctx: &Ctx<'h>, funcs: &[Compiled<'h>], edges: &FVec<'h, (u32, u32)>, kept: &[bool]) -> Result<()> {
+    let emitted = |k: usize| kept.get(k).copied().unwrap_or(false);
+    if !funcs.iter().enumerate().any(|(k, c)| emitted(k) && c.enc.stack.added) {
         return Ok(());
     }
     for granularity in [16u32, 32] {
-        check_chains_at(ctx, funcs, edges, granularity)?;
+        check_chains_at(ctx, funcs, edges, kept, granularity)?;
     }
     Ok(())
 }
 
-fn check_chains_at<'h>(ctx: &Ctx<'h>, funcs: &[Compiled<'h>], edges: &FVec<'h, (u32, u32)>, granularity: u32) -> Result<()> {
+/// Chains are counted from every emitted function; a function that is not
+/// emitted starts no chain, and no emitted function calls it.
+fn check_chains_at<'h>(ctx: &Ctx<'h>, funcs: &[Compiled<'h>], edges: &FVec<'h, (u32, u32)>, kept: &[bool], granularity: u32) -> Result<()> {
     let heap = ctx.heap;
     let nf = funcs.len();
     // Per function, over the chains that start there: the longest chain made
@@ -333,9 +377,10 @@ fn check_chains_at<'h>(ctx: &Ctx<'h>, funcs: &[Compiled<'h>], edges: &FVec<'h, (
     if !settled {
         return Err(Error::unsupported("recursive call graph"));
     }
-    let too_deep = sum.iter().any(|s| s.is_some_and(|d| d > MAX_COMBINED));
+    let emitted = |k: &usize| kept.get(*k).copied().unwrap_or(false);
+    let too_deep = sum.iter().enumerate().filter(|(k, _)| emitted(k)).any(|(_, s)| s.is_some_and(|d| d > MAX_COMBINED));
     // A chain with an unknown frame and a function that grew.
-    let unprovable = masks.iter().any(|&m| m & (1 << 3) != 0);
+    let unprovable = masks.iter().enumerate().filter(|(k, _)| emitted(k)).any(|(_, &m)| m & (1 << 3) != 0);
     if too_deep || unprovable {
         return Err(Error::new(ErrorKind::NoStack, "combined stack of a call chain could exceed 512 bytes"));
     }

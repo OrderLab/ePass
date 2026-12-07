@@ -11,8 +11,7 @@ use crate::cg::{self, CgOptions};
 use crate::ctx::Ctx;
 use crate::error::{Error, ErrorKind, Result};
 use crate::facts::{Facts, Isa};
-use crate::ir::func::At;
-use crate::ir::{Callee, Function, Op, SymKind};
+use crate::ir::Function;
 use crate::lift;
 use crate::log::Level;
 use crate::mem::FVec;
@@ -220,8 +219,10 @@ pub struct Output<'h> {
     pub insns: FVec<'h, BpfInsn>,
     /// For bytecode input, `offsets[i]` is the output index that original
     /// instruction slot `i` maps to (removed instructions map to the next
-    /// surviving one), and `offsets[n]` is the output length. Not monotonic
-    /// in general: block layout may reorder code. Empty for IR input.
+    /// surviving one), and `offsets[n]` is the output length. The slots of a
+    /// function that is not emitted (see `starts`) map to the output length
+    /// too. Not monotonic in general: block layout may reorder code. Empty
+    /// for IR input.
     pub offsets: FVec<'h, u32>,
     /// For bytecode input, `origins[j]` is the original instruction slot the
     /// output slot `j` was generated from (`u32::MAX` if unknown). Unlike
@@ -230,8 +231,11 @@ pub struct Output<'h> {
     /// emits carry its tag instead (`passes::forget::TAG`). Empty for IR
     /// input.
     pub origins: FVec<'h, u32>,
-    /// For bytecode input, the output slot where each function starts (one
-    /// entry for a program without subprograms). Empty for IR input.
+    /// For bytecode input, the output slot where each emitted function
+    /// starts (one entry for a program without subprograms), ascending.
+    /// Empty for IR input. A function whose every reference was in code that
+    /// ePass removed is not emitted: it has no entry here, and `offsets`
+    /// maps each of its slots to the output length.
     pub starts: FVec<'h, u32>,
 }
 
@@ -446,18 +450,16 @@ fn compile_program<'h>(
                 Some(pc) if e.kind != ErrorKind::OutOfMemory => e.at(pc + start as u32),
                 _ => e,
             })?;
-            // The references of the bytecode, not of the lifted function: the
-            // lifter drops code that only a libbpf poison call falls into
-            // (dead for the verifier, but its calls and function references
-            // still count as edges of the verifier's CFG).
-            let before = referenced_in_code(ctx, code, start, table)?;
             // The slot range this function owns: directives that name a
             // function by its first slot (`@START`) or an original index.
             let func_end = if k + 1 < nf { end as u32 } else { u32::MAX };
             let opts_k = Options { func_start: start as u32, func_end, ..*cx.opts };
             let cx_k = PassCx { ctx: cx.ctx, facts: cx.facts, opts: &opts_k };
             pipeline.run(&mut f, &cx_k)?;
-            keep_references(&mut f, ctx, &before)?;
+            // A pass may delete the only call or reference to a function (a
+            // branch it folds), and the lifter drops code that only a libbpf
+            // poison call falls into. Such a function is left out at link
+            // time (`subprog::link`).
             cg::compile_with(&mut f, ctx, co, Some(reach.as_slice()))
         };
         let enc = one().inspect_err(|_| {
@@ -480,13 +482,24 @@ fn compile_program<'h>(
     let linked = subprog::link(ctx, table, funcs.as_slice())?;
     // Original slot -> output slot, and output slot -> original slot.
     let n_out = linked.insns.len();
+    let end_out = u32::try_from(n_out).map_err(|_| Error::limit("output too long"))?;
     let mut offsets: FVec<'h, u32> = FVec::with_capacity(heap, p.len() + 1)?;
     let mut origins: FVec<'h, u32> = FVec::with_capacity(heap, n_out)?;
+    let mut starts: FVec<'h, u32> = FVec::new(heap);
     for (k, c) in funcs.iter().enumerate() {
         ctx.tick()?;
         let start = *table.starts.get(k).ok_or(Error::internal("function start"))?;
         let end = table.starts.get(k + 1).copied().unwrap_or(p.len() as u32);
+        if !linked.kept.get(k).copied().unwrap_or(false) {
+            // Not emitted: every slot maps to the end of the output, which a
+            // loader reads as "drop the func_info and line_info records".
+            for _ in start..end {
+                offsets.push(end_out)?;
+            }
+            continue;
+        }
         let base = *linked.starts.get(k).ok_or(Error::internal("output start"))?;
+        starts.push(base)?;
         let local = dense_offsets(ctx, (end - start) as usize, c.enc.insns.len(), c.enc.offsets.as_slice(), true)?;
         // The local map has one more entry than the function has slots: its
         // last entry is the function's own end, which belongs to the next
@@ -500,17 +513,18 @@ fn compile_program<'h>(
             origins.push(if o == u32::MAX { o } else { o + start })?;
         }
     }
-    offsets.push(u32::try_from(n_out).map_err(|_| Error::limit("output too long"))?)?;
+    offsets.push(end_out)?;
     crate::ctx_log!(
         ctx,
         Level::Info,
-        "epass: {} -> {} instructions in {} functions (isa v{})\n",
+        "epass: {} -> {} instructions in {} of {} functions (isa v{})\n",
         p.len(),
         n_out,
+        starts.len(),
         nf,
         co.isa as u8
     );
-    Ok(Output { insns: linked.insns, offsets, origins, starts: linked.starts })
+    Ok(Output { insns: linked.insns, offsets, origins, starts })
 }
 
 /// The slots `[start, end)` of function `k`.
@@ -695,80 +709,6 @@ fn function_reach<'h>(
         }
     }
     Ok(reach)
-}
-
-/// The functions that the bytecode `code` of the function starting at slot
-/// `start` calls or takes the address of (itself excluded), ascending.
-fn referenced_in_code<'h>(ctx: &Ctx<'h>, code: &[BpfInsn], start: usize, table: &subprog::Table<'h>) -> Result<FVec<'h, u32>> {
-    let mut out: FVec<'h, u32> = FVec::new(ctx.heap);
-    let me = table.starts.as_slice().binary_search(&(start as u32)).ok();
-    let mut pc = 0usize;
-    while let Some(&i) = code.get(pc) {
-        ctx.tick()?;
-        let is_ld = i.code == (class::LD | crate::bpf::mode::IMM | crate::bpf::size::DW);
-        if (is_ld && i.src == crate::bpf::PSEUDO_FUNC) || (i.code == (class::JMP | jmp::CALL) && i.src == crate::bpf::call::LOCAL) {
-            let t = (start + pc) as i64 + i64::from(i.imm) + 1;
-            if let Some(t) = u32::try_from(t).ok().and_then(|t| table.starts.as_slice().binary_search(&t).ok()) {
-                if Some(t) != me {
-                    out.push(t as u32)?;
-                }
-            }
-        }
-        pc += if is_ld { 2 } else { 1 };
-    }
-    out.as_mut_slice().sort_unstable();
-    let mut last = None;
-    out.retain(|&x| {
-        let keep = last != Some(x);
-        last = Some(x);
-        keep
-    });
-    Ok(out)
-}
-
-/// The functions that `f` calls or takes the address of, ascending.
-fn referenced<'h>(f: &Function<'h>, ctx: &Ctx<'h>) -> Result<FVec<'h, u32>> {
-    let mut out: FVec<'h, u32> = FVec::new(f.heap());
-    for b in f.blocks() {
-        for i in f.iter_block(b) {
-            ctx.tick()?;
-            match f.op(i)? {
-                Op::Call { callee: Callee::Local(id), .. } => {
-                    out.push(id.0)?;
-                }
-                Op::LdSym { kind: SymKind::Func, imm } => {
-                    out.push(u32::try_from(imm).map_err(|_| Error::internal("function index"))?)?;
-                }
-                _ => {}
-            }
-        }
-    }
-    out.as_mut_slice().sort_unstable();
-    let mut last = None;
-    out.retain(|&x| {
-        let keep = last != Some(x);
-        last = Some(x);
-        keep
-    });
-    Ok(out)
-}
-
-/// A pass may delete the only call or reference to a function (a branch it
-/// folds, a block it proves dead). The verifier counts every call and
-/// function reference as a control-flow edge whatever the values, and
-/// rejects a subprogram that no instruction refers to, so each reference
-/// that disappeared is replaced by a bare `ld_imm64` of the function in the
-/// entry block. Nothing reads it, and it is never removed afterwards.
-fn keep_references<'h>(f: &mut Function<'h>, ctx: &Ctx<'h>, before: &FVec<'h, u32>) -> Result<()> {
-    let after = referenced(f, ctx)?;
-    let entry = f.entry();
-    for &id in before.iter() {
-        if after.as_slice().binary_search(&id).is_err() && id != f.func_index() {
-            crate::ctx_log!(ctx, Level::Debug, "epass: keeping a reference to function {}\n", id);
-            f.insert(At::BeforeTerminator(entry), Op::LdSym { kind: SymKind::Func, imm: u64::from(id) }, &[])?;
-        }
-    }
-    Ok(())
 }
 
 /// The input as a validated function.

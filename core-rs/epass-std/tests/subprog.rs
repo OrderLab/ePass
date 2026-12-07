@@ -178,54 +178,182 @@ fn disasm(p: &[u64]) -> String {
     s
 }
 
+/// Function starts and every edge of a program, found the way the verifier
+/// finds them: `(from, to, by_reference)`, where `by_reference` is an
+/// `ld_imm64` function reference and otherwise a bpf-to-bpf call.
+fn edges_of(p: &[u64]) -> (Vec<usize>, Vec<(usize, usize, bool)>) {
+    let ins = insns(p);
+    let mut raw: Vec<(usize, usize, bool)> = Vec::new(); // (pc, target, by_reference)
+    let mut pc = 0;
+    while pc < ins.len() {
+        let i = ins[pc];
+        if i.code == 0x18 {
+            if i.src == 4 {
+                raw.push((pc, (pc as i64 + i.imm as i64 + 1) as usize, true));
+            }
+            pc += 2;
+            continue;
+        }
+        if i.code == 0x85 && i.src == 1 {
+            raw.push((pc, (pc as i64 + i.imm as i64 + 1) as usize, false));
+        }
+        pc += 1;
+    }
+    let mut starts: Vec<usize> = std::iter::once(0).chain(raw.iter().map(|e| e.1)).collect();
+    starts.sort_unstable();
+    starts.dedup();
+    let edges = raw
+        .iter()
+        .map(|&(at, t, r)| (starts.iter().rposition(|&s| s <= at).unwrap(), starts.binary_search(&t).unwrap(), r))
+        .collect();
+    (starts, edges)
+}
+
+/// One BTF `func_info` record as the kernel sees it: first slot, global
+/// linkage, and whether the function is a root that only BTF names (an
+/// exception callback, which nothing may call).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct FuncRec {
+    off: usize,
+    global: bool,
+    root: bool,
+}
+
+/// The loader's remapping of `func_info` (and `line_info`) records through
+/// ePass's offset map (`epass_remap_recs` in the libbpf hook): a record whose
+/// new offset is not below the output length is dropped, the rest are sorted
+/// stably by the new offset and the first record of each offset is kept.
+fn remap_records(recs: &[FuncRec], offsets: &[u32], out_len: usize) -> Vec<FuncRec> {
+    let mut keys: Vec<(usize, usize)> = Vec::new();
+    for (idx, r) in recs.iter().enumerate() {
+        match offsets.get(r.off) {
+            Some(&o) if (o as usize) < out_len => keys.push((o as usize, idx)),
+            _ => {}
+        }
+    }
+    keys.sort_unstable();
+    keys.dedup_by_key(|k| k.0);
+    keys.iter().map(|&(o, idx)| FuncRec { off: o, ..recs[idx] }).collect()
+}
+
+/// The checks of the kernel's program structure that do not depend on
+/// values (`check_subprogs`, `check_btf_func`, `check_cfg`, `check_ld_imm`),
+/// for the given `func_info` records, on a kernel that knows function
+/// references (`ld_imm64` with `BPF_PSEUDO_FUNC`, Linux 5.13 and later) or
+/// on one that does not. The error is the verifier's message.
+fn kernel_structure(p: &[u64], recs: &[FuncRec], knows_func_refs: bool) -> Result<(), String> {
+    let (starts, edges) = edges_of(p);
+    if starts.len() != recs.len() {
+        return Err("number of funcs in func_info doesn't match number of subprogs".into());
+    }
+    if starts.iter().zip(recs).any(|(&s, r)| s != r.off) {
+        return Err("func_info BTF section doesn't match subprog layout".into());
+    }
+    for k in 0..starts.len() {
+        let end = starts.get(k + 1).copied().unwrap_or(p.len());
+        if !matches!(BpfInsn::from_u64(p[end - 1]).code, 0x95 | 0x05 | 0x06) {
+            return Err("last insn is not an exit or jmp".into());
+        }
+    }
+    for &(_, t, by_ref) in &edges {
+        if by_ref && !knows_func_refs {
+            return Err("unrecognized bpf_ld_imm64 insn".into());
+        }
+        if by_ref && recs[t].global {
+            return Err("callback function not static".into());
+        }
+        if !by_ref && recs[t].root {
+            return Err("cannot call exception cb directly".into());
+        }
+    }
+    let mut seen = vec![false; starts.len()];
+    let mut work: Vec<usize> = (0..starts.len()).filter(|&k| k == 0 || recs[k].root).collect();
+    for &k in &work {
+        seen[k] = true;
+    }
+    while let Some(f) = work.pop() {
+        for &(from, to, _) in &edges {
+            if from == f && !seen[to] {
+                seen[to] = true;
+                work.push(to);
+            }
+        }
+    }
+    match seen.iter().position(|&s| !s) {
+        Some(k) => Err(format!("unreachable insn {}", starts[k])),
+        None => Ok(()),
+    }
+}
+
 /// The properties the verifier needs of a linked program, checked against
-/// the program it came from.
+/// the program it came from. A function that lost every reference may be
+/// left out: its slots then map to the output length, so the loader drops
+/// its `func_info` and `line_info` records.
 fn check_structure(name: &str, orig: &[u64], out: &Out) {
-    let (os, oc) = functions(orig);
-    let (ns, nc) = functions(&out.insns);
-    assert_eq!(os.len(), ns.len(), "{name}: function count\n{}", disasm(&out.insns));
-    assert_eq!(out.starts.len(), ns.len(), "{name}: reported function starts");
+    let (os, oe) = edges_of(orig);
+    let (ns, ne) = edges_of(&out.insns);
+    assert_eq!(out.starts.len(), ns.len(), "{name}: reported function starts\n{}", disasm(&out.insns));
     for (a, b) in out.starts.iter().zip(&ns) {
         assert_eq!(*a as usize, *b, "{name}: function start mismatch");
     }
-    // Every call edge of the output existed in the input.
-    for (k, c) in nc.iter().enumerate() {
-        for t in c {
-            assert!(oc[k].contains(t), "{name}: new call edge {k}->{t}");
+    // The offset map: the start of every function that is still there maps
+    // to its new start, in the original order; every slot of a function
+    // that is not maps to the end.
+    assert_eq!(out.offsets.len(), orig.len() + 1, "{name}: offsets length");
+    assert_eq!(*out.offsets.last().unwrap() as usize, out.insns.len(), "{name}: offsets end");
+    let kept: Vec<usize> = (0..os.len()).filter(|&k| (out.offsets[os[k]] as usize) < out.insns.len()).collect();
+    assert_eq!(kept.len(), ns.len(), "{name}: function count\n{}", disasm(&out.insns));
+    assert_eq!(kept.first(), Some(&0), "{name}: the main function is gone");
+    for (j, &k) in kept.iter().enumerate() {
+        assert_eq!(out.offsets[os[k]] as usize, ns[j], "{name}: offsets[start {k}]");
+        let o_end = if k + 1 < os.len() { os[k + 1] } else { orig.len() };
+        let n_end = if j + 1 < ns.len() { ns[j + 1] } else { out.insns.len() };
+        for pc in os[k]..o_end {
+            let v = out.offsets[pc] as usize;
+            assert!(v >= ns[j] && v < n_end, "{name}: offsets[{pc}] = {v} outside function {k} ({}..{n_end})", ns[j]);
+        }
+        // The origin map stays inside each function.
+        for jj in ns[j]..n_end {
+            let o = out.origins[jj];
+            assert!(o == u32::MAX || (o as usize >= os[k] && (o as usize) < o_end), "{name}: origin of {jj} is {o}");
         }
     }
-    // Each function ends in exit or a jump.
-    for k in 0..ns.len() {
-        let end = if k + 1 < ns.len() { ns[k + 1] } else { out.insns.len() };
-        let last = BpfInsn::from_u64(out.insns[end - 1]);
+    for k in (0..os.len()).filter(|k| !kept.contains(k)) {
+        let o_end = if k + 1 < os.len() { os[k + 1] } else { orig.len() };
+        for pc in os[k]..o_end {
+            assert_eq!(out.offsets[pc] as usize, out.insns.len(), "{name}: slot {pc} of dropped function {k}");
+        }
+    }
+    assert_eq!(out.origins.len(), out.insns.len(), "{name}: origins length");
+    // Every edge of the output existed in the input, in the same form: a
+    // call stays a call and a function reference stays a reference.
+    for &(f, t, r) in &ne {
+        let (of, ot) = (kept[f], kept[t]);
         assert!(
-            matches!(last.code, 0x95 | 0x05 | 0x06),
-            "{name}: function {k} ends in {:#x}\n{}",
-            last.code,
+            oe.contains(&(of, ot, r)),
+            "{name}: new {} {of}->{ot}\n{}",
+            if r { "function reference" } else { "call" },
             disasm(&out.insns)
         );
     }
-    // The offset map: function starts map to function starts, every
-    // original slot maps into its own function (or is the end).
-    assert_eq!(out.offsets.len(), orig.len() + 1, "{name}: offsets length");
-    assert_eq!(*out.offsets.last().unwrap() as usize, out.insns.len(), "{name}: offsets end");
-    for (k, &s) in os.iter().enumerate() {
-        assert_eq!(out.offsets[s] as usize, ns[k], "{name}: offsets[start {k}]");
-        let o_end = if k + 1 < os.len() { os[k + 1] } else { orig.len() };
-        let n_end = if k + 1 < ns.len() { ns[k + 1] } else { out.insns.len() };
-        for pc in s..o_end {
-            let v = out.offsets[pc] as usize;
-            assert!(v >= ns[k] && v < n_end, "{name}: offsets[{pc}] = {v} outside function {k} ({}..{n_end})", ns[k]);
-        }
-    }
-    // The origin map covers the output and stays inside each function.
-    assert_eq!(out.origins.len(), out.insns.len(), "{name}: origins length");
-    for k in 0..ns.len() {
-        let n_end = if k + 1 < ns.len() { ns[k + 1] } else { out.insns.len() };
-        let o_end = if k + 1 < os.len() { os[k + 1] } else { orig.len() };
-        for j in ns[k]..n_end {
-            let o = out.origins[j];
-            assert!(o == u32::MAX || (o as usize >= os[k] && (o as usize) < o_end), "{name}: origin of {j} is {o}");
+    // Whatever the linkage of each function and whatever the kernel, the
+    // structure of the output is accepted wherever that of the original is.
+    let n = os.len();
+    let roots: Vec<bool> = (0..n).map(|k| k > 0 && !oe.iter().any(|e| e.1 == k)).collect();
+    let combos = if n > 1 { 1u32 << (n - 1).min(8) } else { 1 };
+    for mask in 0..combos {
+        let recs: Vec<FuncRec> = (0..n).map(|k| FuncRec { off: os[k], global: k > 0 && mask & (1 << ((k - 1) % 8)) != 0, root: roots[k] }).collect();
+        let out_recs = remap_records(&recs, &out.offsets, out.insns.len());
+        for knows in [true, false] {
+            if kernel_structure(orig, &recs, knows).is_ok() {
+                if let Err(e) = kernel_structure(&out.insns, &out_recs, knows) {
+                    let g: Vec<bool> = recs.iter().map(|r| r.global).collect();
+                    panic!(
+                        "{name}: the original's structure is accepted (global {g:?}, function references known {knows}), the output's is not: {e}\n{}",
+                        disasm(&out.insns)
+                    );
+                }
+            }
         }
     }
 }
@@ -892,26 +1020,33 @@ fn a_chain_through_an_unknown_frame_is_accepted_only_if_no_frame_grew() {
 // ------------------------------------------------------------ program rules
 
 #[test]
-fn a_reference_in_dead_code_is_kept_alive() {
+fn a_function_called_only_from_a_folded_branch_is_left_out() {
     // `r1 = 0; if r1 == 0 goto skip; call f; skip:` folds to an
-    // unconditional jump and the call vanishes. The verifier still wants `f`
-    // to be referenced ("unreachable insn" otherwise), so ePass keeps a bare
-    // function reference in its place.
+    // unconditional jump and the call vanishes. The verifier rejects a
+    // function that nothing refers to ("unreachable insn"); a bare
+    // `ld_imm64` of `f` in its place is rejected when `f` is global
+    // ("callback function not static") and by every kernel before 5.13,
+    // where the original loads. So `f` is left out of the output, which is
+    // what the kernel does with the original after verification: a function
+    // the verifier never entered is removed as dead code.
     let p = assemble(&[
         func![mov64_imm(R1, 0), jmp_imm(Jmp::Jeq, R1, 0, 2), mov64_imm(R1, 5), I::Call(1), mov64_imm(R0, 3), exit()],
         func![mov64_reg(R0, R1), exit()],
     ]);
     let out = drive(&p, 10).unwrap_or_else(|e| panic!("{e}"));
-    check_structure("hoisted_ref", &p, &out);
-    assert_eq!(count(&out.insns, |i| i.code == 0x18 && i.src == 4), 1, "{}", disasm(&out.insns));
+    check_structure("folded_call", &p, &out);
+    assert_eq!(count(&out.insns, |i| i.code == 0x18 && i.src == 4), 0, "{}", disasm(&out.insns));
     assert_eq!(count(&out.insns, |i| i.code == 0x85 && i.src == 1), 0, "the call itself is gone");
+    assert_eq!(out.starts, vec![0]);
+    assert!(out.offsets[6..8].iter().all(|&o| o as usize == out.insns.len()), "{:?}", out.offsets);
     for input in some_inputs() {
         compare(&run(&p, &input), &run(&out.insns, &input)).unwrap();
     }
-    // Without constant folding the call stays.
+    // Without constant folding the call and the function stay.
     let out = drive_with(&p, gopt(10), "!const_prop", &[]).unwrap();
     check_structure("kept_call", &p, &out);
     assert_eq!(count(&out.insns, |i| i.code == 0x85 && i.src == 1), 1);
+    assert_eq!(out.starts.len(), 2);
 }
 
 #[test]
@@ -1672,11 +1807,12 @@ fn a_register_forwarded_to_a_kfunc_is_kept_or_refused() {
 
 /// The only call of `f` follows a libbpf poison call (a CO-RE relocation
 /// that failed on this kernel, in code the verifier proves dead): the lifter
-/// drops that code, but the verifier still counts the call as an edge, so
-/// `f` must stay referenced. Before the fix the program fell back with "a
-/// subprogram lost its last reference" (two `memleak` programs on Linux 6.1).
+/// drops that code, and with it the last reference to `f`. The program
+/// compiles and `f` is left out (falling back with "a subprogram lost its
+/// last reference" lost two `memleak` programs on Linux 6.1; keeping a bare
+/// function reference broke a global `f` and every kernel before 5.13).
 #[test]
-fn a_reference_only_dead_code_after_a_poison_call_holds_is_kept() {
+fn a_function_called_only_after_a_poison_call_is_left_out() {
     let p = assemble(&[
         func![
             mov64_imm(R0, 0),
@@ -1690,9 +1826,136 @@ fn a_reference_only_dead_code_after_a_poison_call_holds_is_kept() {
     ]);
     let out = drive(&p, 10).unwrap_or_else(|e| panic!("{e}"));
     check_structure("poisoned_reference", &p, &out);
-    assert_eq!(count(&out.insns, |i| i.code == 0x18 && i.src == 4) + count(&out.insns, |i| i.code == 0x85 && i.src == 1), 1, "{}", disasm(&out.insns));
+    assert_eq!(count(&out.insns, |i| i.code == 0x18 && i.src == 4) + count(&out.insns, |i| i.code == 0x85 && i.src == 1), 0, "{}", disasm(&out.insns));
+    assert_eq!(out.starts, vec![0]);
     for input in some_inputs() {
         compare(&run(&p, &input), &run(&out.insns, &input)).unwrap();
+    }
+}
+
+/// A callback whose only reference sits in a branch that folds: the
+/// `bpf_loop` call and the `ld_imm64` of the callback vanish together, and
+/// the callback is left out.
+#[test]
+fn a_callback_referenced_only_in_a_folded_branch_is_left_out() {
+    let p = assemble(&[
+        func![
+            st(Size::DW, R10, -8, 7),
+            mov64_imm(R1, 0),
+            jmp_imm(Jmp::Jeq, R1, 0, 7),
+            mov64_imm(R1, 3),
+            I::LdFunc(R2, 1),
+            mov64_reg(R3, R10),
+            alu64_imm(Alu::Add, R3, -8),
+            mov64_imm(R4, 0),
+            call(181),
+            ldx(Size::DW, R0, R10, -8),
+            exit(),
+        ],
+        func![ldx(Size::DW, R3, R2, 0), alu64_reg(Alu::Add, R3, R1), stx(Size::DW, R2, R3, 0), mov64_imm(R0, 0), exit()],
+    ]);
+    check_equal("folded_callback", &p, &some_inputs());
+    let out = drive(&p, 10).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(out.starts, vec![0], "{}", disasm(&out.insns));
+    assert_eq!(count(&out.insns, |i| i.code == 0x18 && i.src == 4), 0);
+    // Without constant folding the callback stays, referenced as before.
+    let out = drive_with(&p, gopt(10), "!const_prop", &[]).unwrap();
+    check_structure("kept_callback", &p, &out);
+    assert_eq!(out.starts.len(), 2);
+    assert_eq!(count(&out.insns, |i| i.code == 0x18 && i.src == 4), 1);
+}
+
+/// Two functions lose their last reference in the same branch, and a third
+/// is called only by one of them: all three are left out; the function the
+/// live code calls stays, and so do the offsets of its slots.
+#[test]
+fn every_function_that_loses_its_last_reference_is_left_out() {
+    let p = assemble(&[
+        func![
+            mov64_reg(R6, R1),
+            mov64_imm(R1, 0),
+            jmp_imm(Jmp::Jeq, R1, 0, 2),
+            I::Call(1),
+            I::Call(3),
+            ldx(Size::DW, R1, R6, 0),
+            I::Call(4),
+            exit(),
+        ],
+        func![I::Call(2), alu64_imm(Alu::Add, R0, 1), exit()],
+        func![mov64_imm(R0, 7), exit()],
+        func![mov64_imm(R0, 9), exit()],
+        func![mov64_reg(R0, R1), alu64_imm(Alu::Mul, R0, 3), exit()],
+    ]);
+    check_equal("two_lost", &p, &some_inputs());
+    let out = drive(&p, 10).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(out.starts.len(), 2, "{}", disasm(&out.insns));
+    let (os, _) = edges_of(&p);
+    assert_eq!(out.offsets[os[4]], out.starts[1], "the live callee's start maps to its new start");
+    for (k, &s) in os.iter().enumerate().take(4).skip(1) {
+        assert_eq!(out.offsets[s] as usize, out.insns.len(), "function {k} is left out");
+    }
+    assert_eq!(count(&out.insns, |i| i.code == 0x18 && i.src == 4), 0);
+    assert_eq!(count(&out.insns, |i| i.code == 0x85 && i.src == 1), 1);
+}
+
+/// `main` loses its call of `g`, but `f`, which `main` still calls, calls
+/// `g` too: `g` stays, and nothing is added to `main` (a function reference
+/// there would be a new edge, and one the kernel refuses for a global `g`).
+#[test]
+fn a_function_still_called_from_another_function_stays() {
+    let p = assemble(&[
+        func![
+            mov64_reg(R6, R1),
+            mov64_imm(R1, 0),
+            jmp_imm(Jmp::Jeq, R1, 0, 1),
+            I::Call(2),
+            ldx(Size::DW, R1, R6, 0),
+            I::Call(1),
+            exit(),
+        ],
+        func![alu64_imm(Alu::Add, R1, 1), I::Call(2), alu64_imm(Alu::Mul, R0, 2), exit()],
+        func![mov64_reg(R0, R1), alu64_imm(Alu::Add, R0, 10), exit()],
+    ]);
+    check_equal("still_called", &p, &some_inputs());
+    let out = drive(&p, 10).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(out.starts.len(), 3, "{}", disasm(&out.insns));
+    let (_, ne) = edges_of(&out.insns);
+    assert_eq!(ne, vec![(0, 1, false), (1, 2, false)], "{}", disasm(&out.insns));
+}
+
+/// The kernel's view of the linkage: ePass does not know which functions
+/// are global, so whatever it emits must load for both. The poisoned and
+/// the folded call of `f`, with `f` static and global, on kernels with and
+/// without function references: the original's structure is accepted in
+/// all four cases, and so must the output's be.
+#[test]
+fn a_lost_reference_loads_for_a_static_and_a_global_callee_on_every_kernel() {
+    let poisoned = assemble(&[
+        func![mov64_imm(R0, 0), mov64_imm(R2, 0), jmp_imm(Jmp::Jeq, R2, 0, 2), call(0xbad2310), I::Call(1), exit()],
+        func![mov64_reg(R0, R1), alu64_imm(Alu::Mul, R0, 3), exit()],
+    ]);
+    let folded = assemble(&[
+        func![mov64_imm(R1, 0), jmp_imm(Jmp::Jne, R1, 0, 2), mov64_imm(R0, 3), exit(), I::Call(1), exit()],
+        func![mov64_reg(R0, R1), alu64_imm(Alu::Mul, R0, 3), exit()],
+    ]);
+    for (name, p) in [("poisoned", &poisoned), ("folded", &folded)] {
+        for popt in ["", "!stack_promote"] {
+            let out = drive_with(p, gopt(10), popt, &[]).unwrap_or_else(|e| panic!("{name}: {e}"));
+            let (os, _) = edges_of(p);
+            for global in [false, true] {
+                let recs: Vec<FuncRec> = os.iter().enumerate().map(|(k, &off)| FuncRec { off, global: k > 0 && global, root: false }).collect();
+                let out_recs = remap_records(&recs, &out.offsets, out.insns.len());
+                for knows in [true, false] {
+                    kernel_structure(p, &recs, knows).unwrap_or_else(|e| panic!("{name}: the original: {e}"));
+                    kernel_structure(&out.insns, &out_recs, knows).unwrap_or_else(|e| {
+                        panic!("{name} (popt {popt:?}, global {global}, function references known {knows}): {e}\n{}", disasm(&out.insns))
+                    });
+                }
+            }
+            for input in some_inputs() {
+                compare(&run(p, &input), &run(&out.insns, &input)).unwrap();
+            }
+        }
     }
 }
 

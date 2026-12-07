@@ -169,7 +169,12 @@ struct epass_input {
  * functions stay in their original order: the offsets of the original
  * function starts are the new function starts (func_info records stay
  * valid), and an instruction that was removed from the end of a function maps
- * to that function's last instruction.
+ * to that function's last instruction. A function whose every call and
+ * function reference was in code ePass removed as unreachable (a folded
+ * branch, code after a libbpf poison call) never runs and is not emitted
+ * (the kernel, too, removes a function the verifier never entered): every
+ * slot of it maps to insn_cnt, and a loader drops the func_info and
+ * line_info records whose new offset is not below insn_cnt.
  * log is NUL-terminated (log_len excludes the NUL) or NULL.
  */
 struct epass_output {

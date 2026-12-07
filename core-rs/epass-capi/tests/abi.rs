@@ -446,3 +446,60 @@ fn a_kfunc_the_host_declares_void_leaves_r0_undefined() {
     assert_eq!(r2.rc, 0, "log: {}", r2.log);
     assert!(reads_r0_after_call(&r2.insns), "control no longer shows the copy: {:x?}", r2.insns);
 }
+
+/// The loader's remapping of `func_info` / `line_info` record offsets
+/// through `offsets` (`epass_remap_recs` in the libbpf hook): a record whose
+/// new offset is not below `insn_cnt` is dropped, the rest are sorted stably
+/// by the new offset and the first record of each offset is kept.
+fn remap_record_offsets(recs: &[u32], offsets: &[u32], insn_cnt: usize) -> Vec<(u32, usize)> {
+    let mut keys: Vec<(u32, usize)> =
+        recs.iter().enumerate().filter_map(|(i, &off)| offsets.get(off as usize).filter(|&&o| (o as usize) < insn_cnt).map(|&o| (o, i))).collect();
+    keys.sort_unstable();
+    keys.dedup_by_key(|k| k.0);
+    keys
+}
+
+#[test]
+fn a_function_without_references_is_left_out_with_its_records() {
+    // main: r6 = ctx; r1 = 0; if r1 == 0 goto +1; call g; r1 = *(u64 *)(r6 + 0); call f; exit
+    // f (slot 7): r0 = r1 * 3; exit         g (slot 10): r0 = r1 + 9; exit
+    // The call of g folds away; g is not emitted, its slots map to the end,
+    // and the loader's remapping keeps exactly one func_info record per
+    // function left (the verifier compares the counts and the offsets).
+    let p = prog![
+        mov64_reg(R6, R1),
+        mov64_imm(R1, 0),
+        jmp_imm(Jmp::Jeq, R1, 0, 1),
+        call_local(6),
+        ldx(Size::DW, R1, R6, 0),
+        call_local(1),
+        exit(),
+        mov64_reg(R0, R1),
+        alu64_imm(Alu::Mul, R0, 3),
+        exit(),
+        mov64_reg(R0, R1),
+        alu64_imm(Alu::Add, R0, 9),
+        exit()
+    ];
+    let c = Counting::default();
+    let r = compile(&c, &Call { prog: &p, ..Call::default() });
+    assert_eq!(r.rc, 0, "log: {}", r.log);
+    let offs = r.offsets.unwrap();
+    let n = r.insns.len();
+    assert!(offs[10..13].iter().all(|&o| o as usize == n), "g's slots map to the end: {offs:?}");
+    let ld_func = |i: &BpfInsn| i.code == 0x18 && i.src == 4;
+    let out: Vec<BpfInsn> = r.insns.iter().map(|&x| BpfInsn::from_u64(x)).collect();
+    assert!(!out.iter().any(ld_func), "no function reference may be added: {:x?}", r.insns);
+    // func_info: one record per original function (main, f, g); line_info:
+    // one record per slot.
+    let finfo = remap_record_offsets(&[0, 7, 10], &offs, n);
+    let calls: Vec<usize> = out.iter().enumerate().filter(|(_, i)| i.code == 0x85 && i.src == 1).map(|(k, i)| (k as i64 + i.imm as i64 + 1) as usize).collect();
+    assert_eq!(calls.len(), 1, "{:x?}", r.insns);
+    assert_eq!(finfo, vec![(0, 0), (calls[0] as u32, 1)], "func_info records left: main and f, at their new starts");
+    let linfo = remap_record_offsets(&(0..13).collect::<Vec<u32>>(), &offs, n);
+    assert!(linfo.iter().all(|&(_, i)| i < 10), "no line_info record of g is left: {linfo:?}");
+    assert!(linfo.iter().any(|&(o, _)| o as usize == calls[0]), "f keeps a line_info record at its start");
+    for v in [0u64, 7, 99] {
+        compare(&run(&p, &ctx_input(v)), &run(&r.insns, &ctx_input(v))).unwrap();
+    }
+}
