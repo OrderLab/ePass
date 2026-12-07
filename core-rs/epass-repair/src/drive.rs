@@ -115,6 +115,8 @@ pub struct Report {
     /// Length of the program after an ePass round trip without any repair
     /// (ePass's own code generation is the baseline for repair overhead).
     pub baseline_insns: Option<usize>,
+    /// Why the default pipeline produced no program, when it did not.
+    pub baseline_error: Option<String>,
 }
 
 pub struct LoadResult {
@@ -586,12 +588,15 @@ pub fn repair(cfg: &Config) -> Result<Report, String> {
     // ePass without directives re-encodes the program; a candidate that equals
     // it changed nothing and is not worth a verifier run.
     let mut base_cand: Option<(Vec<BpfInsn>, Vec<u32>)> = None;
-    if let Ok(c) = compile(&o.insns, &cfg.gopt, &cfg.base_popt) {
-        rep.baseline_insns = Some(c.insns.len());
-        prev_tried.push(c.insns.clone());
-        if c.insns != o.insns {
-            base_cand = Some((c.insns, c.origins));
+    match compile(&o.insns, &cfg.gopt, &cfg.base_popt) {
+        Ok(c) => {
+            rep.baseline_insns = Some(c.insns.len());
+            prev_tried.push(c.insns.clone());
+            if c.insns != o.insns {
+                base_cand = Some((c.insns, c.origins));
+            }
         }
+        Err(e) => rep.baseline_error = Some(e),
     }
     let calls = CallGraph::of(&o.insns);
     let mut orig_plan: Option<(vlog::Parsed, Option<u32>)> = None;

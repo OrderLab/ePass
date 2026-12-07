@@ -105,6 +105,9 @@ fn main() {
         let _ = std::fs::write(p, &rep.last_log);
     }
     println!("INFO\tptype={}", rep.ptype);
+    if let Some(e) = &rep.baseline_error {
+        eprintln!("epass-load: the default pipeline did not compile the program: {e}");
+    }
     let name = std::path::Path::new(&cfg.obj).file_name().map_or(String::new(), |s| s.to_string_lossy().into_owned());
     if tsv {
         // one line: obj loaded rounds orig_insns final_insns verifier_us compile_us narrowed popt gave_up
