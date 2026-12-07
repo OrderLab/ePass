@@ -120,15 +120,17 @@ were measured with; check them against the hook of the tool you build.
   A rebuild loads and ePass does not for 6 programs on 5.4 (four rejected on bounds, one on a loop, one the
   `strobemeta_nounroll2` limit case), for one program on 5.15 (the same limit case) and for none on 5.10, 6.1, 6.8 and 6.12. The
   "subprogram lost its last reference" and "no stack space for ePass slots" fallbacks of the earlier table no longer occur (the
-  repository keeps a function that only dead code after a libbpf poison call refers to, and bounds what a callee reaches in its caller's
-  frame); the `strobemeta_nounroll2` limit case is not root-caused.
+  repository compiles a program in which a function is referenced only from dead code after a libbpf poison call, and bounds what a
+  callee reaches in its caller's frame); the `strobemeta_nounroll2` limit case is not root-caused.
 * A function that is referenced only from code after a libbpf poison call (a CO-RE access that failed on this kernel, under a
-  field-existence check that is false) is kept alive by a synthetic `ld_imm64` function reference. When that function has global
-  linkage, Linux 6.12.120 rejects the output (`callback function not static`) although it loads without ePass; kernels without
-  callback support reject the reference form itself (5.4: `unrecognized bpf_ld_imm64 insn`; 5.10: `number of funcs in func_info
-  doesn't match number of subprogs`). No reference program is affected (0 regressions above); programs that the kernel rejects anyway
-  for a missing kfunc now fail with these messages instead of the kfunc error (5 on 5.4, 11 on 5.10, 2 each on 5.15 and 6.1; the
-  ePass output was dumped and checked for one of them). The earlier tree fell back to the original program here.
+  field-existence check that is false) was kept alive by a synthetic `ld_imm64` function reference in the measured tree. When that
+  function has global linkage, Linux 6.12.120 rejects such an output (`callback function not static`) although it loads without
+  ePass; kernels without callback support reject the reference form itself (5.4: `unrecognized bpf_ld_imm64 insn`; 5.10: `number of
+  funcs in func_info doesn't match number of subprogs`). No reference program is affected (0 regressions above); programs that the
+  kernel rejects anyway for a missing kfunc failed with these messages instead of the kfunc error (5 on 5.4, 11 on 5.10, 2 each on
+  5.15 and 6.1). The core now leaves such a function out of the output, with its `func_info` and `line_info` records (the kernel
+  removes it from the original program as dead code too); those programs are still rejected, for a missing kfunc or helper, and
+  no verdict of the 844 programs changes on any of the seven kernels. The earlier tree fell back to the original program here.
 * The "earlier core" column and the 5.4 to 6.12 numbers come from guests booted from images of 2026-12-01; the stock rows of the recorded run
   were re-run as a control on all six kernels (20,106 verdicts, none differing from the first run).
 * `build-gload.sh` builds `gload-stock` against libbpf 1.8; the recorded run used libbpf 1.6.3. In a test run on 5.4 the stock row of the 1.8
