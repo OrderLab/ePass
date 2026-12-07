@@ -19,7 +19,7 @@ exec 3<&- 4>&-
 cd /usr/share && /bin/echo relative-cwd
 /bin/true
 # execveat (native), execveat with an empty path on an fd, execveat relative to a directory fd, and the 32-bit compat entry points
-H="$HOME/${EVAL_GUEST_DIR:-eval}/cost/tracexec"
+H=${0%/*/*}   # cost/tracexec, from the absolute path of this script (guest/workload.sh); no command is run here, so the event stream is unchanged; $HOME is root's under sudo
 $H/xhelper64 at /bin/true
 $H/xhelper64 at /bin/echo via-execveat
 $H/xhelper64 fd /bin/echo via-fexecve

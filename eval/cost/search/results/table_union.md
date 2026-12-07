@@ -8,9 +8,9 @@
 
 ## Top-100 accepted programs of the compiler matrix's known-good set by 6.12 cost that ePass compiles (searchable ones + entry-function-only build for programs with subprograms)
 
-100 programs; evaluable 82; excluded: struct_ops (not loadable as a plain program): 12; loader cannot load the original (callbacks/BTF func_info): 6
+100 programs; evaluable 86; excluded: struct_ops (not loadable as a plain program): 12; not searchable: 2
 
 | search | >=10x | 2x-10x | 1.1x-2x | 2%-1.1x | no gain |
 |---|---|---|---|---|---|
-| forget only | 4 | 0 | 4 | 5 | 69 |
-| best of forget / flips / forget+flips (flips on all; combo only on programs >= 1000 baseline insns) | 4 | 5 | 13 | 11 | 49 |
+| forget only | 4 | 0 | 7 | 11 | 64 |
+| best of forget / flips / forget+flips (flips on all; combo only on programs >= 1000 baseline insns) | 4 | 5 | 26 | 15 | 36 |

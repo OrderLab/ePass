@@ -10,40 +10,18 @@ def n(d, k):
     v = d.get(k, "-")
     return int(v) if re.fullmatch(r"\d+", v or "") else None
 def fm(x): return "-" if x is None else f"{x:,}"
-a612 = load("tracexec", "g612a"); a618 = load("tracexec", "g618")
-md = ["# The search driver on Linux 6.18.66\n",
-      "Tuner = `epass-tune` (the search driver: `forget`/`flip` search with the kernel verifier as oracle; the measured build had two additions, `--popt P --diff` and a `BESTPOPT` output line, which the finalised driver may not have) for single-function programs; "
-      "for the tracexec programs (bpf-to-bpf calls and `bpf_loop` callbacks) the single-function build cannot work (the original does not load in the tuner's loader and the baseline fails with `no stack space for ePass slots`), "
-      "so the multi-subprogram search driver of the tracexec study (`-g trustframe`, function-qualified directives; the lifter-option caveat of `../../tracexec/README.md` applies) was used. Kernel for all searches: **6.18.66** (guest g618, one process per core, nice). "
-      "Options: forget search `-b 300 -s 240` (tracexec) / `-b 400 -s 240` (cx), flips `--no-forget --flips 200 --no-loops`, forget+flips `-b 300 --flips 200`. "
-      "`orig` = the program as compiled, loaded unchanged; `baseline` = ePass lift + re-encode with the `!phi` base pipeline and no forgetting; `tuned` = best accepted program found. 1,000,001 = limit reached. "
-      "\"insns added\" = length of the tuned program minus length of the baseline program. Differential run and replay on **6.12.120** (g612a) where the original loads.\n"]
-# ---------------- tracexec
-rows = collections.defaultdict(list)
-for p in sorted(glob.glob(f"{T}/y_forget/*__*.txt")):
-    b = os.path.basename(p)[:-4]; lab, prog = b.split("__")
-    rows[lab].append((prog, parse(p)))
-md.append("## A. Programs rejected for complexity on 6.18.66 and accepted on 6.12.120: tracexec (64 programs = 16 objects x 4: sys_execve, sys_execveat, compat_sys_execve, compat_sys_execveat)\n")
-md.append("| object | orig on 6.18 | orig on 6.12 | ePass baseline on 6.18 | tuned on 6.18 (4 programs) | sites kept | loads (sum) | search s (sum) | insns added | result |")
-md.append("|---|---|---|---|---|---|---|---|---|---|")
-fixed = 0; nofix = 0
-for lab, rs in sorted(rows.items()):
-    ok = [d for p, d in rs if d.get("best_ok") == "1"]
-    o618 = [a618[(lab + ".bpf.o", p)]["insns"] for p, d in rs]
-    o612 = [a612[(lab + ".bpf.o", p)]["insns"] for p, d in rs]
-    if len(ok) == len(rs):
-        fixed += len(rs)
-        bp = [n(d, "base_processed") for p, d in rs]
-        tp = [n(d, "best_processed") for p, d in rs]
-        sites = [n(d, "best_sites") for p, d in rs]
-        added = [n(d, "best_insns") - n(d, "base_insns") for p, d in rs]
-        md.append(f"| {lab} | >1,000,000 (4/4 rejected) | {min(o612):,}..{max(o612):,} | >= 1,000,001 (4/4 rejected, `{min(bp)}`) | **{min(tp):,}..{max(tp):,}** accepted 4/4 | {'/'.join(map(str, sites))} | {sum(n(d,'loads') for p,d in rs)} | {sum(n(d,'search_wall_ms') for p,d in rs)/1000:.0f} | {'/'.join(map(str, added))} | repaired |")
-    else:
-        nofix += len(rs)
-        err = (rs[0][1].get("baseline_error") or "")[:90]
-        md.append(f"| {lab} | >1,000,000 (4/4 rejected) | {min(o612):,}..{max(o612):,} | not compiled | - | - | 0 | {sum(n(d,'search_wall_ms') for p,d in rs)/1000:.0f} | - | not repairable: `{err}` |")
-md.append(f"\n**{fixed} of 64 programs repaired** (all 8 release builds x 4), **{nofix} not repairable** by this pipeline (all 8 debug builds x 4: ePass refuses to compile them, `combined stack of a call chain could exceed 512 bytes`; the same limit Y found on 6.12). "
-          "Median over the 32 repaired programs: tuned/original processed ratio < 0.003 (original is above the limit, so this is a bound), sites kept 3, 79 loads, about 40-46 s per program.\n")
+# The tracexec programs (section A) are made by mk_tuner_table_tracexec.py from the loader and search outputs of the repository tree; the rest of this file is the earlier measurement.
+md = ["# The search driver on Linux 6.18.66\n"]
+tx = os.path.join(L, "results", "tuner_618_tracexec.md")
+if not os.path.exists(tx):
+    sys.exit("run mk_tuner_table_tracexec.py first (it writes results/tuner_618_tracexec.md)")
+md.append("Tuner = `epass-tune` (the search driver: `forget`/`flip` search with the kernel verifier as oracle). Section A (the `tracexec` programs) was re-measured with the repository's `epass-tune` (no lifter option; the repository's driver searches programs with subprograms and `bpf_loop` callbacks); "
+          "section B and the differential run below are the earlier measurement (merged tree; the build of that measurement had two additions, `--popt P --diff` and a `BESTPOPT` output line, and the `tracexec` search used a lifter option that the repository replaced by an analysis) and were not repeated with the repository's tools. "
+          "Kernel for all searches: **6.18.66** (one worker, nice). Options: forget search `-b 300 -s 240` (tracexec) / `-b 400 -s 240` (cx), flips `--no-forget --flips 200 --no-loops`, forget+flips `-b 300 --flips 200`. "
+          "`orig` = the program as compiled, loaded unchanged; `baseline` = ePass lift + re-encode with the `!phi` base pipeline and no forgetting; `tuned` = best accepted program found. 1,000,001 = limit reached. "
+          "\"insns added\" = length of the tuned program minus length of the baseline program. The differential run and replay below were made on **6.12.120** where the original loads (earlier measurement).\n")
+fixed = nofix = 0
+md.append(open(tx).read().rstrip("\n") + "\n\nOver the 32 repaired programs: sites kept 2 or 3 (median 3), 74 to 91 loads per program (median 76.5), 31 to 55 s per program (median 39) on a shared guest. The 32 programs that are not repairable are the 8 debug builds: ePass refuses to compile them (`combined stack of a call chain could exceed 512 bytes`), as on 6.12.120 (`../../tracexec/results/table_repair.md`).\n")
 # differential on 6.12
 md.append("### Differential run on 6.12.120 (original vs repaired with the popt found on 6.18.66)\n")
 md.append("The tracexec study's workload loader (`ytrun`: loads and attaches all 10 programs of the object, runs a fixed workload of 38 exec events incl. execveat and the 32-bit compat entry points, dumps the ring buffer: 120k lines; same comparison rules as there: loader comm and the racy STR_READ_FAILURE bit masked). "

@@ -1,29 +1,34 @@
 # The search driver on Linux 6.18.66
 
-Tuner = `epass-tune` (the search driver: `forget`/`flip` search with the kernel verifier as oracle; the measured build had two additions, `--popt P --diff` and a `BESTPOPT` output line, which the finalised driver may not have) for single-function programs; for the tracexec programs (bpf-to-bpf calls and `bpf_loop` callbacks) the single-function build cannot work (the original does not load in the tuner's loader and the baseline fails with `no stack space for ePass slots`), so the multi-subprogram search driver of the tracexec study (`-g trustframe`, function-qualified directives; the lifter-option caveat of `../../tracexec/README.md` applies) was used. Kernel for all searches: **6.18.66** (guest g618, one process per core, nice). Options: forget search `-b 300 -s 240` (tracexec) / `-b 400 -s 240` (cx), flips `--no-forget --flips 200 --no-loops`, forget+flips `-b 300 --flips 200`. `orig` = the program as compiled, loaded unchanged; `baseline` = ePass lift + re-encode with the `!phi` base pipeline and no forgetting; `tuned` = best accepted program found. 1,000,001 = limit reached. "insns added" = length of the tuned program minus length of the baseline program. Differential run and replay on **6.12.120** (g612a) where the original loads.
+Tuner = `epass-tune` (the search driver: `forget`/`flip` search with the kernel verifier as oracle). Section A (the `tracexec` programs) was re-measured with the repository's `epass-tune` (commit `a2d2898`, no lifter option; the repository's driver searches programs with subprograms and `bpf_loop` callbacks);
+sections B and the differential run below are the earlier measurement (merged tree; the build of that measurement had two additions, `--popt P --diff` and a `BESTPOPT` output line, and the `tracexec` search used a lifter option that the repository replaced by an analysis) and were not repeated with the repository's tools.
+Kernel for all searches: **6.18.66** (one worker, nice). Options: forget search `-b 300 -s 240` (tracexec) / `-b 400 -s 240` (cx), flips `--no-forget --flips 200 --no-loops`, forget+flips `-b 300 --flips 200`. `orig` = the program as compiled, loaded unchanged; `baseline` = ePass lift + re-encode with the `!phi` base pipeline and no forgetting;
+`tuned` = best accepted program found. 1,000,001 = limit reached. "insns added" = length of the tuned program minus length of the baseline program. The differential run and replay below were made on **6.12.120** where the original loads (earlier measurement).
 
 ## A. Programs rejected for complexity on 6.18.66 and accepted on 6.12.120: tracexec (64 programs = 16 objects x 4: sys_execve, sys_execveat, compat_sys_execve, compat_sys_execveat)
 
-| object | orig on 6.18 | orig on 6.12 | ePass baseline on 6.18 | tuned on 6.18 (4 programs) | sites kept | loads (sum) | search s (sum) | insns added | result |
-|---|---|---|---|---|---|---|---|---|---|
-| 71dc053_c18_debug | >1,000,000 (4/4 rejected) | 793,700..793,735 | not compiled | - | - | 0 | 7 | - | not repairable: `ePass failed open: no stack space: combined stack of a call chain could exceed 512 bytes` |
-| 71dc053_c18_rel | >1,000,000 (4/4 rejected) | 779,567..779,607 | >= 1,000,001 (4/4 rejected, `1000001`) | **2,984..3,019** accepted 4/4 | 3/3/3/3 | 316 | 179 | 25/25/25/25 | repaired |
-| 71dc053_c19_debug | >1,000,000 (4/4 rejected) | 915,063..915,098 | not compiled | - | - | 0 | 5 | - | not repairable: `ePass failed open: no stack space: combined stack of a call chain could exceed 512 bytes` |
-| 71dc053_c19_rel | >1,000,000 (4/4 rejected) | 774,765..774,805 | >= 1,000,001 (4/4 rejected, `1000001`) | **2,984..3,019** accepted 4/4 | 3/3/3/3 | 316 | 160 | 25/25/25/25 | repaired |
-| 71dc053_c20_debug | >1,000,000 (4/4 rejected) | 954,934..954,969 | not compiled | - | - | 0 | 6 | - | not repairable: `ePass failed open: no stack space: combined stack of a call chain could exceed 512 bytes` |
-| 71dc053_c20_rel | >1,000,000 (4/4 rejected) | 923,889..923,929 | >= 1,000,001 (4/4 rejected, `1000001`) | **3,425..3,460** accepted 4/4 | 3/3/3/3 | 368 | 173 | 24/24/24/24 | repaired |
-| 71dc053_c21_debug | >1,000,000 (4/4 rejected) | 959,000..959,035 | not compiled | - | - | 0 | 5 | - | not repairable: `ePass failed open: no stack space: combined stack of a call chain could exceed 512 bytes` |
-| 71dc053_c21_rel | >1,000,000 (4/4 rejected) | 927,969..928,009 | >= 1,000,001 (4/4 rejected, `1000001`) | **5,164..5,199** accepted 4/4 | 2/2/2/2 | 352 | 143 | 13/13/13/13 | repaired |
-| de25344_c18_debug | >1,000,000 (4/4 rejected) | 821,571..821,606 | not compiled | - | - | 0 | 3 | - | not repairable: `ePass failed open: no stack space: combined stack of a call chain could exceed 512 bytes` |
-| de25344_c18_rel | >1,000,000 (4/4 rejected) | 782,445..782,480 | >= 1,000,001 (4/4 rejected, `1000001`) | **5,110..5,145** accepted 4/4 | 3/3/3/3 | 296 | 135 | 12/12/12/12 | repaired |
-| de25344_c19_debug | >1,000,000 (4/4 rejected) | 949,815..949,850 | not compiled | - | - | 0 | 4 | - | not repairable: `ePass failed open: no stack space: combined stack of a call chain could exceed 512 bytes` |
-| de25344_c19_rel | >1,000,000 (4/4 rejected) | 777,761..777,796 | >= 1,000,001 (4/4 rejected, `1000001`) | **5,108..5,143** accepted 4/4 | 3/3/3/3 | 296 | 127 | 12/12/12/12 | repaired |
-| e50de2f_c18_debug | >1,000,000 (4/4 rejected) | 821,607..821,642 | not compiled | - | - | 0 | 3 | - | not repairable: `ePass failed open: no stack space: combined stack of a call chain could exceed 512 bytes` |
-| e50de2f_c18_rel | >1,000,000 (4/4 rejected) | 782,448..782,488 | >= 1,000,001 (4/4 rejected, `1000001`) | **5,113..5,148** accepted 4/4 | 3/3/3/3 | 296 | 123 | 12/12/12/12 | repaired |
-| e50de2f_c19_debug | >1,000,000 (4/4 rejected) | 949,851..949,886 | not compiled | - | - | 0 | 3 | - | not repairable: `ePass failed open: no stack space: combined stack of a call chain could exceed 512 bytes` |
-| e50de2f_c19_rel | >1,000,000 (4/4 rejected) | 777,764..777,804 | >= 1,000,001 (4/4 rejected, `1000001`) | **5,111..5,146** accepted 4/4 | 3/3/3/3 | 296 | 124 | 12/12/12/12 | repaired |
+| object | orig on 6.18 | orig on 6.12 | ePass default pipeline on 6.18 (ok/4) | ePass baseline on 6.18 | tuned on 6.18 (4 programs) | sites kept | loads (sum) | search s (sum) | insns added | result |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 71dc053_c18_debug | >1,000,000 (4/4 rejected) | 793,850..793,885 | 0/4 | not compiled | - | - | 0 | 6 | - | not repairable: `ePass failed open: no stack space: combined stack of a call chain could exceed 512 bytes` |
+| 71dc053_c18_rel | >1,000,000 (4/4 rejected) | 779,692..779,732 | 0/4 | >= 1,000,001 (4/4 rejected, `1000001`) | **2,984..3,019** accepted 4/4 | 3/3/3/3 | 316 | 148 | 25/25/25/25 | repaired |
+| 71dc053_c19_debug | >1,000,000 (4/4 rejected) | 915,213..915,248 | 0/4 | not compiled | - | - | 0 | 5 | - | not repairable: `ePass failed open: no stack space: combined stack of a call chain could exceed 512 bytes` |
+| 71dc053_c19_rel | >1,000,000 (4/4 rejected) | 774,890..774,930 | 0/4 | >= 1,000,001 (4/4 rejected, `1000001`) | **2,984..3,019** accepted 4/4 | 3/3/3/3 | 316 | 155 | 25/25/25/25 | repaired |
+| 71dc053_c20_debug | >1,000,000 (4/4 rejected) | 955,076..955,111 | 0/4 | not compiled | - | - | 0 | 5 | - | not repairable: `ePass failed open: no stack space: combined stack of a call chain could exceed 512 bytes` |
+| 71dc053_c20_rel | >1,000,000 (4/4 rejected) | 924,018..924,058 | 0/4 | >= 1,000,001 (4/4 rejected, `1000001`) | **3,425..3,460** accepted 4/4 | 3/3/3/3 | 364 | 206 | 24/24/24/24 | repaired |
+| 71dc053_c21_debug | >1,000,000 (4/4 rejected) | 959,142..959,177 | 0/4 | not compiled | - | - | 0 | 6 | - | not repairable: `ePass failed open: no stack space: combined stack of a call chain could exceed 512 bytes` |
+| 71dc053_c21_rel | >1,000,000 (4/4 rejected) | 928,098..928,138 | 0/4 | >= 1,000,001 (4/4 rejected, `1000001`) | **5,164..5,199** accepted 4/4 | 2/2/2/2 | 348 | 172 | 13/13/13/13 | repaired |
+| de25344_c18_debug | >1,000,000 (4/4 rejected) | 821,721..821,756 | 0/4 | not compiled | - | - | 0 | 4 | - | not repairable: `ePass failed open: no stack space: combined stack of a call chain could exceed 512 bytes` |
+| de25344_c18_rel | >1,000,000 (4/4 rejected) | 782,570..782,605 | 0/4 | >= 1,000,001 (4/4 rejected, `1000001`) | **5,110..5,145** accepted 4/4 | 3/3/3/3 | 296 | 166 | 12/12/12/12 | repaired |
+| de25344_c19_debug | >1,000,000 (4/4 rejected) | 949,965..950,000 | 0/4 | not compiled | - | - | 0 | 4 | - | not repairable: `ePass failed open: no stack space: combined stack of a call chain could exceed 512 bytes` |
+| de25344_c19_rel | >1,000,000 (4/4 rejected) | 777,886..777,921 | 0/4 | >= 1,000,001 (4/4 rejected, `1000001`) | **5,108..5,143** accepted 4/4 | 3/3/3/3 | 296 | 162 | 12/12/12/12 | repaired |
+| e50de2f_c18_debug | >1,000,000 (4/4 rejected) | 821,757..821,792 | 0/4 | not compiled | - | - | 0 | 3 | - | not repairable: `ePass failed open: no stack space: combined stack of a call chain could exceed 512 bytes` |
+| e50de2f_c18_rel | >1,000,000 (4/4 rejected) | 782,573..782,613 | 0/4 | >= 1,000,001 (4/4 rejected, `1000001`) | **5,113..5,148** accepted 4/4 | 3/3/3/3 | 296 | 140 | 12/12/12/12 | repaired |
+| e50de2f_c19_debug | >1,000,000 (4/4 rejected) | 950,001..950,036 | 0/4 | not compiled | - | - | 0 | 4 | - | not repairable: `ePass failed open: no stack space: combined stack of a call chain could exceed 512 bytes` |
+| e50de2f_c19_rel | >1,000,000 (4/4 rejected) | 777,889..777,929 | 0/4 | >= 1,000,001 (4/4 rejected, `1000001`) | **5,111..5,146** accepted 4/4 | 3/3/3/3 | 296 | 150 | 12/12/12/12 | repaired |
 
-**32 of 64 programs repaired** (all 8 release builds x 4), **32 not repairable** by this pipeline (all 8 debug builds x 4: ePass refuses to compile them, `combined stack of a call chain could exceed 512 bytes`; the same limit Y found on 6.12). Median over the 32 repaired programs: tuned/original processed ratio < 0.003 (original is above the limit, so this is a bound), sites kept 3, 79 loads, about 40-46 s per program.
+**32 of 64 programs repaired**, **32 not repairable** by this pipeline.
+
+Over the 32 repaired programs: sites kept 2 or 3 (median 3), 74 to 91 loads per program (median 76.5), 31 to 55 s per program (median 39) on a shared guest. The 32 programs that are not repairable are the 8 debug builds: ePass refuses to compile them (`combined stack of a call chain could exceed 512 bytes`), as on 6.12.120 (`../../tracexec/results/table_repair.md`). The per-object numbers equal those of the merged tree's run with the lifter option.
 
 ### Differential run on 6.12.120 (original vs repaired with the popt found on 6.18.66)
 

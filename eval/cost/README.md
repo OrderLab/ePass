@@ -26,24 +26,24 @@ Each subdirectory has its own README with the commands. Result tables sit next t
   `$EPASS_LIB`, `$EVAL_BPFTOOL`, and for `tracexec/` the repository's libbpf with the ePass hook (`$EPASS_LIBBPF_A`, `$EPASS_LIBBPF_INC`).
 * Variables used only here (defaults in the scripts): `EVAL_COST_WORK` (raw output, default `$EVAL_RAW/cost`), `EVAL_COST_SETS` (object sets for
   `across-kernels/`, default `$EVAL_OBJS/cost-sets`), `EVAL_COST_OBJS` (objects of the search sets, default `$EVAL_OBJS/cost`), `EVAL_COST_INPUTS`
-  (tables from `corpus/` that `search/scripts/make-sets.py` reads), `EVAL_EPASS_GOPT` (lifter option of the tracexec runs, see below).
+  (tables from `corpus/` that `search/scripts/make-sets.py` reads), `EVAL_EPASS_GOPT` (an extra gopt for the tracexec runs; empty: the repository has no lifter option, see below).
 * Rough cost: the search batches are about 20 to 25 minutes each on a shared guest (three batches plus entry-function runs); loading one object set on one
   kernel takes about 15 minutes for all five sets; the tracexec searches are about 80 loads and 20 to 90 seconds per program (180 searches over three kernels).
   The extra kernel trees and builds are the bulk of the disk use.
 
 ## Caveats that apply to numbers in this directory
 
-* **Which tool measured what.** The `search/` and `tracexec/` numbers were measured with the experiment tree's search driver (the integrated optional features plus the
-  `forget`/`flip` search). The scripts call `$EPASS_TUNE` with the options of the measured build (`-p -b -s --dump --ref-obj --diff --no-forget --flips --no-loops --log2`,
-  `-g`); the repository's `epass-tune` may differ in an option. Nothing here has been re-run with it, except the base-pipeline comparison in `../repair/results/repository_tree.md`.
-* **`tracexec` and the lifter option.** The case study was measured with a lifter option (`trustframe`, passed as `-g trustframe` / `LIBBPF_EPASS_GOPT`) that trusts each
-  function's own frame extent; without it every big `tracexec` program falls back (`no stack space for ePass slots`). It is an assumption, checked empirically
-  (`tracexec/results/trustframe_check.md`: the verifier's own stack depth agrees on 280 of 288 functions and never in the unsafe direction). The repository has no such option: it replaces it by
-  an analysis of how far each function reaches below its pointer arguments (release builds compile 150 of 150 with it); the case study was not repeated on it. The scripts pass nothing by default; `GOPT_ARGS` / `EVAL_EPASS_GOPT` add a gopt.
+* **Which tool measured what.** The numbers in `search/`, `tracexec/` and the `tracexec` part of `across-kernels/` (`results/tuner_618.md`, section A) were re-measured with the repository's own `epass-tune` and hook loader (commit `a2d2898`, the options `-p -b -s --dump --ref-obj --diff --no-forget --flips --no-loops`
+  of the scripts). Earlier numbers came from an experiment tree (the "merged tree", `../TABLES.md`); where the two differ the READMEs say so. Not re-measured with the repository's tools: `across-kernels/` except that section, the 6.6.63 and 6.6.70 columns of `tracexec/results/table_repro.md`
+  (the stock loads of the other three kernels were repeated and are identical), `tracexec/results/other_programs_backport_check.md`, and the replay and map-content checks of `test_cls_redirect`.
+* **`tracexec` and the lifter option.** The first measurement of the case study used a lifter option (`trustframe`) that trusts each function's own frame extent; the repository replaces it by an analysis of how far each function reaches below its pointer arguments (release builds compile 150 of 150 with it).
+  The case study was repeated on the repository's code with no lifter option: the same 35 of 35 rejected cells are repaired, 179 of the 180 searches end at the same program, and the one that differs is described in `tracexec/README.md`. `tracexec/results/trustframe_check.md` records the earlier check of the option against the verifier's stack depth (280 of 288 functions equal, none under-estimated) and cannot be repeated.
+  The scripts pass nothing by default; `GOPT_ARGS` / `EVAL_EPASS_GOPT` add a gopt.
 * **BCF rows are one function built many ways.** The 100 most expensive accepted BCF programs are 32 distinct bytecodes: 98 rows are `calico_tc_skb_new_flow_entrypoint` (Calico) built
   with different clang versions and flags, 2 are `cil_to_netdev` (Cilium). Results are per distinct bytecode.
-* **Timing.** Instruction counts and verdicts are deterministic; nanosecond timings were taken on shared hosts and guests (20 to 30 % spread). The `forget` batches (and their
-  run-time ratios) ran before a stuck verifier load occupied one vCPU of the guest; the flip and combined batches overlapped it, so run-time ratios are quoted for the `forget` runs only.
+* **Timing.** Instruction counts and verdicts are deterministic with one observed exception: a baseline load of a 797,000-instruction `tracexec` program on 6.6.163 reported 796,387 once and 797,258 in four other runs of the same input.
+  Nanosecond timings were taken on shared hosts and guests (20 to 30 % spread). The BCF `forget` search was run twice with identical instruction counts: with other searches running on the guest the run-time ratio of tuned to baseline had median 1.003 (0.962 to 1.109), with the guest otherwise idle 1.000 (0.987 to 1.021);
+  the tables use the idle run. The flip and combined batches were measured while other searches ran on the guest.
 * **Differential tests cover what their inputs reach.** "No mismatch" means no mismatch on the generated inputs (42 fixed packets per program); tracing programs cannot be test-run.
 * **7.2.8.** The 7.2.8 column was measured on the project's kernel tree with the ePass hook off. A diff of its verifier sources against upstream 7.2.8 showed four small additions
   (an include, an unused helper, a blank line, a call that runs after verification). It was not re-measured on a vanilla 7.2.8 build.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""results/behaviour.md from results/behaviour/<guest>/*.txt|err (ytrun dumps) and the references from 6.6.63 (results/behaviour/ev/orig.*.txt)"""
+"""results/behaviour.md from results/behaviour/<guest>/*.txt|err (ytrun dumps); the reference for every cell is the 6.12.120 original of the same commit (clang 18 release)"""
 import os, re, subprocess, sys, collections
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -61,9 +61,9 @@ out.append('Method: `tools/src/ytrun.c` is a minimal libbpf loader that sets wha
            'and the execveat (path, fd + AT_EMPTY_PATH, dirfd-relative) and 32-bit compat (`int 0x80` execve and execveat, freestanding i386 helper) entry points: 38 exec events, 119,893 string records, 120,744 lines in total. '
            'The comparison masks the loader\'s comm and bit 0x40 (STR_READ_FAILURE: a non-sleepable program reading a user page that is not resident; it differs between two runs of the same original). '
            'Two runs of the same original are identical after that masking (checked on 6.12.120).\n')
-out.append('The tracee-side events do not depend on the compiler: all 15 release objects of one commit give identical dumps on 6.6.63 (e50de2f and 71dc053 identical to each other; v0.8.0 differs from them in 38 lines, one per exec event, an older event format), so the original of the same commit on 6.6.63 '
-           '(`results/behaviour/ev/orig.*`, where every original loads) is the reference for every cell. *Repaired* = the object loaded through the libbpf hook with the tuned `LIBBPF_EPASS_POPT_<prog>` of that kernel\'s own search (`popts/`), all ten programs through ePass.\n')
-out.append('| kernel | commit | clang | original | repaired | repaired vs original on the same kernel | repaired vs original of the same object on 6.6.63 (mount ids and inode numbers masked: different VMs) |')
+out.append('The tracee-side events do not depend on the compiler (the original objects of one commit give identical dumps; v0.8.0 differs from the two later commits in the event format), so the original of the same commit on 6.12.120 '
+           '(clang 18 release build, `<g612d>/orig.<commit>_c18_rel`; it loads there) is the reference for every cell of every kernel. *Repaired* = the object loaded through the libbpf hook with the tuned `LIBBPF_EPASS_POPT_<prog>` of that kernel\'s own search (`popts/`), all ten programs through ePass.\n')
+out.append('| kernel | commit | clang | original | repaired | repaired vs original on the same kernel | repaired vs the 6.12.120 original of the same commit (mount ids and inode numbers masked: different VMs) |')
 out.append('|---|---|---|---|---|---|---|')
 sums = collections.Counter()
 for g, kern in G:
@@ -75,7 +75,7 @@ for g, kern in G:
         o_state = loaded(d + 'orig.%s.err' % lab)
         r_state = loaded(d + 'rep.%s.err' % lab)
         same = cmp(d + 'orig.%s.txt' % lab, d + 'rep.%s.txt' % lab) if o_state.endswith('attached') else 'original does not load'
-        ref = cmp(B + 'ev/orig.%s.txt' % lab, d + 'rep.%s.txt' % lab, loose=True)
+        ref = cmp(B + 'g612d/orig.%s_c18_rel.txt' % c, d + 'rep.%s.txt' % lab, loose=True)
         out.append('| %s | %s | %s | %s | %s | %s | %s |' % (kern, c, cl[1:], o_state, r_state, same or 'n/a', ref or 'n/a'))
         sums[(kern, 'repaired runs')] += 1
         if ref and ref.startswith('identical'): sums[(kern, 'identical to reference')] += 1
@@ -83,7 +83,7 @@ for g, kern in G:
         if o_state.endswith('attached') and same and same.startswith('identical'): sums[(kern, 'original loads, identical')] += 1
         if o_state.endswith('attached'): sums[(kern, 'original loads')] += 1
 out.append('\n## Counts\n')
-out.append('| kernel | repaired objects run | identical to the 6.6.63 original | original rejected and repaired object runs | original loads | ... and its events are identical |')
+out.append('| kernel | repaired objects run | identical to the 6.12.120 original of the same commit | original rejected and repaired object runs | original loads | ... and its events are identical |')
 out.append('|---|---|---|---|---|---|')
 for g, kern in G:
     out.append('| %s | %d | %d | %d | %d | %d |' % (kern, sums[(kern, 'repaired runs')], sums[(kern, 'identical to reference')], sums[(kern, 'original rejected, repaired object runs')], sums[(kern, 'original loads')], sums[(kern, 'original loads, identical')]))

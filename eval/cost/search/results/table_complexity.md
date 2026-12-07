@@ -6,16 +6,17 @@ BCF: **0 rows** (0 `too large`, 0 `8193 jumps` among the 3,496 rejections of the
 
 | outcome | rows | distinct bytecodes |
 |---|---|---|
-| still rejected | 10 | 10 |
+| still rejected | 11 | 11 |
 | fixed by flips | 8 | 5 |
-| accepted by the ePass re-codegen alone | 5 | 5 |
-| not a complexity rejection | 5 | 5 |
+| accepted by the ePass re-codegen alone | 4 | 4 |
+| not a complexity rejection | 4 | 4 |
+| fixed by forget | 1 | 1 |
 
 | row | bytecode of | object | program | stock 6.12 message | outcome | by | accepted insns | orig | baseline |
 |---|---|---|---|---|---|---|---|---|---|
 | cx00 | cx00 | c21-O0/epbt__test_asm_easy.bpf.o | prog | c21-O0: The sequence of 8193 jumps is too complex. | accepted by the ePass re-codegen alone |  | 11298 | 294945 | 11298 |
-| cx01 | cx01 | c21-O0/st__loop6.bpf.o | trace_virtqueue_add_sgs | c21-O0: The sequence of 8193 jumps is too complex. | accepted by the ePass re-codegen alone |  | 10462 | 281343 | 10462 |
-| cx02 | cx02 | c21-O0/st__test_cls_redirect_dynptr.bpf.o | cls_redirect | c21-O0: The sequence of 8193 jumps is too complex. | accepted by the ePass re-codegen alone |  | 6299 | 77674 | 6299 |
+| cx01 | cx01 | c21-O0/st__loop6.bpf.o | trace_virtqueue_add_sgs | c21-O0: The sequence of 8193 jumps is too complex. | accepted by the ePass re-codegen alone |  | 10839 | 281343 | 10839 |
+| cx02 | cx02 | c21-O0/st__test_cls_redirect_dynptr.bpf.o | cls_redirect | c21-O0: The sequence of 8193 jumps is too complex. | still rejected | entry-function-only search: no candidate |  | 77674 | 74230 |
 | cx03 | cx03 | c21-O0/st__test_cls_redirect_subprogs.bpf.o | cls_redirect | c21-O0: The sequence of 8193 jumps is too complex. | still rejected | entry-function-only search: no candidate |  | 314740 | 288202 |
 | cx04 | cx04 | c21-O1/st__pyperf600_nounroll.bpf.o | on_event | c21-O1: The sequence of 8193 jumps is too complex. | fixed by flips | flips | 514029 | 104244 | 115942 |
 | cx05 | cx05 | c21-O1/st__strobemeta.bpf.o | on_event | c21-O1: BPF program is too large. Processed 1000001 insn | still rejected |  |  | 1000001 | 1000001 |
@@ -23,9 +24,9 @@ BCF: **0 rows** (0 `too large`, 0 `8193 jumps` among the 3,496 rejections of the
 | cx07 | cx07 | gcc-O2/epbt__loop2.bpf.o | prog | gcc-O2: The sequence of 8193 jumps is too complex. | fixed by flips | flips | 68804 | 44037 | 46085 |
 | cx08 | cx07 | gcc-O2/eptp__loop2.bpf.o | prog | gcc-O2: The sequence of 8193 jumps is too complex. | fixed by flips | flips | 68804 | 44037 | 46085 |
 | cx09 | cx09 | gcc-O2/st__bpf_iter_unix.bpf.o | dump_unix | gcc-O2: The sequence of 8193 jumps is too complex. | not a complexity rejection | func 'bpf_iter_unix' arg0 has btf_id 11079 ty |  | 110535 | 124878 |
-| cx10 | cx10 | gcc-O2/st__cpumask_success.bpf.o | test_global_mask_nested_deep_rcu | gcc-O2: The sequence of 8193 jumps is too complex. | still rejected | entry-function-only search: no candidate |  | 65534 | 202 |
-| cx11 | cx11 | gcc-O2/st__pyperf100.bpf.o | on_event | gcc-O2: insn 8623 cannot be patched due to 16-bit range | not a complexity rejection | insn 8623 cannot be patched due to 16-bit ran (accepted after the ePass re-codegen: 60524 insns processed) |  | 58833 | 60524 |
-| cx12 | cx12 | gcc-O2/st__pyperf180.bpf.o | on_event | gcc-O2: insn 38057 cannot be patched due to 16-bit range | not a complexity rejection | insn 38057 cannot be patched due to 16-bit ra (accepted after the ePass re-codegen: 105183 insns processed) |  | 116175 | 105183 |
+| cx10 | cx10 | gcc-O2/st__cpumask_success.bpf.o | test_global_mask_nested_deep_rcu | gcc-O2: The sequence of 8193 jumps is too complex. | still rejected | entry-function-only search: no candidate |  | 65534 | - |
+| cx11 | cx11 | gcc-O2/st__pyperf100.bpf.o | on_event | gcc-O2: insn 8623 cannot be patched due to 16-bit range | not a complexity rejection | insn 8623 cannot be patched due to 16-bit ran (accepted after the ePass re-codegen: 59591 insns processed) |  | 58833 | 59591 |
+| cx12 | cx12 | gcc-O2/st__pyperf180.bpf.o | on_event | gcc-O2: insn 38057 cannot be patched due to 16-bit range | not a complexity rejection | insn 38057 cannot be patched due to 16-bit ra (accepted after the ePass re-codegen: 103551 insns processed) |  | 116175 | 103551 |
 | cx13 | cx13 | gcc-O2/st__strncmp_bench.bpf.o | strncmp_no_helper | gcc-O2: The sequence of 8193 jumps is too complex. | still rejected |  |  | 30727 | 28929 |
 | cx14 | cx14 | gcc-O2/st__strobemeta.bpf.o | on_event | gcc-O2: BPF program is too large. Processed 1000001 insn | still rejected |  |  | 1000001 | 1000001 |
 | cx15 | cx15 | gcc-O2/st__strobemeta_nounroll1.bpf.o | on_event | gcc-O2: BPF program is too large. Processed 1000001 insn | still rejected |  |  | 1000001 | 58627 |
@@ -34,10 +35,10 @@ BCF: **0 rows** (0 `too large`, 0 `8193 jumps` among the 3,496 rejections of the
 | cx18 | cx18 | gcc-O1/epbt__loop2.bpf.o | prog | gcc-O1: The sequence of 8193 jumps is too complex. | fixed by flips | flips | 67533 | 44037 | 45061 |
 | cx19 | cx18 | gcc-O1/eptp__loop2.bpf.o | prog | gcc-O1: The sequence of 8193 jumps is too complex. | fixed by flips | flips | 67533 | 44037 | 45061 |
 | cx20 | cx20 | gcc-O1/st__bpf_iter_unix.bpf.o | dump_unix | gcc-O1: The sequence of 8193 jumps is too complex. | not a complexity rejection | func 'bpf_iter_unix' arg0 has btf_id 11079 ty |  | 93389 | 98307 |
-| cx21 | cx21 | gcc-O1/st__strobemeta_bpf_loop.bpf.o | on_event | gcc-O1: BPF program is too large. Processed 1000001 insn | not a complexity rejection | missing btf func_info |  | 48 | 47 |
+| cx21 | cx21 | gcc-O1/st__strobemeta_bpf_loop.bpf.o | on_event | gcc-O1: BPF program is too large. Processed 1000001 insn | fixed by forget | forget | 89522 | 1000001 | 1000001 |
 | cx22 | cx22 | gcc-Os/epbt__loop2.bpf.o | prog | gcc-Os: The sequence of 8193 jumps is too complex. | fixed by flips | flips | 90018 | 65543 | 57349 |
 | cx23 | cx22 | gcc-Os/eptp__loop2.bpf.o | prog | gcc-Os: The sequence of 8193 jumps is too complex. | fixed by flips | flips | 90018 | 65543 | 57349 |
-| cx24 | cx24 | gcc-Os/st__cpumask_success.bpf.o | test_global_mask_nested_deep_array_rcu | gcc-Os: The sequence of 8193 jumps is too complex. | still rejected | entry-function-only search: no candidate |  | 135138 | 159705 |
+| cx24 | cx24 | gcc-Os/st__cpumask_success.bpf.o | test_global_mask_nested_deep_array_rcu | gcc-Os: The sequence of 8193 jumps is too complex. | still rejected | entry-function-only search: no candidate |  | 135138 | - |
 | cx25 | cx25 | gcc-Os/st__pyperf600_nounroll.bpf.o | on_event | gcc-Os: The sequence of 8193 jumps is too complex. | accepted by the ePass re-codegen alone | (flips/forget then lower it to 385803) | 780643 | 107714 | 780643 |
 | cx26 | cx26 | gcc-Os/xdptools__xdp-forward_xdp_forward.bpf.o | xdp_fwd_fib_direct | gcc-Os: The sequence of 8193 jumps is too complex. | still rejected |  |  | 35519 | 27339 |
 | cx27 | cx27 | gcc-Os/xdptools__xdp-forward_xdp_forward.bpf.o | xdp_fwd_fib_full | gcc-Os: The sequence of 8193 jumps is too complex. | still rejected |  |  | 35519 | 27339 |

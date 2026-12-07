@@ -59,7 +59,7 @@ for t in allr:
     br = best_ratio([h for h in (hits[0][1], hits[0][2], hits[0][3])])
     cat_f[bucket(br) if br else 'no gain'] += 1
 n_eval = sum(v for k, v in cat.items() if k in ('>=10x', '2x-10x', '1.1x-2x', '2%-1.1x', 'no gain'))
-L += ['## Top-100 accepted programs of Q\'s known-good set by 6.12 cost that ePass compiles (searchable ones + entry-function-only build for programs with subprograms)', '',
+L += ['## Top-100 accepted programs of the compiler matrix\'s known-good set by 6.12 cost that ePass compiles (searchable ones + entry-function-only build for programs with subprograms)', '',
       f'{len(allr)} programs; evaluable {n_eval}; excluded: ' + '; '.join(f'{k}: {v}' for k, v in cat.items() if k not in ('>=10x', '2x-10x', '1.1x-2x', '2%-1.1x', 'no gain')), '',
       '| search | ' + ' | '.join(('>=10x', '2x-10x', '1.1x-2x', '2%-1.1x', 'no gain')) + ' |', '|---|---|---|---|---|---|',
       '| forget only | ' + ' | '.join(str(cat[k]) for k in ('>=10x', '2x-10x', '1.1x-2x', '2%-1.1x', 'no gain')) + ' |',

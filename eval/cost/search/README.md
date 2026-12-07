@@ -38,19 +38,25 @@ or callbacks) needs a driver that can search such programs.
 `results/final_stats.txt` (headline numbers), `results/l2/` (summaries of level-2 verifier logs of the programs that do not improve: which registers and slots differ between the states
 that are not pruned; the logs themselves are not included).
 
-**Headline numbers (6.12.120).** BCF, 32 distinct bytecodes: all improve by forgetting, 2.7x to 6.4x (median 4.6x), median 5 sites kept, +44 instructions, 284 loads, 8.4 s, run-time ratio of
-tuned to baseline median 0.998. Reference set: of 93 evaluable programs 18 improve (4 by 2x to 10x), 75 do not; none of the programs costing 100,000 instructions or more improves by forgetting;
-flips alone improve 50 of the 100 rows. Entry-function-only search on programs with subprograms: four iterator selftests improve 213x to 294x.
+**Headline numbers (6.12.120, repository tree: the repository's `epass-tune`, commit `a2d2898`).** BCF, 32 distinct bytecodes: all improve by forgetting, 2.7x to 6.4x (median 4.6x), median 5 sites kept, +44 instructions,
+284 loads, 7.3 s, run-time ratio of tuned to baseline median 1.000 (0.987 to 1.021; guest otherwise idle). Reference set: of 99 evaluable programs 19 improve (4 by 2x to 10x), 80 do not, one cannot be loaded; none of the programs
+costing 100,000 instructions or more improves by forgetting; flips alone improve 52 of the 99. Entry-function-only search on programs with subprograms: four iterator selftests improve 213x to 294x.
+Complexity rejections of the compiler matrix (25 distinct bytecodes, 21 of them complexity rejections): re-codegen alone accepts 4, flips fix 6 (forgetting alone fixes one of those, `strobemeta_bpf_loop` at gcc -O1: 89,522 instead of 9,244), 11 stay rejected,
+4 are not complexity rejections. The `complex` programs of the original evaluation: 0 of 18 distinct bytecodes fixed. The merged tree (before the optional passes were landed) gave the same BCF, reference and iterator numbers; see below for the differences.
 
 **Caveats and corrections.**
 
-* The tables in `results/` come from the experiment tree before the repair driver sent function type information (without it the verifier treats global functions as static). After
-  integrating the changes: the 32 BCF results are identical (`base_processed`, `best_processed`, sites, instructions); the four iterator selftests are identical (213.3x, 294.5x, 292.6x,
-  292.6x); the 100 reference rows become 80 no gain / 9 below 1.1x / 6 at 1.1x to 2x / 4 at 2x to 10x / 1 not loadable, because the seven callback programs are now searched; the
-  complexity rejections fixed by flips are **6 distinct bytecodes, not 5**: the same five with identical counts (514,029; 684,661; 68,804; 67,533; 90,018 instructions) plus
-  `strobemeta_bpf_loop` at gcc -O1 (1,000,001 to 9,244), which the driver can search once it sends function type information. `results/table_complexity.md` still lists it as "not a complexity rejection".
-  Re-codegen alone accepts 5 programs (counts differ from the table for two of them), forgetting fixes none, 9 stay rejected, 5 are not complexity rejections (25 distinct in all).
-* Complexity rejections of the compiler matrix: forgetting fixes none of them; which rows each search fixes or leaves rejected is in `results/table_complexity.md`.
+* The tables in `results/` were re-measured with the repository's search driver (earlier versions of these tables came from an experiment tree that did not yet send function type information; without it the verifier treats global functions
+  as static). Against the merged tree (the earlier tree with the optional passes in one place): the 32 BCF results are identical (`orig`, `base_processed`, `best_processed`, sites, instructions, loads) and the same holds for the base-pipeline comparison of the driver
+  (`../../repair/results/repository_tree.md`); the 100 reference rows are 80 no gain / 9 below 1.1x / 6 at 1.1x to 2x / 4 at 2x to 10x / 1 not loadable, as in the merged tree (two baselines differ: `trace_virtqueue_add_sgs` 11,986 against 12,316 processed and
+  `pyperf600_bpf_loop` 4,074 against 4,174, the baseline bytecode is 2 and 12 instructions shorter); the four iterator selftests are identical (213.3x, 294.5x, 292.6x, 292.6x). The complexity rows: the same six distinct bytecodes
+  are fixed by flips as in the merged tree (514,029; 684,661; 68,804; 67,533; 90,018 instructions, and `strobemeta_bpf_loop` at gcc -O1, 1,000,001 to 9,244), but re-codegen alone accepts **4 programs, not 5**: `test_cls_redirect_dynptr` at clang -O0 is accepted
+  at 6,065 instructions by the merged tree and rejected by the repository's code (`../../repair/results/repository_tree.md`: with `stack_promote` two functions gain a slot, the combined-stack check turns on, the program is compiled again without it and that output is too complex), and
+  11 stay rejected instead of 10.
+* 11 of the 51 reference programs with subprograms (`scx_cake` x 3, `scx_pandemonium` x 2, `scx_mitosis` x 5, `cpumask_success`) and two complexity rows (`cpumask_success` at gcc -O2 and -Os) cannot be searched by the repository's driver: it compiles without kfunc
+  prototypes, so the lifter refuses a subprogram that forwards an incoming argument register to a kfunc call (`unsupported: an incoming argument register reaches a call of unknown signature or an optional argument`), which the libbpf hook, supplying the prototypes from BTF,
+  does not (checked for `cpumask_success`: the hook compiles it, 122 to 129 instructions; `epass-tune --list` refuses it). The merged tree compiled these programs (its search found no gain, or the loader could not load the original).
+* Complexity rejections of the compiler matrix: forgetting alone fixes one of them (`strobemeta_bpf_loop`, which flips also fix); which rows each search fixes or leaves rejected is in `results/table_complexity.md`.
 * The `complex` programs of the original evaluation stay rejected under every search (0 of 18 distinct bytecodes): a precise counter plus a packet pointer whose offset differs each iteration;
   forgetting the counter turns the explosion into the pending-branch limit, and forgetting the pointer offset loses a bound that is needed. `complex3` ends in `infinite loop detected` for clang 19 and later builds
   (`r1 == r3` after `r3 = r1` is not taken as always true); that is a path that has to be deleted, which no pass here does.
