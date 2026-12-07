@@ -90,10 +90,13 @@ reference programs through `corpus/matrix/scripts/run_guest.sh` (20 of 20 verifi
 * Corpus verdicts are load-only (no attach, no test run) unless a table says that a differential test was run, and a differential test covers only what its inputs reach.
 * The ePass tools are built from this repository (`core-rs/`: `epass-load`, `epass-tune`, `epasstool`, `libepass.a`; the loaders by
   `repair/tools/build-loaders.sh`); scripts call them only through `EPASS_LOAD`, `EPASS_TUNE`, `EPASS_TOOL`, `EPASS_VERISTAT`, `EPASS_VLOAD`.
-* **Which code produced which number.** Most tables were measured on a tree of patches that predates the form in which the code
+* **Which code produced which number.** Some tables were measured on a tree of patches that predates the form in which the code
   entered this repository ("merged tree" in `TABLES.md`). The repository's code was measured for the tables in
   `repair/results/repository_tree.md` and `repair/results/landed_core_before_after.md`: known-good sets, BCF, the compiler-matrix
-  rejections with the default pipeline and with `divmod_range`, the differential test and the `tracexec` compile counts. On the
-  1,171 compiler-matrix rejections it differs from the merged tree on three instances (245 against 246 loads), listed there. The
-  other tables have not been repeated on the repository's code. Two options of the measured builds do not exist here: the lifter
-  option `trustframe` (replaced by an analysis) and the ablation gopt `noundefzero`.
+  rejections with the default pipeline and with `divmod_range`, the differential test, the `tracexec` compile counts, and (value by
+  value next to the merged tree's) the repair by class, the log-driven loop, BPFix, the original programs, the version-induced corpus
+  with proof transfer, the certificates and controls, the per-pass ablation, the differential test of loop outputs and `divmod_range`
+  on the known-good sets. On the 1,171 compiler-matrix rejections it differs from the merged tree on three instances (245 against
+  246 loads), and in how the loop classifies nine repairs (narrowing instead of guard), listed there. The linkage, portability,
+  search-driver, `may_goto` and tracexec-repair tables have not been repeated on the repository's code. Two options of the measured
+  builds do not exist here: the lifter option `trustframe` (replaced by an analysis) and the ablation gopt `noundefzero`.

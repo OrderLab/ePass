@@ -35,11 +35,14 @@ Results on 6.12.120 (`results/table_bpfix_6.12_vs_7.2.md`, with the 7.2.8 run be
   loaded bug cases the inserted check is of the same kind as the human fix (null check or bounds check, usually at the rejected
   use), but it aborts where the human fix takes the program's own fallback path (`results/guard_vs_human_6.12.md`).
 * On independent false rejections the loop stays weak: beyond the default pipeline it adds only narrowing.
-* The loop numbers are from the merged experiment tree (all optional passes, parser fix for the 6.x log format, function type
-  information sent by the driver): `results/loop_by_label_6.12.md`, `loop_outcomes_6.12.csv`. An earlier tree gave 30 loaded
-  instead of 32; the two extra loads are kernel selftests with async stack depth that load once the driver sends function
-  information. `results/loop_by_label_6.6.md` is the earlier tree on 6.6.163 (pipeline 7 / guard 15 / narrowed 8; 4 loads that
-  are driver artefacts); it was not re-run on the merged tree, whose 6.12 guard and narrowing counts are unchanged.
+* The loop numbers are from the repository tree (all optional passes, parser fix for the 6.x log format, function type
+  information sent by the driver): `results/loop_by_label_6.12.md`, `loop_outcomes_6.12.csv`. They are the numbers of the merged
+  tree too: all 235 cases have the same outcome and the same directive (0 differences); four cases that no repair reaches differ in
+  how far the loop got (the default-pipeline round of three `exceptions-fail-reject-*` programs has no output now, one `irq` selftest
+  has one) and two in the give-up message. The pipeline alone loads the same 9 cases through the hook loader and through the driver.
+  An earlier tree gave 30 loaded instead of 32; the two extra loads are kernel selftests with async stack depth that load once the
+  driver sends function information. `results/loop_by_label_6.6.md` is the earlier tree on 6.6.163 (pipeline 7 / guard 15 /
+  narrowed 8; 4 loads that are driver artefacts); it was not re-run on the repository tree.
 * The programs were loaded, not run: the repaired BPFix programs were not test-run on 6.12.
 
 How to reproduce:
@@ -85,8 +88,8 @@ The families that 7.2.8 accepts and 6.x rejects have a known mechanism each: `ma
 One program (`counter_loop1`) fails on 6.12 at log level 1 only because the 64 MB log buffer overflows (ENOSPC); the tables use
 the level-0 re-run (`guest/enospc-recheck.sh`).
 
-Repair of the valid programs that the old kernel rejects (`results/old-programs/repair_6.12.md`, `repair_6.6.md`, merged
-experiment tree, 36 object files): on 6.12, 8 load behind a guard, 4 by narrowing, 4 with an exact rewrite (no added check), 4 are
+Repair of the valid programs that the old kernel rejects (`results/old-programs/repair_6.12.md`, `repair_6.6.md`, repository
+tree, 36 object files; the merged tree gave the same tables): on 6.12, 8 load behind a guard, 4 by narrowing, 4 with an exact rewrite (no added check), 4 are
 accepted by stock and only appear as round-0 loads, 16 stay rejected; on 6.6, 16 / 4 / 0 / 16. The guard loads include `mask`
 (a 4-instruction guard) and `maskings1_full`; `map_val_rejected` loads at zero cost by a rematerialisation; `b2b` and
 `test_asm` are not loaded by the loop (flipping the linkage of the global functions loads both, see `../../repair/`); `complex` and
@@ -133,10 +136,11 @@ corpus/bpfix/scripts/run-old.sh g612a load ; corpus/bpfix/scripts/run-old.sh g61
 
 * The analysis scripts (`mk_cases.py`, `elf_secs.py`, `an_verdicts.py`, `an_repair.py`, `mk_outcomes.py`, `mk_table.py`,
   `mk_guard_vs_human.py`, `parse_load_output.py`, `mk_old_repair.py`, `mk_old_tables.py`) were run on the original measurement data
-  and reproduce the staged tables and per-case files (`mk_table.py` with the merged tree's loop column; `mk_old_tables.py` except the
+  and reproduce the staged tables and per-case files (`mk_table.py` with the repository tree's loop column; `mk_old_tables.py` except the
   `origin` cell of the `harness` rows). The guest scripts, `fetch.sh`, `stage-objects.sh`, `build-old-programs.sh`, `run-*.sh` were
   not run for this tree.
 * The 7.2.8 columns come from the first measurements, made with the repository's earlier driver; only the 6.12 loop column was
-  re-measured on the merged tree.
+  re-measured on the repository tree (with a loop-only runner of the same driver; `an_repair.py` and `mk_outcomes.py` read its
+  per-case outputs unchanged).
 * 6.10, the kernel on which the original evaluation reported its rejections, was not measured.
 * The judgements (`same kind as the human fix`, the FALSE-REJ/UNSAFE classes) are ours, not BPFix's.

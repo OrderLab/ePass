@@ -20,11 +20,13 @@ that really fires (tightened by one) is observed firing at run time and refused.
 
 ## Results
 
-`results/certificates_merged.md`: **6.12.120: 60 of 60** guard repairs certified, **6.6.163: 64 of 64**, every control refused.
-Two refusals met on the way were bugs in the repair driver: the planner counted a pointer constant twice on 6.x (a guard
-`idx > 95` would have trapped valid indices 96 to 99), and a directive was applied in every function (the guard in the hash function
-of `test_tcp_custom_syncookie`); the second had passed the differential test. Both are fixed; the table in the file was generated
-before the second fix and says so. `results/may_goto_newer_kernel.md`: what the pipeline drops when a `may_goto` has two equal
+`results/certificates_merged.md` (the repository tree's tables; the name is kept): **6.12.120: 60 of 60** guard repairs of the version-induced
+corpus, the original programs and the syncookie test certified, **6.6.163: 73 of 73** (64 on the merged tree; nine more loop loads), no
+certificate refused, every control refused. The same run covers the loop repairs of the compiler matrix (6 of 17 guards certified, 11
+not testable) and of BPFix (15 guards, none testable): where 7.2.8 rejects the original program there is no analyser verdict. Two
+refusals met on the way were bugs in the repair driver: the planner counted a pointer constant twice on 6.x (a guard `idx > 95`
+would have trapped valid indices 96 to 99), and a directive was applied in every function (the guard in the hash function of
+`test_tcp_custom_syncookie`); the second had passed the differential test. Both are fixed. `results/may_goto_newer_kernel.md`: what the pipeline drops when a `may_goto` has two equal
 edges, checked on 7.2.8. `results/controls_*.txt`: raw output of the named controls.
 
 Caveats: the version-induced corpus is small (11 source programs on 6.12, mostly our own tests); the poison protocol certifies the
@@ -36,7 +38,9 @@ guards only, not the rest of the output; the `edge_eq` rewrite that replaces fou
     export EVAL_GUEST_CERT612=... EVAL_GUEST_CERT66=... EVAL_GUEST_ORACLE=...    # defaults are in scripts/common.sh
     S=repair/certify/scripts
     $S/stage-objects.sh                 # object copies below $EVAL_RAW/repair/certify (sha256 of the version-induced objects is checked)
-    $S/pipeline.sh all                  # ship, loop (step 3), oracle logs + ranges + proof transfer (step 5), certificates (step 4)
+    $S/pipeline.sh all                  # ship, loop (step 3), oracle logs + ranges + proof transfer (step 5), certificates (step 4), bytes (step 4b)
+    # certificates for the loop repairs of the compiler matrix, BPFix and the original programs too: first run loop/scripts/run_jobs.sh (6.12.120,
+    # and the original programs on 6.6.163), then CERTIFY_LOOP_RUN=<run name> CERTIFY_LOOP_RUN66=<6.6 run name> $S/pipeline.sh step4 (mk_certlist.py)
     $S/step7.sh                         # the original evaluation programs
     $S/controls.sh                      # the named controls
     # bytes of benign and poisoned variants on both kernels: guest/binpair2.py on bplist_<ver>.tsv on the analyser and the old guest
@@ -51,7 +55,7 @@ poison option and the proof-transfer inputs (`--ranges`) belong to `$EPASS_LOAD`
 
 ## Files
 
-* `scripts/`: `common.sh`, `oracle.sh`, `ship.sh`, `pipeline.sh`, `step7.sh`, `controls.sh`, `stage-objects.sh`, the report scripts, and
+* `scripts/`: `common.sh`, `oracle.sh`, `ship.sh`, `pipeline.sh`, `mk_certlist.py`, `step7.sh`, `controls.sh`, `stage-objects.sh`, the report scripts, and
   the `may_goto` scripts.
 * `guest/`: scripts that run in the guests (`rep.py` loop driver, `rep2.py` proof-transfer loop, `olog.py` level-2 logs on the analyser,
   `cert.py` the certificate runs, `binpair2.py` byte dumps, `collect.py`, `mgcount.py`, `bpfrun.py` a raw load/test-run helper).

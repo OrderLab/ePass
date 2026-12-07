@@ -15,7 +15,7 @@ instances the default pipeline leaves, the version-induced corpus lists (136 + 1
 `test_tcp_custom_syncookie` test, the 235 BPFix cases, 36 object files of the original evaluation programs, and the 81 programs of
 the proof-transfer step.
 
-## 1. Corrected counts (this is the number source for the loop results)
+## 1. Corrected counts of the directive-scope fix (merged tree; the repository tree's counts are in section 6)
 
 | reported count (before the fix) | value | built with a guard in the wrong function | still a repair after the fix | **corrected value** |
 |---|---|---|---|---|
@@ -164,3 +164,45 @@ its own layout (gcc orders `.bss` in reverse, clang in source order). An input *
 
 Not re-measured: 6.6.163 (the 6.6 loop results contain no multi-function guard repair; the syncookie test does not load there:
 unknown kfunc); the 7.2.8 runs of the earlier tree, which has the same code.
+
+
+## 6. The repository tree (the number source for the loop results)
+
+The same inputs run with the repository tree's repair driver: the fixed build above together with the optional-pass series, the
+frame-reach analysis of the core, the rule that a guard whose bound comes from the failing path of a function entered through
+several call paths is reported as narrowing, and proof transfer that reads the newer verifier's ranges in the main function only.
+Jobs: 689 on 6.12.120 (the 418 compiler-matrix instances the repository tree's default pipeline leaves, the 235 BPFix cases, the 36
+object files of the original programs), the 36 object files on 6.6.163, and the version-induced lists with the certificate pipeline
+on both kernels (`../../certify/`). Class 1 and 2 verdicts: `../../results/repository_tree.md`.
+
+| count | merged tree (sections 1 to 5) | repository tree |
+|---|---|---|
+| compiler matrix: loop loads beyond the default pipeline, guard / narrowed | 26 / 19 | 17 / 30 |
+| compiler matrix, class 3 (not repaired by classes 1 and 2): guard / narrowed | 21 / 19 | **12 / 30** |
+| class 3, genuine outside -O0: guard / narrowed | 15 / 19 | 9 / 26 |
+| class 3, genuine at -O0: guard / narrowed | 6 / 0 | 3 / 4 |
+| distinct programs repaired by classes 1+2+3 (all rejections / genuine) | 208 / 205 | 208 / 205 |
+| BPFix: guards / narrowings | 15 / 8 | 15 / 8 |
+| version-induced corpus on 6.12: guard repairs / no-guard repairs | 52 / 24 | 52 / 24 |
+| original programs on 6.12: guard / narrowing / exact `remat` | 8 / 4 / 4 | 8 / 4 / 4 |
+| proof transfer: loads on 6.12 / 6.6 | 21 / 21 | 21 / 21 |
+| repairs without an analyser equal to the reference build on every input | 16 of 16 | 16 of 16 (10 guards, 6 narrowings) |
+
+Repairs of the compiler matrix whose class changed against sections 1 to 5 (same input, same directive strings except where stated):
+
+| configuration, object, program | merged tree | repository tree | cause |
+|---|---|---|---|
+| c21-O0 `test_tc_dtime` `egress_fwdns_prio101`, `egress_host`, `ingress_fwdns_prio101` | guard | narrowing | the guards are in a function entered through 2 to 3 call paths and take their bound from the path that failed (the driver says so in the round line); directive strings identical |
+| gcc-O1 `test_tc_dtime` `egress_fwdns_prio101`, `egress_host`, `ingress_fwdns_prio101` | guard | narrowing | same |
+| gcc-O1, gcc-O2, gcc-Os `setget_sockopt` `skops_sockopt` | guard | narrowing | same |
+| c21-O0 `test_parse_tcp_hdr_opt` `xdp_ingress_v6` | not loaded | narrowing `loop_counter(1445)` | the merged tree gave up ("no stack space for ePass slots: a frame address reaches code of the program, so the whole frame counts as used"); the frame-reach analysis leaves room for the counter slot |
+| gcc-O1 `strobemeta_bpf_loop` `on_event` | not loaded | narrowing `loop_counter(7)` | the merged tree gave up ("combined stack of a call chain could exceed 512 bytes"); frames of the chain are now known exactly |
+| c21-O0 `test_cls_redirect_dynptr` `cls_redirect` | class 1 | not loaded (loop gives up: no stack space) | the default pipeline's output (with `stack_promote`) is now too complex for the verifier and the retry without it is not repaired (see `../../results/repository_tree.md`) |
+| c21-O0 `test_core_extern` `handle_sys_enter` | class 1 | not loaded (`unknown opcode 8d`) | the lifter refuses the `call` with `BPF_X` that the merged tree rewrote |
+| c21-O1 `scx_panda_main` `panda_select_cpu` | falls back (left to the loop) | class 1 | frame-reach analysis |
+
+The ten test-runnable repairs that remain guards (3 c21-O0 and 3 gcc-O1 `test_tc_dtime` programs, 3 gcc-O2 `test_tc_dtime` programs and
+`softirq_exit`) and the six that are now narrowings were all run again with the helper of section 4, built against the repository
+tree's driver: all 16 equal the reference build on all 504 (19 for `softirq_exit`) inputs, with the same inputs reaching the guarded
+variables as in section 4. Certificates for the multi-function guard repairs: the two `test_tcp_custom_syncookie` builds are
+certified, the other eleven have no analyser (7.2.8 rejects their originals) (`../../certify/results/certificates_merged.md`).

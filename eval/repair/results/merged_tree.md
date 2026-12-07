@@ -2,6 +2,8 @@
 
 The merged tree is the set of separately developed and measured trees merged into one. Each row compares a measurement made on its own tree ("experiment tree on its own") with the same measurement on the merged tree. "same" means equal in every digit shown. "RS" = the spill fix (`refine_spills`, always on): the only piece of the merge that changes default output on the known-good sets (checked with `--gopt norefine`, which reproduces the separate trees' numbers exactly in the repair and search runs). Raw outputs of these runs are not staged; the tables of the individual experiments are in the neighbouring directories.
 
+The repair-by-class, loop, BPFix, original-program, version-induced, certificate, ablation and `divmod_range` rows were repeated later on the repository's code; `repository_tree.md` has each of those values next to the one given here, and the tables of `../matrix/`, `../loop/` and `../certify/` hold the repository tree's.
+
 ## Repair evaluation (Linux 6.12.120)
 | measurement | experiment tree on its own | merged tree | cause |
 |---|---|---|---|

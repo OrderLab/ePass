@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Certificate pipeline over the programs of the version-induced corpus on both old kernels (6.12.120 and 6.6.163).
 # Runs in $W (see common.sh); $EPASS_LOAD is copied there as epass-load.
-#   pipeline.sh all      : ship tool, run loop (step 3), oracle logs + ranges + loop with ranges (step 5), certificates (step 4)
+#   pipeline.sh all      : ship tool, run loop (step 3), oracle logs + ranges + loop with ranges (step 5), certificates (step 4), bytes (step 4b)
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"; cd "$W"
 INP=$(cat results/inputs.txt)
@@ -30,26 +30,17 @@ PY
   for v in 6.12 6.6; do "$K/gssh" ${G[$v]} "rm -rf ~/$GD/ranges; mkdir -p ~/$GD/ranges"; "$K/gscp" ${G[$v]} results/ranges_$v/*.txt :~/$GD/ranges/; "$K/gscp" ${G[$v]} results/s5list_$v.tsv :~/$GD/s5list.tsv
             ( "$K/gssh" ${G[$v]} "cd ~/$GD && sudo python3 rep2.py s5list.tsv rep2_$v.jsonl" > logs/rep2_$v.out 2>&1 ) & done; wait
   mkdir -p results/raw/rep2; for v in 6.12 6.6; do "$K/gscp" ${G[$v]} :~/$GD/rep2_$v.jsonl results/raw/rep2/; done; }
-step4() { python3 -I - <<'PY'
-import sys
-sys.path.insert(0, __import__('os').environ['P'] + '/scripts')
-from parse_rep import load
-for ver in ('6.12','6.6'):
-    R=load(f'results/raw/rep/rep_{ver}.jsonl'); R2=load(f'results/raw/rep2/rep2_{ver}.jsonl'); n=0
-    with open(f'results/certlist_{ver}.tsv','w') as o:
-        import os
-        RX=load(f'results/raw/x/xrep_{ver}.jsonl') if os.path.exists(f'results/raw/x/xrep_{ver}.jsonl') else {}
-        for RR in (R,R2,RX):
-            for (path,prog),r in RR.items():
-                if r['loaded'] and r['rung']!='original':
-                    o.write(f"{path}\t{prog}\t{r['tsv']['popt']}\t\n"); n+=1
-    print(ver,n,'to certify')
-PY
+step4() { python3 -I "$P/scripts/mk_certlist.py"   # every loaded repair of the loop runs (set CERTIFY_LOOP_RUN / CERTIFY_LOOP_RUN66 to include them)
   for v in 6.12 6.6; do $O scp results/certlist_$v.tsv :~/$GD/; "$K/gscp" ${G[$v]} results/certlist_$v.tsv :~/$GD/certlist.tsv
             ( "$K/gssh" ${G[$v]} "cd ~/$GD && sudo python3 cert.py old certlist.tsv cert_old_$v.jsonl" > logs/cert_old_$v.out 2>&1 ) & done
   $O ssh "cd ~/$GD && sudo python3 cert.py oracle certlist_6.12.tsv cert_or_6.12.jsonl && sudo python3 cert.py oracle certlist_6.6.tsv cert_or_6.6.jsonl"; wait
   mkdir -p results/raw/cert; for v in 6.12 6.6; do "$K/gscp" ${G[$v]} :~/$GD/cert_old_$v.jsonl results/raw/cert/; done; $O scp :~/$GD/cert_or_6.12.jsonl :~/$GD/cert_or_6.6.jsonl results/raw/cert/; }
+# bytes of the benign and the poisoned program on the analyser and on the old-kernel guests (read by cert_report.py)
+step4b() { mkdir -p results/raw/bp
+  for v in 6.12 6.6; do ( "$K/gssh" ${G[$v]} "cd ~/$GD && sudo python3 binpair2.py certlist.tsv bp_old_$v.jsonl epass-load" > logs/bp_old_$v.out 2>&1 ) & done
+  $O ssh "cd ~/$GD && sudo python3 binpair2.py certlist_6.12.tsv bp_or_6.12.jsonl epass-load && sudo python3 binpair2.py certlist_6.6.tsv bp_or_6.6.jsonl epass-load" > logs/bp_oracle.out 2>&1; wait
+  for v in 6.12 6.6; do "$K/gscp" ${G[$v]} :~/$GD/bp_old_$v.jsonl results/raw/bp/; done; $O scp :~/$GD/bp_or_6.12.jsonl :~/$GD/bp_or_6.6.jsonl results/raw/bp/; }
 case ${1:-all} in
-  ship) ship;; step3) ship; step3;; step5) step5;; step4) step4;;
-  all) ship; step3; step5; step4;;
+  ship) ship;; step3) ship; step3;; step5) step5;; step4) step4;; step4b) step4b;;
+  all) ship; step3; step5; step4; step4b;;
 esac

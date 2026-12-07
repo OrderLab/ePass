@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Build results/certificates_rows.csv from the raw guest output.
 python3 -I certify/scripts/cert_report.py
-Inputs: results/raw/cert/cert_{or,old}_<ver>.jsonl   (version-induced corpus programs, plus the syncookie rows)
-        results/raw/t/tcert_{or,old}_<ver>.jsonl     (original evaluation programs)
-        results/raw/bp/bp_{or,old}_<ver>.jsonl       (benign / poisoned bytes dumped on 7.2.8 and on the old guest)
-Optional: EVAL_CERT_PREV_LISTS = directory with the certificate lists of an earlier tree (certlist_<ver>.tsv, tcert_<ver>.tsv); they are read only
-to say which guards of that tree are gone in this one (results/x_vs_merged_popt.json). Without it that file is empty."""
+Inputs (in $CERTIFY_WORK/results): certlist_<ver>.tsv and certmeta_<ver>.json (mk_certlist.py: every loaded repair of the loop runs,
+            with the sets it belongs to and whether the driver reports it as narrowing),
+            raw/cert/cert_{or,old}_<ver>.jsonl   (guest/cert.py on the analyser and on the old-kernel guest)
+            raw/bp/bp_{or,old}_<ver>.jsonl       (benign / poisoned bytes dumped on 7.2.8 and on the old guest, guest/binpair2.py)
+One row per repair and kernel. A repair is identified by the fingerprint of the relocated original (fp_exact), the program name and
+the directive, so the same program built into two object paths is one repair."""
 import os as _os, sys as _sys
 
 
@@ -16,15 +17,13 @@ def env(name, default=None):
     return v
 
 
-# work directory of the certificate runs (raw output in results/raw, generated lists and tables in results/)
-W = env("CERTIFY_WORK", _os.path.join(env("EVAL_RAW"), "repair", "certify"))
+W = env("CERTIFY_WORK", _os.path.join(env("EVAL_RAW"), "repair", "certify"))     # work directory of the certificate runs
 SCRIPTS = _os.path.dirname(_os.path.abspath(__file__))
 
-import sys, json, struct, csv, collections, re, os
-sys.path.insert(0, SCRIPTS)
+import json, struct, csv, os
+_sys.path.insert(0, SCRIPTS)
 from cert_lib import ap, fail, runs, loadj
-P = W
-XD = _os.environ.get('EVAL_CERT_PREV_LISTS')
+
 
 def insns(h):
     b = bytes.fromhex(h); return [struct.unpack('<BBhi', b[i:i + 8]) for i in range(0, len(b), 8)]
@@ -76,64 +75,45 @@ def diff_status(o, old):
     if not det: return 'nondeterministic'
     eq1 = sum(1 for i in det if a[i][1:] == b[i][1:]); eq2 = sum(1 for i in det if a[i][1:] == c[i][1:]); n = len(det)
     return f'EQUAL {n}/{n}' if eq1 == n and eq2 == n else f'MISMATCH (7.2.8 {n - eq1}/{n}, old {n - eq2}/{n})'
-def tsv(f):
-    return [l.rstrip('\n').split('\t') for l in open(f) if l.strip()]
+
 
 rows = []
 for ver in ('6.12', '6.6'):
-    BP_O = {}; BP_K = {}
+    meta = json.load(open(f'{W}/results/certmeta_{ver}.json'))
+    BP_O, BP_K = {}, {}
     for src, dst in (('or', BP_O), ('old', BP_K)):
-        for l in open(f'{P}/results/raw/bp/bp_{src}_{ver}.jsonl'):
+        for l in open(f'{W}/results/raw/bp/bp_{src}_{ver}.jsonl'):
             r = json.loads(l); dst[(r['path'], r['prog'], r['popt'])] = r
-    for setname, fo, fk in (('V', f'cert_or_{ver}.jsonl', f'cert_old_{ver}.jsonl'), ('T', f'tcert_or_{ver}.jsonl', f'tcert_old_{ver}.jsonl')):
-        d = 'cert' if setname == 'V' else 't'
-        O = loadj(f'{P}/results/raw/{d}/{fo}'); K = loadj(f'{P}/results/raw/{d}/{fk}')
-        for k, o in O.items():
-            old = K[k]; path, prog, popt = k
-            guard = 'clamp(' in popt or 'loop_counter' in popt
-            kinds = sorted({it.split(':')[0] for it in popt.split('clamp(')[1].split(')')[0].split(';')}) if 'clamp(' in popt else []
-            if 'loop_counter' in popt: kinds.append('loop_counter')
-            nset = 'syncookie' if path.startswith('stage_p/') else setname
-            bo = BP_O.get(k); bk = BP_K.get(k)
-            pair = pair_ok(bo['epass-load.benign']['bytes'], bo['epass-load.poison']['bytes']) if (bo and guard) else None
-            ben_same = None
-            if bo and bk and bo['epass-load.benign']['bytes'] and bk['epass-load.benign']['bytes']:
-                ben_same = masked(bo['epass-load.benign']['bytes']) == masked(bk['epass-load.benign']['bytes'])
-            rows.append(dict(ver=ver, set=nset, path=path, prog=prog, popt=popt, guard=guard, kinds='+'.join(kinds),
-                cert=ap(o['poison']).get('loaded') == '1', poison_msg=(fail(o['poison']).split('msg=')[-1] if ap(o['poison']).get('loaded') != '1' else ''),
-                raw_or=ap(o['raw']).get('loaded'), same=ap(o['raw']).get('fp_exact') == ap(old['raw']).get('fp_exact'),
-                ben_or=ap(o['benign']).get('loaded'), ben_old=ap(old['benign']).get('loaded'), poi_old=ap(old['poison']).get('loaded'),
-                poi_old_msg=(fail(old['poison']).split('msg=')[-1] if ap(old['poison']).get('loaded') != '1' else ''),
-                ctl_i=ap(o.get('ctl_i', {'out': []})).get('loaded'), ctl_ii=ap(o.get('ctl_ii', {'out': []})).get('loaded'), slack=o.get('slack'),
-                pair_ok=pair, ben_bytes_same=ben_same, diff=diff_status(o, old),
-                proc_raw=ap(o['raw']).get('processed'), proc_ben=ap(o['benign']).get('processed'), proc_poi=ap(o['poison']).get('processed')))
-fields = list(rows[0].keys())
-with open(f'{P}/results/certificates_rows.csv', 'w', newline='') as f:
-    w = csv.DictWriter(f, fieldnames=fields); w.writeheader(); w.writerows(rows)
-
-# ---- which guards of the earlier tree are gone in this one
-gone = {}
-for ver in (('6.12', '6.6') if XD else ()):
-    for fx, tag in ((f'certlist_{ver}.tsv', 'V'), (f'tcert_{ver}.tsv', 'T')):
-        X = {(r[0], r[1]): r[2] for r in tsv(f'{XD}/{fx}')}
-        M = {(r['path'], r['prog']): r for r in rows if r['ver'] == ver and r['set'] == tag}
-        for k, xp in X.items():
-            m = M.get(k)
-            xg = 'clamp(' in xp or 'loop_counter' in xp
-            if m is None: gone[(ver, tag, k)] = (xp, None, 'absent in merged list')
-            elif xp != m['popt']:
-                gone[(ver, tag, k)] = (xp, m['popt'], 'popt differs')
-json.dump({f'{a}|{b}|{c[0]}|{c[1]}': v for (a, b, c), v in gone.items()}, open(f'{P}/results/x_vs_merged_popt.json', 'w'), indent=1)
-
-out = []
-def summarize(ver, sname):
-    R = [r for r in rows if r['ver'] == ver and r['set'] == sname]
-    G = [r for r in R if r['guard']]; N = [r for r in R if not r['guard']]
-    return R, G, N
+    O = loadj(f'{W}/results/raw/cert/cert_or_{ver}.jsonl'); K = loadj(f'{W}/results/raw/cert/cert_old_{ver}.jsonl')
+    for k, o in O.items():
+        old = K[k]; path, prog, popt = k; m = meta['|'.join(k)]
+        check = 'clamp(' in popt or 'loop_counter' in popt
+        kinds = sorted({it.split(':')[0] for it in popt.split('clamp(')[1].split(')')[0].split(';')}) if 'clamp(' in popt else []
+        if 'loop_counter' in popt: kinds.append('loop_counter')
+        bo, bk = BP_O.get(k), BP_K.get(k)
+        pair = pair_ok(bo['epass-load.benign']['bytes'], bo['epass-load.poison']['bytes']) if (bo and check) else None
+        ben_same = None
+        if bo and bk and bo['epass-load.benign']['bytes'] and bk['epass-load.benign']['bytes']:
+            ben_same = masked(bo['epass-load.benign']['bytes']) == masked(bk['epass-load.benign']['bytes'])
+        raw_or = ap(o['raw']).get('loaded') == '1'
+        cert = ap(o['poison']).get('loaded') == '1'
+        rows.append(dict(ver=ver, sets='+'.join(m['sets']), path=path, prog=prog, popt=popt, fp=ap(o['raw']).get('fp_exact'),
+            check=check, narrowed=bool(m['narrowed'] and check), kinds='+'.join(kinds),
+            raw_or=raw_or, cert=cert, verdict=('certified' if cert else 'refused' if raw_or else 'no analyser'),
+            poison_msg=(fail(o['poison']).split('msg=')[-1] if not cert else ''),
+            same=ap(o['raw']).get('fp_exact') == ap(old['raw']).get('fp_exact'),
+            ben_or=ap(o['benign']).get('loaded'), ben_old=ap(old['benign']).get('loaded'), poi_old=ap(old['poison']).get('loaded'),
+            poi_old_msg=(fail(old['poison']).split('msg=')[-1] if ap(old['poison']).get('loaded') != '1' else ''),
+            ctl_i=ap(o.get('ctl_i', {'out': []})).get('loaded'), ctl_ii=ap(o.get('ctl_ii', {'out': []})).get('loaded'), slack=o.get('slack'),
+            pair_ok=pair, ben_bytes_same=ben_same, diff=diff_status(o, old),
+            proc_raw=ap(o['raw']).get('processed'), proc_ben=ap(o['benign']).get('processed'), proc_poi=ap(o['poison']).get('processed')))
+with open(f'{W}/results/certificates_rows.csv', 'w', newline='') as f:
+    w = csv.DictWriter(f, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
 for ver in ('6.12', '6.6'):
-    for sname in ('V', 'T', 'syncookie'):
-        R, G, N = summarize(ver, sname)
-        if not R: continue
-        print(ver, sname, 'repairs', len(R), 'guard', len(G), 'certified', sum(r['cert'] for r in G), 'noguard', len(N), 'noguard_ben_old', sum(r['ben_old'] == '1' for r in N),
-              'ben_old', sum(r['ben_old'] == '1' for r in R), 'raw_or', sum(r['raw_or'] == '1' for r in R), 'poi_old_rej', sum(r['poi_old'] == '0' for r in G),
-              'pair_ok', sum(1 for r in G if r['pair_ok']), 'same', sum(r['same'] for r in R), 'ben_bytes_same', sum(1 for r in G if r['ben_bytes_same']))
+    d = {}
+    for r in rows:
+        if r['ver'] == ver: d.setdefault((r['fp'], r['prog'], r['popt']), r)
+    for kind in ('guard', 'narrowing', 'no check'):
+        D = [r for r in d.values() if (kind == 'no check' and not r['check']) or (kind == 'guard' and r['check'] and not r['narrowed']) or (kind == 'narrowing' and r['narrowed'])]
+        c = {v: sum(1 for r in D if r['verdict'] == v) for v in ('certified', 'refused', 'no analyser')} if kind != 'no check' else {}
+        print(ver, kind, 'distinct repairs', len(D), c)

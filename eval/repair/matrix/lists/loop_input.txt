@@ -62,7 +62,6 @@ c21-O0 st__twfw.bpf.o twfw_verifier
 c21-O1 scx__scx_mitosis_mitosis.bpf.o mitosis_enqueue
 c21-O1 scx__scx_mitosis_mitosis.bpf.o mitosis_init_task
 c21-O1 scx__scx_mitosis_mitosis.bpf.o mitosis_select_cpu
-c21-O1 scx__scx_panda_main.bpf.o panda_select_cpu
 c21-O1 st__arena_htab.bpf.o arena_htab_llvm
 c21-O1 st__arena_htab_asm.bpf.o arena_htab_asm
 c21-O1 st__arena_list.bpf.o arena_list_add
@@ -415,3 +414,5 @@ gcc-Os st__xdp_synproxy_kern.bpf.o syncookie_tc
 gcc-Os st__xdp_synproxy_kern.bpf.o syncookie_xdp
 gcc-Os xdptools__xdp-forward_xdp_forward.bpf.o xdp_fwd_fib_direct
 gcc-Os xdptools__xdp-forward_xdp_forward.bpf.o xdp_fwd_fib_full
+c21-O0 st__test_cls_redirect_dynptr.bpf.o cls_redirect
+c21-O0 st__test_core_extern.bpf.o handle_sys_enter

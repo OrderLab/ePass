@@ -28,14 +28,15 @@ register known to be zero (6.12 only).
 
 Results of the known-good set (6.12.120, 2,645 programs, 2,569 accepted with ePass off): 2,555 compile, 14 fall back (no stack
 space for ePass slots), **0 regressions**; instructions -4.3%; verifier instructions processed median 1.00, p90 1.12, max 2.54.
-Results of the rejections: class 1 repairs 246 instances; `divmod_range` adds 28 (all K19); the loop adds 40 (see
-`../loop/results/directive_scope_before_after.md`; the class 3 columns of `table_repair_612.md` use that corrected run,
-`results/loop_class3.csv`).
+Results of the rejections (repository tree): class 1 repairs 245 instances; `divmod_range` adds 28 (all K19); the loop adds 42 (12
+guards, 30 narrowings; see `../loop/results/directive_scope_before_after.md` section 6; the class 3 columns of `table_repair_612.md`
+use that run, `results/loop_class3.csv`). The merged tree gave 246 / 28 / 40 (`../results/repository_tree.md` has both).
 
 Caveats. (1) `table_repair_612.md` rows labelled 7.2.8 and the 7.2.8 columns of `table_known_good_612.md` are from an earlier tree
-run on the 7.2.8 kernel; their inputs are not staged. (2) The ablation and the cost table's compile-time column were produced
-before the merge of the experiment trees; the merge changes default output only through the spill fix (+0.026% instructions on the
-known-good set). (3) The compile times were measured on the host with the offline compiler (median of 15 runs); the script that
+run on the 7.2.8 kernel; their inputs are not staged. (2) The ablation was repeated on the repository tree (`table_ablation_612.md`); the cost table's compile-time column was produced
+before the merge of the experiment trees, and `table_known_good_612.md` and `table_cost_612.md` are merged-tree tables (the merge changes
+default output only through the spill fix, +0.026% instructions on the known-good set; the repository tree's known-good numbers are in
+`../results/repository_tree.md`). (3) The compile times were measured on the host with the offline compiler (median of 15 runs); the script that
 made `compile_time_repaired.csv` is not staged. (4) Differential tests compare what the 46 packets / 10 contexts reach; the class 3
 outputs are tested separately in `loop/`.
 

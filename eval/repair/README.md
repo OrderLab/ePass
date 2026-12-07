@@ -27,24 +27,28 @@ loader with ePass off.
 
 ## Numbers to quote (and their caveats)
 
-* Class 1 on the compiler matrix, 6.12.120: **246** of 1,171 rejections (genuine: 242 of 659; outside -O0: 123 of 479), 0 regressions
-  on the known-good set (2,555 of 2,569 control-accepted programs compile, 14 fall back). `matrix/results/table_repair_612.md`,
-  `matrix/results/table_known_good_612.md`.
-* Class 3 (corrected): the loop adds **40** instances (21 guards, 19 narrowings); distinct programs repaired by classes 1+2+3: **208**
-  of 754 (genuine: 205 of 317). The earlier count was 23 (4 guards) because directives named instructions of subprograms and were
-  applied in the wrong function or nowhere; 5 earlier guard repairs carried 9 guards in the wrong function and remain repairs
-  without them. `loop/results/directive_scope_before_after.md`.
-* Only one of the 21 class-3 guards of the compiler matrix can be certified, because 7.2.8 rejects the other 20 builds too (the
-  two `test_tcp_custom_syncookie` builds are certified); 16 of the 16 that can be test-run equal the reference build on every
-  input, and four programs have a guarded access that no input reaches.
-* Certificates: **60 of 60** guard repairs on 6.12.120 and **64 of 64** on 6.6.163 are certified by 7.2.8, and every control is
-  refused. The count was 58 of 60 before the directive-scope fix; the two refusals were a bug in the repair driver that the
-  differential test had not caught. `certify/results/certificates_merged.md`.
+* Class 1 on the compiler matrix, 6.12.120 (repository tree): **245** of 1,171 rejections (genuine: 241 of 659; outside -O0: 124 of
+  479; merged tree 246 / 242 / 123), 0 regressions on the known-good set (2,569 of 2,569 control-accepted programs compile). The
+  known-good table in `matrix/results/table_known_good_612.md` is the merged tree's (2,555 of 2,569 compile, 14 fall back);
+  `results/repository_tree.md` has the repository tree's. `matrix/results/table_repair_612.md`.
+* Class 3: the loop adds **42** instances (12 guards, 30 narrowings; merged tree 40: 21 and 19); distinct programs repaired by
+  classes 1+2+3: **208** of 754 (genuine: 205 of 317). Nine repairs that were guards are reported as narrowing since a guard in a
+  function entered through several call paths takes its bound from the path that failed. The earlier count was 23 (4 guards) because
+  directives named instructions of subprograms and were applied in the wrong function or nowhere (the directive-scope fix).
+  `loop/results/directive_scope_before_after.md` (section 6 for the repository tree).
+* Only one of the 12 class-3 guards of the compiler matrix can be certified, because 7.2.8 rejects the other 11 builds too (the
+  two `test_tcp_custom_syncookie` builds are certified); 16 of the 16 repairs that can be test-run (10 guards and 6 narrowings) equal
+  the reference build on every input, and some programs have a guarded access that no input reaches.
+* Certificates (repository tree): the **60 of 60** guard repairs of the merged tree's lists on 6.12.120 and **73 of 73** on 6.6.163
+  (64 before; nine more loop loads) are certified by 7.2.8; of the compiler matrix's 17 guards 6 are certified and 11 not testable
+  (no analyser: 7.2.8 rejects the original), of BPFix's 15 none is testable; no certificate is refused and every control is
+  refused. The two refusals of the merged tree (58 of 60) were a bug in the repair driver that the differential test had not
+  caught. `certify/results/certificates_merged.md`.
 * The 7.2.8 columns in the tables (`matrix/results/table_known_good_612.md`, `table_repair_612.md`) come from a run of an earlier tree
   on the 7.2.8 kernel; their inputs are not staged and they were not re-run.
-* The class 1 and 2 numbers are from the merged tree; the ablation (`table_ablation_612.md`) and the 6.6 counts
-  (`table_repair_66_counts.md`) are from the tree before the merge (the merge changes class 1 on 6.6 from 199 to 201, see
-  `results/merged_tree.md`).
+* The class 1 and 2 numbers, the loop, the ablation (`table_ablation_612.md`: stack_promote 124, edge_eq 82, ptr_bool 19, zext_args 15,
+  ctx_cse 3, ext_cse 1) and the certificates are the repository tree's; the 6.6 counts (`table_repair_66_counts.md`) are from the tree
+  before the merge (the merge changes class 1 on 6.6 from 199 to 201, see `results/merged_tree.md`) and were not repeated.
 * Differential tests compare what their inputs reach. For tracing programs, which cannot be test-run, they say nothing; the
   harness reports those as skipped.
 
