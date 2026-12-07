@@ -11,8 +11,8 @@
 | flips only: bcf100 distinct | 32 | 0 | 1 | 19 | 7 | 5 |
 | forget+flips: ref100 (>= 1000 insns) | 52 | 0 | 4 | 15 | 6 | 27 |
 | forget+flips: bcf100 distinct | 32 | 0 | 24 | 8 | 0 | 0 |
-| forget, entry function only: ref100 programs with subprograms | 37 | 4 | 0 | 5 | 6 | 22 |
-| flips, entry function only: ref100sp | 37 | 0 | 1 | 18 | 8 | 10 |
+| forget, entry function only: ref100 programs with subprograms | 39 | 4 | 0 | 6 | 6 | 23 |
+| flips, entry function only: ref100sp | 39 | 0 | 1 | 18 | 8 | 12 |
 | forget, entry function only: ref100 programs with callbacks | 6 | 0 | 0 | 0 | 1 | 5 |
 
 ## ref100: 100 rows
@@ -29,9 +29,9 @@ status counts: improved2-10x=32
 
 ## cxu: 25 rows
 
-status counts: fixed=1, fixed-by-recodegen=6, no-compile=2, still-rejected=16
+status counts: fixed=1, fixed-by-recodegen=6, still-rejected=18
 
-complexity outcome: accepted after ePass re-codegen alone=4, accepted after forget=1, not compilable by ePass=2, original rejected for another reason (loader/BTF)=4, still rejected=14
+complexity outcome: accepted after ePass re-codegen alone=4, accepted after forget=1, original rejected for another reason (loader/BTF)=4, still rejected=16
 
 (per-program table: results/tune/cxu.md, .csv)
 
@@ -49,9 +49,9 @@ status counts: improved1.1-2x=19, improved2-10x=1, improved<1.1x=7, no-gain=5
 
 ## fl_cxu: 25 rows
 
-status counts: fixed=6, fixed-by-recodegen=4, improved2-10x=1, improved<1.1x=1, no-compile=2, still-rejected=11
+status counts: fixed=6, fixed-by-recodegen=4, improved2-10x=1, improved<1.1x=1, still-rejected=13
 
-complexity outcome: accepted after ePass re-codegen alone=4, accepted after flips=6, not compilable by ePass=2, original rejected for another reason (loader/BTF)=4, still rejected=9
+complexity outcome: accepted after ePass re-codegen alone=4, accepted after flips=6, original rejected for another reason (loader/BTF)=4, still rejected=11
 
 (per-program table: results/tune/fl_cxu.md, .csv)
 
@@ -69,21 +69,21 @@ status counts: improved1.1-2x=8, improved2-10x=24
 
 ## combo_cxu: 25 rows
 
-status counts: fixed=6, fixed-by-recodegen=4, improved2-10x=1, improved<1.1x=1, no-compile=2, still-rejected=11
+status counts: fixed=6, fixed-by-recodegen=4, improved2-10x=1, improved<1.1x=1, still-rejected=13
 
-complexity outcome: accepted after ePass re-codegen alone=4, accepted after forget+flips=6, not compilable by ePass=2, original rejected for another reason (loader/BTF)=4, still rejected=9
+complexity outcome: accepted after ePass re-codegen alone=4, accepted after forget+flips=6, original rejected for another reason (loader/BTF)=4, still rejected=11
 
 (per-program table: results/tune/combo_cxu.md, .csv)
 
 ## ref100sp: 51 rows
 
-status counts: improved1.1-2x=4, improved<1.1x=7, improved>=10x=4, loader-cannot-load-original=3, no-compile=11, no-gain=22
+status counts: improved1.1-2x=5, improved<1.1x=7, improved>=10x=4, loader-cannot-load-original=12, no-gain=23
 
 (per-program table: results/tune/ref100sp.md, .csv)
 
 ## fl_ref100sp: 51 rows
 
-status counts: improved1.1-2x=18, improved2-10x=1, improved<1.1x=8, no-compile=11, no-gain=10, still-rejected=3
+status counts: improved1.1-2x=18, improved2-10x=1, improved<1.1x=8, no-gain=12, still-rejected=12
 
 (per-program table: results/tune/fl_ref100sp.md, .csv)
 
@@ -95,17 +95,17 @@ status counts: improved<1.1x=1, loader-cannot-load-original=1, no-gain=5
 
 ## cxspu: 6 rows
 
-status counts: fixed=1, fixed-by-recodegen=1, no-compile=2, still-rejected=2
+status counts: fixed=1, fixed-by-recodegen=1, still-rejected=4
 
-complexity outcome: accepted after ePass re-codegen alone=1, accepted after forget=1, not compilable by ePass=2, still rejected=2
+complexity outcome: accepted after ePass re-codegen alone=1, accepted after forget=1, still rejected=4
 
 (per-program table: results/tune/cxspu.md, .csv)
 
 ## fl_cxspu: 6 rows
 
-status counts: fixed=1, fixed-by-recodegen=1, no-compile=2, still-rejected=2
+status counts: fixed=1, fixed-by-recodegen=1, still-rejected=4
 
-complexity outcome: accepted after ePass re-codegen alone=1, accepted after flips=1, not compilable by ePass=2, still rejected=2
+complexity outcome: accepted after ePass re-codegen alone=1, accepted after flips=1, still rejected=4
 
 (per-program table: results/tune/fl_cxspu.md, .csv)
 
@@ -141,9 +141,9 @@ status counts: improved2-10x=100
 
 ## cx: 28 rows
 
-status counts: fixed=1, fixed-by-recodegen=6, no-compile=2, still-rejected=19
+status counts: fixed=1, fixed-by-recodegen=6, still-rejected=21
 
-complexity outcome: accepted after ePass re-codegen alone=4, accepted after forget=1, not compilable by ePass=2, original rejected for another reason (loader/BTF)=4, still rejected=17
+complexity outcome: accepted after ePass re-codegen alone=4, accepted after forget=1, original rejected for another reason (loader/BTF)=4, still rejected=19
 
 (per-program table: results/tune/cx.md, .csv)
 
@@ -365,13 +365,14 @@ complexity outcome: accepted after ePass re-codegen alone=4, accepted after forg
 | ref100sp | refsp055 | kprobe_entry | improved<1.1x | 1 | 0 |  | skipped type=2 not run: program type has no side-effect-free test run |
 | ref100sp | refsp056 | raw_tracepoint__sched_process_exec | improved1.1-2x | 2 | 0 |  | skipped type=17 not run: program type has no side-effect-free test run |
 | ref100sp | refsp062 | kprobe__proc_sys_write | improved<1.1x | 1 | 0 |  | skipped type=2 not run: program type has no side-effect-free test run |
-| ref100sp | refsp064 | on_event | improved<1.1x | 2 | 0 |  | skipped type=17 not run: program type has no side-effect-free test run |
+| ref100sp | refsp064 | on_event | improved1.1-2x | 3 | 0 |  | skipped type=17 not run: program type has no side-effect-free test run |
 | ref100sp | refsp079 | cls_redirect | improved<1.1x | 1 | 0 | 1.021 | ran type=3 inputs=42 orig_deterministic=1 orig_ok_runs=41 base: same=42/42 ret_mismatch=0 pkt_mismatch=0 maps_same=1 best: same=42/42 ret_mismatch=0 pkt_mismatch=0 maps_same=1 |
 | ref100sp | refsp086 | usdt12 | improved<1.1x | 1 | 0 |  | skipped type=2 not run: program type has no side-effect-free test run |
 | ref100sp | refsp093 | arena_list_add | improved1.1-2x | 1 | 0 |  | skipped type=31 not run: program type has no side-effect-free test run |
+| ref100sp | refsp094 | test_global_mask_nested_deep_array_rcu | improved<1.1x | 1 | 0 |  | skipped type=26 not run: program type has no side-effect-free test run |
 | ref100sp | refsp098 | sysctl_tcp_mem | improved<1.1x | 1 | 0 |  | skipped type=23 not run: program type has no side-effect-free test run |
-| fl_ref100sp | refsp002 | xdp_fwd_flow_direct | improved1.1-2x | 0 | 70 | 1.07 | ran type=6 inputs=42 orig_deterministic=1 orig_ok_runs=42 base: same=42/42 ret_mismatch=0 pkt_mismatch=0 maps_same=1 best: same=42/42 ret_mismatch=0 pkt_mismatch=0 maps_same=1 |
-| fl_ref100sp | refsp003 | xdp_fwd_flow_full | improved1.1-2x | 0 | 70 | 1.011 | ran type=6 inputs=42 orig_deterministic=1 orig_ok_runs=42 base: same=42/42 ret_mismatch=0 pkt_mismatch=0 maps_same=1 best: same=42/42 ret_mismatch=0 pkt_mismatch=0 maps_same=1 |
+| fl_ref100sp | refsp002 | xdp_fwd_flow_direct | improved1.1-2x | 0 | 70 | 1.063 | ran type=6 inputs=42 orig_deterministic=1 orig_ok_runs=42 base: same=42/42 ret_mismatch=0 pkt_mismatch=0 maps_same=1 best: same=42/42 ret_mismatch=0 pkt_mismatch=0 maps_same=1 |
+| fl_ref100sp | refsp003 | xdp_fwd_flow_full | improved1.1-2x | 0 | 70 | 1.038 | ran type=6 inputs=42 orig_deterministic=1 orig_ok_runs=42 base: same=42/42 ret_mismatch=0 pkt_mismatch=0 maps_same=1 best: same=42/42 ret_mismatch=0 pkt_mismatch=0 maps_same=1 |
 | fl_ref100sp | refsp019 | tracepoint__syscalls__sys_enter_kill | improved<1.1x | 0 | 1 |  | skipped type=5 not run: program type has no side-effect-free test run |
 | fl_ref100sp | refsp029 | inner_map_list_push_pop_multiple | improved<1.1x | 0 | 1 |  | ran type=3 inputs=42 orig_deterministic=0 orig_ok_runs=41 base: same=42/42 ret_mismatch=0 pkt_mismatch=0 maps_same=0 best: same=42/42 ret_mismatch=0 pkt_mismatch=0 maps_same=0 |
 | fl_ref100sp | refsp030 | map_list_push_pop_multiple | improved<1.1x | 0 | 1 |  | ran type=3 inputs=42 orig_deterministic=0 orig_ok_runs=41 base: same=42/42 ret_mismatch=0 pkt_mismatch=0 maps_same=0 best: same=42/42 ret_mismatch=0 pkt_mismatch=0 maps_same=0 |
