@@ -33,7 +33,7 @@ Each subdirectory has its own README with the commands. Result tables sit next t
 
 ## Caveats that apply to numbers in this directory
 
-* **Which tool measured what.** The numbers in `search/`, `tracexec/` and the `tracexec` part of `across-kernels/` (`results/tuner_618.md`, section A) were re-measured with the repository's own `epass-tune` and hook loader (commit `a2d2898`, the options `-p -b -s --dump --ref-obj --diff --no-forget --flips --no-loops`
+* **Which tool measured what.** The numbers in `search/`, `tracexec/` and the `tracexec` part of `across-kernels/` (`results/tuner_618.md`, section A) were re-measured with the repository's own `epass-tune` and hook loader (commit `66da5e9`, the options `-p -b -s --dump --ref-obj --diff --no-forget --flips --no-loops`
   of the scripts). Earlier numbers came from an experiment tree (the "merged tree", `../TABLES.md`); where the two differ the READMEs say so. Not re-measured with the repository's tools: `across-kernels/` except that section, the 6.6.63 and 6.6.70 columns of `tracexec/results/table_repro.md`
   (the stock loads of the other three kernels were repeated and are identical), `tracexec/results/other_programs_backport_check.md`, and the replay and map-content checks of `test_cls_redirect`.
 * **`tracexec` and the lifter option.** The first measurement of the case study used a lifter option (`trustframe`) that trusts each function's own frame extent; the repository replaces it by an analysis of how far each function reaches below its pointer arguments (release builds compile 150 of 150 with it).

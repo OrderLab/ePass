@@ -38,7 +38,7 @@ or callbacks) needs a driver that can search such programs.
 `results/final_stats.txt` (headline numbers), `results/l2/` (summaries of level-2 verifier logs of the programs that do not improve: which registers and slots differ between the states
 that are not pruned; the logs themselves are not included).
 
-**Headline numbers (6.12.120, repository tree: the repository's `epass-tune`, commit `a2d2898`; programs with kfunc calls: see the caveats).** BCF, 32 distinct bytecodes: all improve by forgetting, 2.7x to 6.4x (median 4.6x), median 5 sites kept, +44 instructions,
+**Headline numbers (6.12.120, repository tree: the repository's `epass-tune`, commit `66da5e9`; programs with kfunc calls: see the caveats).** BCF, 32 distinct bytecodes: all improve by forgetting, 2.7x to 6.4x (median 4.6x), median 5 sites kept, +44 instructions,
 284 loads, 7.3 s, run-time ratio of tuned to baseline median 1.000 (0.987 to 1.021; guest otherwise idle). Reference set: of 99 evaluable programs 19 improve (4 by 2x to 10x), 80 do not, one cannot be loaded; none of the programs
 costing 100,000 instructions or more improves by forgetting; flips alone improve 52 of the 99. Entry-function-only search on programs with subprograms: four iterator selftests improve 213x to 294x.
 Complexity rejections of the compiler matrix (25 distinct bytecodes, 21 of them complexity rejections): re-codegen alone accepts 4, flips fix 6 (forgetting alone fixes one of those, `strobemeta_bpf_loop` at gcc -O1: 89,522 instead of 9,244), 11 stay rejected,
@@ -53,7 +53,7 @@ Complexity rejections of the compiler matrix (25 distinct bytecodes, 21 of them 
   are fixed by flips as in the merged tree (514,029; 684,661; 68,804; 67,533; 90,018 instructions, and `strobemeta_bpf_loop` at gcc -O1, 1,000,001 to 9,244), but re-codegen alone accepts **4 programs, not 5**: `test_cls_redirect_dynptr` at clang -O0 is accepted
   at 6,065 instructions by the merged tree and rejected by the repository's code (`../../repair/results/repository_tree.md`: with `stack_promote` two functions gain a slot, the combined-stack check turns on, the program is compiled again without it and that output is too complex), and
   11 stay rejected instead of 10.
-* The search driver gives ePass the prototype of every kfunc a program calls, read from the kernel's BTF as the libbpf hook does. The driver of commit `a2d2898` did
+* The search driver gives ePass the prototype of every kfunc a program calls, read from the kernel's BTF as the libbpf hook does. The driver of commit `66da5e9` did
   not: it refused 11 of the 51 reference programs with subprograms (`scx_cake` x 3, `scx_pandemonium` x 2, `scx_mitosis` x 5, `cpumask_success`) and two complexity rows
   (`cpumask_success` at gcc -O2 and -Os) (`unsupported: an incoming argument register reaches a call of unknown signature or an optional argument`), and it compiled other
   programs with kfunc calls differently from the hook. Those rows were searched again with the driver that reads the prototypes (same options). The 11 programs compile:

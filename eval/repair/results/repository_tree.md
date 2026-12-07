@@ -1,8 +1,8 @@
 # The repository's code: optional passes on the landed core (Linux 6.12.120 and 6.6.163)
 
 The numbers here were measured on the code that is in this repository: "landed" is the core with its defect fixes and call and
-callback support (commit `306dc84`); "series" is the same core with the optional passes, the repair driver and the search driver
-(commit `3c6fa60`), default pipeline, every default-on pass on. Loader: `veristat` linked with the repository's libbpf
+callback support (commit `f70c35a`); "series" is the same core with the optional passes, the repair driver and the search driver
+(commit `a8b8f23`), default pipeline, every default-on pass on. Loader: `veristat` linked with the repository's libbpf
 (`third-party/ePass-libbpf`) and `libepass`; the control is the same loader with ePass off. Every verdict is the kernel's.
 Produced with `../matrix/scripts/gr.sh`, `epass_cmp.py`, `run_rej.sh`, `evalset.py` and `run_difftest.sh`; the per-program CSVs
 are not in the tree. The sections from "Repair by class" on were measured afterwards on the same code, with the loaders and

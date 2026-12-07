@@ -9,14 +9,14 @@ Terms used below.
 * **evaluation kernel**: vanilla Linux 6.12.120; 6.6.163, 6.18.66 and 7.2.8 appear only where a row says so.
 * **pre-merge tree**: the tree of patches most measurements were made on, before the optional passes were rebased onto the
   repository. **merged tree**: that tree with all patches in one place, on which the repair, certificate and loop tables were
-  first re-measured (`repair/results/merged_tree.md`). **repository tree**: the code in this repository (commit `3c6fa60`), measured
+  first re-measured (`repair/results/merged_tree.md`). **repository tree**: the code in this repository (commit `a8b8f23`), measured
   for `repair/results/repository_tree.md` and `repair/results/landed_core_before_after.md`; it loads 245 and 273 of the 1,171
   compiler-matrix rejections where the merged tree loads 246 and 274. The repair-by-class, loop, BPFix, original-program,
   version-induced, certificate, ablation and `divmod_range` rows below were repeated on the repository tree
   (`repair/results/repository_tree.md` has each value next to the merged-tree one); where a row says "repository tree" its number is
   the one kept, the other rows of `repair/` still carry merged-tree or pre-merge numbers and say so. The portability, linkage,
-  search-driver and `tracexec` rows were repeated as well, on the same core at commit `a2d2898`; two later fixes to the code
-  (`00f8dfb`, `f0f1f66`) change no output of the known-good sets. The `cost/search` rows of programs with kfunc calls were searched
+  search-driver and `tracexec` rows were repeated as well, on the same core at commit `66da5e9`; two later fixes to the code
+  (`3107412`, `dc7ba36`) change no output of the known-good sets. The `cost/search` rows of programs with kfunc calls were searched
   again once the driver read kfunc prototypes from the kernel's BTF (`cost/search/README.md`); the `tracexec` search baselines are
   the same with that driver.
 * **corrected number**: a number that a later run replaced; the older value is not kept, only a caveat line.
