@@ -1,0 +1,25 @@
+HINTS-VM: kernel 6.12.120
+# L3f nested scalar-only: stock vs hint
+CMD -l 4 l2h.o l3f_10x10
+RESULT prog=l3f_10x10 verdict=OK err=0 insns=1422 total_states=130 peak_states=25 max_states_per_insn=19 vtime_us=181 wall_us=753
+CMD -l 4 -H hints/l3f_10x10.hint l2h.o l3f_10x10
+RESULT prog=l3f_10x10 verdict=OK err=0 insns=75 total_states=8 peak_states=8 max_states_per_insn=3 vtime_us=31 wall_us=507 hint_loads=1 hints=2 applied=10 ignored=0
+CMD -l 4 l2h.o l3f_100x100
+RESULT prog=l3f_100x100 verdict=FAIL err=-22 insns=87098 total_states=6870 peak_states=2395 max_states_per_insn=65 vtime_us=22838 wall_us=23261 msg="math between map_value pointer and register with unbounded min value is not allowed"
+CMD -l 4 -H hints/l3f_100x100.hint l2h.o l3f_100x100
+RESULT prog=l3f_100x100 verdict=OK err=0 insns=75 total_states=8 peak_states=8 max_states_per_insn=3 vtime_us=27 wall_us=543 hint_loads=1 hints=2 applied=10 ignored=0
+CMD -l 4 l2h.o l3f_1000x1000
+RESULT prog=l3f_1000x1000 verdict=FAIL err=-22 insns=871898 total_states=68070 peak_states=63595 max_states_per_insn=65 vtime_us=285068 wall_us=285548 msg="math between map_value pointer and register with unbounded min value is not allowed"
+CMD -l 4 -H hints/l3f_1000x1000.hint l2h.o l3f_1000x1000
+RESULT prog=l3f_1000x1000 verdict=OK err=0 insns=75 total_states=8 peak_states=8 max_states_per_insn=3 vtime_us=31 wall_us=617 hint_loads=1 hints=2 applied=10 ignored=0
+# L1 plain loop with header hint (no termination argument)
+CMD -l 4 -H hints/l1_100.hint l1.o l1_100
+RESULT prog=l1_100 verdict=FAIL err=-22 insns=14 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=19 wall_us=795 hint_loads=1 hints=1 applied=3 ignored=0 msg="infinite loop detected at insn 1"
+CMD -l 4 -H hints/l1_1000.hint l1.o l1_1000
+RESULT prog=l1_1000 verdict=FAIL err=-22 insns=14 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=16 wall_us=727 hint_loads=1 hints=1 applied=3 ignored=0 msg="infinite loop detected at insn 1"
+CMD -l 4 -H hints/l1_10000.hint l1.o l1_10000
+RESULT prog=l1_10000 verdict=FAIL err=-22 insns=14 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=15 wall_us=656 hint_loads=1 hints=1 applied=3 ignored=0 msg="infinite loop detected at insn 1"
+DMESG-BEGIN
+DMESG-END
+HINTS_VM_PASS
+qemu exit status 33 (33 = guest pass, 35 = guest fail)

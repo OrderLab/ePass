@@ -1,0 +1,315 @@
+//! `epass-tune`: search for `forget` sites that lower the verifier's work on one program.
+//!
+//! ```text
+//! epass-tune [-p PROG] [-t TYPE] [-b BUDGET] [-s MAXSECS] [--places edge,merge] [--no-loops] [--no-min]
+//!            [--gain PCT] [-P BASE_POPT] [-g GOPT] [--dump DIR/PREFIX] [--diff] [--list] [--popt POPT] [-v] obj.o
+//! ```
+//! Output lines on stdout: `SUMMARY`, `TRIAL` (one per compile+load), `CAND` (with `--list`), `DIFF`.
+
+use epass_repair::difftest;
+use epass_repair::drive::{open, Config};
+use epass_repair::tune::{list_candidates, tune, Place, Trial, TuneConfig};
+
+fn usage() -> ! {
+    eprintln!("usage: epass-tune [-p PROG] [-t TYPE] [-b BUDGET] [-s MAXSECS] [--places edge,merge] [--no-loops] [--no-min] [--gain PCT] [-P BASE_POPT] [-g GOPT] [--dump PREFIX] [--diff] [--list] [--popt POPT] [-v] obj.o");
+    std::process::exit(2);
+}
+
+fn bytes(i: &[epass_core::bpf::BpfInsn]) -> Vec<u8> {
+    i.iter().flat_map(|x| x.to_u64().to_le_bytes()).collect()
+}
+
+fn opt(v: Option<u64>) -> String {
+    v.map_or("-".into(), |x| x.to_string())
+}
+
+fn main() {
+    let mut cfg = TuneConfig::default();
+    let (mut diff, mut list) = (false, false);
+    let mut dump: Option<String> = None;
+    let mut single: Option<String> = None;
+    let mut log2: Option<(String, String, usize)> = None; // (path, which, MB)
+    let mut refprog: Option<String> = None;
+    let mut refobj: Option<String> = None;
+    let mut a = std::env::args().skip(1);
+    while let Some(x) = a.next() {
+        match x.as_str() {
+            "-p" => cfg.prog = a.next(),
+            "-t" => cfg.prog_type = a.next(),
+            "-b" => cfg.budget = a.next().and_then(|s| s.parse().ok()).unwrap_or_else(|| usage()),
+            "-s" => cfg.max_secs = a.next().and_then(|s| s.parse().ok()).unwrap_or_else(|| usage()),
+            "--gain" => cfg.min_gain_pct = a.next().and_then(|s| s.parse().ok()).unwrap_or_else(|| usage()),
+            "--places" => {
+                cfg.places = a
+                    .next()
+                    .unwrap_or_else(|| usage())
+                    .split(',')
+                    .map(|p| match p {
+                        "edge" | "e" => Place::Edge,
+                        "merge" | "m" => Place::Merge,
+                        _ => usage(),
+                    })
+                    .collect()
+            }
+            "--no-loops" => cfg.loops = false,
+            "--no-min" => cfg.minimize = false,
+            "--flips" => cfg.flip_budget = a.next().and_then(|s| s.parse().ok()).unwrap_or_else(|| usage()),
+            "--no-forget" => cfg.no_forget = true,
+            "-P" => cfg.base_popt = a.next().unwrap_or_else(|| usage()),
+            "-g" => cfg.gopt = a.next().unwrap_or_else(|| usage()),
+            "--dump" => dump = a.next(),
+            "--diff" => diff = true,
+            "--list" => list = true,
+            "--popt" => single = a.next(),
+            "--ref" => refprog = a.next(),
+            "--ref-obj" => refobj = a.next(),
+            "--log2" => {
+                // --log2 PATH WHICH(orig|base) MB: write the tail of a level-2 verifier log and exit
+                let path = a.next().unwrap_or_else(|| usage());
+                let which = a.next().unwrap_or_else(|| usage());
+                let mb = a.next().and_then(|s| s.parse().ok()).unwrap_or_else(|| usage());
+                log2 = Some((path, which, mb));
+            }
+            "-v" => cfg.verbose = true,
+            s if s.starts_with('-') => usage(),
+            s => cfg.obj = s.to_string(),
+        }
+    }
+    if cfg.obj.is_empty() {
+        usage();
+    }
+    let name = std::path::Path::new(&cfg.obj).file_name().map_or(String::new(), |s| s.to_string_lossy().into_owned());
+    let dcfg = Config {
+        obj: cfg.obj.clone(),
+        prog: cfg.prog.clone(),
+        max_rounds: 0,
+        gopt: cfg.gopt.clone(),
+        base_popt: cfg.base_popt.clone(),
+        verbose: false,
+        out: None,
+        prog_type: cfg.prog_type.clone(),
+        run_inputs: Vec::new(),
+        run_ctx: Vec::new(),
+        map_init: Vec::new(),
+        apply: None,
+        level: 1,
+        tighten: 0,
+        ranges: None,
+    };
+    if let Some((path, which, mb)) = log2 {
+        let mut o = open(&dcfg).unwrap_or_else(|e| {
+            eprintln!("epass-tune: {e}");
+            std::process::exit(2)
+        });
+        let mut insns = o.insns.clone();
+        if which == "base" {
+            insns = epass_repair::drive::compile(&o.insns, &cfg.gopt, &cfg.base_popt).unwrap_or_else(|e| {
+                eprintln!("epass-tune: {e}");
+                std::process::exit(2)
+            }).insns;
+        } else if let Some(p) = which.strip_prefix("popt:") {
+            let popt = if cfg.base_popt.is_empty() { p.to_string() } else { format!("{},{p}", cfg.base_popt) };
+            insns = epass_repair::drive::compile(&o.insns, &cfg.gopt, &popt).unwrap_or_else(|e| {
+                eprintln!("epass-tune: {e}");
+                std::process::exit(2)
+            }).insns;
+        }
+        let mut lr = o.load_sized(&insns, 2, mb << 20);
+        if lr.fd.is_none() && lr.log.is_empty() {
+            o.use_btf = true;
+            lr = o.load_sized(&insns, 2, mb << 20);
+        }
+        let _ = std::fs::write(&path, &lr.log);
+        println!("LOG2\t{}\tbytes={}\tfd={}\terrno={}", path, lr.log.len(), u8::from(lr.fd.is_some()), lr.errno);
+        return;
+    }
+    if list {
+        let o = match open(&dcfg) {
+            Ok(o) => o,
+            Err(e) => {
+                eprintln!("epass-tune: {e}");
+                std::process::exit(2);
+            }
+        };
+        match list_candidates(&o.insns, &cfg.gopt, &cfg.base_popt) {
+            Ok(c) => {
+                println!("INFO\t{}\t{}\tinsns={}\tcands={}", name, o.sec, o.insns.len(), c.len());
+                for (k, c) in c.iter().enumerate() {
+                    println!("CAND\t{k}\tfunc={}\tat={}\tr{}\tloop={}\tinputs={}\tconst={}\tfits32={}\tscalar={}", c.func, c.at, c.reg, u8::from(c.loop_header), c.inputs, c.const_inputs, u8::from(c.fits32), u8::from(c.scalar));
+                }
+            }
+            Err(e) => {
+                eprintln!("epass-tune: candidates: {e}");
+                std::process::exit(1);
+            }
+        }
+        return;
+    }
+    if let Some(p) = single {
+        // One compile+load of an explicit popt (no search).
+        let o = match open(&dcfg) {
+            Ok(o) => o,
+            Err(e) => {
+                eprintln!("epass-tune: {e}");
+                std::process::exit(2);
+            }
+        };
+        let popt = if cfg.base_popt.is_empty() { p.clone() } else { format!("{},{p}", cfg.base_popt) };
+        match epass_repair::drive::compile(&o.insns, &cfg.gopt, &popt) {
+            Err(e) => {
+                println!("ONE\t{name}\tcompile-error\t{}", e.lines().next().unwrap_or(""));
+                std::process::exit(1);
+            }
+            Ok(c) => {
+                let lr = o.load_sized(&c.insns, 0, 1 << 20);
+                let pr = epass_repair::vlog::parse(&lr.log);
+                println!(
+                    "ONE\t{name}\t{}\tinsns={}\tprocessed={}\tpeak_states={}\ttotal_states={}\tvtime_us={}\ttagged={}\t{}",
+                    if lr.fd.is_some() { "OK" } else { "REJECTED" },
+                    c.insns.len(),
+                    opt(pr.stats.processed),
+                    opt(pr.stats.peak_states),
+                    opt(pr.stats.total_states),
+                    opt(pr.stats.verification_time_us),
+                    c.origins.iter().filter(|&&x| epass_core::passes::forget::is_forget_origin(x)).count(),
+                    pr.msgs.join(" | ").replace('\t', " ")
+                );
+                if let Some(d) = &dump {
+                    let _ = std::fs::write(format!("{d}.one.bin"), bytes(&c.insns));
+                }
+                std::process::exit(i32::from(lr.fd.is_none()));
+            }
+        }
+    }
+    let rep = match tune(&cfg) {
+        Ok(r) => r,
+        Err(e) => {
+            println!("SUMMARY\t{name}\tERROR\t{}", e.replace('\t', " "));
+            std::process::exit(2);
+        }
+    };
+    println!("{}", Trial::tsv_header().replacen("n\t", "TRIAL\tn\t", 1));
+    for t in &rep.trials {
+        println!("TRIAL\t{}", t.tsv());
+    }
+    let b = rep.baseline.clone().unwrap_or_default();
+    let best_cost = rep.best_cost();
+    let ratio = match (b.processed, rep.best.trial.processed) {
+        (Some(base), Some(best)) if b.accepted && rep.best.place.is_some() && best > 0 => format!("{:.3}", base as f64 / best as f64),
+        _ => "-".into(),
+    };
+    println!(
+        "SUMMARY\t{}\t{}\torig_insns={}\torig_ok={}\torig_processed={}\tbase_ok={}\tbase_processed={}\tbase_peak={}\tbase_vtime_us={}\tbase_insns={}\tcands={}\tcands_loop={}\tbest_ok={}\tbest_processed={}\tbest_peak={}\tbest_vtime_us={}\tbest_insns={}\tbest_tagged={}\tbest_sites={}\tbest_flips={}\tflip_cands={}\tprobed={}\tstack_full={}\tbest_place={}\tratio={}\tloads={}\tsearch_wall_ms={}\tcompile_ms={}\tload_ms={}\tstopped={}\tbaseline_error={}\tbase_msg={}",
+        name,
+        rep.sec,
+        rep.orig_insns,
+        u8::from(rep.orig.accepted),
+        opt(rep.orig.processed),
+        u8::from(b.accepted),
+        opt(b.processed),
+        opt(b.peak_states),
+        opt(b.vtime_us),
+        rep.baseline_insns.len(),
+        rep.cands.len(),
+        rep.cands.iter().filter(|c| c.loop_header).count(),
+        u8::from(rep.best.place.is_some() && rep.best.trial.accepted),
+        opt(best_cost),
+        opt(if rep.best.place.is_some() { rep.best.trial.peak_states } else { b.peak_states }),
+        opt(if rep.best.place.is_some() { rep.best.trial.vtime_us } else { b.vtime_us }),
+        if rep.best.place.is_some() { rep.best.insns.len() } else { rep.baseline_insns.len() },
+        if rep.best.place.is_some() { rep.best.trial.tagged } else { 0 },
+        rep.best.set.len(),
+        rep.best.flips.len(),
+        rep.flip_cands.len(),
+        rep.probed,
+        u8::from(rep.stack_full),
+        rep.best.place.map_or("-", |p| p.name()),
+        ratio,
+        rep.loads,
+        rep.wall_us / 1000,
+        rep.compile_us / 1000,
+        rep.load_us / 1000,
+        rep.stopped,
+        rep.baseline_error.clone().unwrap_or_default().replace('\t', " "),
+        b.msg.replace('\t', " ")
+    );
+    for &k in &rep.best.set {
+        let c = &rep.cands[k];
+        println!("KEPT\t{k}\tfunc={}\tat={}\tr{}\tloop={}\tfits32={}\tinputs={}\tconst={}", c.func, c.at, c.reg, u8::from(c.loop_header), u8::from(c.fits32), c.inputs, c.const_inputs);
+    }
+    if !rep.best.popt.is_empty() {
+        println!("BESTPOPT\t{}\tgopt={}", rep.best.popt, cfg.gopt);
+    }
+    for a in &rep.best.flips {
+        println!("KEPTFLIP\t{a}");
+    }
+    if let Some(d) = &dump {
+        let _ = std::fs::write(format!("{d}.orig.bin"), bytes(&open(&dcfg).map(|o| o.insns.clone()).unwrap_or_default()));
+        if rep.baseline.is_some() {
+            let _ = std::fs::write(format!("{d}.base.bin"), bytes(&rep.baseline_insns));
+        }
+        if rep.best.place.is_some() {
+            let _ = std::fs::write(format!("{d}.best.bin"), bytes(&rep.best.insns));
+        }
+    }
+    if diff {
+        run_diff(&dcfg, &rep, refprog.as_deref(), refobj.as_deref());
+    }
+}
+
+fn run_diff(dcfg: &Config, rep: &epass_repair::tune::TuneReport, refprog: Option<&str>, refobj: Option<&str>) {
+    let o = match open(dcfg) {
+        Ok(o) => o,
+        Err(_) => return,
+    };
+    let ty = o.ptype;
+    if !difftest::supported(ty) {
+        println!("DIFF\tskipped\ttype={ty}\tnot run: program type has no side-effect-free test run");
+        return;
+    }
+    drop(o);
+    let ins = difftest::inputs();
+    // `--ref NAME`: a program of the same object with the same intended behaviour replaces the
+    // original as the reference when the original itself does not load (complexity rejection).
+    let rcfg = Config { prog: refprog.map(str::to_string).or_else(|| dcfg.prog.clone()), obj: refobj.map_or_else(|| dcfg.obj.clone(), str::to_string), ..dcfg.clone() };
+    let orig = difftest::behave(&rcfg, None, &ins);
+    let orig2 = difftest::behave(&rcfg, None, &ins);
+    let base = if rep.baseline.is_some() { Some(difftest::behave(dcfg, Some(&rep.baseline_insns), &ins)) } else { None };
+    let best = if rep.best.place.is_some() { Some(difftest::behave(dcfg, Some(&rep.best.insns), &ins)) } else { None };
+    let (Ok(orig), Ok(orig2)) = (orig, orig2) else {
+        println!("DIFF\terror\tcould not run the original");
+        return;
+    };
+    if orig.slow {
+        println!("DIFF\tskipped\ttype={ty}\tnot run: one test run takes more than 20 ms (spinning or heavy program)");
+        return;
+    }
+    let stable = orig == orig2;
+    let ok_runs = orig.runs.iter().filter(|r| r.0 >= 0 || r.0 == i64::from(u32::MAX)).count();
+    let cmp = |x: &Option<Result<difftest::Behaviour, String>>| -> String {
+        match x {
+            Some(Ok(b)) if !b.loaded => "not-loaded".into(),
+            Some(Ok(b)) => {
+                let same = b.runs.iter().zip(&orig.runs).filter(|(a, c)| a == c).count();
+                let mism_ret = b.runs.iter().zip(&orig.runs).filter(|(a, c)| a.0 != c.0).count();
+                let mism_pkt = b.runs.iter().zip(&orig.runs).filter(|(a, c)| a.0 == c.0 && a.1 != c.1).count();
+                format!("same={same}/{} ret_mismatch={mism_ret} pkt_mismatch={mism_pkt} maps_same={}", b.runs.len(), u8::from(b.maps == orig.maps))
+            }
+            Some(Err(e)) => format!("error:{e}"),
+            None => "n/a".into(),
+        }
+    };
+    println!(
+        "DIFF\tran\ttype={ty}\tinputs={}\torig_deterministic={}\torig_ok_runs={ok_runs}\tbase: {}\tbest: {}",
+        ins.len(),
+        u8::from(stable),
+        cmp(&base),
+        cmp(&best)
+    );
+    // Timing (shared guest, noisy): sum over inputs of the best of 3 batches of 300 runs, ns per packet.
+    let t = |i: Option<&[epass_core::bpf::BpfInsn]>| difftest::time_total_ns(dcfg, i, &ins, 300, 3).ok().flatten();
+    let (t0, t1) = (t(None), t(if rep.baseline.is_some() { Some(&rep.baseline_insns) } else { None }));
+    let t2 = if rep.best.place.is_some() { t(Some(&rep.best.insns)) } else { None };
+    let f = |v: Option<f64>| v.map_or("-".to_string(), |x| format!("{x:.0}"));
+    println!("TIME\torig_ns_total={}\tbase_ns_total={}\tbest_ns_total={}", f(t0), f(t1), f(t2));
+}

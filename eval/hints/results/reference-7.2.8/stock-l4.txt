@@ -1,0 +1,8 @@
+RESULT prog=l4_100 verdict=OK err=0 insns=49 total_states=4 peak_states=5 max_states_per_insn=1 vtime_us=305 wall_us=10495
+RESULT prog=l4_1000 verdict=OK err=0 insns=49 total_states=4 peak_states=5 max_states_per_insn=1 vtime_us=89 wall_us=3583
+RESULT prog=l4_10000 verdict=OK err=0 insns=49 total_states=4 peak_states=5 max_states_per_insn=1 vtime_us=91 wall_us=3507
+RESULT prog=l4_100000 verdict=OK err=0 insns=49 total_states=4 peak_states=5 max_states_per_insn=1 vtime_us=94 wall_us=3467
+RESULT prog=l4_1000000 verdict=OK err=0 insns=49 total_states=4 peak_states=5 max_states_per_insn=1 vtime_us=81 wall_us=3347
+RESULT prog=l4n_10x10 verdict=OK err=0 insns=101 total_states=10 peak_states=15 max_states_per_insn=1 vtime_us=149 wall_us=3367
+RESULT prog=l4n_100x100 verdict=OK err=0 insns=101 total_states=10 peak_states=15 max_states_per_insn=1 vtime_us=142 wall_us=3372
+RESULT prog=l4n_1000x1000 verdict=OK err=0 insns=101 total_states=10 peak_states=15 max_states_per_insn=1 vtime_us=149 wall_us=3367

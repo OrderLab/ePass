@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# usage: gssh <name> [ssh args / command ...]   e.g. gssh g612a 'uname -r'   (the guest user has passwordless sudo)
+# The guest's ssh port and the key come from env.sh.
+set -euo pipefail
+. "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
+n=${1:-}
+[[ -n "$n" ]] && port=$(guest_port "$n" 2>/dev/null) || { echo "usage: gssh <guest name, see env.sh EVAL_PORT_*> [command...]" >&2; exit 2; }
+shift
+exec ssh -i "$EVAL_GUEST_KEY" -p "$port" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=10 \
+    -o "UserKnownHostsFile=$(dirname "$EVAL_GUEST_KEY")/known_hosts.$n" -o StrictHostKeyChecking=accept-new -o LogLevel=ERROR \
+    -o ServerAliveInterval=30 "$EVAL_GUEST_USER@$EVAL_GUEST_HOST" "$@"

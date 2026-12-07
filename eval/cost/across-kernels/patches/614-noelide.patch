@@ -1,0 +1,15 @@
+Experiment patch for vanilla Linux 6.14.11 (kernel/bpf/verifier.c): never elide the
+nullness of an array-map value, i.e. undo the effect of commit d2102f2f5d75.
+Used only to separate the effect of that commit from commit 37cce22dbd51
+(see ../results/cause.md). Not for production use.
+
+--- a/kernel/bpf/verifier.c
++++ b/kernel/bpf/verifier.c
+@@ -10917,6 +10917,7 @@
+  */
+ static bool can_elide_value_nullness(enum bpf_map_type type)
+ {
++	return false;	/* experiment: nullness elision disabled */
+ 	switch (type) {
+ 	case BPF_MAP_TYPE_ARRAY:
+ 	case BPF_MAP_TYPE_PERCPU_ARRAY:

@@ -1,0 +1,6 @@
+[bcf6] programs=10358 base_success=6862 base_fail=3496
+  outcome (all): {'compiled': 9586, 'fallback': 30, 'none': 742}  outcome (base-success): {'compiled': 6862}
+  fallback reasons: {'no stack space: no stack space for ePass slots': 30}
+  regressions: 0  fixes: 284
+  compiled=6862 insn delta: median=34.0 mean=57.55 shrunk=1716 same=148 grew=4998 total_in=12102555 total_out=12497462
+  verifier insns processed epass/base (n=6862): p10=0.93 p50=1.03 p90=1.20 max=2.12 sum_base=67697006 sum_epass=71794099 lower=2523 equal=97 higher=4242

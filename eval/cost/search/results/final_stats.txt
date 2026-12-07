@@ -1,0 +1,88 @@
+== bcf100u: 32 rows; status {'improved2-10x': 32}
+   ratio vs baseline (rows with a ratio) min 2.72 median 4.56 max 6.41
+   evaluable 32: {'2-10x': 32}
+   sites kept median 5.0 insns added median 44.0 max 58 loads median 283.5 wall s median 7.3 max 9.0
+   run-time ratio tuned/baseline (n=32) min 0.987 median 1.000 max 1.021
+   verifier wall time tuned/baseline median 0.211
+   differential test-run on programs with kept sites/flips: {'identical retval+packet, maps differ (original itself not deterministic)': 1, 'identical (retval, packet, maps)': 31}
+== bcf100: 100 rows; status {'improved2-10x': 100}
+   ratio vs baseline (rows with a ratio) min 2.72 median 5.14 max 6.41
+   evaluable 100: {'2-10x': 100}
+   sites kept median 5.0 insns added median 48.0 max 58 loads median 283.0 wall s median 7.1 max 9.0
+   run-time ratio tuned/baseline (n=100) min 0.987 median 1.000 max 1.021
+   verifier wall time tuned/baseline median 0.209
+   differential test-run on programs with kept sites/flips: {'identical retval+packet, maps differ (original itself not deterministic)': 1, 'identical (retval, packet, maps)': 99}
+== ref100: 100 rows; status {'no-gain': 80, 'improved<1.1x': 9, 'improved1.1-2x': 6, 'loader-cannot-load-original': 1, 'improved2-10x': 4}
+   ratio vs baseline (rows with a ratio) min 1.02 median 1.11 max 4.10
+   evaluable 99: {'no gain': 80, '2%-1.1x': 9, '1.1-2x': 6, '2-10x': 4}
+   sites kept median 1 insns added median 6 max 36 loads median 31 wall s median 0.1 max 0.4
+   run-time ratio tuned/baseline (n=9) min 0.906 median 1.006 max 1.401
+   verifier wall time tuned/baseline median 0.880
+   differential test-run on programs with kept sites/flips: {'identical (retval, packet, maps)': 10, 'not run (program type without side-effect-free test run, or slow)': 9}
+== cxu: 25 rows; status {'fixed-by-recodegen': 6, 'still-rejected': 16, 'no-compile': 2, 'fixed': 1}
+   ratio vs baseline (rows with a ratio) min 11.17 median 11.17 max 11.17
+   sites kept median 1 insns added median 18 max 18 loads median 24 wall s median 8.0 max 8.0
+   verifier wall time tuned/baseline median 0.074
+   differential test-run on programs with kept sites/flips: {'not run (program type without side-effect-free test run, or slow)': 1}
+   complexity outcome: {'accepted after ePass re-codegen alone': 4, 'still rejected': 14, 'original rejected for another reason (loader/BTF)': 4, 'not compilable by ePass': 2, 'accepted after forget': 1}
+== cx: 28 rows; status {'fixed-by-recodegen': 6, 'still-rejected': 19, 'no-compile': 2, 'fixed': 1}
+   ratio vs baseline (rows with a ratio) min 11.17 median 11.17 max 11.17
+   sites kept median 1 insns added median 18 max 18 loads median 24 wall s median 8.0 max 8.0
+   verifier wall time tuned/baseline median 0.074
+   differential test-run on programs with kept sites/flips: {'not run (program type without side-effect-free test run, or slow)': 1}
+   complexity outcome: {'accepted after ePass re-codegen alone': 4, 'still rejected': 17, 'original rejected for another reason (loader/BTF)': 4, 'not compilable by ePass': 2, 'accepted after forget': 1}
+== fl_cxu: 25 rows; status {'fixed-by-recodegen': 4, 'still-rejected': 11, 'fixed': 6, 'improved<1.1x': 1, 'no-compile': 2, 'improved2-10x': 1}
+   ratio vs baseline (rows with a ratio) min 0.16 median 0.67 max 108.18
+   evaluable 2: {'2%-1.1x': 1, '2-10x': 1}
+   complexity outcome: {'accepted after ePass re-codegen alone': 4, 'still rejected': 9, 'accepted after flips': 6, 'original rejected for another reason (loader/BTF)': 4, 'not compilable by ePass': 2}
+== fl_bcf100u: 32 rows; status {'improved2-10x': 1, 'improved1.1-2x': 19, 'improved<1.1x': 7, 'no-gain': 5}
+   ratio vs baseline (rows with a ratio) min 1.05 median 1.38 max 2.40
+   evaluable 32: {'2-10x': 1, '1.1-2x': 19, '2%-1.1x': 7, 'no gain': 5}
+== fl_ref100: 100 rows; status {'no-gain': 47, 'improved1.1-2x': 27, 'improved2-10x': 4, 'improved<1.1x': 21, 'still-rejected': 1}
+   ratio vs baseline (rows with a ratio) min 1.03 median 1.14 max 3.94
+   evaluable 99: {'no gain': 47, '1.1-2x': 29, '2-10x': 4, '2%-1.1x': 19}
+== combo_cxu: 25 rows; status {'fixed-by-recodegen': 4, 'still-rejected': 11, 'fixed': 6, 'improved<1.1x': 1, 'no-compile': 2, 'improved2-10x': 1}
+   ratio vs baseline (rows with a ratio) min 0.16 median 0.67 max 141.50
+   evaluable 2: {'2%-1.1x': 1, '2-10x': 1}
+   sites kept median 1 insns added median 18 max 18 loads median 57 wall s median 7.4 max 7.4
+   verifier wall time tuned/baseline median 0.004
+   complexity outcome: {'accepted after ePass re-codegen alone': 4, 'still rejected': 9, 'accepted after forget+flips': 6, 'original rejected for another reason (loader/BTF)': 4, 'not compilable by ePass': 2}
+== combo_bcf100u: 32 rows; status {'improved2-10x': 24, 'improved1.1-2x': 8}
+   ratio vs baseline (rows with a ratio) min 1.57 median 4.11 max 6.55
+   evaluable 32: {'2-10x': 24, '1.1-2x': 8}
+   sites kept median 5.0 insns added median 31.5 max 58 loads median 300.0 wall s median 7.5 max 9.5
+   run-time ratio tuned/baseline (n=32) min 0.972 median 1.000 max 1.013
+   verifier wall time tuned/baseline median 0.203
+   differential test-run on programs with kept sites/flips: {'identical retval+packet, maps differ (original itself not deterministic)': 2, 'identical (retval, packet, maps)': 30}
+== combo_ref100: 52 rows; status {'no-gain': 27, 'improved1.1-2x': 13, 'improved2-10x': 4, 'improved<1.1x': 8}
+   ratio vs baseline (rows with a ratio) min 1.05 median 1.20 max 3.94
+   evaluable 52: {'no gain': 27, '1.1-2x': 15, '2-10x': 4, '2%-1.1x': 6}
+   sites kept median 1 insns added median 7 max 36 loads median 76 wall s median 0.1 max 2.5
+   run-time ratio tuned/baseline (n=6) min 0.938 median 1.006 max 1.083
+   verifier wall time tuned/baseline median 0.870
+   differential test-run on programs with kept sites/flips: {'identical (retval, packet, maps)': 7, 'not run (program type without side-effect-free test run, or slow)': 2}
+== ref100sp: 51 rows; status {'no-gain': 22, 'no-compile': 11, 'improved1.1-2x': 4, 'improved>=10x': 4, 'improved<1.1x': 7, 'loader-cannot-load-original': 3}
+   ratio vs baseline (rows with a ratio) min 1.03 median 1.14 max 294.47
+   evaluable 37: {'no gain': 22, '1.1-2x': 5, '>=10x': 4, '2%-1.1x': 6}
+   sites kept median 1 insns added median 6 max 27 loads median 21 wall s median 0.1 max 0.4
+   run-time ratio tuned/baseline (n=5) min 0.747 median 2.462 max 2.725
+   verifier wall time tuned/baseline median 0.907
+   differential test-run on programs with kept sites/flips: {'not run (program type without side-effect-free test run, or slow)': 10, 'identical (retval, packet, maps)': 5}
+== fl_ref100sp: 51 rows; status {'no-gain': 10, 'improved1.1-2x': 18, 'no-compile': 11, 'improved<1.1x': 8, 'improved2-10x': 1, 'still-rejected': 3}
+   ratio vs baseline (rows with a ratio) min 1.02 median 1.16 max 4.19
+   evaluable 37: {'no gain': 10, '1.1-2x': 18, '2%-1.1x': 8, '2-10x': 1}
+== ref100np: 7 rows; status {'no-gain': 5, 'improved<1.1x': 1, 'loader-cannot-load-original': 1}
+   ratio vs baseline (rows with a ratio) min 1.07 median 1.07 max 1.07
+   evaluable 6: {'no gain': 5, '2%-1.1x': 1}
+   sites kept median 1 insns added median 19 max 19 loads median 57 wall s median 0.3 max 0.3
+   verifier wall time tuned/baseline median 0.905
+   differential test-run on programs with kept sites/flips: {'not run (program type without side-effect-free test run, or slow)': 1}
+== cxspu: 6 rows; status {'fixed-by-recodegen': 1, 'still-rejected': 2, 'no-compile': 2, 'fixed': 1}
+   ratio vs baseline (rows with a ratio) min 11.17 median 11.17 max 11.17
+   sites kept median 1 insns added median 18 max 18 loads median 24 wall s median 8.0 max 8.0
+   verifier wall time tuned/baseline median 0.078
+   differential test-run on programs with kept sites/flips: {'not run (program type without side-effect-free test run, or slow)': 1}
+   complexity outcome: {'accepted after ePass re-codegen alone': 1, 'still rejected': 2, 'not compilable by ePass': 2, 'accepted after forget': 1}
+== fl_cxspu: 6 rows; status {'fixed-by-recodegen': 1, 'still-rejected': 2, 'no-compile': 2, 'fixed': 1}
+   ratio vs baseline (rows with a ratio) min 108.18 median 108.18 max 108.18
+   complexity outcome: {'accepted after ePass re-codegen alone': 1, 'still rejected': 2, 'not compilable by ePass': 2, 'accepted after flips': 1}

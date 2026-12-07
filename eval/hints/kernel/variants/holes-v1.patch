@@ -1,0 +1,51 @@
+--- a/kernel/bpf/verifier.c
++++ b/kernel/bpf/verifier.c
+@@ -10610,7 +10610,7 @@
+ 	if (!env->hint_cnt)
+ 		return false;
+ 	frame = env->cur_state->frame[0];
+-	return frame->subprogno && !frame->in_async_callback_fn &&
++	return false && frame->subprogno && !frame->in_async_callback_fn &&
+ 	       !frame->in_exception_callback_fn && hint_has_post(env, frame->subprogno);
+ }
+ 
+@@ -10625,6 +10625,16 @@
+ 		struct bpf_reg_state *reg = NULL;
+ 		int spi = -1;
+ 
++		if (h->kind == BPF_HINT_CONTRACT_PRE) {
++			/* HOLES-V1: narrow the argument whenever the root verification of the
++			 * global function reaches its first insn (also at a loop header)
++			 */
++			if (state->curframe == 0 && frame->subprogno &&
++			    env->subprog_info[frame->subprogno].start == insn_idx &&
++			    hint_narrow_reg(&frame->regs[h->loc], h))
++				hint->applied++;
++			continue;
++		}
+ 		if (h->kind != BPF_HINT_GENERALIZE)
+ 			continue;	/* CONTRACT: call sites, entry set-up and exits */
+ 		if (h->loc_kind == BPF_HINT_LOC_REG) {
+@@ -22880,7 +22890,8 @@
+ 		 * exception callback (the runtime passes its cookie, no call site)
+ 		 * and not for freplace programs (subprog 0)
+ 		 */
+-		if (subprog && !subprog_is_exc_cb(env, subprog))
++		/* HOLES-V1: no assumption here, done in the hook */
++		if (false && subprog && !subprog_is_exc_cb(env, subprog))
+ 			hint_assume_pre(env, subprog, regs);
+ 	} else {
+ 		/* if main BPF program has associated BTF info, validate that
+@@ -23222,11 +23233,7 @@
+ 					"Cannot replace static functions\n");
+ 				return -EINVAL;
+ 			}
+-			if (aux->func_info_aux[subprog].post_contract) {
+-				bpf_log(log,
+-					"Cannot replace a function with a CONTRACT_POST hint\n");
+-				return -EINVAL;
+-			}
++			/* HOLES-V1: freplace of a function with a POST contract allowed */
+ 			if (!prog->jit_requested) {
+ 				bpf_log(log,
+ 					"Extension programs should be JITed\n");

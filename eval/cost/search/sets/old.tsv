@@ -1,0 +1,45 @@
+old00	old	old/bpftests__complex.v3.o	prog	xdp	1000001	complex: BPF program is too large. Processed 1000001 insn
+old01	old	old/bpftests__complex.v4.o	prog	xdp	1000001	complex: 64: (2d) if r5 > r1 goto pc+11 BPF program is too large. Pro
+old02	old	old/custom__complex.v3.o	collect_ips_prog	xdp	1000001	complex: BPF program is too large. Processed 1000001 insn
+old03	old	old/custom__complex.v4.o	collect_ips_prog	xdp	1000001	complex: 64: (2d) if r5 > r1 goto pc+11 BPF program is too large. Pro
+old04	old	old/custom__complex3.v3.o	collect_ips_prog	xdp	46	complex3: infinite loop detected at insn 52
+old05	old	old/custom__complex3.v4.o	collect_ips_prog	xdp	46	complex3: infinite loop detected at insn 52
+old06	old	old/custom__loop1.v3.o	prog	xdp	1000001	loop1: BPF program is too large. Processed 1000001 insn
+old07	old	old/custom__loop1.v4.o	prog	xdp	1000001	loop1: BPF program is too large. Processed 1000001 insn
+old08	old	old/evaluation__counter_complex.v3.o	prog	xdp	1000001	complex: BPF program is too large. Processed 1000001 insn
+old09	old	old/evaluation__counter_complex.v4.o	prog	xdp	1000001	complex: 64: (2d) if r5 > r1 goto pc+11 BPF program is too large. Pro
+old10	old	old/rejected__complex.c17v1.o	collect_ips_prog	xdp	1000001	complex: BPF program is too large. Processed 1000001 insn
+old11	old	old/rejected__complex.c17v2.o	collect_ips_prog	xdp	1000001	complex: BPF program is too large. Processed 1000001 insn
+old12	old	old/rejected__complex.c17v3.o	collect_ips_prog	xdp	1000001	complex: BPF program is too large. Processed 1000001 insn
+old13	old	old/rejected__complex.c18v1.o	collect_ips_prog	xdp	1000001	complex: 68: (15) if r4 == 0xd goto pc+9 BPF program is too large. Pr
+old14	old	old/rejected__complex.c18v2.o	collect_ips_prog	xdp	1000001	complex: 65: (2d) if r5 > r1 goto pc+11 BPF program is too large. Pro
+old15	old	old/rejected__complex.c18v3.o	collect_ips_prog	xdp	1000001	complex: BPF program is too large. Processed 1000001 insn
+old16	old	old/rejected__complex.c18v4.o	collect_ips_prog	xdp	1000001	complex: 64: (2d) if r5 > r1 goto pc+11 BPF program is too large. Pro
+old17	old	old/rejected__complex.c19v1.o	collect_ips_prog	xdp	1000001	complex: 68: (15) if r4 == 0xd goto pc+9 BPF program is too large. Pr
+old18	old	old/rejected__complex.c19v2.o	collect_ips_prog	xdp	1000001	complex: 65: (2d) if r5 > r1 goto pc+11 BPF program is too large. Pro
+old19	old	old/rejected__complex.c19v3.o	collect_ips_prog	xdp	1000001	complex: BPF program is too large. Processed 1000001 insn
+old20	old	old/rejected__complex.c19v4.o	collect_ips_prog	xdp	1000001	complex: 64: (2d) if r5 > r1 goto pc+11 BPF program is too large. Pro
+old21	old	old/rejected__complex.c20v1.o	collect_ips_prog	xdp	1000001	complex: 68: (15) if r4 == 0xd goto pc+9 BPF program is too large. Pr
+old22	old	old/rejected__complex.c20v2.o	collect_ips_prog	xdp	1000001	complex: 65: (2d) if r5 > r1 goto pc+11 BPF program is too large. Pro
+old23	old	old/rejected__complex.c20v3.o	collect_ips_prog	xdp	1000001	complex: BPF program is too large. Processed 1000001 insn
+old24	old	old/rejected__complex.c20v4.o	collect_ips_prog	xdp	1000001	complex: 64: (2d) if r5 > r1 goto pc+11 BPF program is too large. Pro
+old25	old	old/rejected__complex.c21v1.o	collect_ips_prog	xdp	1000001	complex: 68: (15) if r4 == 0xd goto pc+9 BPF program is too large. Pr
+old26	old	old/rejected__complex.c21v2.o	collect_ips_prog	xdp	1000001	complex: 65: (2d) if r5 > r1 goto pc+11 BPF program is too large. Pro
+old27	old	old/rejected__complex.c21v3.o	collect_ips_prog	xdp	1000001	complex: BPF program is too large. Processed 1000001 insn
+old28	old	old/rejected__complex.c21v4.o	collect_ips_prog	xdp	1000001	complex: 64: (2d) if r5 > r1 goto pc+11 BPF program is too large. Pro
+old29	old	old/rejected__complex.v3.o	collect_ips_prog	xdp	1000001	complex: BPF program is too large. Processed 1000001 insn
+old30	old	old/rejected__complex.v4.o	collect_ips_prog	xdp	1000001	complex: 64: (2d) if r5 > r1 goto pc+11 BPF program is too large. Pro
+old31	old	old/rejected__complex3.c19v1.o	collect_ips_prog	xdp	59	complex3: infinite loop detected at insn 60
+old32	old	old/rejected__complex3.c19v2.o	collect_ips_prog	xdp	58	complex3: infinite loop detected at insn 59
+old33	old	old/rejected__complex3.c19v3.o	collect_ips_prog	xdp	55	complex3: infinite loop detected at insn 54
+old34	old	old/rejected__complex3.c19v4.o	collect_ips_prog	xdp	55	complex3: infinite loop detected at insn 54
+old35	old	old/rejected__complex3.c20v1.o	collect_ips_prog	xdp	59	complex3: infinite loop detected at insn 60
+old36	old	old/rejected__complex3.c20v2.o	collect_ips_prog	xdp	58	complex3: infinite loop detected at insn 59
+old37	old	old/rejected__complex3.c20v3.o	collect_ips_prog	xdp	55	complex3: infinite loop detected at insn 54
+old38	old	old/rejected__complex3.c20v4.o	collect_ips_prog	xdp	55	complex3: infinite loop detected at insn 54
+old39	old	old/rejected__complex3.c21v1.o	collect_ips_prog	xdp	49	complex3: infinite loop detected at insn 58
+old40	old	old/rejected__complex3.c21v2.o	collect_ips_prog	xdp	48	complex3: infinite loop detected at insn 57
+old41	old	old/rejected__complex3.c21v3.o	collect_ips_prog	xdp	46	complex3: infinite loop detected at insn 52
+old42	old	old/rejected__complex3.c21v4.o	collect_ips_prog	xdp	46	complex3: infinite loop detected at insn 52
+old43	old	old/rejected__complex3.v3.o	collect_ips_prog	xdp	46	complex3: infinite loop detected at insn 52
+old44	old	old/rejected__complex3.v4.o	collect_ips_prog	xdp	46	complex3: infinite loop detected at insn 52

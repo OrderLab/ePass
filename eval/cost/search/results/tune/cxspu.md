@@ -1,0 +1,10 @@
+# cxspu
+
+| id | obj | prog | sec | status | orig_processed | base_processed | best_processed | ratio_vs_base | ratio_vs_orig | base_peak | best_peak | base_vtime_us | best_vtime_us | insns_added | kept_sites | kept_flips | kept | cands | probed | loads | search_wall_ms | stopped | time_ratio | complexity_outcome | note |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| cx01 | st__loop6.bpf.o | trace_virtqueue_add_sgs | kprobe/virtqueue_add_sgs | fixed-by-recodegen | 281343 | 10839 | 10839 |  |  | 191 | 191 | 2456 | 2456 | 0 | 0 | 0 |  | 2 | 2 | 2 | 65 | search exhausted |  | accepted after ePass re-codegen alone | c21-O0: The sequence of 8193 jumps is too complex. |
+| cx02 | st__test_cls_redirect_dynptr.bpf.o | cls_redirect | tc | still-rejected | 77674 | 74230 | - |  |  | 1020 | 1020 | 50435 | 50435 | 0 | 0 | 0 |  | 0 | 0 | 0 | 124 | no candidates |  | still rejected | c21-O0: The sequence of 8193 jumps is too complex. |
+| cx03 | st__test_cls_redirect_subprogs.bpf.o | cls_redirect | tc | still-rejected | 314740 | 288202 | - |  |  | 2225 | 2225 | 95849 | 95849 | 0 | 0 | 0 |  | 4 | 4 | 4 | 624 | search exhausted |  | still rejected | c21-O0: The sequence of 8193 jumps is too complex. |
+| cx10 | st__cpumask_success.bpf.o | test_global_mask_nested_deep_rcu | tp_btf/task_newtask | no-compile | 65534 | - | - |  |  | - | - | - | - | 0 | 0 | 0 |  | 0 | 0 | 0 | 28 |  |  | not compilable by ePass | ePass failed open: unsupported: an incoming argument register reaches a call of  |
+| cx21 | st__strobemeta_bpf_loop.bpf.o | on_event | raw_tracepoint/kfree_skb | fixed | 1000001 | 1000001 | 89522 | 11.17 |  | 1408 | 376 | 529604 | 41289 | 18 | 1 | 0 | 122:at=234 | 20 | 20 | 24 | 8007 | search exhausted |  | accepted after forget | gcc-O1: BPF program is too large. Processed 1000001 insn |
+| cx24 | st__cpumask_success.bpf.o | test_global_mask_nested_deep_array_rcu | tp_btf/task_newtask | no-compile | 135138 | - | - |  |  | - | - | - | - | 0 | 0 | 0 |  | 0 | 0 | 0 | 51 |  |  | not compilable by ePass | ePass failed open: unsupported: an incoming argument register reaches a call of  |

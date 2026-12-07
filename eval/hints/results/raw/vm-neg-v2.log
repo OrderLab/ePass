@@ -1,0 +1,242 @@
+HINTS-VM: kernel 6.12.120
+# EXPECT n_unsafe nohint: REJECT
+CMD -l 4  neg.o n_unsafe
+RESULT prog=n_unsafe verdict=FAIL err=-13 insns=5 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=35 wall_us=215 msg="R2 unbounded memory access, make sure to bounds check any such access"
+# EXPECT n_unsafe unsafe-narrow: REJECT, narrowing ignored (applied=0)
+CMD -l 4 -H hints/neg-unsafe-narrow.hint neg.o n_unsafe
+RESULT prog=n_unsafe verdict=FAIL err=-13 insns=5 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=8 wall_us=154 hint_loads=1 hints=1 applied=0 ignored=1 msg="R2 unbounded memory access, make sure to bounds check any such access"
+# EXPECT n_unsafe unsafe-equal: REJECT, equal range applied (identity)
+CMD -l 4 -H hints/neg-unsafe-equal.hint neg.o n_unsafe
+RESULT prog=n_unsafe verdict=FAIL err=-13 insns=5 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=7 wall_us=158 hint_loads=1 hints=1 applied=1 ignored=0 msg="R2 unbounded memory access, make sure to bounds check any such access"
+# EXPECT n_unsafe unsafe-full: REJECT, full range applied
+CMD -l 4 -H hints/neg-unsafe-full.hint neg.o n_unsafe
+RESULT prog=n_unsafe verdict=FAIL err=-22 insns=4 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=6 wall_us=132 hint_loads=1 hints=1 applied=1 ignored=0 msg="math between map_value pointer and register with unbounded min value is not allowed"
+# EXPECT n_unsafe unsafe-ptr: REJECT, pointer offset widened
+CMD -l 4 -H hints/neg-unsafe-ptr.hint neg.o n_unsafe
+RESULT prog=n_unsafe verdict=FAIL err=-13 insns=5 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=6 wall_us=123 hint_loads=1 hints=1 applied=1 ignored=0 msg="R2 unbounded memory access, make sure to bounds check any such access"
+# EXPECT n_mask255 nohint: REJECT
+CMD -l 4  neg.o n_mask255
+RESULT prog=n_mask255 verdict=FAIL err=-13 insns=5 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=7 wall_us=120 msg="R1 max value is outside of the allowed memory range"
+# EXPECT n_mask255 mask255-narrow: REJECT, narrowing ignored
+CMD -l 4 -H hints/neg-mask255-narrow.hint neg.o n_mask255
+RESULT prog=n_mask255 verdict=FAIL err=-13 insns=5 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=6 wall_us=123 hint_loads=1 hints=1 applied=0 ignored=1 msg="R1 max value is outside of the allowed memory range"
+# EXPECT n_mask63 nohint: ACCEPT
+CMD -l 4  neg.o n_mask63
+RESULT prog=n_mask63 verdict=OK err=0 insns=7 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=21 wall_us=184
+# EXPECT n_mask63 mask63-wide: REJECT (hint too wide -> access check fails)
+CMD -l 4 -H hints/neg-mask63-wide.hint neg.o n_mask63
+RESULT prog=n_mask63 verdict=FAIL err=-13 insns=5 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=9 wall_us=192 hint_loads=1 hints=1 applied=1 ignored=0 msg="R1 max value is outside of the allowed memory range"
+# EXPECT n_mask63 mask63-equal: ACCEPT (hint equals verifier range)
+CMD -l 4 -H hints/neg-mask63-equal.hint neg.o n_mask63
+RESULT prog=n_mask63 verdict=OK err=0 insns=7 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=9 wall_us=172 hint_loads=1 hints=1 applied=1 ignored=0
+# EXPECT n_mask63 mask63-ptrwide: REJECT (pointer offset hint too wide)
+CMD -l 4 -H hints/neg-mask63-ptrwide.hint neg.o n_mask63
+RESULT prog=n_mask63 verdict=FAIL err=-13 insns=5 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=9 wall_us=163 hint_loads=1 hints=1 applied=1 ignored=0 msg="R1 max value is outside of the allowed memory range"
+# EXPECT n_ptr nohint: ACCEPT
+CMD -l 4  neg.o n_ptr
+RESULT prog=n_ptr verdict=OK err=0 insns=9 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=14 wall_us=261
+# EXPECT n_ptr ptr-ctx: ACCEPT, ctx hint ignored
+CMD -l 4 -H hints/neg-ptr-ctx.hint neg.o n_ptr
+RESULT prog=n_ptr verdict=OK err=0 insns=9 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=14 wall_us=245 hint_loads=1 hints=1 applied=0 ignored=1
+# EXPECT n_ptr ptr-pkt: ACCEPT, packet/data_end/fp hints ignored
+CMD -l 4 -H hints/neg-ptr-pkt.hint neg.o n_ptr
+RESULT prog=n_ptr verdict=OK err=0 insns=9 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=12 wall_us=196 hint_loads=1 hints=3 applied=0 ignored=3
+# EXPECT n_ptr ptr-fp: ACCEPT, empty stack slot hint ignored
+CMD -l 4 -H hints/neg-ptr-fp.hint neg.o n_ptr
+RESULT prog=n_ptr verdict=OK err=0 insns=9 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=12 wall_us=240 hint_loads=1 hints=1 applied=0 ignored=1
+# EXPECT n_prec_a nohint: REJECT
+CMD -l 4  neg.o n_prec_a
+RESULT prog=n_prec_a verdict=FAIL err=-13 insns=15 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=15 wall_us=236 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_prec_a prec: REJECT (safe path first; hint applied there; unsafe path must NOT be pruned)
+CMD -l 4 -H hints/neg-prec.hint neg.o n_prec_a
+RESULT prog=n_prec_a verdict=FAIL err=-13 insns=15 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=18 wall_us=285 hint_loads=1 hints=1 applied=1 ignored=1 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_prec_b nohint: REJECT
+CMD -l 4  neg.o n_prec_b
+RESULT prog=n_prec_b verdict=FAIL err=-13 insns=9 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=12 wall_us=193 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_prec_b prec: REJECT (unsafe path first)
+CMD -l 4 -H hints/neg-prec.hint neg.o n_prec_b
+RESULT prog=n_prec_b verdict=FAIL err=-13 insns=9 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=14 wall_us=279 hint_loads=1 hints=1 applied=0 ignored=1 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_prec_a prec-const5: REJECT (hint [5,5] only fits the safe path)
+CMD -l 4 -H hints/neg-prec-const5.hint neg.o n_prec_a
+RESULT prog=n_prec_a verdict=FAIL err=-13 insns=15 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=13 wall_us=171 hint_loads=1 hints=1 applied=1 ignored=1 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_prec_ok nohint: ACCEPT
+CMD -l 4  neg.o n_prec_ok
+RESULT prog=n_prec_ok verdict=OK err=0 insns=17 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=14 wall_us=219
+# EXPECT n_prec_ok prec: ACCEPT (hint applies to both paths)
+CMD -l 4 -H hints/neg-prec.hint neg.o n_prec_ok
+RESULT prog=n_prec_ok verdict=OK err=0 insns=17 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=18 wall_us=353 hint_loads=1 hints=1 applied=2 ignored=0
+# EXPECT n_prec_ok prec-const5: ACCEPT (hint [5,5] fits one path only)
+CMD -l 4 -H hints/neg-prec-const5.hint neg.o n_prec_ok
+RESULT prog=n_prec_ok verdict=OK err=0 insns=17 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=15 wall_us=286 hint_loads=1 hints=1 applied=1 ignored=1
+# EXPECT n_prec_stack nohint: REJECT
+CMD -l 4  neg.o n_prec_stack
+RESULT prog=n_prec_stack verdict=FAIL err=-13 insns=19 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=17 wall_us=282 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_prec_stack prec-stack: REJECT (stack slot hint)
+CMD -l 4 -H hints/neg-prec-stack.hint neg.o n_prec_stack
+RESULT prog=n_prec_stack verdict=FAIL err=-13 insns=19 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=19 wall_us=231 hint_loads=1 hints=1 applied=1 ignored=1 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_spill_ok nohint: ACCEPT
+CMD -l 4  neg.o n_spill_ok
+RESULT prog=n_spill_ok verdict=OK err=0 insns=21 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=17 wall_us=225
+# EXPECT n_spill_ok prec-stack: ACCEPT (stack slot hint applied)
+CMD -l 4 -H hints/neg-prec-stack.hint neg.o n_spill_ok
+RESULT prog=n_spill_ok verdict=OK err=0 insns=21 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=19 wall_us=284 hint_loads=1 hints=1 applied=2 ignored=0
+# EXPECT n_spill_ok prec-stack-wide: ACCEPT, hint too wide for the later access? [0,1000] must REJECT
+CMD -l 4 -H hints/neg-prec-stack-wide.hint neg.o n_spill_ok
+RESULT prog=n_spill_ok verdict=FAIL err=-13 insns=11 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=24 wall_us=232 hint_loads=1 hints=1 applied=1 ignored=0 msg="R1 max value is outside of the allowed memory range"
+# EXPECT n_prec_a nohint: REJECT
+CMD -l 4 --state-freq neg.o n_prec_a
+RESULT prog=n_prec_a verdict=FAIL err=-13 insns=15 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=16 wall_us=384 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_prec_a prec: REJECT (safe path first; hint applied there; unsafe path must NOT be pruned)
+CMD -l 4 --state-freq -H hints/neg-prec.hint neg.o n_prec_a
+RESULT prog=n_prec_a verdict=FAIL err=-13 insns=15 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=21 wall_us=296 hint_loads=1 hints=1 applied=1 ignored=1 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_prec_b nohint: REJECT
+CMD -l 4 --state-freq neg.o n_prec_b
+RESULT prog=n_prec_b verdict=FAIL err=-13 insns=9 total_states=3 peak_states=3 max_states_per_insn=0 vtime_us=15 wall_us=204 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_prec_b prec: REJECT (unsafe path first)
+CMD -l 4 --state-freq -H hints/neg-prec.hint neg.o n_prec_b
+RESULT prog=n_prec_b verdict=FAIL err=-13 insns=9 total_states=3 peak_states=3 max_states_per_insn=0 vtime_us=13 wall_us=202 hint_loads=1 hints=1 applied=0 ignored=1 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_prec_a prec-const5: REJECT (hint [5,5] only fits the safe path)
+CMD -l 4 --state-freq -H hints/neg-prec-const5.hint neg.o n_prec_a
+RESULT prog=n_prec_a verdict=FAIL err=-13 insns=15 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=17 wall_us=655 hint_loads=1 hints=1 applied=1 ignored=1 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_prec_ok nohint: ACCEPT
+CMD -l 4 --state-freq neg.o n_prec_ok
+RESULT prog=n_prec_ok verdict=OK err=0 insns=17 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=14 wall_us=167
+# EXPECT n_prec_ok prec: ACCEPT (hint applies to both paths)
+CMD -l 4 --state-freq -H hints/neg-prec.hint neg.o n_prec_ok
+RESULT prog=n_prec_ok verdict=OK err=0 insns=17 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=16 wall_us=263 hint_loads=1 hints=1 applied=2 ignored=0
+# EXPECT n_prec_ok prec-const5: ACCEPT (hint [5,5] fits one path only)
+CMD -l 4 --state-freq -H hints/neg-prec-const5.hint neg.o n_prec_ok
+RESULT prog=n_prec_ok verdict=OK err=0 insns=17 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=14 wall_us=166 hint_loads=1 hints=1 applied=1 ignored=1
+# EXPECT n_prec_stack nohint: REJECT
+CMD -l 4 --state-freq neg.o n_prec_stack
+RESULT prog=n_prec_stack verdict=FAIL err=-13 insns=19 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=17 wall_us=160 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_prec_stack prec-stack: REJECT (stack slot hint)
+CMD -l 4 --state-freq -H hints/neg-prec-stack.hint neg.o n_prec_stack
+RESULT prog=n_prec_stack verdict=FAIL err=-13 insns=19 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=16 wall_us=156 hint_loads=1 hints=1 applied=1 ignored=1 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_spill_ok nohint: ACCEPT
+CMD -l 4 --state-freq neg.o n_spill_ok
+RESULT prog=n_spill_ok verdict=OK err=0 insns=21 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=16 wall_us=154
+# EXPECT n_spill_ok prec-stack: ACCEPT (stack slot hint applied)
+CMD -l 4 --state-freq -H hints/neg-prec-stack.hint neg.o n_spill_ok
+RESULT prog=n_spill_ok verdict=OK err=0 insns=21 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=16 wall_us=235 hint_loads=1 hints=1 applied=2 ignored=0
+# EXPECT n_spill_ok prec-stack-wide: ACCEPT, hint too wide for the later access? [0,1000] must REJECT
+CMD -l 4 --state-freq -H hints/neg-prec-stack-wide.hint neg.o n_spill_ok
+RESULT prog=n_spill_ok verdict=FAIL err=-13 insns=11 total_states=3 peak_states=3 max_states_per_insn=0 vtime_us=13 wall_us=142 hint_loads=1 hints=1 applied=1 ignored=0 msg="R1 max value is outside of the allowed memory range"
+# EXPECT n_loop_2000 nohint: ACCEPT
+CMD -l 4  neg2.o n_loop_2000
+RESULT prog=n_loop_2000 verdict=OK err=0 insns=18002 total_states=2001 peak_states=2001 max_states_per_insn=65 vtime_us=17379 wall_us=19037
+# EXPECT n_loop_2000 loop-narrow: ACCEPT but slow: hint [0,999] fits only the first 1000 iterations
+CMD -l 4 -H hints/neg-loop-narrow.hint neg2.o n_loop_2000
+RESULT prog=n_loop_2000 verdict=OK err=0 insns=9023 total_states=1003 peak_states=1003 max_states_per_insn=65 vtime_us=7929 wall_us=8762 hint_loads=1 hints=1 applied=1 ignored=1002
+# EXPECT n_loop_2000 loop-exact2000: ACCEPT, O(1): exact range
+CMD -l 4 -H hints/neg-loop-exact2000.hint neg2.o n_loop_2000
+RESULT prog=n_loop_2000 verdict=OK err=0 insns=23 total_states=3 peak_states=3 max_states_per_insn=1 vtime_us=27 wall_us=6260 hint_loads=1 hints=1 applied=3 ignored=0
+# EXPECT n_loop_3000000 nohint: REJECT (unsafe: arr is 1 MiB)
+CMD -l 4  neg2.o n_loop_3000000
+RESULT prog=n_loop_3000000 verdict=FAIL err=-7 insns=1000001 total_states=111111 peak_states=111111 max_states_per_insn=65 vtime_us=701438 wall_us=702246 msg="BPF program is too large. Processed 1000001 insn"
+# EXPECT n_loop_3000000 loop-narrow: REJECT, narrow hint
+CMD -l 4 -H hints/neg-loop-narrow.hint neg2.o n_loop_3000000
+RESULT prog=n_loop_3000000 verdict=FAIL err=-7 insns=1000001 total_states=111111 peak_states=111111 max_states_per_insn=65 vtime_us=395237 wall_us=396019 hint_loads=1 hints=1 applied=1 ignored=111110 msg="BPF program is too large. Processed 1000001 insn"
+# EXPECT n_loop_3000000 loop-true3M: REJECT, true range hint (access check fails)
+CMD -l 4 -H hints/neg-loop-true3M.hint neg2.o n_loop_3000000
+RESULT prog=n_loop_3000000 verdict=FAIL err=-13 insns=7 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=15 wall_us=721 hint_loads=1 hints=1 applied=1 ignored=0 msg="R2 max value is outside of the allowed memory range"
+# EXPECT n_sub_static_ok nohint: ACCEPT
+CMD -l 4  neg.o n_sub_static_ok
+RESULT prog=n_sub_static_ok verdict=OK err=0 insns=10 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=21 wall_us=201
+# EXPECT n_sub_static_ok sub-static-ok: ACCEPT, hint inside static callee (frame 1)
+CMD -l 4 -H hints/neg-sub-static-ok.hint neg.o n_sub_static_ok
+RESULT prog=n_sub_static_ok verdict=OK err=0 insns=10 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=21 wall_us=246 hint_loads=1 hints=1 applied=1 ignored=0
+# EXPECT n_sub_static_ok sub-static-wide: REJECT, too-wide hint inside callee
+CMD -l 4 -H hints/neg-sub-static-wide.hint neg.o n_sub_static_ok
+RESULT prog=n_sub_static_ok verdict=FAIL err=-13 insns=8 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=14 wall_us=229 hint_loads=1 hints=1 applied=1 ignored=0 msg="R2 max value is outside of the allowed memory range"
+# EXPECT n_sub_static_bad nohint: REJECT
+CMD -l 4  neg.o n_sub_static_bad
+RESULT prog=n_sub_static_bad verdict=FAIL err=-13 insns=8 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=10 wall_us=157 msg="R2 max value is outside of the allowed memory range"
+# EXPECT n_sub_static_bad sub-static-ok: REJECT, narrowing hint inside callee ignored
+CMD -l 4 -H hints/neg-sub-static-ok.hint neg.o n_sub_static_bad
+RESULT prog=n_sub_static_bad verdict=FAIL err=-13 insns=8 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=11 wall_us=160 hint_loads=1 hints=1 applied=0 ignored=1 msg="R2 max value is outside of the allowed memory range"
+# EXPECT n_sub_global nohint: REJECT (global callee verified with unknown arg)
+CMD -l 4  neg.o n_sub_global
+RESULT prog=n_sub_global verdict=FAIL err=-13 insns=9 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=10 wall_us=158 msg="R2 unbounded memory access, make sure to bounds check any such access"
+# EXPECT n_sub_global sub-global: REJECT: GENERALIZE cannot narrow the argument (needs CONTRACT)
+CMD -l 4 -H hints/neg-sub-global.hint neg.o n_sub_global
+RESULT prog=n_sub_global verdict=FAIL err=-13 insns=9 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=10 wall_us=143 hint_loads=1 hints=1 applied=0 ignored=1 msg="R2 unbounded memory access, make sure to bounds check any such access"
+# EXPECT n_mask63 garbage-kind0: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+CMD -l 4 -H hints/neg-garbage-kind0.hint neg.o n_mask63
+RESULT prog=n_mask63 verdict=FAIL err=-22 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=3 wall_us=185 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg="hint_info[0]: unknown kind 0"
+# EXPECT n_mask63 garbage-kind9: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+CMD -l 4 -H hints/neg-garbage-kind9.hint neg.o n_mask63
+RESULT prog=n_mask63 verdict=FAIL err=-22 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=2 wall_us=133 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg="hint_info[0]: unknown kind 9"
+# EXPECT n_mask63 garbage-lockind7: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+CMD -l 4 -H hints/neg-garbage-lockind7.hint neg.o n_mask63
+RESULT prog=n_mask63 verdict=FAIL err=-22 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=2 wall_us=125 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg="hint_info[0]: bad location 7/1"
+# EXPECT n_mask63 garbage-reg12: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+CMD -l 4 -H hints/neg-garbage-reg12.hint neg.o n_mask63
+RESULT prog=n_mask63 verdict=FAIL err=-22 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=3 wall_us=180 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg="hint_info[0]: bad location 0/12"
+# EXPECT n_mask63 garbage-regm1: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+CMD -l 4 -H hints/neg-garbage-regm1.hint neg.o n_mask63
+RESULT prog=n_mask63 verdict=FAIL err=-22 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=3 wall_us=123 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg="hint_info[0]: bad location 0/-1"
+# EXPECT n_mask63 garbage-stack-4: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+CMD -l 4 -H hints/neg-garbage-stack-4.hint neg.o n_mask63
+RESULT prog=n_mask63 verdict=FAIL err=-22 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=4 wall_us=150 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg="hint_info[0]: bad location 1/-4"
+# EXPECT n_mask63 garbage-stack-520: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+CMD -l 4 -H hints/neg-garbage-stack-520.hint neg.o n_mask63
+RESULT prog=n_mask63 verdict=FAIL err=-22 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=4 wall_us=151 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg="hint_info[0]: bad location 1/-520"
+# EXPECT n_mask63 garbage-stack+8: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+CMD -l 4 -H hints/neg-garbage-stack+8.hint neg.o n_mask63
+RESULT prog=n_mask63 verdict=FAIL err=-22 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=3 wall_us=123 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg="hint_info[0]: bad location 1/8"
+# EXPECT n_mask63 garbage-stack0: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+CMD -l 4 -H hints/neg-garbage-stack0.hint neg.o n_mask63
+RESULT prog=n_mask63 verdict=FAIL err=-22 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=3 wall_us=149 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg="hint_info[0]: bad location 1/0"
+# EXPECT n_mask63 garbage-umin-gt-umax: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+CMD -l 4 -H hints/neg-garbage-umin-gt-umax.hint neg.o n_mask63
+RESULT prog=n_mask63 verdict=FAIL err=-22 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=3 wall_us=170 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg="hint_info[0]: empty range"
+# EXPECT n_mask63 garbage-smin-gt-smax: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+CMD -l 4 -H hints/neg-garbage-smin-gt-smax.hint neg.o n_mask63
+RESULT prog=n_mask63 verdict=FAIL err=-22 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=3 wall_us=241 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg="hint_info[0]: empty range"
+# EXPECT n_mask63 garbage-insn-beyond: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+CMD -l 4 -H hints/neg-garbage-insn-beyond.hint neg.o n_mask63
+RESULT prog=n_mask63 verdict=FAIL err=-22 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=4 wall_us=246 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg="hint_info[0]: bad insn_off 99999"
+# EXPECT n_mask63 garbage-insn-ldimm64-2nd: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+CMD -l 4 -H hints/neg-garbage-insn-ldimm64-2nd.hint neg.o n_mask63
+RESULT prog=n_mask63 verdict=FAIL err=-22 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=3 wall_us=168 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg="hint_info[0]: bad insn_off 3"
+# EXPECT n_mask63 garbage-kind-contract-pre: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+CMD -l 4 -H hints/neg-garbage-kind-contract-pre.hint neg.o n_mask63
+RESULT prog=n_mask63 verdict=FAIL err=-22 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=3 wall_us=161 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg="hint_info[0]: bad contract"
+# EXPECT n_mask63 one: malformed attr: --rec-size 8
+CMD -l 4 -H hints/neg-one.hint --rec-size 8 neg.o n_mask63
+RESULT prog=n_mask63 verdict=FAIL err=-22 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=2 wall_us=159 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg=""
+# EXPECT n_mask63 one: malformed attr: --rec-size 42
+CMD -l 4 -H hints/neg-one.hint --rec-size 42 neg.o n_mask63
+RESULT prog=n_mask63 verdict=FAIL err=-22 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=2 wall_us=147 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg=""
+# EXPECT n_mask63 one: malformed attr: --rec-size 44
+CMD -l 4 -H hints/neg-one.hint --rec-size 44 neg.o n_mask63
+RESULT prog=n_mask63 verdict=FAIL err=-7 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=2 wall_us=136 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg=""
+# EXPECT n_mask63 one: malformed attr: --rec-size 48
+CMD -l 4 -H hints/neg-one.hint --rec-size 48 neg.o n_mask63
+RESULT prog=n_mask63 verdict=FAIL err=-7 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=4 wall_us=142 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg=""
+# EXPECT n_mask63 one: malformed attr: --rec-size 300
+CMD -l 4 -H hints/neg-one.hint --rec-size 300 neg.o n_mask63
+RESULT prog=n_mask63 verdict=FAIL err=-22 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=3 wall_us=199 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg=""
+# EXPECT n_mask63 one: malformed attr: --cnt 0
+CMD -l 4 -H hints/neg-one.hint --cnt 0 neg.o n_mask63
+RESULT prog=n_mask63 verdict=OK err=0 insns=7 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=12 wall_us=205 hint_loads=1 hints=-1 applied=-1 ignored=-1
+# EXPECT n_mask63 one: malformed attr: --cnt 100000
+CMD -l 4 -H hints/neg-one.hint --cnt 100000 neg.o n_mask63
+RESULT prog=n_mask63 verdict=FAIL err=-7 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=2 wall_us=194 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg=""
+# EXPECT n_mask63 one: malformed attr: --cnt 3
+CMD -l 4 -H hints/neg-one.hint --cnt 3 neg.o n_mask63
+RESULT prog=n_mask63 verdict=FAIL err=-22 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=3 wall_us=163 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg="hint_info[1]: bad insn_off 33"
+# EXPECT n_mask63 one: malformed attr: --bad-ptr
+CMD -l 4 -H hints/neg-one.hint --bad-ptr neg.o n_mask63
+RESULT prog=n_mask63 verdict=FAIL err=-14 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=4 wall_us=125 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg=""
+# EXPECT n_unpriv nohint: unprivileged, no hints: ACCEPT
+CMD -l 4 --drop-priv neg.o n_unpriv
+RESULT prog=n_unpriv verdict=OK err=0 insns=2 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=2 wall_us=73
+# EXPECT n_unpriv one: unprivileged WITH hints: EPERM
+CMD -l 4 --drop-priv -H hints/neg-one.hint neg.o n_unpriv
+RESULT prog=n_unpriv verdict=FAIL err=-1 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=1 wall_us=72 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg=""
+DMESG-BEGIN
+DMESG-END
+HINTS_VM_PASS
+qemu exit status 33 (33 = guest pass, 35 = guest fail)

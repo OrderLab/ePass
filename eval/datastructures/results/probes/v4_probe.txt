@@ -1,0 +1,4 @@
+== probe_Ap_v4
+{"kind":"probe","obj":"Ap_v4","err":0,"load_ms":8.6,"memfree_delta_kb":20024}
+== probe_B_v4
+{"kind":"probe","obj":"B_v4","err":0,"load_ms":12.7,"memfree_delta_kb":26152}

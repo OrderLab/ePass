@@ -1,0 +1,135 @@
+TABLE 1. Funnel on the 2949 programs Linux 7.2.8 accepts (-mcpu=v4 reference build)
+                                              ALL selftest      app
+Linux-accepted programs                                2949     2488      461
+stock CLI: not attempted (error before analysis)        365      362        3
+stock CLI: analysed                                    2584     2126      458
+stock CLI:   PASS                                      1634     1275      359
+stock CLI:   FAIL                                       950      851       99
+fair config: not attempted                              367      364        3
+fair config: analysed                                  2582     2124      458
+fair config:   PASS                                    1667     1305      362
+fair config:   FAIL                                     915      819       96
+
+TABLE 2. Why a program could not be analysed at all (fair config)
+   53 (app 0)  load: unresolved extern symbol (kfunc / ksym / global var or func relocation)
+   38 (app 0)  helper: callback-taking helper (loop)
+   32 (app 0)  insn: may_goto (BPF_JCOND 0xe5)
+   24 (app 0)  helper: unsupported helper (kptr_xchg)
+   23 (app 0)  helper: callback-taking helper (timer_set_callback)
+   21 (app 0)  insn: addr_space_cast (arena)
+   21 (app 0)  helper: unsupported helper (ringbuf_reserve_dynptr)
+   18 (app 0)  insn: write to r10 (in a branch Linux proves dead)
+   16 (app 0)  limit: tail call with caller stack >= 256 B
+   13 (app 0)  helper: unsupported helper (dynptr_from_mem)
+   13 (app 0)  insn: load-acquire / store-release atomics
+    8 (app 3)  helper: unsupported helper (get_socket_cookie)
+    8 (app 0)  helper: callback-taking helper (for_each_map_elem)
+    8 (app 0)  helper: argument type unavailable (strncmp)
+    8 (app 0)  platform: map type not allowed in sleepable program
+    7 (app 0)  helper: unsupported helper (skb_load_bytes)
+    7 (app 0)  helper: unsupported helper (dynptr_read)
+    7 (app 0)  helper: unsupported helper (copy_from_user)
+    6 (app 0)  helper: unsupported helper (dynptr_write)
+    5 (app 0)  kfunc: no prototype in PREVAIL table
+    5 (app 0)  helper: unsupported helper (d_path)
+    4 (app 0)  helper: unsupported helper (setsockopt)
+    3 (app 0)  helper: argument type unavailable (snprintf)
+    3 (app 0)  helper: unsupported helper (user_ringbuf_drain)
+    2 (app 0)  helper: unsupported helper (?)
+    2 (app 0)  helper: unsupported helper (dynptr_data)
+    2 (app 0)  helper: callback-taking helper (find_vma)
+    2 (app 0)  helper: unsupported helper (copy_from_user_task)
+    1 (app 0)  helper: unsupported helper (getsockopt)
+    1 (app 0)  helper: unsupported helper (sk_release)
+    1 (app 0)  helper: unsupported helper (redirect_map)
+    1 (app 0)  load: BTF map metadata (values) unsupported
+    1 (app 0)  helper: unsupported helper (skb_pull_data)
+    1 (app 0)  limit: call depth / inlined calls
+    1 (app 0)  load: jump into another function
+    1 (app 0)  helper: pointer arg without size
+
+TABLE 3. Rejections (FAIL, fair config) by class; first PREVAIL error + mechanical rules (scripts/classify.py)
+-- ALL 915 rejections
+   platform    665
+   platform?    98
+   policy       72
+   domain       41
+   precision    39
+-- selftests (st) 819 rejections
+   platform    604
+   platform?    93
+   policy       64
+   domain       33
+   precision    25
+-- applications (bcc, xdp-tools, xdp-tutorial, libbpf-bootstrap, ePass tests, scx) 96 rejections
+   platform     61
+   precision    14
+   policy        8
+   domain        8
+   platform?     5
+
+TABLE 4. Rejection mechanisms
+== platform 665
+    330  extern/kfunc call without prototype
+    176  dereference of kernel (BTF) pointer / unmodelled pointer source (scalar in PREVAIL)
+     90  pointer returned from program (Linux privileged leak / struct_ops)
+     29  socket/BTF pointer argument not modelled
+     22  map type / helper compatibility table
+     14  arithmetic/deref on ringbuf (alloc_mem) pointer
+      4  context write forbidden by PREVAIL type table
+== platform? 98
+     31  scalar used as pointer (pointer from unmodelled source) in socket_filter
+     14  Invalid type, reg type packet
+     13  Invalid type, reg type map_fd
+      9  Invalid type, reg type unknown
+      8  Invalid type, reg type ctx
+      5  scalar used as pointer (pointer from unmodelled source) in sock_ops
+      5  Invalid type, reg type stack
+      4  scalar used as pointer (pointer from unmodelled source) in sk_msg
+      2  scalar used as pointer (pointer from unmodelled source) in netfilter
+      2  scalar used as pointer (pointer from unmodelled source) in sk_lookup
+      2  Invalid type, reg type shared
+      1  Invalid type, reg type in{number, stack}
+      1  scalar used as pointer (pointer from unmodelled source) in syscall
+      1  scalar used as pointer (pointer from unmodelled source) in flow_dissector
+== policy 72
+     42  uninitialised or pointer-bearing stack read/passed to helper (Linux allows when privileged)
+     22  pointer comparison/subtraction across regions (privileged in Linux)
+      8  pointer spilled to externally visible memory
+== domain 41
+     30  bounds/nullness fact not derived (no merge/loop explanation)
+      6  bounds/nullness fact not derived; path enumeration inconclusive (budget)
+      5  packet pointer/meta_offset bound not derived
+== precision 39
+     11  loop (path enumeration accepts; widening/narrowing loses fact)
+      7  join (path-sensitive run accepts; merge at 11)
+      6  loop (path enumeration rejects only elsewhere; widening/narrowing loses fact)
+      4  join (path-sensitive run rejects only elsewhere; merge at ?)
+      3  join (path-sensitive run accepts; merge at 15)
+      1  join (path-sensitive run accepts; merge at 84)
+      1  join (path-sensitive run accepts; merge at 5/148)
+      1  join (path-sensitive run accepts; merge at 3/146)
+      1  join (path-sensitive run accepts; merge at 12/202/407)
+      1  join (path-sensitive run accepts; merge at 30)
+      1  join (path-sensitive run accepts; merge at 11/25)
+      1  join (path-sensitive run accepts; merge at 19)
+      1  join (path-sensitive run accepts; merge at 20)
+
+TABLE 5. Per corpus (fair config)
+bcc       n= 260 NA=   3 PASS= 230 FAIL=  27  | FAIL classes {'platform?': 3, 'policy': 2, 'precision': 10, 'platform': 9, 'domain': 3}
+epbt      n=  28 NA=   0 PASS=  23 FAIL=   5  | FAIL classes {'domain': 1, 'precision': 2, 'policy': 2}
+eptp      n=  32 NA=   0 PASS=  23 FAIL=   9  | FAIL classes {'platform': 5, 'policy': 2, 'precision': 2}
+lbb       n=  19 NA=   0 PASS=  11 FAIL=   8  | FAIL classes {'platform': 5, 'platform?': 1, 'policy': 2}
+scx       n=   1 NA=   0 PASS=   1 FAIL=   0  | FAIL classes {}
+st        n=2488 NA= 364 PASS=1305 FAIL= 819  | FAIL classes {'platform': 604, 'domain': 33, 'platform?': 93, 'policy': 64, 'precision': 25}
+xdptools  n=  93 NA=   0 PASS=  47 FAIL=  46  | FAIL classes {'platform': 42, 'domain': 4}
+xdptut    n=  28 NA=   0 PASS=  27 FAIL=   1  | FAIL classes {'platform?': 1}
+
+TABLE 6. Program type as assigned by PREVAIL: stock CLI vs normalised aliases
+programs typed "unknown" by the stock section table: 810 ; after alias normalisation: 0
+verdict transitions stock-table -> normalised (+groups) (own driver): {('FAIL', 'PASS'): 32, ('PASS', 'PASS'): 1628, ('FAIL', 'FAIL'): 911, ('NA', 'NA'): 357, ('PASS', 'NA'): 3, ('NA', 'FAIL'): 1, ('PASS', 'FAIL'): 3, ('FAIL', 'NA'): 7, ('NA', 'PASS'): 7}
+
+TABLE 7. Probe self-check and path-sensitivity
+FAIL programs probed: 915 ; acyclic CFG: 776 ; all-joined run reproduces PREVAIL error-label set: 776
+path enumeration verdict (all FAIL): {'reject': 873, 'accept': 29, 'budget': 13}
+stock CLI wall time per program: median 0.002 s, p99 0.036 s, max 9.212 s (timeout 60 s, hit by 0)

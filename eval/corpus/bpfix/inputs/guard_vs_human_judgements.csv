@@ -1,0 +1,22 @@
+case_id,human_fix_type,same_kind_as_human,note
+github-aya-rs-aya-1062,bounds_check,same,"human: mask/convert length to unsigned; ePass: unsigned compare on the helper length (<=64), aborts instead of masking"
+github-aya-rs-aya-1207,bounds_check,same,human: clamp size to >=1; ePass: guard 1<=size<=32 that ABORTS on size 0 (narrowing: the C program would continue)
+github-aya-rs-aya-1267,bounds_check,same,as aya-1207
+github-aya-rs-aya-863,bounds_check,same,human: mask/clamp size non-negative; ePass: unsigned guard size<=64
+github-cilium-cilium-36936,null_check,same,"human: NULL check before the deref; ePass: nonnull guard at the deref, aborts (throw_ret) where the C intent was an else-path"
+github-cilium-cilium-37478,null_check,same,as 36936
+github-commit-bcc-0ae562c8862f,helper_api,different,human: avoid map-value pointer arithmetic / use probe_read after explicit bounds (helper_api); ePass: range guards on index and size
+github-commit-bcc-0cfd665b49d8,type_cast,different,human: keep data_loc offset/len unsigned (type fix at the source of the value); ePass: value guard len<=32 at the helper call
+github-commit-bcc-d4e505c1e4ed,bounds_check,same,human: test i<TASK_COMM_LEN before reading targ_comm[i]; ePass: pointer-offset guard at the read (aborts on i==16 instead of leaving the loop)
+github-commit-cilium-46024c6c4a30,null_check,same,"human: put the nullable pointer into the branch condition; ePass: nonnull guard at the field read (abort, not the else-branch)"
+github-commit-cilium-f51f4dfac542,null_check,same,human: check returned NAT state pointer before use; ePass: nonnull guard at the read
+github-iovisor-bcc-10,null_check,same,human: dereference only after a visible null check; ePass: nonnull guard at the deref
+github-iovisor-bcc-3269,bounds_check,same,human: clamp helper length to a non-zero bounded range; ePass: guard 1<=len<=1024 (aborts on len 0: narrowing)
+kernel-selftest-iters-iter-err-too-permissive2-raw-tp-177534f5,null_check,same,intentional negative test; human: repeat the NULL check on the final lookup; ePass: nonnull guard at the store
+kernel-selftest-iters-iter-err-too-permissive3-raw-tp-969d109d,null_check,same,intentional negative test; human: check map_val itself at the deref; ePass: nonnull guard at the store
+stackoverflow-72074115,bounds_check,different,"fixed/ moves the 64-entry lookup table definition (data change, hunk 9 lines above); ePass: index guard <=63 at the load"
+stackoverflow-76637174,bounds_check,different,"fixed/ rewrites the whole header parser with exact packet bounds; ePass: loop_counter(3246) caps the byte loop (hides the 8193-jump complexity verdict, packet bound not repaired, long payloads abort)"
+stackoverflow-77713434,bounds_check,same,"human: clamp helper read size to the destination map-value size; ePass: clamp narrow (offset<=35 and size<=35 of 70 bytes), loses valid long reads"
+stackoverflow-78196801,bounds_check,same,human: clamp/validate the offset against the 24-byte value size; ePass: guard offset<=19 at the store
+stackoverflow-78208591,bounds_check,same,as 78196801 (20-byte value)
+stackoverflow-78236856,bounds_check,same,"human: compare i with the element count 5 instead of sizeof(a); ePass: derives the same bound (offset<=16 bytes => i<=4) as a guard at the store: equivalent bound, abort instead of skip"

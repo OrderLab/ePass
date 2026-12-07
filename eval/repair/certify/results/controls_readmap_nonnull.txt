@@ -1,0 +1,16 @@
+### 7.2.8 guest (analyser) raw
+APPLY	ptype=6	loaded=0	errno=13	orig_insns=13	out_insns=13	identical=1	fp_exact=bd3488bd215b84ac	fp_struct=9c50365f1626fe37	processed=6	poison=0	gopt=	popt=
+FAIL	insn=6	origin=6	text=r3 = *(s8 *)(r0 +9)	msg=R0 invalid mem access 'map_value_or_null'
+### 7.2.8 guest (analyser) benign clamp(nonnull:6:0)
+APPLY	ptype=6	loaded=1	errno=0	orig_insns=13	out_insns=16	identical=0	fp_exact=bd3488bd215b84ac	fp_struct=9c50365f1626fe37	processed=14	poison=0	gopt=	popt=clamp(nonnull:6:0)
+### 7.2.8 guest (analyser) poisoned clamp(nonnull:6:0)
+APPLY	ptype=6	loaded=0	errno=13	orig_insns=13	out_insns=18	identical=0	fp_exact=bd3488bd215b84ac	fp_struct=9c50365f1626fe37	processed=14	poison=1	gopt=poison	popt=clamp(nonnull:6:0)
+FAIL	insn=15	origin=12	text=r0 = *(u64 *)(r0 +0)	msg=R0 invalid mem access 'scalar'
+### 6.12.120 guest raw
+APPLY	ptype=6	loaded=0	errno=13	orig_insns=13	out_insns=13	identical=1	fp_exact=bd3488bd215b84ac	fp_struct=9c50365f1626fe37	processed=6	poison=0	gopt=	popt=
+FAIL	insn=6	origin=6	text=r3 = *(s8 *)(r0 +9)	msg=R0 invalid mem access 'map_value_or_null'
+### 6.12.120 guest benign clamp(nonnull:6:0)
+APPLY	ptype=6	loaded=1	errno=0	orig_insns=13	out_insns=16	identical=0	fp_exact=bd3488bd215b84ac	fp_struct=9c50365f1626fe37	processed=14	poison=0	gopt=	popt=clamp(nonnull:6:0)
+### 6.12.120 guest poisoned clamp(nonnull:6:0)
+APPLY	ptype=6	loaded=0	errno=13	orig_insns=13	out_insns=18	identical=0	fp_exact=bd3488bd215b84ac	fp_struct=9c50365f1626fe37	processed=14	poison=1	gopt=poison	popt=clamp(nonnull:6:0)
+FAIL	insn=15	origin=12	text=r0 = *(u64 *)(r0 +0)	msg=R0 invalid mem access 'scalar'

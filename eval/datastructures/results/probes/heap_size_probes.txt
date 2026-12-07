@@ -1,0 +1,40 @@
+== probe_B_16777216
+{"kind":"probe","obj":"B_16777216","err":0,"load_ms":13.6,"memfree_delta_kb":63052}
+== probe_B_67108864
+{"kind":"probe","obj":"B_67108864","err":0,"load_ms":48.7,"memfree_delta_kb":108660}
+== probe_B_134217728
+{"kind":"probe","obj":"B_134217728","err":0,"load_ms":161.5,"memfree_delta_kb":128360}
+== probe_B_268435456
+{"kind":"probe","obj":"B_268435456","err":0,"load_ms":290.4,"memfree_delta_kb":55768}
+== probe_B_536870912
+{"kind":"probe","obj":"B_536870912","err":0,"load_ms":1684.8,"memfree_delta_kb":269712}
+== probe_B_1073741824
+libbpf: prog 'p_reset': BPF program load failed: -EACCES
+R1 unbounded memory access, make sure to bounds check any such access
+libbpf: prog 'p_reset': failed to load: -EACCES
+libbpf: failed to load object 'obj/probe_B_1073741824.bpf.o'
+{"kind":"probe","obj":"B_1073741824","err":-13,"load_ms":2460.4,"memfree_delta_kb":594204}
+== probe_Bcmp_268435456
+libbpf: prog 'p_bst_ins': BPF program load failed: -EINVAL
+math between map_value pointer and register with unbounded min value is not allowed
+libbpf: prog 'p_bst_ins': failed to load: -EINVAL
+libbpf: failed to load object 'obj/probe_Bcmp_268435456.bpf.o'
+{"kind":"probe","obj":"Bcmp_268435456","err":-22,"load_ms":131.9,"memfree_delta_kb":-381032}
+== probe_Bcmp_536870912
+libbpf: prog 'p_bst_ins': BPF program load failed: -EINVAL
+math between map_value pointer and register with unbounded min value is not allowed
+libbpf: prog 'p_bst_ins': failed to load: -EINVAL
+libbpf: failed to load object 'obj/probe_Bcmp_536870912.bpf.o'
+{"kind":"probe","obj":"Bcmp_536870912","err":-22,"load_ms":260.2,"memfree_delta_kb":533320}
+== probe_Bcmp_1073741824
+libbpf: prog 'p_reset': BPF program load failed: -EACCES
+R2 unbounded memory access, make sure to bounds check any such access
+libbpf: prog 'p_reset': failed to load: -EACCES
+libbpf: failed to load object 'obj/probe_Bcmp_1073741824.bpf.o'
+{"kind":"probe","obj":"Bcmp_1073741824","err":-13,"load_ms":534.8,"memfree_delta_kb":207532}
+== probe_D_67108864
+{"kind":"probe","obj":"D_67108864","err":0,"load_ms":51.3,"memfree_delta_kb":-642772}
+== probe_D_268435456
+{"kind":"probe","obj":"D_268435456","err":0,"load_ms":154.7,"memfree_delta_kb":331704}
+== probe_D_536870912
+{"kind":"probe","obj":"D_536870912","err":0,"load_ms":308.3,"memfree_delta_kb":249080}

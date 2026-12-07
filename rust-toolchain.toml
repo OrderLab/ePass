@@ -1,0 +1,9 @@
+# The one Rust toolchain for ePass: core-rs, CI (.github/workflows/build.yml)
+# and the kernel build (scripts/dev/epass-dev). Rust 1.93.1 uses LLVM 21,
+# matching the Clang/LLVM/libclang 21 used for the kernel. rust-src is
+# required by the kernel's Rust build.
+[toolchain]
+channel = "1.93.1"
+profile = "minimal"
+components = ["rust-src", "rustfmt", "clippy", "rust-analyzer"]
+targets = ["x86_64-unknown-none"]

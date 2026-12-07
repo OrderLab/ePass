@@ -1,0 +1,16 @@
+RESULT prog=p2n_s_1 verdict=FAIL err=-7 insns=59 total_states=7 peak_states=7 max_states_per_insn=2 vtime_us=33 wall_us=211 msg="the call stack of 9 frames is too deep"
+RESULT prog=p2n_s_2 verdict=FAIL err=-7 insns=59 total_states=7 peak_states=7 max_states_per_insn=2 vtime_us=31 wall_us=110 msg="the call stack of 9 frames is too deep"
+RESULT prog=p2n_s_4 verdict=FAIL err=-7 insns=59 total_states=7 peak_states=7 max_states_per_insn=2 vtime_us=29 wall_us=91 msg="the call stack of 9 frames is too deep"
+RESULT prog=p2n_s_6 verdict=OK err=0 insns=3071 total_states=108 peak_states=95 max_states_per_insn=11 vtime_us=879 wall_us=939
+RESULT prog=p2n_s_8 verdict=OK err=0 insns=423 total_states=35 peak_states=35 max_states_per_insn=4 vtime_us=132 wall_us=191
+RESULT prog=p2n_s_10 verdict=OK err=0 insns=92 total_states=9 peak_states=9 max_states_per_insn=1 vtime_us=47 wall_us=103
+RESULT prog=p2n_s_11 verdict=OK err=0 insns=38 total_states=4 peak_states=4 max_states_per_insn=0 vtime_us=33 wall_us=106
+RESULT prog=p2n_s_12 verdict=OK err=0 insns=15 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=21 wall_us=79
+RESULT prog=p2n_g_1 verdict=FAIL err=-7 insns=204 total_states=23 peak_states=23 max_states_per_insn=0 vtime_us=42 wall_us=106 msg="the call stack of 8 frames is too deep !"
+RESULT prog=p2n_g_2 verdict=FAIL err=-7 insns=187 total_states=21 peak_states=21 max_states_per_insn=0 vtime_us=46 wall_us=118 msg="the call stack of 8 frames is too deep !"
+RESULT prog=p2n_g_4 verdict=FAIL err=-7 insns=153 total_states=17 peak_states=17 max_states_per_insn=0 vtime_us=40 wall_us=120 msg="the call stack of 8 frames is too deep !"
+RESULT prog=p2n_g_6 verdict=OK err=0 insns=119 total_states=13 peak_states=13 max_states_per_insn=0 vtime_us=68 wall_us=128
+RESULT prog=p2n_g_8 verdict=OK err=0 insns=85 total_states=9 peak_states=9 max_states_per_insn=0 vtime_us=55 wall_us=121
+RESULT prog=p2n_g_10 verdict=OK err=0 insns=51 total_states=5 peak_states=5 max_states_per_insn=0 vtime_us=43 wall_us=105
+RESULT prog=p2n_g_11 verdict=OK err=0 insns=34 total_states=3 peak_states=3 max_states_per_insn=0 vtime_us=35 wall_us=93
+RESULT prog=p2n_g_12 verdict=OK err=0 insns=15 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=23 wall_us=85

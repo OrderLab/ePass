@@ -1,0 +1,670 @@
+suite	object	program	kind
+boot	boot/bootstrap.bpf.o	handle_exec	real tool (libbpf-bootstrap)
+boot	boot/bootstrap.bpf.o	handle_exit	real tool (libbpf-bootstrap)
+boot	boot/bootstrap_legacy.bpf.o	handle_exec	real tool (libbpf-bootstrap)
+boot	boot/bootstrap_legacy.bpf.o	handle_exit	real tool (libbpf-bootstrap)
+boot	boot/fentry.bpf.o	do_unlinkat	real tool (libbpf-bootstrap)
+boot	boot/fentry.bpf.o	do_unlinkat_exit	real tool (libbpf-bootstrap)
+boot	boot/kprobe.bpf.o	do_unlinkat	real tool (libbpf-bootstrap)
+boot	boot/kprobe.bpf.o	do_unlinkat_exit	real tool (libbpf-bootstrap)
+boot	boot/ksyscall.bpf.o	entry_probe	real tool (libbpf-bootstrap)
+boot	boot/ksyscall.bpf.o	tgkill_entry	real tool (libbpf-bootstrap)
+boot	boot/lsm.bpf.o	lsm_bpf	real tool (libbpf-bootstrap)
+boot	boot/minimal.bpf.o	handle_tp	real tool (libbpf-bootstrap)
+boot	boot/minimal_legacy.bpf.o	handle_tp	real tool (libbpf-bootstrap)
+boot	boot/minimal_ns.bpf.o	handle_tp	real tool (libbpf-bootstrap)
+boot	boot/profile.bpf.o	profile	real tool (libbpf-bootstrap)
+boot	boot/sockfilter.bpf.o	socket_handler	real tool (libbpf-bootstrap)
+boot	boot/task_iter.bpf.o	get_tasks	real tool (libbpf-bootstrap)
+boot	boot/tc.bpf.o	tc_ingress	real tool (libbpf-bootstrap)
+boot	boot/uprobe.bpf.o	uprobe_add	real tool (libbpf-bootstrap)
+boot	boot/uprobe.bpf.o	uprobe_sub	real tool (libbpf-bootstrap)
+boot	boot/uprobe.bpf.o	uretprobe_add	real tool (libbpf-bootstrap)
+boot	boot/uprobe.bpf.o	uretprobe_sub	real tool (libbpf-bootstrap)
+boot	boot/usdt.bpf.o	usdt_auto_attach	real tool (libbpf-bootstrap)
+boot	boot/usdt.bpf.o	usdt_manual_attach	real tool (libbpf-bootstrap)
+lbt	lbt/bashreadline.bpf.o	printret	real tool (bcc libbpf-tools)
+lbt	lbt/bindsnoop.bpf.o	ipv4_bind_entry	real tool (bcc libbpf-tools)
+lbt	lbt/bindsnoop.bpf.o	ipv4_bind_exit	real tool (bcc libbpf-tools)
+lbt	lbt/bindsnoop.bpf.o	ipv6_bind_entry	real tool (bcc libbpf-tools)
+lbt	lbt/bindsnoop.bpf.o	ipv6_bind_exit	real tool (bcc libbpf-tools)
+lbt	lbt/biolatency.bpf.o	block_rq_complete	real tool (bcc libbpf-tools)
+lbt	lbt/biolatency.bpf.o	block_rq_complete_btf	real tool (bcc libbpf-tools)
+lbt	lbt/biolatency.bpf.o	block_rq_insert	real tool (bcc libbpf-tools)
+lbt	lbt/biolatency.bpf.o	block_rq_insert_btf	real tool (bcc libbpf-tools)
+lbt	lbt/biolatency.bpf.o	block_rq_issue	real tool (bcc libbpf-tools)
+lbt	lbt/biolatency.bpf.o	block_rq_issue_btf	real tool (bcc libbpf-tools)
+lbt	lbt/biopattern.bpf.o	handle__block_rq_complete	real tool (bcc libbpf-tools)
+lbt	lbt/biosnoop.bpf.o	blk_account_io_merge_bio	real tool (bcc libbpf-tools)
+lbt	lbt/biosnoop.bpf.o	blk_account_io_start	real tool (bcc libbpf-tools)
+lbt	lbt/biosnoop.bpf.o	block_io_start	real tool (bcc libbpf-tools)
+lbt	lbt/biosnoop.bpf.o	block_rq_complete	real tool (bcc libbpf-tools)
+lbt	lbt/biosnoop.bpf.o	block_rq_insert	real tool (bcc libbpf-tools)
+lbt	lbt/biosnoop.bpf.o	block_rq_issue	real tool (bcc libbpf-tools)
+lbt	lbt/biostacks.bpf.o	blk_account_io_done	real tool (bcc libbpf-tools)
+lbt	lbt/biostacks.bpf.o	blk_account_io_merge_bio	real tool (bcc libbpf-tools)
+lbt	lbt/biostacks.bpf.o	blk_account_io_start	real tool (bcc libbpf-tools)
+lbt	lbt/biostacks.bpf.o	block_io_done	real tool (bcc libbpf-tools)
+lbt	lbt/biostacks.bpf.o	block_io_start	real tool (bcc libbpf-tools)
+lbt	lbt/biotop.bpf.o	__blk_account_io_done	real tool (bcc libbpf-tools)
+lbt	lbt/biotop.bpf.o	__blk_account_io_start	real tool (bcc libbpf-tools)
+lbt	lbt/biotop.bpf.o	blk_account_io_done	real tool (bcc libbpf-tools)
+lbt	lbt/biotop.bpf.o	blk_account_io_start	real tool (bcc libbpf-tools)
+lbt	lbt/biotop.bpf.o	blk_mq_start_request	real tool (bcc libbpf-tools)
+lbt	lbt/biotop.bpf.o	block_io_done	real tool (bcc libbpf-tools)
+lbt	lbt/biotop.bpf.o	block_io_start	real tool (bcc libbpf-tools)
+lbt	lbt/bitesize.bpf.o	block_rq_issue	real tool (bcc libbpf-tools)
+lbt	lbt/cachestat.bpf.o	fentry_add_to_page_cache_lru	real tool (bcc libbpf-tools)
+lbt	lbt/cachestat.bpf.o	fentry_mark_buffer_dirty	real tool (bcc libbpf-tools)
+lbt	lbt/cachestat.bpf.o	fentry_mark_page_accessed	real tool (bcc libbpf-tools)
+lbt	lbt/cachestat.bpf.o	kprobe_account_page_dirtied	real tool (bcc libbpf-tools)
+lbt	lbt/cachestat.bpf.o	kprobe_add_to_page_cache_lru	real tool (bcc libbpf-tools)
+lbt	lbt/cachestat.bpf.o	kprobe_folio_account_dirtied	real tool (bcc libbpf-tools)
+lbt	lbt/cachestat.bpf.o	kprobe_mark_buffer_dirty	real tool (bcc libbpf-tools)
+lbt	lbt/cachestat.bpf.o	kprobe_mark_page_accessed	real tool (bcc libbpf-tools)
+lbt	lbt/cachestat.bpf.o	tracepoint__writeback_dirty_folio	real tool (bcc libbpf-tools)
+lbt	lbt/cachestat.bpf.o	tracepoint__writeback_dirty_page	real tool (bcc libbpf-tools)
+lbt	lbt/capable.bpf.o	kprobe__cap_capable_entry	real tool (bcc libbpf-tools)
+lbt	lbt/capable.bpf.o	kprobe__cap_capable_exit	real tool (bcc libbpf-tools)
+lbt	lbt/cpudist.bpf.o	sched_switch_btf	real tool (bcc libbpf-tools)
+lbt	lbt/cpudist.bpf.o	sched_switch_tp	real tool (bcc libbpf-tools)
+lbt	lbt/cpufreq.bpf.o	cpu_frequency	real tool (bcc libbpf-tools)
+lbt	lbt/cpufreq.bpf.o	do_sample	real tool (bcc libbpf-tools)
+lbt	lbt/drsnoop.bpf.o	direct_reclaim_begin	real tool (bcc libbpf-tools)
+lbt	lbt/drsnoop.bpf.o	direct_reclaim_begin_btf	real tool (bcc libbpf-tools)
+lbt	lbt/drsnoop.bpf.o	direct_reclaim_end	real tool (bcc libbpf-tools)
+lbt	lbt/drsnoop.bpf.o	direct_reclaim_end_btf	real tool (bcc libbpf-tools)
+lbt	lbt/execsnoop.bpf.o	tracepoint__syscalls__sys_enter_execve	real tool (bcc libbpf-tools)
+lbt	lbt/execsnoop.bpf.o	tracepoint__syscalls__sys_enter_execveat	real tool (bcc libbpf-tools)
+lbt	lbt/execsnoop.bpf.o	tracepoint__syscalls__sys_exit_execve	real tool (bcc libbpf-tools)
+lbt	lbt/execsnoop.bpf.o	tracepoint__syscalls__sys_exit_execveat	real tool (bcc libbpf-tools)
+lbt	lbt/exitsnoop.bpf.o	sched_process_exit	real tool (bcc libbpf-tools)
+lbt	lbt/filelife.bpf.o	security_inode_create	real tool (bcc libbpf-tools)
+lbt	lbt/filelife.bpf.o	vfs_create	real tool (bcc libbpf-tools)
+lbt	lbt/filelife.bpf.o	vfs_open	real tool (bcc libbpf-tools)
+lbt	lbt/filelife.bpf.o	vfs_unlink	real tool (bcc libbpf-tools)
+lbt	lbt/filelife.bpf.o	vfs_unlink_ret	real tool (bcc libbpf-tools)
+lbt	lbt/filetop.bpf.o	vfs_read_entry	real tool (bcc libbpf-tools)
+lbt	lbt/filetop.bpf.o	vfs_write_entry	real tool (bcc libbpf-tools)
+lbt	lbt/fsdist.bpf.o	file_open_entry	real tool (bcc libbpf-tools)
+lbt	lbt/fsdist.bpf.o	file_open_exit	real tool (bcc libbpf-tools)
+lbt	lbt/fsdist.bpf.o	file_read_entry	real tool (bcc libbpf-tools)
+lbt	lbt/fsdist.bpf.o	file_read_exit	real tool (bcc libbpf-tools)
+lbt	lbt/fsdist.bpf.o	file_sync_entry	real tool (bcc libbpf-tools)
+lbt	lbt/fsdist.bpf.o	file_sync_exit	real tool (bcc libbpf-tools)
+lbt	lbt/fsdist.bpf.o	file_write_entry	real tool (bcc libbpf-tools)
+lbt	lbt/fsdist.bpf.o	file_write_exit	real tool (bcc libbpf-tools)
+lbt	lbt/fsdist.bpf.o	getattr_entry	real tool (bcc libbpf-tools)
+lbt	lbt/fsdist.bpf.o	getattr_exit	real tool (bcc libbpf-tools)
+lbt	lbt/fsslower.bpf.o	file_open_entry	real tool (bcc libbpf-tools)
+lbt	lbt/fsslower.bpf.o	file_open_exit	real tool (bcc libbpf-tools)
+lbt	lbt/fsslower.bpf.o	file_read_entry	real tool (bcc libbpf-tools)
+lbt	lbt/fsslower.bpf.o	file_read_exit	real tool (bcc libbpf-tools)
+lbt	lbt/fsslower.bpf.o	file_sync_entry	real tool (bcc libbpf-tools)
+lbt	lbt/fsslower.bpf.o	file_sync_exit	real tool (bcc libbpf-tools)
+lbt	lbt/fsslower.bpf.o	file_write_entry	real tool (bcc libbpf-tools)
+lbt	lbt/fsslower.bpf.o	file_write_exit	real tool (bcc libbpf-tools)
+lbt	lbt/funclatency.bpf.o	dummy_kprobe	real tool (bcc libbpf-tools)
+lbt	lbt/funclatency.bpf.o	dummy_kretprobe	real tool (bcc libbpf-tools)
+lbt	lbt/futexctn.bpf.o	futex_enter	real tool (bcc libbpf-tools)
+lbt	lbt/futexctn.bpf.o	futex_exit	real tool (bcc libbpf-tools)
+lbt	lbt/gethostlatency.bpf.o	handle_entry	real tool (bcc libbpf-tools)
+lbt	lbt/gethostlatency.bpf.o	handle_return	real tool (bcc libbpf-tools)
+lbt	lbt/hardirqs.bpf.o	irq_handler_entry	real tool (bcc libbpf-tools)
+lbt	lbt/hardirqs.bpf.o	irq_handler_entry_btf	real tool (bcc libbpf-tools)
+lbt	lbt/hardirqs.bpf.o	irq_handler_exit	real tool (bcc libbpf-tools)
+lbt	lbt/hardirqs.bpf.o	irq_handler_exit_btf	real tool (bcc libbpf-tools)
+lbt	lbt/javagc.bpf.o	handle_gc_end	real tool (bcc libbpf-tools)
+lbt	lbt/javagc.bpf.o	handle_gc_start	real tool (bcc libbpf-tools)
+lbt	lbt/javagc.bpf.o	handle_mem_pool_gc_end	real tool (bcc libbpf-tools)
+lbt	lbt/javagc.bpf.o	handle_mem_pool_gc_start	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	down_read	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	down_read_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	down_read_interruptible	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	down_read_interruptible_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	down_read_killable	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	down_read_killable_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	down_read_trylock_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	down_write	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	down_write_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	down_write_killable	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	down_write_killable_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	down_write_trylock_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_down_read	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_down_read_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_down_read_exit_nested	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_down_read_interruptible	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_down_read_interruptible_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_down_read_killable	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_down_read_killable_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_down_read_killable_exit_nested	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_down_read_killable_nested	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_down_read_nested	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_down_read_trylock	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_down_read_trylock_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_down_write	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_down_write_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_down_write_exit_nested	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_down_write_killable	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_down_write_killable_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_down_write_killable_exit_nested	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_down_write_killable_nested	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_down_write_nested	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_down_write_trylock	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_down_write_trylock_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_mutex_lock	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_mutex_lock_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_mutex_lock_exit_nested	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_mutex_lock_interruptible	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_mutex_lock_interruptible_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_mutex_lock_interruptible_exit_nested	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_mutex_lock_interruptible_nested	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_mutex_lock_killable	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_mutex_lock_killable_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_mutex_lock_killable_exit_nested	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_mutex_lock_killable_nested	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_mutex_lock_nested	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_mutex_trylock	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_mutex_trylock_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_mutex_unlock	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_netlink_dump	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_netlink_dump_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_rtnetlink_rcv_msg	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_rtnetlink_rcv_msg_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_sock_do_ioctl	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_sock_do_ioctl_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_up_read	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	kprobe_up_write	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	mutex_lock	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	mutex_lock_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	mutex_lock_interruptible	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	mutex_lock_interruptible_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	mutex_lock_killable	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	mutex_lock_killable_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	mutex_trylock_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	mutex_unlock	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	netlink_dump	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	netlink_dump_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	rtnetlink_rcv_msg	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	rtnetlink_rcv_msg_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	sock_do_ioctl	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	sock_do_ioctl_exit	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	up_read	real tool (bcc libbpf-tools)
+lbt	lbt/klockstat.bpf.o	up_write	real tool (bcc libbpf-tools)
+lbt	lbt/ksnoop.bpf.o	kprobe_entry	real tool (bcc libbpf-tools)
+lbt	lbt/ksnoop.bpf.o	kprobe_return	real tool (bcc libbpf-tools)
+lbt	lbt/llcstat.bpf.o	on_cache_miss	real tool (bcc libbpf-tools)
+lbt	lbt/llcstat.bpf.o	on_cache_ref	real tool (bcc libbpf-tools)
+lbt	lbt/mdflush.bpf.o	kprobe_md_flush_request	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	aligned_alloc_enter	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	aligned_alloc_exit	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	calloc_enter	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	calloc_exit	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	free_enter	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	malloc_enter	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	malloc_exit	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	memalign_enter	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	memalign_exit	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	memleak__kfree	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	memleak__kmalloc	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	memleak__kmalloc_node	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	memleak__kmem_cache_alloc	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	memleak__kmem_cache_alloc_node	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	memleak__kmem_cache_free	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	memleak__mm_page_alloc	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	memleak__mm_page_free	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	memleak__percpu_alloc_percpu	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	memleak__percpu_free_percpu	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	mmap_enter	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	mmap_exit	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	mremap_enter	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	mremap_exit	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	munmap_enter	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	posix_memalign_enter	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	posix_memalign_exit	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	pvalloc_enter	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	pvalloc_exit	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	realloc_enter	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	realloc_exit	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	valloc_enter	real tool (bcc libbpf-tools)
+lbt	lbt/memleak.bpf.o	valloc_exit	real tool (bcc libbpf-tools)
+lbt	lbt/mountsnoop.bpf.o	fsconfig_entry	real tool (bcc libbpf-tools)
+lbt	lbt/mountsnoop.bpf.o	fsconfig_exit	real tool (bcc libbpf-tools)
+lbt	lbt/mountsnoop.bpf.o	fsmount_entry	real tool (bcc libbpf-tools)
+lbt	lbt/mountsnoop.bpf.o	fsmount_exit	real tool (bcc libbpf-tools)
+lbt	lbt/mountsnoop.bpf.o	fsopen_entry	real tool (bcc libbpf-tools)
+lbt	lbt/mountsnoop.bpf.o	fsopen_exit	real tool (bcc libbpf-tools)
+lbt	lbt/mountsnoop.bpf.o	mount_entry	real tool (bcc libbpf-tools)
+lbt	lbt/mountsnoop.bpf.o	mount_exit	real tool (bcc libbpf-tools)
+lbt	lbt/mountsnoop.bpf.o	move_mount_entry	real tool (bcc libbpf-tools)
+lbt	lbt/mountsnoop.bpf.o	move_mount_exit	real tool (bcc libbpf-tools)
+lbt	lbt/mountsnoop.bpf.o	umount_entry	real tool (bcc libbpf-tools)
+lbt	lbt/mountsnoop.bpf.o	umount_exit	real tool (bcc libbpf-tools)
+lbt	lbt/numamove.bpf.o	fentry_migrate_misplaced_folio	real tool (bcc libbpf-tools)
+lbt	lbt/numamove.bpf.o	fexit_migrate_misplaced_folio_exit	real tool (bcc libbpf-tools)
+lbt	lbt/numamove.bpf.o	kprobe_migrate_misplaced_folio	real tool (bcc libbpf-tools)
+lbt	lbt/numamove.bpf.o	kprobe_migrate_misplaced_page	real tool (bcc libbpf-tools)
+lbt	lbt/numamove.bpf.o	kretprobe_migrate_misplaced_folio_exit	real tool (bcc libbpf-tools)
+lbt	lbt/numamove.bpf.o	kretprobe_migrate_misplaced_page_exit	real tool (bcc libbpf-tools)
+lbt	lbt/offcputime.bpf.o	sched_switch	real tool (bcc libbpf-tools)
+lbt	lbt/offcputime.bpf.o	sched_switch_raw	real tool (bcc libbpf-tools)
+lbt	lbt/oomkill.bpf.o	oom_kill_process	real tool (bcc libbpf-tools)
+lbt	lbt/opensnoop.bpf.o	tracepoint__syscalls__sys_enter_open	real tool (bcc libbpf-tools)
+lbt	lbt/opensnoop.bpf.o	tracepoint__syscalls__sys_enter_openat	real tool (bcc libbpf-tools)
+lbt	lbt/opensnoop.bpf.o	tracepoint__syscalls__sys_enter_openat2	real tool (bcc libbpf-tools)
+lbt	lbt/opensnoop.bpf.o	tracepoint__syscalls__sys_exit_open	real tool (bcc libbpf-tools)
+lbt	lbt/opensnoop.bpf.o	tracepoint__syscalls__sys_exit_openat	real tool (bcc libbpf-tools)
+lbt	lbt/opensnoop.bpf.o	tracepoint__syscalls__sys_exit_openat2	real tool (bcc libbpf-tools)
+lbt	lbt/profile.bpf.o	do_perf_event	real tool (bcc libbpf-tools)
+lbt	lbt/readahead.bpf.o	filemap_alloc_folio_noprof_ret	real tool (bcc libbpf-tools)
+lbt	lbt/readahead.bpf.o	folio_mark_accessed	real tool (bcc libbpf-tools)
+lbt	lbt/readahead.bpf.o	mark_page_accessed	real tool (bcc libbpf-tools)
+lbt	lbt/runqlat.bpf.o	handle_sched_switch	real tool (bcc libbpf-tools)
+lbt	lbt/runqlat.bpf.o	handle_sched_wakeup	real tool (bcc libbpf-tools)
+lbt	lbt/runqlat.bpf.o	handle_sched_wakeup_new	real tool (bcc libbpf-tools)
+lbt	lbt/runqlat.bpf.o	sched_switch	real tool (bcc libbpf-tools)
+lbt	lbt/runqlat.bpf.o	sched_wakeup	real tool (bcc libbpf-tools)
+lbt	lbt/runqlat.bpf.o	sched_wakeup_new	real tool (bcc libbpf-tools)
+lbt	lbt/runqlen.bpf.o	do_sample	real tool (bcc libbpf-tools)
+lbt	lbt/runqslower.bpf.o	handle_sched_switch	real tool (bcc libbpf-tools)
+lbt	lbt/runqslower.bpf.o	handle_sched_wakeup	real tool (bcc libbpf-tools)
+lbt	lbt/runqslower.bpf.o	handle_sched_wakeup_new	real tool (bcc libbpf-tools)
+lbt	lbt/runqslower.bpf.o	sched_switch	real tool (bcc libbpf-tools)
+lbt	lbt/runqslower.bpf.o	sched_wakeup	real tool (bcc libbpf-tools)
+lbt	lbt/runqslower.bpf.o	sched_wakeup_new	real tool (bcc libbpf-tools)
+lbt	lbt/sigsnoop.bpf.o	kill_entry	real tool (bcc libbpf-tools)
+lbt	lbt/sigsnoop.bpf.o	kill_exit	real tool (bcc libbpf-tools)
+lbt	lbt/sigsnoop.bpf.o	sig_trace	real tool (bcc libbpf-tools)
+lbt	lbt/sigsnoop.bpf.o	tgkill_entry	real tool (bcc libbpf-tools)
+lbt	lbt/sigsnoop.bpf.o	tgkill_exit	real tool (bcc libbpf-tools)
+lbt	lbt/sigsnoop.bpf.o	tkill_entry	real tool (bcc libbpf-tools)
+lbt	lbt/sigsnoop.bpf.o	tkill_exit	real tool (bcc libbpf-tools)
+lbt	lbt/slabratetop.bpf.o	kmem_cache_alloc	real tool (bcc libbpf-tools)
+lbt	lbt/slabratetop.bpf.o	kmem_cache_alloc_noprof	real tool (bcc libbpf-tools)
+lbt	lbt/softirqs.bpf.o	softirq_entry	real tool (bcc libbpf-tools)
+lbt	lbt/softirqs.bpf.o	softirq_entry_btf	real tool (bcc libbpf-tools)
+lbt	lbt/softirqs.bpf.o	softirq_exit	real tool (bcc libbpf-tools)
+lbt	lbt/softirqs.bpf.o	softirq_exit_btf	real tool (bcc libbpf-tools)
+lbt	lbt/softirqslower.bpf.o	softirq_entry_btf	real tool (bcc libbpf-tools)
+lbt	lbt/softirqslower.bpf.o	softirq_entry_raw	real tool (bcc libbpf-tools)
+lbt	lbt/softirqslower.bpf.o	softirq_exit_btf	real tool (bcc libbpf-tools)
+lbt	lbt/softirqslower.bpf.o	softirq_exit_raw	real tool (bcc libbpf-tools)
+lbt	lbt/softirqslower.bpf.o	softirq_raise_btf	real tool (bcc libbpf-tools)
+lbt	lbt/softirqslower.bpf.o	softirq_raise_raw	real tool (bcc libbpf-tools)
+lbt	lbt/solisten.bpf.o	inet_listen_entry	real tool (bcc libbpf-tools)
+lbt	lbt/solisten.bpf.o	inet_listen_exit	real tool (bcc libbpf-tools)
+lbt	lbt/solisten.bpf.o	inet_listen_fexit	real tool (bcc libbpf-tools)
+lbt	lbt/statsnoop.bpf.o	handle_newfstat_entry	real tool (bcc libbpf-tools)
+lbt	lbt/statsnoop.bpf.o	handle_newfstat_return	real tool (bcc libbpf-tools)
+lbt	lbt/statsnoop.bpf.o	handle_newfstatat_entry	real tool (bcc libbpf-tools)
+lbt	lbt/statsnoop.bpf.o	handle_newfstatat_return	real tool (bcc libbpf-tools)
+lbt	lbt/statsnoop.bpf.o	handle_newlstat_entry	real tool (bcc libbpf-tools)
+lbt	lbt/statsnoop.bpf.o	handle_newlstat_return	real tool (bcc libbpf-tools)
+lbt	lbt/statsnoop.bpf.o	handle_newstat_entry	real tool (bcc libbpf-tools)
+lbt	lbt/statsnoop.bpf.o	handle_newstat_return	real tool (bcc libbpf-tools)
+lbt	lbt/statsnoop.bpf.o	handle_statfs_entry	real tool (bcc libbpf-tools)
+lbt	lbt/statsnoop.bpf.o	handle_statfs_return	real tool (bcc libbpf-tools)
+lbt	lbt/statsnoop.bpf.o	handle_statx_entry	real tool (bcc libbpf-tools)
+lbt	lbt/statsnoop.bpf.o	handle_statx_return	real tool (bcc libbpf-tools)
+lbt	lbt/syncsnoop.bpf.o	tracepoint__syscalls__sys_enter_arm_sync_file_range	real tool (bcc libbpf-tools)
+lbt	lbt/syncsnoop.bpf.o	tracepoint__syscalls__sys_enter_fdatasync	real tool (bcc libbpf-tools)
+lbt	lbt/syncsnoop.bpf.o	tracepoint__syscalls__sys_enter_fsync	real tool (bcc libbpf-tools)
+lbt	lbt/syncsnoop.bpf.o	tracepoint__syscalls__sys_enter_msync	real tool (bcc libbpf-tools)
+lbt	lbt/syncsnoop.bpf.o	tracepoint__syscalls__sys_enter_sync	real tool (bcc libbpf-tools)
+lbt	lbt/syncsnoop.bpf.o	tracepoint__syscalls__sys_enter_sync_file_range	real tool (bcc libbpf-tools)
+lbt	lbt/syncsnoop.bpf.o	tracepoint__syscalls__sys_enter_sync_file_range2	real tool (bcc libbpf-tools)
+lbt	lbt/syncsnoop.bpf.o	tracepoint__syscalls__sys_enter_syncfs	real tool (bcc libbpf-tools)
+lbt	lbt/syscount.bpf.o	sys_enter	real tool (bcc libbpf-tools)
+lbt	lbt/syscount.bpf.o	sys_exit	real tool (bcc libbpf-tools)
+lbt	lbt/tcpconnect.bpf.o	tcp_v4_connect	real tool (bcc libbpf-tools)
+lbt	lbt/tcpconnect.bpf.o	tcp_v4_connect_ret	real tool (bcc libbpf-tools)
+lbt	lbt/tcpconnect.bpf.o	tcp_v6_connect	real tool (bcc libbpf-tools)
+lbt	lbt/tcpconnect.bpf.o	tcp_v6_connect_ret	real tool (bcc libbpf-tools)
+lbt	lbt/tcpconnlat.bpf.o	fentry_tcp_rcv_state_process	real tool (bcc libbpf-tools)
+lbt	lbt/tcpconnlat.bpf.o	fentry_tcp_v4_connect	real tool (bcc libbpf-tools)
+lbt	lbt/tcpconnlat.bpf.o	fentry_tcp_v6_connect	real tool (bcc libbpf-tools)
+lbt	lbt/tcpconnlat.bpf.o	tcp_destroy_sock	real tool (bcc libbpf-tools)
+lbt	lbt/tcpconnlat.bpf.o	tcp_rcv_state_process	real tool (bcc libbpf-tools)
+lbt	lbt/tcpconnlat.bpf.o	tcp_v4_connect	real tool (bcc libbpf-tools)
+lbt	lbt/tcpconnlat.bpf.o	tcp_v6_connect	real tool (bcc libbpf-tools)
+lbt	lbt/tcplife.bpf.o	inet_sock_set_state	real tool (bcc libbpf-tools)
+lbt	lbt/tcppktlat.bpf.o	tcp_destroy_sock_btf	real tool (bcc libbpf-tools)
+lbt	lbt/tcppktlat.bpf.o	tcp_probe_btf	real tool (bcc libbpf-tools)
+lbt	lbt/tcppktlat.bpf.o	tcp_rcv_space_adjust_btf	real tool (bcc libbpf-tools)
+lbt	lbt/tcprtt.bpf.o	tcp_rcv	real tool (bcc libbpf-tools)
+lbt	lbt/tcprtt.bpf.o	tcp_rcv_kprobe	real tool (bcc libbpf-tools)
+lbt	lbt/tcpstates.bpf.o	handle_set_state	real tool (bcc libbpf-tools)
+lbt	lbt/tcpsynbl.bpf.o	tcp_v4_syn_recv	real tool (bcc libbpf-tools)
+lbt	lbt/tcpsynbl.bpf.o	tcp_v4_syn_recv_kprobe	real tool (bcc libbpf-tools)
+lbt	lbt/tcpsynbl.bpf.o	tcp_v6_syn_recv	real tool (bcc libbpf-tools)
+lbt	lbt/tcpsynbl.bpf.o	tcp_v6_syn_recv_kprobe	real tool (bcc libbpf-tools)
+lbt	lbt/tcptop.bpf.o	tcp_cleanup_rbuf	real tool (bcc libbpf-tools)
+lbt	lbt/tcptop.bpf.o	tcp_sendmsg	real tool (bcc libbpf-tools)
+lbt	lbt/tcptracer.bpf.o	enter_tcp_set_state	real tool (bcc libbpf-tools)
+lbt	lbt/tcptracer.bpf.o	entry_trace_close	real tool (bcc libbpf-tools)
+lbt	lbt/tcptracer.bpf.o	exit_inet_csk_accept	real tool (bcc libbpf-tools)
+lbt	lbt/tcptracer.bpf.o	tcp_v4_connect	real tool (bcc libbpf-tools)
+lbt	lbt/tcptracer.bpf.o	tcp_v4_connect_ret	real tool (bcc libbpf-tools)
+lbt	lbt/tcptracer.bpf.o	tcp_v6_connect	real tool (bcc libbpf-tools)
+lbt	lbt/tcptracer.bpf.o	tcp_v6_connect_ret	real tool (bcc libbpf-tools)
+lbt	lbt/vfsstat.bpf.o	fentry_vfs_create	real tool (bcc libbpf-tools)
+lbt	lbt/vfsstat.bpf.o	fentry_vfs_fsync	real tool (bcc libbpf-tools)
+lbt	lbt/vfsstat.bpf.o	fentry_vfs_mkdir	real tool (bcc libbpf-tools)
+lbt	lbt/vfsstat.bpf.o	fentry_vfs_open	real tool (bcc libbpf-tools)
+lbt	lbt/vfsstat.bpf.o	fentry_vfs_read	real tool (bcc libbpf-tools)
+lbt	lbt/vfsstat.bpf.o	fentry_vfs_rmdir	real tool (bcc libbpf-tools)
+lbt	lbt/vfsstat.bpf.o	fentry_vfs_unlink	real tool (bcc libbpf-tools)
+lbt	lbt/vfsstat.bpf.o	fentry_vfs_write	real tool (bcc libbpf-tools)
+lbt	lbt/vfsstat.bpf.o	kprobe_vfs_create	real tool (bcc libbpf-tools)
+lbt	lbt/vfsstat.bpf.o	kprobe_vfs_fsync	real tool (bcc libbpf-tools)
+lbt	lbt/vfsstat.bpf.o	kprobe_vfs_mkdir	real tool (bcc libbpf-tools)
+lbt	lbt/vfsstat.bpf.o	kprobe_vfs_open	real tool (bcc libbpf-tools)
+lbt	lbt/vfsstat.bpf.o	kprobe_vfs_read	real tool (bcc libbpf-tools)
+lbt	lbt/vfsstat.bpf.o	kprobe_vfs_rmdir	real tool (bcc libbpf-tools)
+lbt	lbt/vfsstat.bpf.o	kprobe_vfs_unlink	real tool (bcc libbpf-tools)
+lbt	lbt/vfsstat.bpf.o	kprobe_vfs_write	real tool (bcc libbpf-tools)
+lbt	lbt/wakeuptime.bpf.o	sched_switch	real tool (bcc libbpf-tools)
+lbt	lbt/wakeuptime.bpf.o	sched_wakeup	real tool (bcc libbpf-tools)
+mod	mod/m_arena.bpf.o	prog	micro-program (corpus/micro)
+mod	mod/m_atomic_fetch.bpf.o	prog	micro-program (corpus/micro)
+mod	mod/m_atomic_xadd.bpf.o	prog	micro-program (corpus/micro)
+mod	mod/m_bpf_for.bpf.o	prog	micro-program (corpus/micro)
+mod	mod/m_bpf_loop.bpf.o	prog	micro-program (corpus/micro)
+mod	mod/m_bswap.bpf.o	prog	micro-program (corpus/micro)
+mod	mod/m_cond_break.bpf.o	prog	micro-program (corpus/micro)
+mod	mod/m_for_each_map_elem.bpf.o	prog	micro-program (corpus/micro)
+mod	mod/m_global_func.bpf.o	prog	micro-program (corpus/micro)
+mod	mod/m_helpers_new.bpf.o	h_get_attach_cookie	micro-program (corpus/micro)
+mod	mod/m_helpers_new.bpf.o	h_jiffies64	micro-program (corpus/micro)
+mod	mod/m_helpers_new.bpf.o	h_ktime_boot	micro-program (corpus/micro)
+mod	mod/m_helpers_new.bpf.o	h_ktime_tai	micro-program (corpus/micro)
+mod	mod/m_helpers_new.bpf.o	h_probe_read_kernel	micro-program (corpus/micro)
+mod	mod/m_kfunc_task.bpf.o	prog	micro-program (corpus/micro)
+mod	mod/m_ldsx.bpf.o	prog	micro-program (corpus/micro)
+mod	mod/m_loop_nested.bpf.o	prog	micro-program (corpus/micro)
+mod	mod/m_movsx.bpf.o	prog	micro-program (corpus/micro)
+mod	mod/m_sdiv.bpf.o	prog	micro-program (corpus/micro)
+mod	mod/m_stack_uninit.bpf.o	prog	micro-program (corpus/micro)
+mod	mod/m_stack_uninit2.bpf.o	prog	micro-program (corpus/micro)
+mod	mod/m_static_subprog.bpf.o	prog	micro-program (corpus/micro)
+st	st/arena_atomics.bpf.o	add	kernel selftest
+st	st/arena_atomics.bpf.o	and	kernel selftest
+st	st/arena_atomics.bpf.o	cmpxchg	kernel selftest
+st	st/arena_atomics.bpf.o	or	kernel selftest
+st	st/arena_atomics.bpf.o	sub	kernel selftest
+st	st/arena_atomics.bpf.o	uaf	kernel selftest
+st	st/arena_atomics.bpf.o	xchg	kernel selftest
+st	st/arena_atomics.bpf.o	xor	kernel selftest
+st	st/arena_list.bpf.o	arena_list_add	kernel selftest
+st	st/arena_list.bpf.o	arena_list_del	kernel selftest
+st	st/bpf_gotox.bpf.o	big_jump_table	kernel selftest
+st	st/bpf_gotox.bpf.o	load_with_nonzero_offset	kernel selftest
+st	st/bpf_gotox.bpf.o	one_jump_two_maps	kernel selftest
+st	st/bpf_gotox.bpf.o	one_map_two_jumps	kernel selftest
+st	st/bpf_gotox.bpf.o	one_switch	kernel selftest
+st	st/bpf_gotox.bpf.o	one_switch_non_zero_sec_off	kernel selftest
+st	st/bpf_gotox.bpf.o	simple_test_other_sec	kernel selftest
+st	st/bpf_gotox.bpf.o	two_switches	kernel selftest
+st	st/bpf_gotox.bpf.o	use_nonstatic_global1	kernel selftest
+st	st/bpf_gotox.bpf.o	use_nonstatic_global2	kernel selftest
+st	st/bpf_gotox.bpf.o	use_nonstatic_global_other_sec	kernel selftest
+st	st/bpf_gotox.bpf.o	use_static_global1	kernel selftest
+st	st/bpf_gotox.bpf.o	use_static_global2	kernel selftest
+st	st/bpf_gotox.bpf.o	use_static_global_other_sec	kernel selftest
+st	st/bpf_loop.bpf.o	prog_invalid_flags	kernel selftest
+st	st/bpf_loop.bpf.o	prog_nested_calls	kernel selftest
+st	st/bpf_loop.bpf.o	prog_non_constant_callback	kernel selftest
+st	st/bpf_loop.bpf.o	prog_null_ctx	kernel selftest
+st	st/bpf_loop.bpf.o	stack_check	kernel selftest
+st	st/bpf_loop.bpf.o	test_prog	kernel selftest
+st	st/cgrp_kfunc_success.bpf.o	test_cgrp_acquire_leave_in_map	kernel selftest
+st	st/cgrp_kfunc_success.bpf.o	test_cgrp_acquire_release_argument	kernel selftest
+st	st/cgrp_kfunc_success.bpf.o	test_cgrp_from_id	kernel selftest
+st	st/cgrp_kfunc_success.bpf.o	test_cgrp_from_id_ns	kernel selftest
+st	st/cgrp_kfunc_success.bpf.o	test_cgrp_get_ancestors	kernel selftest
+st	st/cgrp_kfunc_success.bpf.o	test_cgrp_get_release	kernel selftest
+st	st/cgrp_kfunc_success.bpf.o	test_cgrp_xchg_release	kernel selftest
+st	st/cpumask_success.bpf.o	test_alloc_free_cpumask	kernel selftest
+st	st/cpumask_success.bpf.o	test_and_or_xor	kernel selftest
+st	st/cpumask_success.bpf.o	test_copy_any_anyand	kernel selftest
+st	st/cpumask_success.bpf.o	test_cpumask_weight	kernel selftest
+st	st/cpumask_success.bpf.o	test_first_firstzero_cpu	kernel selftest
+st	st/cpumask_success.bpf.o	test_firstand_nocpu	kernel selftest
+st	st/cpumask_success.bpf.o	test_global_mask_array_l2_rcu	kernel selftest
+st	st/cpumask_success.bpf.o	test_global_mask_array_one_rcu	kernel selftest
+st	st/cpumask_success.bpf.o	test_global_mask_array_rcu	kernel selftest
+st	st/cpumask_success.bpf.o	test_global_mask_nested_deep_array_rcu	kernel selftest
+st	st/cpumask_success.bpf.o	test_global_mask_nested_deep_rcu	kernel selftest
+st	st/cpumask_success.bpf.o	test_global_mask_nested_rcu	kernel selftest
+st	st/cpumask_success.bpf.o	test_global_mask_rcu	kernel selftest
+st	st/cpumask_success.bpf.o	test_insert_leave	kernel selftest
+st	st/cpumask_success.bpf.o	test_insert_remove_release	kernel selftest
+st	st/cpumask_success.bpf.o	test_intersects_subset	kernel selftest
+st	st/cpumask_success.bpf.o	test_populate_reject_unaligned	kernel selftest
+st	st/cpumask_success.bpf.o	test_refcount_null_tracking	kernel selftest
+st	st/cpumask_success.bpf.o	test_set_clear_cpu	kernel selftest
+st	st/cpumask_success.bpf.o	test_setall_clear_cpu	kernel selftest
+st	st/cpumask_success.bpf.o	test_test_and_set_clear	kernel selftest
+st	st/iters.bpf.o	checkpoint_states_deletion	kernel selftest
+st	st/iters.bpf.o	clean_live_states	kernel selftest
+st	st/iters.bpf.o	iter_arr_with_actual_elem_count	kernel selftest
+st	st/iters.bpf.o	iter_array_fill	kernel selftest
+st	st/iters.bpf.o	iter_bpf_for_each_macro	kernel selftest
+st	st/iters.bpf.o	iter_bpf_for_macro	kernel selftest
+st	st/iters.bpf.o	iter_for_loop	kernel selftest
+st	st/iters.bpf.o	iter_limit_cond_break_loop	kernel selftest
+st	st/iters.bpf.o	iter_manual_unroll_loop	kernel selftest
+st	st/iters.bpf.o	iter_multiple_sequential_loops	kernel selftest
+st	st/iters.bpf.o	iter_nested_deeply_iters	kernel selftest
+st	st/iters.bpf.o	iter_nested_iters	kernel selftest
+st	st/iters.bpf.o	iter_obfuscate_counter	kernel selftest
+st	st/iters.bpf.o	iter_pass_iter_ptr_to_subprog	kernel selftest
+st	st/iters.bpf.o	iter_pragma_unroll_loop	kernel selftest
+st	st/iters.bpf.o	iter_search_loop	kernel selftest
+st	st/iters.bpf.o	iter_stack_array_loop	kernel selftest
+st	st/iters.bpf.o	iter_subprog_check_stacksafe	kernel selftest
+st	st/iters.bpf.o	iter_subprog_iters	kernel selftest
+st	st/iters.bpf.o	iter_tricky_but_fine	kernel selftest
+st	st/iters.bpf.o	iter_while_loop	kernel selftest
+st	st/iters.bpf.o	iter_while_loop_auto_cleanup	kernel selftest
+st	st/iters.bpf.o	stack_misc_vs_scalar_in_a_loop	kernel selftest
+st	st/iters.bpf.o	triple_continue	kernel selftest
+st	st/iters.bpf.o	widen_spill	kernel selftest
+st	st/iters_css_task.bpf.o	cgroup_id_printer	kernel selftest
+st	st/iters_css_task.bpf.o	iter_css_task_for_each	kernel selftest
+st	st/iters_num.bpf.o	num_e2big_range	kernel selftest
+st	st/iters_num.bpf.o	num_empty_int_max	kernel selftest
+st	st/iters_num.bpf.o	num_empty_int_min	kernel selftest
+st	st/iters_num.bpf.o	num_empty_minus_one	kernel selftest
+st	st/iters_num.bpf.o	num_empty_zero	kernel selftest
+st	st/iters_num.bpf.o	num_fail_elem_cnt	kernel selftest
+st	st/iters_num.bpf.o	num_invalid_range	kernel selftest
+st	st/iters_num.bpf.o	num_max_range	kernel selftest
+st	st/iters_num.bpf.o	num_neg_pos_sum	kernel selftest
+st	st/iters_num.bpf.o	num_neg_sum	kernel selftest
+st	st/iters_num.bpf.o	num_overfetched_elem_cnt	kernel selftest
+st	st/iters_num.bpf.o	num_simple_sum	kernel selftest
+st	st/iters_num.bpf.o	num_succ_elem_cnt	kernel selftest
+st	st/iters_num.bpf.o	num_very_big_sum	kernel selftest
+st	st/iters_num.bpf.o	num_very_neg_sum	kernel selftest
+st	st/iters_task_vma.bpf.o	iter_task_vma_for_each	kernel selftest
+st	st/loop1.bpf.o	nested_loops	kernel selftest
+st	st/loop2.bpf.o	while_true	kernel selftest
+st	st/loop4.bpf.o	combinations	kernel selftest
+st	st/loop5.bpf.o	while_true	kernel selftest
+st	st/loop6.bpf.o	trace_virtqueue_add_sgs	kernel selftest
+st	st/pyperf100.bpf.o	on_event	kernel selftest
+st	st/pyperf180.bpf.o	on_event	kernel selftest
+st	st/pyperf50.bpf.o	on_event	kernel selftest
+st	st/pyperf600_bpf_loop.bpf.o	on_event	kernel selftest
+st	st/pyperf600_iter.bpf.o	on_event	kernel selftest
+st	st/pyperf600_nounroll.bpf.o	on_event	kernel selftest
+st	st/pyperf_global.bpf.o	on_event	kernel selftest
+st	st/pyperf_subprogs.bpf.o	on_event	kernel selftest
+st	st/strobemeta.bpf.o	on_event	kernel selftest
+st	st/strobemeta_bpf_loop.bpf.o	on_event	kernel selftest
+st	st/strobemeta_nounroll1.bpf.o	on_event	kernel selftest
+st	st/strobemeta_nounroll2.bpf.o	on_event	kernel selftest
+st	st/strobemeta_subprogs.bpf.o	on_event	kernel selftest
+st	st/test_cls_redirect.bpf.o	cls_redirect	kernel selftest
+st	st/test_cls_redirect_subprogs.bpf.o	cls_redirect	kernel selftest
+st	st/test_global_func_args.bpf.o	test_cls	kernel selftest
+st	st/test_global_func_ctx_args.bpf.o	arg_tag_ctx_kprobe	kernel selftest
+st	st/test_global_func_ctx_args.bpf.o	arg_tag_ctx_perf	kernel selftest
+st	st/test_global_func_ctx_args.bpf.o	arg_tag_ctx_raw_tp	kernel selftest
+st	st/test_global_func_ctx_args.bpf.o	kprobe_resolved_ctx	kernel selftest
+st	st/test_global_func_ctx_args.bpf.o	kprobe_typedef_ctx	kernel selftest
+st	st/test_global_func_ctx_args.bpf.o	kprobe_workaround_ctx	kernel selftest
+st	st/test_global_func_ctx_args.bpf.o	perf_event_ctx	kernel selftest
+st	st/test_global_func_ctx_args.bpf.o	raw_tp_ctx	kernel selftest
+st	st/test_global_func_ctx_args.bpf.o	raw_tp_writable_ctx	kernel selftest
+st	st/test_l4lb.bpf.o	balancer_ingress	kernel selftest
+st	st/test_l4lb_noinline.bpf.o	balancer_ingress	kernel selftest
+st	st/test_seg6_loop.bpf.o	__add_egr_x	kernel selftest
+st	st/test_subprogs.bpf.o	prog1	kernel selftest
+st	st/test_subprogs.bpf.o	prog2	kernel selftest
+st	st/test_subprogs.bpf.o	prog3	kernel selftest
+st	st/test_subprogs.bpf.o	prog4	kernel selftest
+st	st/test_sysctl_loop1.bpf.o	sysctl_tcp_mem	kernel selftest
+st	st/test_sysctl_loop2.bpf.o	sysctl_tcp_mem	kernel selftest
+st	st/test_tcp_hdr_options.bpf.o	estab	kernel selftest
+st	st/test_verif_scale1.bpf.o	balancer_ingress	kernel selftest
+st	st/test_verif_scale2.bpf.o	balancer_ingress	kernel selftest
+st	st/test_verif_scale3.bpf.o	balancer_ingress	kernel selftest
+st	st/test_xdp_loop.bpf.o	_xdp_tx_iptunnel	kernel selftest
+st	st/test_xdp_noinline.bpf.o	balancer_ingress_v4	kernel selftest
+st	st/test_xdp_noinline.bpf.o	balancer_ingress_v6	kernel selftest
+st	st/verifier_bswap.bpf.o	bswap_16	kernel selftest
+st	st/verifier_bswap.bpf.o	bswap_32	kernel selftest
+st	st/verifier_bswap.bpf.o	bswap_64	kernel selftest
+st	st/verifier_global_ptr_args.bpf.o	flavor_ptr_nonnull	kernel selftest
+st	st/verifier_global_ptr_args.bpf.o	flavor_ptr_nullable	kernel selftest
+st	st/verifier_global_ptr_args.bpf.o	trusted_acq_rel	kernel selftest
+st	st/verifier_global_ptr_args.bpf.o	trusted_btf_field_to_writable_mem	kernel selftest
+st	st/verifier_global_ptr_args.bpf.o	trusted_task_arg_nonnull	kernel selftest
+st	st/verifier_global_ptr_args.bpf.o	trusted_task_arg_nullable	kernel selftest
+st	st/verifier_gotol.bpf.o	gotol_large_imm	kernel selftest
+st	st/verifier_gotol.bpf.o	gotol_small_imm	kernel selftest
+st	st/verifier_iterating_callbacks.bpf.o	bpf_loop_iter_limit_nested	kernel selftest
+st	st/verifier_iterating_callbacks.bpf.o	bpf_loop_iter_limit_ok	kernel selftest
+st	st/verifier_iterating_callbacks.bpf.o	check_add_const	kernel selftest
+st	st/verifier_iterating_callbacks.bpf.o	cond_break1	kernel selftest
+st	st/verifier_iterating_callbacks.bpf.o	cond_break2	kernel selftest
+st	st/verifier_iterating_callbacks.bpf.o	cond_break3	kernel selftest
+st	st/verifier_iterating_callbacks.bpf.o	cond_break4	kernel selftest
+st	st/verifier_iterating_callbacks.bpf.o	cond_break5	kernel selftest
+st	st/verifier_iterating_callbacks.bpf.o	gotol_and_may_goto	kernel selftest
+st	st/verifier_iterating_callbacks.bpf.o	ja_and_may_goto	kernel selftest
+st	st/verifier_iterating_callbacks.bpf.o	ja_and_may_goto2	kernel selftest
+st	st/verifier_iterating_callbacks.bpf.o	ja_and_may_goto_subprog	kernel selftest
+st	st/verifier_iterating_callbacks.bpf.o	jlt_and_may_goto	kernel selftest
+st	st/verifier_iterating_callbacks.bpf.o	loop_inside_iter	kernel selftest
+st	st/verifier_iterating_callbacks.bpf.o	loop_inside_iter_signed	kernel selftest
+st	st/verifier_iterating_callbacks.bpf.o	loop_inside_iter_volatile_limit	kernel selftest
+st	st/verifier_iterating_callbacks.bpf.o	may_goto_neg_off	kernel selftest
+st	st/verifier_iterating_callbacks.bpf.o	test1	kernel selftest
+st	st/verifier_iterating_callbacks.bpf.o	test2	kernel selftest
+st	st/verifier_iterating_callbacks.bpf.o	test3	kernel selftest
+st	st/verifier_iterating_callbacks.bpf.o	test4	kernel selftest
+st	st/verifier_iterating_callbacks.bpf.o	widening	kernel selftest
+st	st/verifier_ldsx.bpf.o	ldsx_s16	kernel selftest
+st	st/verifier_ldsx.bpf.o	ldsx_s16_range	kernel selftest
+st	st/verifier_ldsx.bpf.o	ldsx_s32	kernel selftest
+st	st/verifier_ldsx.bpf.o	ldsx_s32_range	kernel selftest
+st	st/verifier_ldsx.bpf.o	ldsx_s8	kernel selftest
+st	st/verifier_ldsx.bpf.o	ldsx_s8_range_priv	kernel selftest
+st	st/verifier_movsx.bpf.o	mov32sx_s16	kernel selftest
+st	st/verifier_movsx.bpf.o	mov32sx_s16_range	kernel selftest
+st	st/verifier_movsx.bpf.o	mov32sx_s16_range_2	kernel selftest
+st	st/verifier_movsx.bpf.o	mov32sx_s8	kernel selftest
+st	st/verifier_movsx.bpf.o	mov32sx_s8_range	kernel selftest
+st	st/verifier_movsx.bpf.o	mov32sx_s8_range_check	kernel selftest
+st	st/verifier_movsx.bpf.o	mov64sx_s16	kernel selftest
+st	st/verifier_movsx.bpf.o	mov64sx_s16_range	kernel selftest
+st	st/verifier_movsx.bpf.o	mov64sx_s32	kernel selftest
+st	st/verifier_movsx.bpf.o	mov64sx_s32_range	kernel selftest
+st	st/verifier_movsx.bpf.o	mov64sx_s32_varoff_2	kernel selftest
+st	st/verifier_movsx.bpf.o	mov64sx_s32_varoff_3	kernel selftest
+st	st/verifier_movsx.bpf.o	mov64sx_s8	kernel selftest
+st	st/verifier_movsx.bpf.o	mov64sx_s8_range	kernel selftest
+st	st/verifier_movsx.bpf.o	mov64sx_s8_range_check	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv32_int_min_div_2_imm	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv32_int_min_div_2_reg	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv32_non_zero_imm_1	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv32_non_zero_imm_2	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv32_non_zero_imm_3	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv32_non_zero_imm_4	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv32_non_zero_imm_5	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv32_non_zero_imm_6	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv32_non_zero_imm_7	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv32_non_zero_imm_8	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv32_non_zero_reg_1	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv32_non_zero_reg_2	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv32_non_zero_reg_3	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv32_non_zero_reg_4	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv32_non_zero_reg_5	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv32_non_zero_reg_6	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv32_non_zero_reg_7	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv32_non_zero_reg_8	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv32_overflow_ri	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv32_overflow_rr	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv32_ri_divisor_neg_1	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv32_rr_divisor_neg_1	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv32_zero_divisor	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv64_non_zero_imm_1	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv64_non_zero_imm_2	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv64_non_zero_imm_3	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv64_non_zero_imm_4	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv64_non_zero_imm_5	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv64_non_zero_imm_6	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv64_non_zero_reg_1	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv64_non_zero_reg_2	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv64_non_zero_reg_3	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv64_non_zero_reg_4	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv64_non_zero_reg_5	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv64_non_zero_reg_6	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv64_overflow_ri	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv64_overflow_rr	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv64_ri_divisor_neg_1	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv64_rr_divisor_neg_1	kernel selftest
+st	st/verifier_sdiv.bpf.o	sdiv64_zero_divisor	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod32_int_min_mod_2_imm	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod32_int_min_mod_neg2_imm	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod32_non_zero_imm_1	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod32_non_zero_imm_2	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod32_non_zero_imm_3	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod32_non_zero_imm_4	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod32_non_zero_imm_5	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod32_non_zero_imm_6	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod32_non_zero_reg_1	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod32_non_zero_reg_2	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod32_non_zero_reg_3	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod32_non_zero_reg_4	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod32_non_zero_reg_5	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod32_non_zero_reg_6	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod32_overflow_ri	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod32_overflow_rr	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod32_ri_divisor_neg_1	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod32_rr_divisor_neg_1	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod32_zero_divisor	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod64_non_zero_imm_1	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod64_non_zero_imm_2	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod64_non_zero_imm_3	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod64_non_zero_imm_4	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod64_non_zero_imm_5	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod64_non_zero_imm_6	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod64_non_zero_imm_7	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod64_non_zero_imm_8	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod64_non_zero_reg_1	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod64_non_zero_reg_2	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod64_non_zero_reg_3	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod64_non_zero_reg_4	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod64_non_zero_reg_5	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod64_non_zero_reg_6	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod64_non_zero_reg_7	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod64_non_zero_reg_8	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod64_overflow_ri	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod64_overflow_rr	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod64_ri_divisor_neg_1	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod64_rr_divisor_neg_1	kernel selftest
+st	st/verifier_sdiv.bpf.o	smod64_zero_divisor	kernel selftest

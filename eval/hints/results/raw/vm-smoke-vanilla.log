@@ -1,0 +1,16 @@
+HINTS-VM: kernel 6.12.120
+# no hints, then hints
+CMD -l 4 l3.o l3a_1000
+RESULT prog=l3a_1000 verdict=OK err=0 insns=9002 total_states=1001 peak_states=1001 max_states_per_insn=65 vtime_us=3739 wall_us=4891
+CMD -l 4 -H hints/l3a_1000.hint l3.o l3a_1000
+RESULT prog=l3a_1000 verdict=FAIL err=-7 insns=-1 total_states=-1 peak_states=-1 max_states_per_insn=-1 vtime_us=-1 wall_us=1503 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg=""
+CMD -l 4 -H hints/l3a_1000000.hint l3.o l3a_1000000
+RESULT prog=l3a_1000000 verdict=FAIL err=-7 insns=-1 total_states=-1 peak_states=-1 max_states_per_insn=-1 vtime_us=-1 wall_us=1092 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg=""
+CMD -l 4 l4.o l4_100
+RESULT prog=l4_100 verdict=OK err=0 insns=49 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=85 wall_us=8111
+DMESG-BEGIN
+[    0.000000] Command line: console=ttyS0,115200n8 rdinit=/init panic=-1 loglevel=4
+[    0.010765] Kernel command line: console=ttyS0,115200n8 rdinit=/init panic=-1 loglevel=4
+DMESG-END
+HINTS_VM_PASS
+qemu exit status 33 (33 = guest pass, 35 = guest fail)

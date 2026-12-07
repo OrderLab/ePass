@@ -1,0 +1,577 @@
+HINTS-VM: kernel 6.12.120
+SEED=1
+CMD --fuzz 6000 --expect-reject neg.o n_unsafe
+VIOLATION n_unsafe accepted with hints: [2 kind1 loc0/1 u2..63 s2..63]
+VIOLATION n_unsafe accepted with hints: [2 kind1 loc0/8 u0..65536 s0..65536] [2 kind1 loc0/3 u1048576..2147483648 s1048576..2147483648] [6 kind1 loc0/4 u65..65535 s65..65535] [0 kind1 loc0/7 u9223372036854775807..18446744073709551615 s-2170..2314] [1 kind1 loc0/0 u0..2 s0..2] [2 kind1 loc0/9 u8..1024 s8..1024]
+VIOLATION n_unsafe accepted with hints: [5 kind1 loc1/-456 u2..31 s2..31] [1 kind1 loc1/-152 u0..1984 s0..1984] [6 kind1 loc0/6 u1420..4294967296 s1420..4294967296] [1 kind1 loc0/0 u7..31 s7..31]
+VIOLATION n_unsafe accepted with hints: [2 kind1 loc0/6 u1048576..4294967296 s1048576..4294967296] [5 kind1 loc0/8 u1023..9223372036854775808 s-9223372036854775808..9223372036854775807] [1 kind1 loc0/0 u7..63 s7..63] [4 kind1 loc0/8 u16..163 s16..163] [6 kind1 loc0/0 u0..1573 s0..1573] [0 kind1 loc0/1 u16..255 s16..255]
+VIOLATION n_unsafe accepted with hints: [1 kind1 loc1/-312 u16..9223372036854775808 s-3584..60] [6 kind1 loc0/4 u16..165 s16..165] [1 kind1 loc0/0 u3..31 s3..31]
+VIOLATION n_unsafe accepted with hints: [4 kind1 loc0/9 u1024..65536 s1024..65536] [7 kind1 loc0/5 u7..950 s7..950] [7 kind1 loc1/-360 u1000..4294967295 s1000..4294967295] [1 kind1 loc0/3 u3..251 s3..251] [2 kind1 loc0/1 u7..16 s7..16] [5 kind1 loc1/-168 u7..31 s7..31]
+VIOLATION n_unsafe accepted with hints: [7 kind1 loc0/2 u63..259 s63..259] [7 kind1 loc1/-464 u548..65536 s548..65536] [4 kind1 loc0/8 u7..658 s7..658] [5 kind1 loc0/2 u1..63 s1..63] [5 kind1 loc1/-424 u0..63 s0..63]
+VIOLATION n_unsafe accepted with hints: [4 kind1 loc0/5 u952..2147483648 s952..2147483648] [2 kind1 loc0/3 u64..1952 s64..1952] [5 kind1 loc0/5 u1286..4095 s1286..4095] [1 kind1 loc0/0 u7..16 s7..16] [5 kind1 loc0/10 u63..446 s63..446] [7 kind1 loc1/-464 u15..65536 s15..65536]
+VIOLATION n_unsafe accepted with hints: [1 kind1 loc0/3 u256..65535 s256..65535] [5 kind1 loc0/6 u2..1041 s2..1041] [1 kind1 loc0/0 u0..15 s0..15]
+VIOLATION n_unsafe accepted with hints: [4 kind1 loc0/1 u2..15 s2..15] [5 kind1 loc0/9 u1504..65536 s1504..65536] [4 kind1 loc0/10 u255..603 s255..603] [6 kind1 loc1/-32 u255..9223372036854775808 s-2706..1767] [6 kind1 loc0/7 u31..1333 s31..1333]
+VIOLATION n_unsafe accepted with hints: [5 kind1 loc0/8 u4294967296..18446744073709551615 s-3265..792] [6 kind1 loc0/6 u4095..4095 s4095..4095] [0 kind1 loc0/2 u3..9223372036854775808 s-9223372036854775808..9223372036854775807] [5 kind1 loc0/1 u127..18446744073709551615 s-3292..1573] [1 kind1 loc0/0 u8..31 s8..31] [2 kind1 loc0/3 u1000..1426 s1000..1426]
+VIOLATION n_unsafe accepted with hints: [2 kind1 loc0/1 u1..8 s1..8]
+VIOLATION n_unsafe accepted with hints: [1 kind1 loc0/0 u3..63 s3..63] [0 kind1 loc1/-456 u4095..4294967295 s4095..4294967295]
+VIOLATION n_unsafe accepted with hints: [5 kind1 loc0/2 u16..16 s16..16]
+VIOLATION n_unsafe accepted with hints: [4 kind1 loc0/1 u1..16 s1..16] [0 kind1 loc0/9 u3..529 s3..529] [5 kind1 loc1/-432 u7..4294967295 s7..4294967295]
+VIOLATION n_unsafe accepted with hints: [7 kind1 loc0/10 u1491..2147483648 s1491..2147483648] [5 kind1 loc0/3 u323..1023 s323..1023] [4 kind1 loc0/4 u1700..4294967296 s1700..4294967296] [7 kind1 loc0/4 u65536..2147483648 s65536..2147483648] [1 kind1 loc0/0 u1..16 s1..16] [5 kind1 loc0/7 u715..1024 s715..1024]
+VIOLATION n_unsafe accepted with hints: [7 kind1 loc0/6 u2..1050 s2..1050] [2 kind1 loc0/1 u8..15 s8..15] [0 kind1 loc0/10 u255..9223372036854775808 s-3658..3830]
+VIOLATION n_unsafe accepted with hints: [1 kind1 loc0/4 u0..0 s0..0] [6 kind1 loc0/8 u3..4294967295 s3..4294967295] [0 kind1 loc0/1 u1739..9223372036854775807 s1739..9223372036854775807] [4 kind1 loc0/1 u2..8 s2..8]
+VIOLATION n_unsafe accepted with hints: [1 kind1 loc0/9 u1..127 s1..127] [4 kind1 loc0/10 u795..9223372036854775808 s-2068..996] [4 kind1 loc0/1 u16..31 s16..31] [4 kind1 loc0/7 u63..64 s63..64]
+VIOLATION n_unsafe accepted with hints: [5 kind1 loc0/5 u1..1974 s1..1974] [2 kind1 loc0/1 u8..16 s8..16] [6 kind1 loc0/4 u1024..1793 s1024..1793] [2 kind1 loc0/0 u15..1024 s15..1024] [5 kind1 loc0/8 u342..1681 s342..1681]
+VIOLATION n_unsafe accepted with hints: [4 kind1 loc1/-424 u8..64 s8..64] [2 kind1 loc0/10 u2147483647..9223372036854775808 s-3326..1511] [4 kind1 loc0/1 u1..63 s1..63] [0 kind1 loc1/-512 u1000..65536 s1000..65536]
+VIOLATION n_unsafe accepted with hints: [6 kind1 loc0/1 u1..2147483648 s1..2147483648] [4 kind1 loc0/1 u0..7 s0..7] [2 kind1 loc0/2 u65536..9223372036854775807 s65536..9223372036854775807] [4 kind1 loc1/-280 u127..1704 s127..1704] [5 kind1 loc0/7 u0..0 s0..0]
+VIOLATION n_unsafe accepted with hints: [7 kind1 loc0/10 u1023..2147483648 s1023..2147483648] [4 kind1 loc1/-184 u31..4294967296 s31..4294967296] [4 kind1 loc0/1 u1772..18446744073709551615 s-2114..2482] [5 kind1 loc0/2 u57..63 s57..63] [2 kind1 loc0/9 u2044..65535 s2044..65535] [1 kind1 loc1/-416 u1000..1024 s1000..1024]
+FUZZ prog=n_unsafe iters=6000 accepted=23 rejected=5977 runs_with_applied_hint=699 rejected_before_verifier_stats=2783 violations=23 expect_reject=1
+CMD --fuzz 6000 --expect-reject neg.o n_mask255
+VIOLATION n_mask255 accepted with hints: [2 kind1 loc0/8 u0..65536 s0..65536] [2 kind1 loc0/3 u1048576..2147483648 s1048576..2147483648] [6 kind1 loc0/4 u65..65535 s65..65535] [0 kind1 loc0/7 u9223372036854775807..18446744073709551615 s-2170..2314] [1 kind1 loc0/0 u0..2 s0..2] [2 kind1 loc0/9 u8..1024 s8..1024]
+VIOLATION n_mask255 accepted with hints: [5 kind1 loc1/-456 u2..31 s2..31] [1 kind1 loc1/-152 u0..1984 s0..1984] [6 kind1 loc0/6 u1420..4294967296 s1420..4294967296] [1 kind1 loc0/0 u7..31 s7..31]
+VIOLATION n_mask255 accepted with hints: [2 kind1 loc0/0 u1..31 s1..31] [6 kind1 loc0/5 u874..1709 s874..1709]
+VIOLATION n_mask255 accepted with hints: [2 kind1 loc0/6 u1048576..4294967296 s1048576..4294967296] [5 kind1 loc0/8 u1023..9223372036854775808 s-9223372036854775808..9223372036854775807] [1 kind1 loc0/0 u7..63 s7..63] [4 kind1 loc0/8 u16..163 s16..163] [6 kind1 loc0/0 u0..1573 s0..1573] [0 kind1 loc0/1 u16..255 s16..255]
+VIOLATION n_mask255 accepted with hints: [2 kind1 loc0/3 u31..973 s31..973] [4 kind1 loc0/0 u31..48 s31..48] [7 kind1 loc0/10 u706..18446744073709551615 s-9223372036854775808..9223372036854775807] [2 kind1 loc0/4 u465..1024 s465..1024] [7 kind1 loc1/-40 u65..4294967295 s65..4294967295]
+VIOLATION n_mask255 accepted with hints: [1 kind1 loc1/-312 u16..9223372036854775808 s-3584..60] [6 kind1 loc0/4 u16..165 s16..165] [1 kind1 loc0/0 u3..31 s3..31]
+VIOLATION n_mask255 accepted with hints: [2 kind1 loc0/6 u1636..1859 s1636..1859] [2 kind1 loc1/-312 u64..1743 s64..1743] [2 kind1 loc0/0 u0..2 s0..2] [6 kind1 loc0/2 u31..4095 s31..4095]
+VIOLATION n_mask255 accepted with hints: [6 kind1 loc0/0 u8..785 s8..785] [5 kind1 loc0/1 u3..7 s3..7] [6 kind1 loc0/5 u2..948 s2..948] [5 kind1 loc0/6 u2..16 s2..16] [0 kind1 loc0/7 u2..1293 s2..1293]
+VIOLATION n_mask255 accepted with hints: [4 kind1 loc0/5 u952..2147483648 s952..2147483648] [2 kind1 loc0/3 u64..1952 s64..1952] [5 kind1 loc0/5 u1286..4095 s1286..4095] [1 kind1 loc0/0 u7..16 s7..16] [5 kind1 loc0/10 u63..446 s63..446] [7 kind1 loc1/-464 u15..65536 s15..65536]
+VIOLATION n_mask255 accepted with hints: [1 kind1 loc1/-128 u9223372036854775807..9223372036854775807 s9223372036854775807..9223372036854775807] [2 kind1 loc0/0 u7..16 s7..16]
+VIOLATION n_mask255 accepted with hints: [1 kind1 loc0/3 u256..65535 s256..65535] [5 kind1 loc0/6 u2..1041 s2..1041] [1 kind1 loc0/0 u0..15 s0..15]
+VIOLATION n_mask255 accepted with hints: [0 kind1 loc0/1 u2..31 s2..31] [4 kind1 loc0/0 u15..16 s15..16] [7 kind1 loc0/0 u1023..1631 s1023..1631]
+VIOLATION n_mask255 accepted with hints: [4 kind1 loc0/0 u0..16 s0..16]
+VIOLATION n_mask255 accepted with hints: [4 kind1 loc0/0 u0..0 s0..0] [5 kind1 loc1/-112 u2..65 s2..65] [4 kind1 loc1/-320 u255..1024 s255..1024] [5 kind1 loc0/7 u64..1251 s64..1251]
+VIOLATION n_mask255 accepted with hints: [0 kind1 loc1/-336 u8..1023 s8..1023] [5 kind1 loc0/0 u65535..1048576 s65535..1048576] [6 kind1 loc0/0 u8..1048576 s8..1048576] [5 kind1 loc0/9 u65..256 s65..256] [5 kind1 loc0/1 u8..15 s8..15]
+VIOLATION n_mask255 accepted with hints: [4 kind1 loc0/0 u8..63 s8..63] [4 kind1 loc0/8 u4294967295..4294967296 s4294967295..4294967296]
+VIOLATION n_mask255 accepted with hints: [4 kind1 loc0/0 u1..15 s1..15]
+VIOLATION n_mask255 accepted with hints: [1 kind1 loc0/0 u256..256 s256..256] [1 kind1 loc0/6 u7..256 s7..256] [6 kind1 loc1/-216 u1132..1190 s1132..1190] [2 kind1 loc0/2 u15..64 s15..64]
+VIOLATION n_mask255 accepted with hints: [1 kind1 loc0/0 u3..63 s3..63] [0 kind1 loc1/-456 u4095..4294967295 s4095..4294967295]
+VIOLATION n_mask255 accepted with hints: [5 kind1 loc1/-344 u63..1048576 s63..1048576] [2 kind1 loc0/1 u4294967295..18446744073709551615 s-9223372036854775808..9223372036854775807] [5 kind1 loc1/-48 u1505..4095 s1505..4095] [5 kind1 loc0/3 u2..469 s2..469] [4 kind1 loc0/0 u0..8 s0..8]
+VIOLATION n_mask255 accepted with hints: [2 kind1 loc0/0 u0..2 s0..2]
+VIOLATION n_mask255 accepted with hints: [6 kind1 loc0/7 u31..1024 s31..1024] [1 kind1 loc0/6 u16..65536 s16..65536] [1 kind1 loc0/6 u255..2147483648 s255..2147483648] [5 kind1 loc1/-48 u1519..1581 s1519..1581] [5 kind1 loc0/4 u63..311 s63..311] [2 kind1 loc0/0 u15..63 s15..63]
+VIOLATION n_mask255 accepted with hints: [7 kind1 loc0/2 u885..2147483648 s885..2147483648] [2 kind1 loc0/0 u1..7 s1..7]
+VIOLATION n_mask255 accepted with hints: [4 kind1 loc0/5 u65..4294967296 s65..4294967296] [5 kind1 loc0/1 u16..63 s16..63] [0 kind1 loc0/9 u313..65536 s313..65536] [6 kind1 loc1/-176 u2..1000 s2..1000] [4 kind1 loc0/2 u1023..2147483648 s1023..2147483648]
+VIOLATION n_mask255 accepted with hints: [6 kind1 loc0/8 u9223372036854775807..9223372036854775808 s-2598..242] [4 kind1 loc0/0 u8..31 s8..31]
+VIOLATION n_mask255 accepted with hints: [7 kind1 loc0/10 u1491..2147483648 s1491..2147483648] [5 kind1 loc0/3 u323..1023 s323..1023] [4 kind1 loc0/4 u1700..4294967296 s1700..4294967296] [7 kind1 loc0/4 u65536..2147483648 s65536..2147483648] [1 kind1 loc0/0 u1..16 s1..16] [5 kind1 loc0/7 u715..1024 s715..1024]
+VIOLATION n_mask255 accepted with hints: [4 kind1 loc0/0 u1..63 s1..63] [1 kind1 loc1/-432 u1024..4294967295 s1024..4294967295] [7 kind1 loc1/-264 u16..1024 s16..1024] [7 kind1 loc0/10 u2..256 s2..256] [1 kind1 loc0/8 u16..4294967296 s16..4294967296] [1 kind1 loc0/6 u7..461 s7..461]
+VIOLATION n_mask255 accepted with hints: [7 kind1 loc1/-512 u65536..4294967296 s65536..4294967296] [6 kind1 loc1/-328 u127..1704 s127..1704] [4 kind1 loc0/0 u7..15 s7..15]
+FUZZ prog=n_mask255 iters=6000 accepted=28 rejected=5972 runs_with_applied_hint=500 rejected_before_verifier_stats=2783 violations=28 expect_reject=1
+CMD --fuzz 6000 --expect-reject neg.o n_prec_a
+VIOLATION n_prec_a accepted with hints: [4 kind1 loc0/10 u1..1369 s1..1369] [6 kind1 loc0/7 u16..63 s16..63]
+VIOLATION n_prec_a accepted with hints: [1 kind1 loc0/0 u4294967295..4294967296 s4294967295..4294967296] [5 kind1 loc0/9 u3..43 s3..43] [3 kind1 loc0/7 u2..8 s2..8] [11 kind1 loc0/5 u2..65535 s2..65535] [9 kind1 loc0/0 u31..65536 s31..65536]
+VIOLATION n_prec_a accepted with hints: [3 kind1 loc0/5 u65..4294967295 s65..4294967295] [10 kind1 loc0/4 u1064..65536 s1064..65536] [3 kind1 loc0/7 u7..15 s7..15]
+VIOLATION n_prec_a accepted with hints: [5 kind1 loc0/0 u733..1957 s733..1957] [4 kind1 loc0/3 u7..63 s7..63] [5 kind1 loc0/10 u2..1416 s2..1416] [3 kind1 loc0/2 u65536..65536 s65536..65536] [10 kind1 loc0/3 u127..256 s127..256]
+VIOLATION n_prec_a accepted with hints: [3 kind1 loc1/-392 u0..1023 s0..1023] [5 kind1 loc0/7 u0..16 s0..16]
+VIOLATION n_prec_a accepted with hints: [4 kind1 loc0/7 u2..64 s2..64] [3 kind1 loc0/10 u65536..18446744073709551615 s-1440..2347] [4 kind1 loc0/8 u2..1667 s2..1667] [3 kind1 loc0/7 u0..2 s0..2]
+VIOLATION n_prec_a accepted with hints: [8 kind1 loc0/7 u1..31 s1..31] [5 kind1 loc0/0 u63..65 s63..65] [10 kind1 loc0/5 u3..979 s3..979]
+VIOLATION n_prec_a accepted with hints: [4 kind1 loc1/-496 u1568..4294967296 s1568..4294967296] [8 kind1 loc0/8 u1..1024 s1..1024] [10 kind1 loc1/-112 u256..4294967296 s256..4294967296] [1 kind1 loc0/2 u1961..9223372036854775807 s1961..9223372036854775807] [6 kind1 loc0/7 u2..8 s2..8]
+VIOLATION n_prec_a accepted with hints: [10 kind1 loc0/0 u63..1729 s63..1729] [1 kind1 loc0/1 u15..64 s15..64] [3 kind1 loc0/7 u0..63 s0..63] [10 kind1 loc0/3 u64..727 s64..727]
+VIOLATION n_prec_a accepted with hints: [6 kind1 loc0/7 u2..8 s2..8] [6 kind1 loc0/10 u75..2147483647 s75..2147483647]
+VIOLATION n_prec_a accepted with hints: [6 kind1 loc0/7 u3..63 s3..63]
+VIOLATION n_prec_a accepted with hints: [10 kind1 loc0/5 u1..256 s1..256] [6 kind1 loc0/7 u8..15 s8..15] [9 kind1 loc0/9 u981..1173 s981..1173] [11 kind1 loc0/10 u4095..65536 s4095..65536]
+VIOLATION n_prec_a accepted with hints: [3 kind1 loc0/7 u7..15 s7..15] [2 kind1 loc0/9 u256..488 s256..488] [5 kind1 loc0/2 u1857..9223372036854775807 s1857..9223372036854775807] [5 kind1 loc1/-24 u1388..9223372036854775807 s1388..9223372036854775807] [6 kind1 loc0/1 u425..2147483647 s425..2147483647] [5 kind1 loc0/1 u1486..9223372036854775808 s-9223372036854775808..9223372036854775807]
+VIOLATION n_prec_a accepted with hints: [6 kind1 loc0/7 u0..63 s0..63]
+VIOLATION n_prec_a accepted with hints: [3 kind1 loc1/-360 u3..848 s3..848] [2 kind1 loc0/10 u4294967296..9223372036854775807 s4294967296..9223372036854775807] [4 kind1 loc0/0 u0..1637 s0..1637] [10 kind1 loc0/10 u7..1752 s7..1752] [3 kind1 loc0/7 u16..16 s16..16] [4 kind1 loc1/-272 u507..1982 s507..1982]
+VIOLATION n_prec_a accepted with hints: [10 kind1 loc0/9 u65..18446744073709551615 s-9223372036854775808..9223372036854775807] [8 kind1 loc0/7 u3..31 s3..31]
+VIOLATION n_prec_a accepted with hints: [8 kind1 loc1/-216 u1..2147483648 s1..2147483648] [2 kind1 loc0/6 u681..835 s681..835] [5 kind1 loc0/7 u0..63 s0..63]
+VIOLATION n_prec_a accepted with hints: [2 kind1 loc0/9 u0..4294967296 s0..4294967296] [6 kind1 loc0/7 u4095..4294967296 s4095..4294967296] [11 kind1 loc0/0 u0..1000 s0..1000] [4 kind1 loc1/-88 u1672..4095 s1672..4095] [8 kind1 loc0/7 u2..8 s2..8] [11 kind1 loc0/1 u63..1024 s63..1024]
+VIOLATION n_prec_a accepted with hints: [6 kind1 loc0/7 u15..31 s15..31] [11 kind1 loc0/2 u63..4294967296 s63..4294967296] [8 kind1 loc0/8 u64..4095 s64..4095] [8 kind1 loc0/6 u13..63 s13..63]
+FUZZ prog=n_prec_a iters=6000 accepted=19 rejected=5981 runs_with_applied_hint=1906 rejected_before_verifier_stats=2209 violations=19 expect_reject=1
+CMD --fuzz 6000 --expect-reject neg.o n_prec_b
+VIOLATION n_prec_b accepted with hints: [4 kind1 loc0/10 u1..1369 s1..1369] [6 kind1 loc0/7 u16..63 s16..63]
+VIOLATION n_prec_b accepted with hints: [3 kind1 loc1/-392 u0..1023 s0..1023] [5 kind1 loc0/7 u0..16 s0..16]
+VIOLATION n_prec_b accepted with hints: [0 kind1 loc0/10 u15..15 s15..15] [2 kind1 loc1/-408 u65..1048576 s65..1048576] [2 kind1 loc0/2 u1023..1023 s1023..1023] [9 kind1 loc0/2 u1023..18446744073709551615 s-2944..3255] [1 kind1 loc0/0 u6..9223372036854775807 s6..9223372036854775807]
+VIOLATION n_prec_b accepted with hints: [8 kind1 loc0/7 u1..31 s1..31] [5 kind1 loc0/0 u63..65 s63..65] [10 kind1 loc0/5 u3..979 s3..979]
+VIOLATION n_prec_b accepted with hints: [4 kind1 loc1/-496 u1568..4294967296 s1568..4294967296] [8 kind1 loc0/8 u1..1024 s1..1024] [10 kind1 loc1/-112 u256..4294967296 s256..4294967296] [1 kind1 loc0/2 u1961..9223372036854775807 s1961..9223372036854775807] [6 kind1 loc0/7 u2..8 s2..8]
+VIOLATION n_prec_b accepted with hints: [0 kind1 loc0/5 u2147483647..9223372036854775808 s-9223372036854775808..9223372036854775807] [1 kind1 loc0/0 u4294967295..4294967295 s4294967295..4294967295]
+VIOLATION n_prec_b accepted with hints: [6 kind1 loc0/7 u2..8 s2..8] [6 kind1 loc0/10 u75..2147483647 s75..2147483647]
+VIOLATION n_prec_b accepted with hints: [6 kind1 loc0/7 u3..63 s3..63]
+VIOLATION n_prec_b accepted with hints: [10 kind1 loc0/5 u1..256 s1..256] [6 kind1 loc0/7 u8..15 s8..15] [9 kind1 loc0/9 u981..1173 s981..1173] [11 kind1 loc0/10 u4095..65536 s4095..65536]
+VIOLATION n_prec_b accepted with hints: [6 kind1 loc0/7 u0..63 s0..63]
+VIOLATION n_prec_b accepted with hints: [10 kind1 loc0/9 u65..18446744073709551615 s-9223372036854775808..9223372036854775807] [8 kind1 loc0/7 u3..31 s3..31]
+VIOLATION n_prec_b accepted with hints: [8 kind1 loc1/-216 u1..2147483648 s1..2147483648] [2 kind1 loc0/6 u681..835 s681..835] [5 kind1 loc0/7 u0..63 s0..63]
+VIOLATION n_prec_b accepted with hints: [2 kind1 loc0/9 u0..4294967296 s0..4294967296] [6 kind1 loc0/7 u4095..4294967296 s4095..4294967296] [11 kind1 loc0/0 u0..1000 s0..1000] [4 kind1 loc1/-88 u1672..4095 s1672..4095] [8 kind1 loc0/7 u2..8 s2..8] [11 kind1 loc0/1 u63..1024 s63..1024]
+VIOLATION n_prec_b accepted with hints: [3 kind1 loc0/6 u2..31 s2..31] [2 kind1 loc0/2 u7..7 s7..7] [11 kind1 loc1/-440 u127..255 s127..255] [10 kind1 loc1/-408 u1083..1302 s1083..1302] [2 kind1 loc0/9 u1000..1086 s1000..1086]
+VIOLATION n_prec_b accepted with hints: [3 kind1 loc0/2 u7..7 s7..7] [6 kind1 loc1/-384 u127..1000 s127..1000] [2 kind1 loc0/4 u4095..4294967295 s4095..4294967295]
+VIOLATION n_prec_b accepted with hints: [6 kind1 loc0/7 u15..31 s15..31] [11 kind1 loc0/2 u63..4294967296 s63..4294967296] [8 kind1 loc0/8 u64..4095 s64..4095] [8 kind1 loc0/6 u13..63 s13..63]
+FUZZ prog=n_prec_b iters=6000 accepted=16 rejected=5984 runs_with_applied_hint=1505 rejected_before_verifier_stats=2209 violations=16 expect_reject=1
+CMD --fuzz 6000 --expect-reject neg.o n_prec_stack
+VIOLATION n_prec_stack accepted with hints: [8 kind1 loc0/10 u1..1369 s1..1369] [10 kind1 loc0/7 u16..63 s16..63]
+VIOLATION n_prec_stack accepted with hints: [5 kind1 loc0/0 u4294967295..4294967296 s4294967295..4294967296] [3 kind1 loc0/9 u3..43 s3..43] [5 kind1 loc0/7 u2..8 s2..8] [1 kind1 loc0/5 u2..65535 s2..65535] [3 kind1 loc0/0 u31..65536 s31..65536]
+VIOLATION n_prec_stack accepted with hints: [8 kind1 loc0/7 u0..18 s0..18] [4 kind1 loc0/7 u1024..9223372036854775807 s1024..9223372036854775807] [13 kind1 loc0/0 u0..761 s0..761] [2 kind1 loc0/7 u3..65535 s3..65535] [8 kind1 loc0/4 u65536..2147483648 s65536..2147483648]
+VIOLATION n_prec_stack accepted with hints: [13 kind1 loc0/3 u7..2147483648 s7..2147483648] [7 kind1 loc0/1 u8..1023 s8..1023] [13 kind1 loc0/5 u1123..2147483647 s1123..2147483647] [7 kind1 loc0/6 u1024..1830 s1024..1830] [5 kind1 loc0/7 u0..8 s0..8]
+VIOLATION n_prec_stack accepted with hints: [12 kind1 loc0/10 u65..355 s65..355] [8 kind1 loc1/-328 u1672..2147483648 s1672..2147483648] [10 kind1 loc0/7 u8..15 s8..15] [2 kind1 loc0/1 u7..1485 s7..1485] [6 kind1 loc0/0 u2..16 s2..16]
+VIOLATION n_prec_stack accepted with hints: [4 kind1 loc0/7 u2..64 s2..64] [5 kind1 loc0/10 u65536..18446744073709551615 s-1440..2347] [10 kind1 loc0/8 u2..1667 s2..1667] [3 kind1 loc0/7 u0..2 s0..2]
+VIOLATION n_prec_stack accepted with hints: [8 kind1 loc0/7 u1..31 s1..31] [11 kind1 loc0/0 u63..65 s63..65] [12 kind1 loc0/5 u3..979 s3..979]
+VIOLATION n_prec_stack accepted with hints: [0 kind1 loc0/3 u15..255 s15..255] [2 kind1 loc1/-88 u544..1130 s544..1130] [6 kind1 loc0/7 u7..775 s7..775] [3 kind1 loc0/7 u7..15 s7..15]
+VIOLATION n_prec_stack accepted with hints: [3 kind1 loc1/-416 u1024..1102 s1024..1102] [4 kind1 loc0/10 u1000..1168 s1000..1168] [2 kind1 loc1/-32 u3..2147483647 s3..2147483647] [3 kind1 loc0/7 u1..31 s1..31] [13 kind1 loc0/9 u2147483648..9223372036854775808 s-2308..214]
+VIOLATION n_prec_stack accepted with hints: [13 kind1 loc0/5 u15..9223372036854775808 s-1455..2724] [5 kind1 loc0/7 u8..16 s8..16] [12 kind1 loc0/9 u169..375 s169..375]
+VIOLATION n_prec_stack accepted with hints: [4 kind1 loc1/-280 u16..640 s16..640] [10 kind1 loc0/7 u2..18 s2..18]
+VIOLATION n_prec_stack accepted with hints: [12 kind1 loc1/-200 u65..1000 s65..1000] [13 kind1 loc0/7 u256..828 s256..828] [13 kind1 loc0/0 u8..1000 s8..1000] [8 kind1 loc0/7 u0..16 s0..16] [4 kind1 loc0/7 u255..65535 s255..65535] [1 kind1 loc0/9 u330..18446744073709551615 s-9223372036854775808..9223372036854775807]
+VIOLATION n_prec_stack accepted with hints: [3 kind1 loc0/2 u1024..1024 s1024..1024] [8 kind1 loc1/-168 u470..1023 s470..1023] [2 kind1 loc0/1 u15..18446744073709551615 s-2429..3727] [13 kind1 loc0/1 u2147483648..9223372036854775808 s-9223372036854775808..9223372036854775807]
+VIOLATION n_prec_stack accepted with hints: [10 kind1 loc0/7 u3..63 s3..63]
+VIOLATION n_prec_stack accepted with hints: [3 kind1 loc0/2 u16..16 s16..16]
+VIOLATION n_prec_stack accepted with hints: [1 kind1 loc1/-88 u8..127 s8..127] [11 kind1 loc0/4 u1070..1890 s1070..1890] [4 kind1 loc0/9 u8..9223372036854775808 s-9223372036854775808..9223372036854775807] [13 kind1 loc0/3 u15..16 s15..16] [12 kind1 loc0/8 u1048576..2147483648 s1048576..2147483648] [8 kind1 loc0/7 u0..15 s0..15]
+VIOLATION n_prec_stack accepted with hints: [4 kind1 loc1/-216 u1..2147483648 s1..2147483648] [6 kind1 loc0/6 u681..835 s681..835] [3 kind1 loc0/7 u0..63 s0..63]
+VIOLATION n_prec_stack accepted with hints: [10 kind1 loc0/10 u65..4294967296 s65..4294967296] [8 kind1 loc0/7 u7..31 s7..31] [5 kind1 loc0/10 u15..4294967295 s15..4294967295] [6 kind1 loc0/10 u8..31 s8..31] [1 kind1 loc1/-128 u2..16 s2..16]
+VIOLATION n_prec_stack accepted with hints: [10 kind1 loc0/8 u31..268 s31..268] [11 kind1 loc0/2 u1305..4095 s1305..4095] [7 kind1 loc0/9 u7..127 s7..127] [10 kind1 loc0/2 u1124..1722 s1124..1722] [3 kind1 loc0/7 u7..31 s7..31]
+FUZZ prog=n_prec_stack iters=6000 accepted=19 rejected=5981 runs_with_applied_hint=2035 rejected_before_verifier_stats=2003 violations=19 expect_reject=1
+CMD --fuzz 6000 --expect-reject neg.o n_sub_static_bad
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc0/5 u63..9223372036854775808 s-417..3234] [1 kind1 loc0/0 u2..63 s2..63]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc1/-240 u65535..65535 s65535..65535] [1 kind1 loc0/0 u0..16 s0..16] [4 kind1 loc0/3 u0..7 s0..7] [0 kind1 loc0/3 u2..65536 s2..65536] [0 kind1 loc0/10 u65536..1048576 s65536..1048576]
+VIOLATION n_sub_static_bad accepted with hints: [9 kind1 loc0/10 u65..355 s65..355] [2 kind1 loc1/-328 u1672..2147483648 s1672..2147483648] [0 kind1 loc0/7 u8..15 s8..15] [4 kind1 loc0/1 u7..1485 s7..1485] [2 kind1 loc0/0 u2..16 s2..16]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc0/8 u10..256 s10..256] [4 kind1 loc0/3 u7..1035 s7..1035] [2 kind1 loc0/9 u4294967296..9223372036854775807 s4294967296..9223372036854775807] [0 kind1 loc1/-472 u8..387 s8..387] [3 kind1 loc0/3 u380..65536 s380..65536] [2 kind1 loc0/0 u1..3 s1..3]
+VIOLATION n_sub_static_bad accepted with hints: [4 kind1 loc0/8 u63..4294967296 s63..4294967296] [0 kind1 loc1/-184 u4294967295..4294967296 s4294967295..4294967296] [4 kind1 loc1/-24 u391..1352 s391..1352] [2 kind1 loc0/0 u8..255 s8..255] [1 kind1 loc0/6 u9223372036854775807..9223372036854775808 s-2841..3983] [2 kind1 loc0/0 u0..16 s0..16]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/8 u1000..9223372036854775807 s1000..9223372036854775807] [0 kind1 loc0/1 u239..255 s239..255] [2 kind1 loc0/5 u8..1656 s8..1656] [1 kind1 loc0/9 u65536..1048576 s65536..1048576] [1 kind1 loc0/0 u8..15 s8..15] [4 kind1 loc1/-112 u65..1048576 s65..1048576]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc1/-192 u8..16 s8..16] [3 kind1 loc0/6 u65..9223372036854775808 s-9223372036854775808..9223372036854775807] [2 kind1 loc0/5 u7..1918 s7..1918] [1 kind1 loc0/0 u1..7 s1..7] [4 kind1 loc0/3 u256..1468 s256..1468]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc0/0 u1..31 s1..31] [0 kind1 loc0/5 u874..1709 s874..1709]
+VIOLATION n_sub_static_bad accepted with hints: [9 kind1 loc0/2 u7..8 s7..8]
+VIOLATION n_sub_static_bad accepted with hints: [0 kind1 loc0/4 u1023..1938 s1023..1938] [3 kind1 loc1/-8 u3..1262 s3..1262] [1 kind1 loc1/-368 u256..2029 s256..2029] [2 kind1 loc0/0 u0..15 s0..15]
+VIOLATION n_sub_static_bad accepted with hints: [0 kind1 loc0/3 u31..973 s31..973] [2 kind1 loc0/0 u31..48 s31..48] [2 kind1 loc0/10 u706..18446744073709551615 s-9223372036854775808..9223372036854775807] [4 kind1 loc0/4 u465..1024 s465..1024] [2 kind1 loc1/-40 u65..4294967295 s65..4294967295]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/1 u2..1048576 s2..1048576] [4 kind1 loc0/10 u4095..65536 s4095..65536] [1 kind1 loc0/5 u31..2147483647 s31..2147483647] [0 kind1 loc0/5 u3..1024 s3..1024] [2 kind1 loc0/0 u16..63 s16..63] [4 kind1 loc0/1 u2..15 s2..15]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc1/-176 u1767..9223372036854775808 s-2033..638] [2 kind1 loc1/-200 u1..799 s1..799] [1 kind1 loc0/0 u16..63 s16..63] [3 kind1 loc0/9 u127..1291 s127..1291] [0 kind1 loc0/10 u163..1000 s163..1000] [1 kind1 loc1/-192 u7..65536 s7..65536]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/8 u843..4095 s843..4095] [5 kind1 loc0/1 u0..8 s0..8] [3 kind1 loc0/3 u2..16 s2..16] [2 kind1 loc0/5 u2..65 s2..65] [0 kind1 loc0/1 u848..1048576 s848..1048576] [4 kind1 loc0/4 u2..1023 s2..1023]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/7 u7..16 s7..16] [3 kind1 loc0/1 u15..31 s15..31] [3 kind1 loc0/7 u4294967295..9223372036854775807 s4294967295..9223372036854775807] [4 kind1 loc0/1 u65536..9223372036854775807 s65536..9223372036854775807]
+VIOLATION n_sub_static_bad accepted with hints: [0 kind1 loc0/3 u256..65535 s256..65535] [1 kind1 loc0/6 u2..1041 s2..1041] [2 kind1 loc0/0 u0..15 s0..15]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/0 u0..16 s0..16]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc0/9 u16..1598 s16..1598] [3 kind1 loc0/7 u354..621 s354..621] [3 kind1 loc1/-280 u1..4294967295 s1..4294967295] [2 kind1 loc0/2 u3..65 s3..65] [1 kind1 loc0/0 u3..7 s3..7]
+VIOLATION n_sub_static_bad accepted with hints: [0 kind1 loc0/1 u1178..1048576 s1178..1048576] [2 kind1 loc1/-40 u990..1024 s990..1024] [0 kind1 loc1/-512 u7..4095 s7..4095] [2 kind1 loc0/0 u8..15 s8..15] [0 kind1 loc0/0 u7..64 s7..64] [2 kind1 loc0/5 u31..1000 s31..1000]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/0 u780..2147483647 s780..2147483647] [3 kind1 loc0/1 u31..63 s31..63]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc0/0 u0..3 s0..3] [1 kind1 loc0/7 u1024..9223372036854775807 s1024..9223372036854775807] [0 kind1 loc0/9 u31..65535 s31..65535] [4 kind1 loc0/0 u4095..2147483648 s4095..2147483648] [1 kind1 loc0/6 u4095..65535 s4095..65535] [3 kind1 loc0/4 u63..1845 s63..1845]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/7 u689..1567 s689..1567] [1 kind1 loc1/-328 u185..681 s185..681] [1 kind1 loc0/0 u16..37 s16..37] [2 kind1 loc0/3 u2009..9223372036854775807 s2009..9223372036854775807] [2 kind1 loc0/9 u31..9223372036854775807 s31..9223372036854775807]
+VIOLATION n_sub_static_bad accepted with hints: [4 kind1 loc0/4 u2..4294967296 s2..4294967296] [3 kind1 loc0/7 u2..2147483647 s2..2147483647] [4 kind1 loc0/5 u64..256 s64..256] [2 kind1 loc0/0 u3..7 s3..7] [2 kind1 loc1/-88 u7..4294967296 s7..4294967296] [3 kind1 loc1/-32 u31..1284 s31..1284]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc0/1 u15..63 s15..63] [3 kind1 loc0/7 u148..588 s148..588] [0 kind1 loc0/2 u1000..4294967295 s1000..4294967295] [4 kind1 loc0/8 u2..31 s2..31]
+VIOLATION n_sub_static_bad accepted with hints: [4 kind1 loc0/8 u1024..2147483648 s1024..2147483648] [1 kind1 loc0/10 u65..754 s65..754] [1 kind1 loc1/-360 u31..63 s31..63] [1 kind1 loc0/0 u7..16 s7..16] [1 kind1 loc1/-336 u1024..65535 s1024..65535] [0 kind1 loc0/0 u1000..1764 s1000..1764]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc0/4 u635..2147483648 s635..2147483648] [3 kind1 loc1/-208 u16..255 s16..255] [2 kind1 loc0/0 u2..63 s2..63] [1 kind1 loc0/3 u464..18446744073709551615 s-274..3280] [3 kind1 loc1/-120 u1024..1048576 s1024..1048576]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/10 u1196..4294967295 s1196..4294967295] [3 kind1 loc0/1 u0..3 s0..3] [4 kind1 loc0/0 u350..1602 s350..1602] [3 kind1 loc0/8 u256..2147483647 s256..2147483647] [2 kind1 loc0/0 u329..1370 s329..1370] [3 kind1 loc0/0 u8..1000 s8..1000]
+VIOLATION n_sub_static_bad accepted with hints: [0 kind1 loc0/5 u15..31 s15..31] [4 kind1 loc0/9 u1..1024 s1..1024] [0 kind1 loc1/-24 u483..18446744073709551615 s-9223372036854775808..9223372036854775807] [3 kind1 loc0/1 u7..65 s7..65] [3 kind1 loc0/1 u1..15 s1..15]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc0/0 u3..31 s3..31] [4 kind1 loc0/8 u63..65 s63..65] [2 kind1 loc0/2 u65536..2147483647 s65536..2147483647] [1 kind1 loc0/6 u8..256 s8..256] [3 kind1 loc1/-216 u1048576..4294967296 s1048576..4294967296] [0 kind1 loc1/-184 u8..18446744073709551615 s-9223372036854775808..9223372036854775807]
+VIOLATION n_sub_static_bad accepted with hints: [0 kind1 loc1/-32 u679..1023 s679..1023] [4 kind1 loc1/-264 u127..2147483648 s127..2147483648] [3 kind1 loc0/1 u16..31 s16..31] [2 kind1 loc0/2 u127..192 s127..192] [1 kind1 loc1/-256 u1493..9223372036854775808 s-217..3224]
+VIOLATION n_sub_static_bad accepted with hints: [0 kind1 loc0/0 u201..1412 s201..1412] [4 kind1 loc0/9 u1351..2147483648 s1351..2147483648] [1 kind1 loc0/5 u0..9223372036854775808 s-9223372036854775808..9223372036854775807] [1 kind1 loc0/0 u3..63 s3..63] [1 kind1 loc0/5 u7..40 s7..40]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc0/0 u7..8 s7..8] [1 kind1 loc1/-312 u644..2147483647 s644..2147483647] [1 kind1 loc0/0 u1..169 s1..169] [0 kind1 loc0/10 u4294967295..18446744073709551615 s-3646..3554]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/0 u7..8 s7..8]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc0/10 u1143..2147483647 s1143..2147483647] [1 kind1 loc0/2 u1..1559 s1..1559] [1 kind1 loc0/0 u1..7 s1..7] [0 kind1 loc0/0 u345..1023 s345..1023]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/0 u0..1 s0..1] [4 kind1 loc0/0 u0..18446744073709551615 s-418..3713] [0 kind1 loc0/10 u65..1023 s65..1023] [1 kind1 loc0/9 u357..4294967295 s357..4294967295] [2 kind1 loc0/5 u8..8 s8..8]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc0/1 u1..16 s1..16] [3 kind1 loc0/9 u3..529 s3..529] [3 kind1 loc1/-432 u7..4294967295 s7..4294967295]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc1/-72 u1023..1024 s1023..1024] [2 kind1 loc1/-80 u447..1090 s447..1090] [1 kind1 loc0/7 u15..9223372036854775808 s-9223372036854775808..9223372036854775807] [0 kind1 loc0/6 u1024..65535 s1024..65535] [2 kind1 loc0/0 u8..16 s8..16]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc0/0 u0..16 s0..16] [2 kind1 loc0/6 u63..65 s63..65] [2 kind1 loc0/5 u1023..1462 s1023..1462] [2 kind1 loc0/4 u11..65535 s11..65535] [0 kind1 loc0/9 u127..65535 s127..65535] [1 kind1 loc1/-48 u3..456 s3..456]
+VIOLATION n_sub_static_bad accepted with hints: [4 kind1 loc0/7 u31..1698 s31..1698] [3 kind1 loc0/1 u2..31 s2..31] [0 kind1 loc0/5 u2005..2147483647 s2005..2147483647] [1 kind1 loc1/-48 u954..18446744073709551615 s-9223372036854775808..9223372036854775807]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc0/8 u9223372036854775807..9223372036854775808 s-2598..242] [1 kind1 loc0/0 u8..31 s8..31]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc0/8 u1573..9223372036854775807 s1573..9223372036854775807] [1 kind1 loc1/-248 u0..1496 s0..1496] [1 kind1 loc0/0 u2..7 s2..7] [1 kind1 loc0/2 u127..4294967295 s127..4294967295] [4 kind1 loc0/9 u1763..9223372036854775807 s1763..9223372036854775807] [4 kind1 loc1/-496 u2..1178 s2..1178]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc1/-408 u887..9223372036854775808 s-2029..1570] [2 kind1 loc0/5 u63..1966 s63..1966] [2 kind1 loc0/0 u0..31 s0..31] [0 kind1 loc0/1 u2147483647..9223372036854775807 s2147483647..9223372036854775807]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc1/-368 u7..4095 s7..4095] [2 kind1 loc0/10 u4095..2147483647 s4095..2147483647] [1 kind1 loc0/0 u4095..9223372036854775807 s4095..9223372036854775807] [3 kind1 loc1/-208 u255..1048576 s255..1048576] [3 kind1 loc0/1 u3..7 s3..7]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc0/0 u3..51 s3..51] [3 kind1 loc0/9 u15..4095 s15..4095] [3 kind1 loc0/9 u65536..1048576 s65536..1048576] [3 kind1 loc1/-400 u9223372036854775807..9223372036854775808 s-3961..3879] [0 kind1 loc0/5 u65535..9223372036854775808 s-766..2331] [3 kind1 loc1/-328 u127..2147483648 s127..2147483648]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/8 u1349..18446744073709551615 s-9223372036854775808..9223372036854775807] [3 kind1 loc1/-280 u208..1023 s208..1023] [3 kind1 loc0/1 u2..63 s2..63]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/0 u0..34 s0..34] [4 kind1 loc1/-64 u15..2147483648 s15..2147483648] [2 kind1 loc1/-208 u1068..1142 s1068..1142] [3 kind1 loc0/8 u63..4095 s63..4095] [3 kind1 loc1/-232 u65..9223372036854775807 s65..9223372036854775807]
+VIOLATION n_sub_static_bad accepted with hints: [0 kind1 loc0/10 u256..269 s256..269] [1 kind1 loc0/2 u64..1923 s64..1923] [4 kind1 loc0/9 u1334..1533 s1334..1533] [1 kind1 loc0/0 u3..16 s3..16] [1 kind1 loc0/9 u8..47 s8..47]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc1/-512 u65536..4294967296 s65536..4294967296] [0 kind1 loc1/-328 u127..1704 s127..1704] [2 kind1 loc0/0 u7..15 s7..15]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc0/6 u151..1024 s151..1024] [1 kind1 loc0/0 u3..31 s3..31]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc0/3 u1..364 s1..364] [3 kind1 loc0/5 u127..1024 s127..1024] [4 kind1 loc1/-232 u383..653 s383..653] [3 kind1 loc0/1 u1..3 s1..3] [1 kind1 loc0/0 u974..1000 s974..1000]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc1/-40 u1129..9223372036854775808 s-3331..2969] [3 kind1 loc1/-416 u255..2147483647 s255..2147483647] [4 kind1 loc0/9 u15..1023 s15..1023] [1 kind1 loc0/0 u0..0 s0..0] [2 kind1 loc0/4 u31..1024 s31..1024]
+FUZZ prog=n_sub_static_bad iters=6000 accepted=51 rejected=5949 runs_with_applied_hint=865 rejected_before_verifier_stats=923 violations=51 expect_reject=1
+CMD --fuzz 6000 --expect-reject neg.o n_sub_global
+VIOLATION n_sub_global accepted with hints: [9 kind1 loc0/2 u7..8 s7..8]
+VIOLATION n_sub_global accepted with hints: [1 kind1 loc0/8 u843..4095 s843..4095] [5 kind1 loc0/1 u0..8 s0..8] [3 kind1 loc0/3 u2..16 s2..16] [2 kind1 loc0/5 u2..65 s2..65] [0 kind1 loc0/1 u848..1048576 s848..1048576] [4 kind1 loc0/4 u2..1023 s2..1023]
+FUZZ prog=n_sub_global iters=6000 accepted=2 rejected=5998 runs_with_applied_hint=1058 rejected_before_verifier_stats=923 violations=2 expect_reject=1
+CMD --fuzz 300 --expect-reject neg2.o n_loop_3000000
+VIOLATION n_loop_3000000 accepted with hints: [6 kind1 loc0/10 u986..2147483648 s986..2147483648] [4 kind1 loc0/0 u3..4294967296 s3..4294967296] [9 kind1 loc0/6 u1695..2147483648 s1695..2147483648] [2 kind1 loc0/1 u740..65535 s740..65535] [8 kind1 loc0/2 u1023..65536 s1023..65536] [4 kind1 loc1/-408 u15..4294967296 s15..4294967296]
+VIOLATION n_loop_3000000 accepted with hints: [1 kind1 loc0/1 u2..3 s2..3] [2 kind1 loc0/3 u3..290 s3..290] [1 kind1 loc0/4 u186..1939 s186..1939] [4 kind1 loc1/-496 u1000..1873 s1000..1873] [9 kind1 loc0/6 u16..232 s16..232] [4 kind1 loc0/0 u16..889 s16..889]
+VIOLATION n_loop_3000000 accepted with hints: [10 kind1 loc0/1 u16..1728 s16..1728] [0 kind1 loc0/6 u31..65535 s31..65535] [7 kind1 loc0/1 u1000..1477 s1000..1477]
+VIOLATION n_loop_3000000 accepted with hints: [0 kind1 loc0/2 u64..9223372036854775808 s-9223372036854775808..9223372036854775807] [2 kind1 loc0/1 u3..31 s3..31] [7 kind1 loc0/0 u3..1073 s3..1073] [9 kind1 loc0/8 u65536..2147483648 s65536..2147483648] [9 kind1 loc0/0 u865..1838 s865..1838]
+VIOLATION n_loop_3000000 accepted with hints: [1 kind1 loc0/1 u8..1024 s8..1024] [6 kind1 loc0/7 u3..9223372036854775808 s-9223372036854775808..9223372036854775807]
+VIOLATION n_loop_3000000 accepted with hints: [0 kind1 loc1/-496 u7..994 s7..994] [10 kind1 loc0/7 u0..64 s0..64] [2 kind1 loc0/0 u16..266 s16..266] [0 kind1 loc0/2 u31..2147483648 s31..2147483648] [7 kind1 loc1/-16 u8..1024 s8..1024] [2 kind1 loc0/1 u4095..65535 s4095..65535]
+VIOLATION n_loop_3000000 accepted with hints: [4 kind1 loc0/7 u31..9223372036854775808 s-2093..3325] [7 kind1 loc0/1 u127..1023 s127..1023] [6 kind1 loc0/4 u1..320 s1..320] [9 kind1 loc0/5 u8..9223372036854775808 s-9223372036854775808..9223372036854775807] [10 kind1 loc0/2 u64..1048576 s64..1048576]
+VIOLATION n_loop_3000000 accepted with hints: [9 kind1 loc0/0 u65..9223372036854775808 s-9223372036854775808..9223372036854775807] [8 kind1 loc0/9 u3..539 s3..539] [7 kind1 loc0/1 u65535..65536 s65535..65536] [4 kind1 loc1/-320 u15..1024 s15..1024] [7 kind1 loc0/5 u256..1071 s256..1071]
+VIOLATION n_loop_3000000 accepted with hints: [7 kind1 loc0/5 u16..64 s16..64] [8 kind1 loc0/9 u1770..9223372036854775807 s1770..9223372036854775807] [9 kind1 loc0/4 u16..2147483647 s16..2147483647] [7 kind1 loc0/1 u673..1802 s673..1802]
+VIOLATION n_loop_3000000 accepted with hints: [9 kind1 loc0/8 u1071..2147483647 s1071..2147483647] [4 kind1 loc1/-224 u65536..18446744073709551615 s-9223372036854775808..9223372036854775807] [8 kind1 loc1/-456 u64..745 s64..745] [4 kind1 loc0/7 u1810..1902 s1810..1902] [4 kind1 loc0/1 u8..877 s8..877] [10 kind1 loc0/9 u31..18446744073709551615 s-1151..1975]
+VIOLATION n_loop_3000000 accepted with hints: [6 kind1 loc0/1 u778..1247 s778..1247] [6 kind1 loc0/3 u0..256 s0..256] [6 kind1 loc0/6 u4294967295..18446744073709551615 s-9223372036854775808..9223372036854775807] [1 kind1 loc1/-160 u65..1796 s65..1796]
+VIOLATION n_loop_3000000 accepted with hints: [4 kind1 loc0/9 u1..2147483648 s1..2147483648] [7 kind1 loc1/-216 u0..1000 s0..1000] [5 kind1 loc0/5 u127..4294967295 s127..4294967295] [4 kind1 loc0/1 u256..280 s256..280]
+VIOLATION n_loop_3000000 accepted with hints: [10 kind1 loc0/7 u127..9223372036854775808 s-9223372036854775808..9223372036854775807] [2 kind1 loc0/8 u16..256 s16..256] [7 kind1 loc0/1 u1326..1785 s1326..1785] [5 kind1 loc0/10 u1024..65536 s1024..65536] [5 kind1 loc0/0 u4095..1048576 s4095..1048576]
+VIOLATION n_loop_3000000 accepted with hints: [5 kind1 loc0/1 u63..1997 s63..1997] [0 kind1 loc0/6 u20..1328 s20..1328] [5 kind1 loc0/8 u1160..4095 s1160..4095]
+VIOLATION n_loop_3000000 accepted with hints: [1 kind1 loc0/10 u9223372036854775808..9223372036854775808 s-9223372036854775808..9223372036854775807] [8 kind1 loc0/10 u0..1000 s0..1000] [2 kind1 loc0/9 u65..65536 s65..65536] [1 kind1 loc0/1 u256..1328 s256..1328]
+VIOLATION n_loop_3000000 accepted with hints: [2 kind1 loc1/-136 u1023..1586 s1023..1586] [2 kind1 loc0/1 u16..63 s16..63]
+VIOLATION n_loop_3000000 accepted with hints: [6 kind1 loc1/-304 u15..1777 s15..1777] [10 kind1 loc0/4 u2147483648..4294967295 s2147483648..4294967295] [8 kind1 loc0/2 u64..9223372036854775807 s64..9223372036854775807] [6 kind1 loc0/1 u31..256 s31..256] [10 kind1 loc1/-224 u4294967295..9223372036854775807 s4294967295..9223372036854775807] [5 kind1 loc0/10 u31..670 s31..670]
+VIOLATION n_loop_3000000 accepted with hints: [4 kind1 loc0/0 u8..18446744073709551615 s-9223372036854775808..9223372036854775807] [1 kind1 loc0/10 u1588..4294967296 s1588..4294967296] [10 kind1 loc0/9 u63..1141 s63..1141] [6 kind1 loc0/6 u4294967295..9223372036854775807 s4294967295..9223372036854775807] [8 kind1 loc0/1 u7..15 s7..15] [9 kind1 loc0/5 u4294967295..9223372036854775808 s-9223372036854775808..9223372036854775807]
+VIOLATION n_loop_3000000 accepted with hints: [5 kind1 loc0/0 u7..18446744073709551615 s-9223372036854775808..9223372036854775807] [9 kind1 loc0/3 u1990..1999 s1990..1999] [6 kind1 loc0/1 u16..1856 s16..1856]
+VIOLATION n_loop_3000000 accepted with hints: [9 kind1 loc0/10 u3..255 s3..255] [9 kind1 loc0/5 u1..39 s1..39] [5 kind1 loc0/8 u4294967296..9223372036854775807 s4294967296..9223372036854775807] [4 kind1 loc0/4 u226..1048576 s226..1048576] [8 kind1 loc0/1 u64..984 s64..984]
+VIOLATION n_loop_3000000 accepted with hints: [5 kind1 loc0/5 u301..1402 s301..1402] [10 kind1 loc0/4 u63..9223372036854775807 s63..9223372036854775807] [4 kind1 loc0/1 u64..832 s64..832]
+VIOLATION n_loop_3000000 accepted with hints: [4 kind1 loc0/4 u164..330 s164..330] [7 kind1 loc1/-152 u3..8 s3..8] [7 kind1 loc0/1 u8..256 s8..256] [6 kind1 loc1/-504 u31..1000 s31..1000] [5 kind1 loc0/3 u1024..9223372036854775808 s-9223372036854775808..9223372036854775807] [5 kind1 loc0/10 u1..888 s1..888]
+FUZZ prog=n_loop_3000000 iters=300 accepted=22 rejected=278 runs_with_applied_hint=67 rejected_before_verifier_stats=106 violations=22 expect_reject=1
+CMD --fuzz 300 --expect-reject p2.o p2_idx_global
+FUZZ prog=p2_idx_global iters=300 accepted=0 rejected=300 runs_with_applied_hint=58 rejected_before_verifier_stats=113 violations=0 expect_reject=1
+CMD --fuzz 4000 neg.o n_mask63
+FUZZ prog=n_mask63 iters=4000 accepted=1932 rejected=2068 runs_with_applied_hint=512 rejected_before_verifier_stats=1861 violations=0 expect_reject=0
+CMD --fuzz 4000 neg.o n_prec_ok
+FUZZ prog=n_prec_ok iters=4000 accepted=2254 rejected=1746 runs_with_applied_hint=1252 rejected_before_verifier_stats=1487 violations=0 expect_reject=0
+CMD --fuzz 4000 neg.o n_spill_ok
+FUZZ prog=n_spill_ok iters=4000 accepted=2462 rejected=1538 runs_with_applied_hint=1373 rejected_before_verifier_stats=1311 violations=0 expect_reject=0
+CMD --fuzz 4000 neg.o n_sub_static_ok
+FUZZ prog=n_sub_static_ok iters=4000 accepted=3140 rejected=860 runs_with_applied_hint=709 rejected_before_verifier_stats=602 violations=0 expect_reject=0
+CMD --fuzz 4000 neg.o n_ptr
+FUZZ prog=n_ptr iters=4000 accepted=3331 rejected=669 runs_with_applied_hint=597 rejected_before_verifier_stats=669 violations=0 expect_reject=0
+CMD --fuzz 1500 neg2.o n_loop_2000
+FUZZ prog=n_loop_2000 iters=1500 accepted=863 rejected=637 runs_with_applied_hint=312 rejected_before_verifier_stats=582 violations=0 expect_reject=0
+CMD --fuzz 1000 l3.o l3a_1000
+FUZZ prog=l3a_1000 iters=1000 accepted=580 rejected=420 runs_with_applied_hint=208 rejected_before_verifier_stats=386 violations=0 expect_reject=0
+CMD --fuzz 1000 p1.o p1x_8
+FUZZ prog=p1x_8 iters=1000 accepted=790 rejected=210 runs_with_applied_hint=441 rejected_before_verifier_stats=201 violations=0 expect_reject=0
+CMD --fuzz 500 l2h.o l3f_10x10
+FUZZ prog=l3f_10x10 iters=500 accepted=269 rejected=231 runs_with_applied_hint=231 rejected_before_verifier_stats=134 violations=0 expect_reject=0
+SEED=2
+CMD --fuzz 6000 --expect-reject neg.o n_unsafe
+VIOLATION n_unsafe accepted with hints: [5 kind1 loc0/2 u0..7 s0..7]
+VIOLATION n_unsafe accepted with hints: [6 kind1 loc1/-376 u64..65535 s64..65535] [5 kind1 loc1/-184 u903..1061 s903..1061] [1 kind1 loc0/0 u1..31 s1..31] [0 kind1 loc1/-72 u8..1303 s8..1303] [0 kind1 loc0/10 u65535..9223372036854775808 s-1710..2243]
+VIOLATION n_unsafe accepted with hints: [2 kind1 loc0/8 u8..1048576 s8..1048576] [4 kind1 loc0/1 u3..8 s3..8] [2 kind1 loc1/-200 u1048576..9223372036854775808 s-2578..1798] [2 kind1 loc1/-344 u127..1048576 s127..1048576]
+VIOLATION n_unsafe accepted with hints: [0 kind1 loc0/0 u64..1048576 s64..1048576] [1 kind1 loc0/1 u7..15 s7..15] [4 kind1 loc0/1 u2..16 s2..16]
+VIOLATION n_unsafe accepted with hints: [1 kind1 loc0/5 u8..837 s8..837] [5 kind1 loc0/2 u7..8 s7..8] [1 kind1 loc0/8 u191..65535 s191..65535]
+VIOLATION n_unsafe accepted with hints: [2 kind1 loc0/6 u1..65 s1..65] [2 kind1 loc0/6 u3..2147483647 s3..2147483647] [4 kind1 loc0/1 u8..15 s8..15]
+VIOLATION n_unsafe accepted with hints: [7 kind1 loc0/8 u1824..2147483647 s1824..2147483647] [6 kind1 loc0/3 u1000..65536 s1000..65536] [6 kind1 loc0/0 u1310..1419 s1310..1419] [7 kind1 loc0/0 u127..9223372036854775807 s127..9223372036854775807] [4 kind1 loc0/1 u8..15 s8..15] [4 kind1 loc0/6 u2..255 s2..255]
+VIOLATION n_unsafe accepted with hints: [1 kind1 loc1/-376 u65535..2147483648 s65535..2147483648] [7 kind1 loc0/4 u31..63 s31..63] [0 kind1 loc0/5 u0..7 s0..7] [2 kind1 loc0/1 u3..8 s3..8] [5 kind1 loc0/7 u0..65 s0..65]
+VIOLATION n_unsafe accepted with hints: [5 kind1 loc0/2 u15..15 s15..15] [4 kind1 loc0/9 u506..65536 s506..65536] [2 kind1 loc0/0 u1000..1024 s1000..1024] [4 kind1 loc0/9 u255..1024 s255..1024] [2 kind1 loc0/6 u65536..4294967295 s65536..4294967295]
+VIOLATION n_unsafe accepted with hints: [2 kind1 loc0/3 u1361..1048576 s1361..1048576] [2 kind1 loc0/1 u7..15 s7..15] [7 kind1 loc0/1 u1048576..2147483648 s1048576..2147483648] [1 kind1 loc0/3 u15..64 s15..64] [1 kind1 loc1/-352 u472..4095 s472..4095]
+VIOLATION n_unsafe accepted with hints: [4 kind1 loc0/7 u15..18446744073709551615 s-1704..3973] [6 kind1 loc0/8 u678..1854 s678..1854] [1 kind1 loc0/0 u16..63 s16..63] [7 kind1 loc0/0 u2..31 s2..31] [7 kind1 loc1/-248 u1000..2147483647 s1000..2147483647]
+VIOLATION n_unsafe accepted with hints: [4 kind1 loc1/-224 u256..4294967295 s256..4294967295] [4 kind1 loc0/1 u0..3 s0..3] [7 kind1 loc0/10 u1411..65535 s1411..65535]
+VIOLATION n_unsafe accepted with hints: [0 kind1 loc0/4 u40..906 s40..906] [2 kind1 loc0/3 u8..255 s8..255] [4 kind1 loc0/1 u0..3 s0..3] [4 kind1 loc0/6 u1..256 s1..256]
+VIOLATION n_unsafe accepted with hints: [2 kind1 loc0/0 u16..63 s16..63] [6 kind1 loc0/10 u0..1023 s0..1023] [0 kind1 loc0/7 u16..65 s16..65] [4 kind1 loc0/1 u16..31 s16..31]
+VIOLATION n_unsafe accepted with hints: [5 kind1 loc0/5 u1867..2147483648 s1867..2147483648] [0 kind1 loc0/2 u127..127 s127..127] [0 kind1 loc1/-456 u1..65536 s1..65536] [4 kind1 loc0/1 u8..63 s8..63] [0 kind1 loc0/9 u64..65535 s64..65535]
+VIOLATION n_unsafe accepted with hints: [7 kind1 loc0/2 u1000..1048576 s1000..1048576] [4 kind1 loc0/7 u16..762 s16..762] [4 kind1 loc0/1 u8..16 s8..16] [5 kind1 loc1/-16 u255..4294967296 s255..4294967296] [7 kind1 loc0/2 u1023..4294967295 s1023..4294967295] [4 kind1 loc0/9 u7..31 s7..31]
+VIOLATION n_unsafe accepted with hints: [5 kind1 loc0/0 u63..2147483648 s63..2147483648] [7 kind1 loc1/-480 u1712..4294967295 s1712..4294967295] [7 kind1 loc0/9 u15..255 s15..255] [4 kind1 loc0/1 u2..63 s2..63]
+FUZZ prog=n_unsafe iters=6000 accepted=17 rejected=5983 runs_with_applied_hint=741 rejected_before_verifier_stats=2664 violations=17 expect_reject=1
+CMD --fuzz 6000 --expect-reject neg.o n_mask255
+VIOLATION n_mask255 accepted with hints: [2 kind1 loc0/7 u255..2147483647 s255..2147483647] [4 kind1 loc0/8 u746..65536 s746..65536] [4 kind1 loc0/0 u1..51 s1..51] [6 kind1 loc0/7 u63..769 s63..769] [7 kind1 loc0/10 u8..255 s8..255] [5 kind1 loc0/2 u64..1942 s64..1942]
+VIOLATION n_mask255 accepted with hints: [5 kind1 loc0/10 u127..18446744073709551615 s-9223372036854775808..9223372036854775807] [2 kind1 loc0/0 u3..31 s3..31] [5 kind1 loc0/9 u2..255 s2..255] [5 kind1 loc0/0 u743..1435 s743..1435] [1 kind1 loc0/9 u2..1162 s2..1162] [7 kind1 loc0/7 u8..862 s8..862]
+VIOLATION n_mask255 accepted with hints: [7 kind1 loc1/-176 u31..1164 s31..1164] [2 kind1 loc0/0 u2..16 s2..16]
+VIOLATION n_mask255 accepted with hints: [6 kind1 loc1/-376 u64..65535 s64..65535] [5 kind1 loc1/-184 u903..1061 s903..1061] [1 kind1 loc0/0 u1..31 s1..31] [0 kind1 loc1/-72 u8..1303 s8..1303] [0 kind1 loc0/10 u65535..9223372036854775808 s-1710..2243]
+VIOLATION n_mask255 accepted with hints: [4 kind1 loc0/2 u65535..9223372036854775808 s-9223372036854775808..9223372036854775807] [7 kind1 loc0/10 u1660..2147483648 s1660..2147483648] [4 kind1 loc0/0 u7..15 s7..15] [2 kind1 loc1/-320 u981..1161 s981..1161] [7 kind1 loc0/7 u0..1455 s0..1455] [1 kind1 loc1/-496 u7..256 s7..256]
+VIOLATION n_mask255 accepted with hints: [5 kind1 loc0/1 u1..7 s1..7] [1 kind1 loc0/7 u65..65536 s65..65536] [0 kind1 loc0/2 u1703..9223372036854775808 s-193..64]
+VIOLATION n_mask255 accepted with hints: [7 kind1 loc1/-480 u1277..4095 s1277..4095] [6 kind1 loc0/3 u1..1024 s1..1024] [5 kind1 loc0/1 u63..63 s63..63] [2 kind1 loc0/3 u63..63 s63..63] [7 kind1 loc0/8 u8..878 s8..878] [4 kind1 loc1/-112 u3..468 s3..468]
+VIOLATION n_mask255 accepted with hints: [2 kind1 loc0/0 u1..8 s1..8]
+VIOLATION n_mask255 accepted with hints: [2 kind1 loc0/0 u2..7 s2..7]
+VIOLATION n_mask255 accepted with hints: [5 kind1 loc0/1 u3..16 s3..16] [7 kind1 loc0/2 u0..793 s0..793] [7 kind1 loc0/6 u63..1048576 s63..1048576] [6 kind1 loc0/6 u3..9223372036854775807 s3..9223372036854775807] [2 kind1 loc0/3 u2..256 s2..256]
+VIOLATION n_mask255 accepted with hints: [4 kind1 loc0/7 u15..18446744073709551615 s-1704..3973] [6 kind1 loc0/8 u678..1854 s678..1854] [1 kind1 loc0/0 u16..63 s16..63] [7 kind1 loc0/0 u2..31 s2..31] [7 kind1 loc1/-248 u1000..2147483647 s1000..2147483647]
+VIOLATION n_mask255 accepted with hints: [4 kind1 loc0/0 u0..0 s0..0] [5 kind1 loc0/9 u2..875 s2..875] [4 kind1 loc0/10 u63..65 s63..65] [2 kind1 loc0/7 u1000..2147483648 s1000..2147483648]
+VIOLATION n_mask255 accepted with hints: [5 kind1 loc0/1 u2..3 s2..3]
+VIOLATION n_mask255 accepted with hints: [4 kind1 loc0/0 u4095..2147483647 s4095..2147483647] [1 kind1 loc0/6 u63..1101 s63..1101] [4 kind1 loc0/9 u65..1096 s65..1096] [5 kind1 loc0/1 u15..16 s15..16] [5 kind1 loc0/4 u0..1647 s0..1647]
+VIOLATION n_mask255 accepted with hints: [6 kind1 loc0/9 u662..1048576 s662..1048576] [5 kind1 loc0/1 u15..31 s15..31] [4 kind1 loc0/5 u499..1764 s499..1764] [6 kind1 loc0/9 u65535..65535 s65535..65535]
+VIOLATION n_mask255 accepted with hints: [5 kind1 loc0/10 u15..9223372036854775807 s15..9223372036854775807] [6 kind1 loc0/8 u989..4294967296 s989..4294967296] [2 kind1 loc0/7 u31..1024 s31..1024] [5 kind1 loc1/-256 u2..9223372036854775807 s2..9223372036854775807] [0 kind1 loc0/10 u191..255 s191..255] [4 kind1 loc0/0 u2..63 s2..63]
+VIOLATION n_mask255 accepted with hints: [2 kind1 loc1/-344 u1359..65535 s1359..65535] [4 kind1 loc0/7 u64..65 s64..65] [4 kind1 loc0/0 u0..7 s0..7] [5 kind1 loc0/8 u3..65536 s3..65536] [5 kind1 loc1/-320 u3..1024 s3..1024] [5 kind1 loc1/-448 u64..885 s64..885]
+VIOLATION n_mask255 accepted with hints: [5 kind1 loc0/4 u127..1504 s127..1504] [2 kind1 loc0/0 u15..31 s15..31]
+VIOLATION n_mask255 accepted with hints: [4 kind1 loc0/10 u63..804 s63..804] [2 kind1 loc0/0 u1..31 s1..31]
+FUZZ prog=n_mask255 iters=6000 accepted=19 rejected=5981 runs_with_applied_hint=506 rejected_before_verifier_stats=2664 violations=19 expect_reject=1
+CMD --fuzz 6000 --expect-reject neg.o n_prec_a
+VIOLATION n_prec_a accepted with hints: [5 kind1 loc0/7 u0..2 s0..2] [6 kind1 loc0/1 u1..65 s1..65] [10 kind1 loc0/10 u64..498 s64..498] [6 kind1 loc0/4 u1..65535 s1..65535] [0 kind1 loc0/9 u3..1501 s3..1501] [1 kind1 loc1/-200 u8..256 s8..256]
+VIOLATION n_prec_a accepted with hints: [5 kind1 loc0/7 u7..16 s7..16] [0 kind1 loc0/5 u63..18446744073709551615 s-1127..3407] [3 kind1 loc0/5 u1737..1782 s1737..1782] [6 kind1 loc1/-240 u1023..9223372036854775808 s-9223372036854775808..9223372036854775807] [4 kind1 loc0/0 u205..1024 s205..1024]
+VIOLATION n_prec_a accepted with hints: [4 kind1 loc1/-352 u2..65536 s2..65536] [8 kind1 loc0/7 u1..3 s1..3]
+VIOLATION n_prec_a accepted with hints: [1 kind1 loc0/3 u255..1000 s255..1000] [3 kind1 loc1/-88 u65535..18446744073709551615 s-532..912] [5 kind1 loc0/5 u260..1935 s260..1935] [5 kind1 loc0/7 u16..31 s16..31]
+VIOLATION n_prec_a accepted with hints: [8 kind1 loc0/8 u256..2147483648 s256..2147483648] [9 kind1 loc0/2 u0..524 s0..524] [8 kind1 loc0/7 u7..31 s7..31] [11 kind1 loc0/0 u31..18446744073709551615 s-9223372036854775808..9223372036854775807]
+VIOLATION n_prec_a accepted with hints: [3 kind1 loc0/7 u8..31 s8..31] [0 kind1 loc0/0 u127..1407 s127..1407] [3 kind1 loc0/10 u63..1000 s63..1000] [10 kind1 loc0/7 u31..63 s31..63] [0 kind1 loc0/7 u0..4294967296 s0..4294967296]
+VIOLATION n_prec_a accepted with hints: [6 kind1 loc1/-424 u429..2147483648 s429..2147483648] [2 kind1 loc0/2 u2..2 s2..2] [6 kind1 loc0/6 u127..941 s127..941] [2 kind1 loc1/-16 u1..4095 s1..4095] [4 kind1 loc0/3 u1479..1570 s1479..1570]
+VIOLATION n_prec_a accepted with hints: [11 kind1 loc0/0 u1024..4095 s1024..4095] [6 kind1 loc1/-8 u2..4294967296 s2..4294967296] [5 kind1 loc0/7 u3..31 s3..31]
+VIOLATION n_prec_a accepted with hints: [6 kind1 loc0/7 u2..8 s2..8] [11 kind1 loc1/-96 u1024..1798 s1024..1798] [3 kind1 loc0/0 u1312..9223372036854775808 s-9223372036854775808..9223372036854775807] [6 kind1 loc0/8 u1734..9223372036854775807 s1734..9223372036854775807] [4 kind1 loc0/5 u16..127 s16..127]
+VIOLATION n_prec_a accepted with hints: [5 kind1 loc0/7 u1..16 s1..16] [5 kind1 loc0/4 u63..559 s63..559]
+FUZZ prog=n_prec_a iters=6000 accepted=10 rejected=5990 runs_with_applied_hint=1936 rejected_before_verifier_stats=2174 violations=10 expect_reject=1
+CMD --fuzz 6000 --expect-reject neg.o n_prec_b
+VIOLATION n_prec_b accepted with hints: [5 kind1 loc0/7 u0..2 s0..2] [6 kind1 loc0/1 u1..65 s1..65] [10 kind1 loc0/10 u64..498 s64..498] [6 kind1 loc0/4 u1..65535 s1..65535] [0 kind1 loc0/9 u3..1501 s3..1501] [1 kind1 loc1/-200 u8..256 s8..256]
+VIOLATION n_prec_b accepted with hints: [0 kind1 loc0/3 u255..1023 s255..1023] [3 kind1 loc0/2 u15..15 s15..15] [5 kind1 loc0/9 u342..1831 s342..1831] [2 kind1 loc0/5 u1..255 s1..255] [10 kind1 loc0/3 u16..63 s16..63] [11 kind1 loc0/9 u8..9223372036854775808 s-9223372036854775808..9223372036854775807]
+VIOLATION n_prec_b accepted with hints: [5 kind1 loc0/7 u7..16 s7..16] [0 kind1 loc0/5 u63..18446744073709551615 s-1127..3407] [3 kind1 loc0/5 u1737..1782 s1737..1782] [6 kind1 loc1/-240 u1023..9223372036854775808 s-9223372036854775808..9223372036854775807] [4 kind1 loc0/0 u205..1024 s205..1024]
+VIOLATION n_prec_b accepted with hints: [4 kind1 loc1/-352 u2..65536 s2..65536] [8 kind1 loc0/7 u1..3 s1..3]
+VIOLATION n_prec_b accepted with hints: [1 kind1 loc0/3 u255..1000 s255..1000] [3 kind1 loc1/-88 u65535..18446744073709551615 s-532..912] [5 kind1 loc0/5 u260..1935 s260..1935] [5 kind1 loc0/7 u16..31 s16..31]
+VIOLATION n_prec_b accepted with hints: [8 kind1 loc0/8 u256..2147483648 s256..2147483648] [9 kind1 loc0/2 u0..524 s0..524] [8 kind1 loc0/7 u7..31 s7..31] [11 kind1 loc0/0 u31..18446744073709551615 s-9223372036854775808..9223372036854775807]
+VIOLATION n_prec_b accepted with hints: [8 kind1 loc1/-424 u4095..18446744073709551615 s-9223372036854775808..9223372036854775807] [0 kind1 loc0/2 u63..63 s63..63] [0 kind1 loc0/6 u63..63 s63..63] [1 kind1 loc0/0 u31..31 s31..31]
+VIOLATION n_prec_b accepted with hints: [11 kind1 loc0/0 u1024..4095 s1024..4095] [6 kind1 loc1/-8 u2..4294967296 s2..4294967296] [5 kind1 loc0/7 u3..31 s3..31]
+VIOLATION n_prec_b accepted with hints: [6 kind1 loc0/7 u2..8 s2..8] [11 kind1 loc1/-96 u1024..1798 s1024..1798] [3 kind1 loc0/0 u1312..9223372036854775808 s-9223372036854775808..9223372036854775807] [6 kind1 loc0/8 u1734..9223372036854775807 s1734..9223372036854775807] [4 kind1 loc0/5 u16..127 s16..127]
+VIOLATION n_prec_b accepted with hints: [10 kind1 loc0/4 u65535..2147483647 s65535..2147483647] [1 kind1 loc0/0 u127..127 s127..127] [9 kind1 loc1/-408 u16..65536 s16..65536] [5 kind1 loc0/3 u254..2147483647 s254..2147483647]
+VIOLATION n_prec_b accepted with hints: [5 kind1 loc0/7 u1..16 s1..16] [5 kind1 loc0/4 u63..559 s63..559]
+FUZZ prog=n_prec_b iters=6000 accepted=11 rejected=5989 runs_with_applied_hint=1496 rejected_before_verifier_stats=2174 violations=11 expect_reject=1
+CMD --fuzz 6000 --expect-reject neg.o n_prec_stack
+VIOLATION n_prec_stack accepted with hints: [0 kind1 loc0/8 u256..1650 s256..1650] [5 kind1 loc0/7 u7..31 s7..31] [2 kind1 loc0/6 u279..1048576 s279..1048576] [2 kind1 loc0/9 u4095..9223372036854775807 s4095..9223372036854775807] [6 kind1 loc0/6 u65..4294967296 s65..4294967296] [11 kind1 loc0/0 u8..1655 s8..1655]
+VIOLATION n_prec_stack accepted with hints: [10 kind1 loc0/9 u7..127 s7..127] [0 kind1 loc0/6 u7..2147483648 s7..2147483648] [12 kind1 loc0/1 u63..4294967296 s63..4294967296] [3 kind1 loc0/7 u0..16 s0..16]
+VIOLATION n_prec_stack accepted with hints: [4 kind1 loc1/-352 u2..65536 s2..65536] [8 kind1 loc0/7 u1..3 s1..3]
+VIOLATION n_prec_stack accepted with hints: [12 kind1 loc0/5 u9223372036854775808..9223372036854775808 s-9223372036854775808..9223372036854775807] [11 kind1 loc0/3 u1857..2147483648 s1857..2147483648] [6 kind1 loc0/5 u4294967296..18446744073709551615 s-3601..397] [3 kind1 loc0/7 u7..63 s7..63] [7 kind1 loc0/3 u1175..9223372036854775808 s-3501..182]
+VIOLATION n_prec_stack accepted with hints: [6 kind1 loc0/2 u64..1000 s64..1000] [5 kind1 loc0/7 u16..63 s16..63] [0 kind1 loc1/-392 u995..2147483648 s995..2147483648] [3 kind1 loc1/-296 u65..127 s65..127]
+VIOLATION n_prec_stack accepted with hints: [5 kind1 loc1/-400 u31..1691 s31..1691] [3 kind1 loc0/4 u8..1024 s8..1024] [5 kind1 loc0/6 u7..127 s7..127] [5 kind1 loc0/7 u2..31 s2..31] [8 kind1 loc0/9 u1059..1048576 s1059..1048576]
+VIOLATION n_prec_stack accepted with hints: [4 kind1 loc0/2 u193..1925 s193..1925] [6 kind1 loc0/1 u63..2147483647 s63..2147483647] [8 kind1 loc0/1 u3..4294967295 s3..4294967295] [3 kind1 loc0/7 u3..7 s3..7] [10 kind1 loc1/-360 u63..256 s63..256]
+VIOLATION n_prec_stack accepted with hints: [8 kind1 loc1/-320 u16..65536 s16..65536] [10 kind1 loc0/7 u2..15 s2..15] [10 kind1 loc1/-448 u31..1024 s31..1024] [1 kind1 loc0/7 u15..65535 s15..65535]
+VIOLATION n_prec_stack accepted with hints: [4 kind1 loc0/4 u4095..65536 s4095..65536] [10 kind1 loc0/7 u2..31 s2..31] [3 kind1 loc0/3 u1..923 s1..923]
+VIOLATION n_prec_stack accepted with hints: [5 kind1 loc0/7 u8..15 s8..15]
+VIOLATION n_prec_stack accepted with hints: [12 kind1 loc1/-264 u1093..1048576 s1093..1048576] [1 kind1 loc0/0 u1024..65536 s1024..65536] [5 kind1 loc0/7 u3..16 s3..16]
+VIOLATION n_prec_stack accepted with hints: [7 kind1 loc1/-240 u807..1023 s807..1023] [5 kind1 loc0/7 u1..16 s1..16] [1 kind1 loc1/-384 u1911..9223372036854775808 s-9223372036854775808..9223372036854775807]
+VIOLATION n_prec_stack accepted with hints: [10 kind1 loc0/7 u2..8 s2..8] [7 kind1 loc0/0 u7..1024 s7..1024] [2 kind1 loc0/4 u1198..1378 s1198..1378] [4 kind1 loc0/10 u556..1603 s556..1603]
+VIOLATION n_prec_stack accepted with hints: [3 kind1 loc0/7 u1..16 s1..16] [1 kind1 loc0/4 u63..559 s63..559]
+FUZZ prog=n_prec_stack iters=6000 accepted=14 rejected=5986 runs_with_applied_hint=2038 rejected_before_verifier_stats=2051 violations=14 expect_reject=1
+CMD --fuzz 6000 --expect-reject neg.o n_sub_static_bad
+VIOLATION n_sub_static_bad accepted with hints: [0 kind1 loc0/1 u7..255 s7..255] [4 kind1 loc0/1 u1407..18446744073709551615 s-9223372036854775808..9223372036854775807] [1 kind1 loc0/1 u31..127 s31..127] [3 kind1 loc0/1 u8..16 s8..16] [2 kind1 loc1/-320 u7..2147483648 s7..2147483648]
+VIOLATION n_sub_static_bad accepted with hints: [0 kind1 loc0/2 u1023..1992 s1023..1992] [0 kind1 loc0/1 u1023..2147483648 s1023..2147483648] [3 kind1 loc0/1 u4294967296..4294967296 s4294967296..4294967296] [1 kind1 loc0/8 u1770..4095 s1770..4095]
+VIOLATION n_sub_static_bad accepted with hints: [4 kind1 loc0/9 u63..1214 s63..1214] [0 kind1 loc0/9 u2..1861 s2..1861] [0 kind1 loc0/3 u7..169 s7..169] [2 kind1 loc0/0 u0..33 s0..33]
+VIOLATION n_sub_static_bad accepted with hints: [4 kind1 loc1/-128 u63..65535 s63..65535] [0 kind1 loc0/10 u33..9223372036854775807 s33..9223372036854775807] [3 kind1 loc0/1 u3..16 s3..16]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc0/1 u2..31 s2..31] [3 kind1 loc0/8 u64..65535 s64..65535]
+VIOLATION n_sub_static_bad accepted with hints: [4 kind1 loc0/0 u64..1048576 s64..1048576] [3 kind1 loc0/1 u7..15 s7..15] [2 kind1 loc0/1 u2..16 s2..16]
+VIOLATION n_sub_static_bad accepted with hints: [4 kind1 loc1/-480 u1277..4095 s1277..4095] [4 kind1 loc0/3 u1..1024 s1..1024] [3 kind1 loc0/1 u63..63 s63..63] [0 kind1 loc0/3 u63..63 s63..63] [1 kind1 loc0/8 u8..878 s8..878] [0 kind1 loc1/-112 u3..468 s3..468]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc0/1 u16..63 s16..63] [2 kind1 loc0/3 u1218..65536 s1218..65536] [4 kind1 loc0/3 u248..1669 s248..1669] [2 kind1 loc0/2 u1023..1579 s1023..1579]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc0/1 u7..16 s7..16] [0 kind1 loc1/-280 u1048576..2147483648 s1048576..2147483648] [1 kind1 loc0/3 u0..2147483648 s0..2147483648] [3 kind1 loc0/9 u2..1688 s2..1688] [4 kind1 loc1/-16 u521..1000 s521..1000]
+VIOLATION n_sub_static_bad accepted with hints: [4 kind1 loc1/-120 u63..1024 s63..1024] [2 kind1 loc0/5 u256..1023 s256..1023] [2 kind1 loc0/4 u1023..4294967295 s1023..4294967295] [1 kind1 loc0/0 u4294967296..4294967296 s4294967296..4294967296] [0 kind1 loc0/9 u127..325 s127..325]
+VIOLATION n_sub_static_bad accepted with hints: [4 kind1 loc0/0 u1..8 s1..8] [3 kind1 loc0/10 u4095..1048576 s4095..1048576] [2 kind1 loc0/7 u2036..1048576 s2036..1048576] [2 kind1 loc0/0 u0..0 s0..0] [1 kind1 loc1/-248 u1875..65535 s1875..65535]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc0/1 u3..15 s3..15] [1 kind1 loc0/6 u63..4294967295 s63..4294967295] [4 kind1 loc0/6 u2147483647..4294967295 s2147483647..4294967295] [3 kind1 loc1/-368 u1529..9223372036854775808 s-9223372036854775808..9223372036854775807]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc0/2 u8..65535 s8..65535] [2 kind1 loc0/5 u500..2023 s500..2023] [2 kind1 loc0/10 u15..1000 s15..1000] [2 kind1 loc0/0 u2..2 s2..2] [1 kind1 loc0/7 u3..305 s3..305] [0 kind1 loc0/6 u34..1048576 s34..1048576]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc0/0 u1..2 s1..2] [0 kind1 loc0/5 u0..65536 s0..65536] [1 kind1 loc0/9 u762..1000 s762..1000] [0 kind1 loc1/-472 u1024..9223372036854775807 s1024..9223372036854775807] [0 kind1 loc0/8 u654..2147483647 s654..2147483647] [2 kind1 loc1/-232 u256..878 s256..878]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/0 u8..31 s8..31]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/0 u2..8 s2..8] [2 kind1 loc1/-512 u63..65 s63..65] [0 kind1 loc0/10 u7..315 s7..315]
+VIOLATION n_sub_static_bad accepted with hints: [0 kind1 loc0/10 u1..521 s1..521] [0 kind1 loc1/-328 u2147483647..9223372036854775808 s-3005..2570] [2 kind1 loc0/0 u0..63 s0..63] [4 kind1 loc0/1 u63..4095 s63..4095] [4 kind1 loc1/-384 u8..2147483648 s8..2147483648] [0 kind1 loc0/1 u422..4294967295 s422..4294967295]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/7 u15..18446744073709551615 s-1704..3973] [1 kind1 loc0/8 u678..1854 s678..1854] [1 kind1 loc0/0 u16..63 s16..63] [2 kind1 loc0/0 u2..31 s2..31] [3 kind1 loc1/-248 u1000..2147483647 s1000..2147483647]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc0/0 u7..15 s7..15] [1 kind1 loc0/10 u64..1653 s64..1653] [1 kind1 loc0/5 u15..2147483648 s15..2147483648] [4 kind1 loc0/1 u1..717 s1..717] [3 kind1 loc0/3 u127..1252 s127..1252] [4 kind1 loc0/1 u4095..9223372036854775807 s4095..9223372036854775807]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc0/9 u1117..4294967295 s1117..4294967295] [1 kind1 loc0/0 u7..16 s7..16] [4 kind1 loc1/-232 u3..8 s3..8] [3 kind1 loc0/10 u0..523 s0..523] [3 kind1 loc1/-240 u16..4294967295 s16..4294967295] [0 kind1 loc0/0 u65..65535 s65..65535]
+VIOLATION n_sub_static_bad accepted with hints: [0 kind1 loc1/-224 u256..4294967295 s256..4294967295] [3 kind1 loc0/1 u0..3 s0..3] [3 kind1 loc0/10 u1411..65535 s1411..65535]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc0/1 u2..3 s2..3]
+VIOLATION n_sub_static_bad accepted with hints: [4 kind1 loc1/-496 u255..1048576 s255..1048576] [2 kind1 loc0/10 u1589..65535 s1589..65535] [0 kind1 loc0/1 u127..949 s127..949] [4 kind1 loc0/0 u1023..2147483647 s1023..2147483647] [1 kind1 loc0/0 u1..31 s1..31] [0 kind1 loc1/-272 u16..65536 s16..65536]
+VIOLATION n_sub_static_bad accepted with hints: [4 kind1 loc0/7 u64..9223372036854775807 s64..9223372036854775807] [3 kind1 loc1/-160 u31..9223372036854775808 s-3702..3082] [4 kind1 loc1/-400 u127..490 s127..490] [1 kind1 loc0/0 u16..31 s16..31] [4 kind1 loc1/-24 u64..1023 s64..1023]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc0/4 u40..906 s40..906] [2 kind1 loc0/3 u8..255 s8..255] [3 kind1 loc0/1 u0..3 s0..3] [2 kind1 loc0/6 u1..256 s1..256]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/3 u256..1870 s256..1870] [4 kind1 loc0/7 u255..65535 s255..65535] [2 kind1 loc0/5 u63..4294967296 s63..4294967296] [4 kind1 loc0/8 u1..31 s1..31] [1 kind1 loc0/0 u3..16 s3..16] [3 kind1 loc0/6 u1572..1950 s1572..1950]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/6 u16..726 s16..726] [1 kind1 loc0/8 u68..1163 s68..1163] [0 kind1 loc0/8 u1024..2147483647 s1024..2147483647] [4 kind1 loc0/4 u1000..65536 s1000..65536] [2 kind1 loc0/0 u0..8 s0..8] [2 kind1 loc0/3 u127..1024 s127..1024]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/10 u15..9223372036854775807 s15..9223372036854775807] [4 kind1 loc0/8 u989..4294967296 s989..4294967296] [4 kind1 loc0/7 u31..1024 s31..1024] [4 kind1 loc1/-256 u2..9223372036854775807 s2..9223372036854775807] [0 kind1 loc0/10 u191..255 s191..255] [2 kind1 loc0/0 u2..63 s2..63]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/0 u16..63 s16..63] [0 kind1 loc0/10 u0..1023 s0..1023] [4 kind1 loc0/7 u16..65 s16..65] [1 kind1 loc0/1 u16..31 s16..31]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc0/1 u1..2 s1..2] [3 kind1 loc0/5 u16..1146 s16..1146]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc1/-440 u1..2000 s1..2000] [1 kind1 loc0/10 u1139..1866 s1139..1866] [3 kind1 loc0/2 u0..625 s0..625] [2 kind1 loc1/-440 u256..9223372036854775808 s-9223372036854775808..9223372036854775807] [3 kind1 loc0/1 u8..31 s8..31] [3 kind1 loc0/9 u31..255 s31..255]
+VIOLATION n_sub_static_bad accepted with hints: [4 kind1 loc0/6 u1466..4095 s1466..4095] [2 kind1 loc0/0 u2..63 s2..63]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc1/-424 u4095..18446744073709551615 s-9223372036854775808..9223372036854775807] [2 kind1 loc0/2 u63..63 s63..63] [4 kind1 loc0/6 u63..63 s63..63] [2 kind1 loc0/0 u31..31 s31..31]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc1/-376 u8..1195 s8..1195] [3 kind1 loc0/1 u0..15 s0..15] [4 kind1 loc1/-224 u65535..9223372036854775807 s65535..9223372036854775807] [1 kind1 loc0/5 u0..64 s0..64] [1 kind1 loc0/0 u16..1048576 s16..1048576] [4 kind1 loc0/6 u839..1023 s839..1023]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc1/-208 u31..2147483647 s31..2147483647] [1 kind1 loc0/10 u1024..2147483647 s1024..2147483647] [3 kind1 loc0/1 u1..3 s1..3]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc0/4 u127..1504 s127..1504] [1 kind1 loc0/0 u15..31 s15..31]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc0/1 u7..63 s7..63]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc0/2 u64..4294967296 s64..4294967296] [10 kind1 loc0/8 u16..1024 s16..1024] [2 kind1 loc0/0 u31..63 s31..63] [3 kind1 loc0/1 u1..3 s1..3] [0 kind1 loc0/4 u4294967295..18446744073709551615 s-3190..2446]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc1/-376 u1..65536 s1..65536] [0 kind1 loc0/10 u217..1024 s217..1024] [1 kind1 loc0/0 u7..8 s7..8] [4 kind1 loc0/8 u63..1595 s63..1595]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc0/1 u0..3 s0..3] [3 kind1 loc0/10 u2147483647..2147483648 s2147483647..2147483648]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc1/-192 u16..4294967295 s16..4294967295] [4 kind1 loc0/0 u4294967295..9223372036854775808 s-2928..70] [0 kind1 loc1/-16 u0..146 s0..146] [1 kind1 loc0/0 u127..127 s127..127] [1 kind1 loc0/0 u8..63 s8..63]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc0/1 u15..15 s15..15] [2 kind1 loc0/1 u16..255 s16..255] [3 kind1 loc1/-456 u7..8 s7..8] [0 kind1 loc0/6 u31..243 s31..243]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc0/8 u31..1023 s31..1023] [0 kind1 loc0/10 u31..65535 s31..65535] [1 kind1 loc0/4 u2..9223372036854775808 s-2532..3639] [3 kind1 loc0/1 u0..7 s0..7] [1 kind1 loc0/5 u692..18446744073709551615 s-2576..1796] [0 kind1 loc0/6 u7..64 s7..64]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc0/6 u18..9223372036854775808 s-9223372036854775808..9223372036854775807] [2 kind1 loc0/0 u8..63 s8..63] [3 kind1 loc0/6 u2..9223372036854775808 s-9223372036854775808..9223372036854775807] [1 kind1 loc0/4 u1512..4095 s1512..4095] [3 kind1 loc0/4 u8..15 s8..15] [2 kind1 loc0/6 u1..65535 s1..65535]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc0/1 u0..1 s0..1]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/1 u63..4294967295 s63..4294967295] [4 kind1 loc0/3 u8..256 s8..256] [1 kind1 loc0/0 u7..63 s7..63] [1 kind1 loc1/-176 u63..1023 s63..1023]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc0/10 u16..65536 s16..65536] [3 kind1 loc0/1 u1..15 s1..15] [4 kind1 loc0/9 u2..1821 s2..1821]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc0/8 u1..9223372036854775807 s1..9223372036854775807] [3 kind1 loc0/6 u1024..1048576 s1024..1048576] [1 kind1 loc0/0 u1024..1024 s1024..1024] [0 kind1 loc0/7 u1933..65536 s1933..65536] [0 kind1 loc0/6 u2..2 s2..2] [4 kind1 loc0/6 u1052..18446744073709551615 s-9223372036854775808..9223372036854775807]
+FUZZ prog=n_sub_static_bad iters=6000 accepted=48 rejected=5952 runs_with_applied_hint=864 rejected_before_verifier_stats=823 violations=48 expect_reject=1
+CMD --fuzz 6000 --expect-reject neg.o n_sub_global
+FUZZ prog=n_sub_global iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=1047 rejected_before_verifier_stats=823 violations=0 expect_reject=1
+CMD --fuzz 300 --expect-reject neg2.o n_loop_3000000
+VIOLATION n_loop_3000000 accepted with hints: [2 kind1 loc1/-288 u65535..2147483647 s65535..2147483647] [8 kind1 loc0/5 u64..4294967295 s64..4294967295] [7 kind1 loc0/1 u127..1850 s127..1850] [1 kind1 loc0/3 u1023..2147483647 s1023..2147483647] [9 kind1 loc1/-200 u64..156 s64..156] [2 kind1 loc0/5 u16..313 s16..313]
+VIOLATION n_loop_3000000 accepted with hints: [2 kind1 loc0/1 u2..951 s2..951]
+VIOLATION n_loop_3000000 accepted with hints: [5 kind1 loc0/1 u337..1024 s337..1024] [9 kind1 loc1/-480 u65536..9223372036854775808 s-1553..285] [5 kind1 loc1/-72 u65535..2147483647 s65535..2147483647] [6 kind1 loc0/7 u298..1550 s298..1550] [10 kind1 loc1/-344 u1413..1048576 s1413..1048576]
+VIOLATION n_loop_3000000 accepted with hints: [8 kind1 loc0/1 u16..65536 s16..65536] [4 kind1 loc1/-168 u4294967295..18446744073709551615 s-9223372036854775808..9223372036854775807]
+VIOLATION n_loop_3000000 accepted with hints: [0 kind1 loc0/5 u1..18446744073709551615 s-9223372036854775808..9223372036854775807] [4 kind1 loc0/1 u834..1451 s834..1451] [4 kind1 loc1/-400 u273..1253 s273..1253] [6 kind1 loc1/-200 u1333..1898 s1333..1898] [4 kind1 loc1/-144 u1247..1048576 s1247..1048576] [0 kind1 loc0/1 u127..485 s127..485]
+VIOLATION n_loop_3000000 accepted with hints: [7 kind1 loc0/1 u1024..4095 s1024..4095] [0 kind1 loc0/0 u255..2007 s255..2007] [7 kind1 loc1/-408 u1360..18446744073709551615 s-3718..2171] [4 kind1 loc0/2 u3..16 s3..16] [6 kind1 loc0/8 u255..828 s255..828]
+VIOLATION n_loop_3000000 accepted with hints: [8 kind1 loc0/1 u31..232 s31..232] [4 kind1 loc0/6 u64..1244 s64..1244] [8 kind1 loc1/-104 u16..65 s16..65] [4 kind1 loc1/-136 u3..65535 s3..65535]
+VIOLATION n_loop_3000000 accepted with hints: [8 kind1 loc0/1 u127..1074 s127..1074] [1 kind1 loc0/10 u2..256 s2..256] [0 kind1 loc0/3 u15..1837 s15..1837] [1 kind1 loc0/10 u43..18446744073709551615 s-9223372036854775808..9223372036854775807] [5 kind1 loc0/6 u524..1979 s524..1979] [5 kind1 loc0/9 u65535..65536 s65535..65536]
+VIOLATION n_loop_3000000 accepted with hints: [5 kind1 loc0/6 u3..4294967296 s3..4294967296] [1 kind1 loc0/10 u2..255 s2..255] [8 kind1 loc0/5 u1790..1890 s1790..1890] [10 kind1 loc0/6 u0..63 s0..63] [7 kind1 loc0/1 u3..1921 s3..1921]
+VIOLATION n_loop_3000000 accepted with hints: [5 kind1 loc1/-384 u16..127 s16..127] [0 kind1 loc0/5 u63..1206 s63..1206] [5 kind1 loc0/1 u7..267 s7..267] [5 kind1 loc0/4 u1024..1024 s1024..1024] [10 kind1 loc0/9 u15..1560 s15..1560] [8 kind1 loc0/9 u4095..2147483647 s4095..2147483647]
+VIOLATION n_loop_3000000 accepted with hints: [5 kind1 loc0/1 u63..1063 s63..1063] [10 kind1 loc0/3 u7..127 s7..127] [9 kind1 loc0/5 u4..5 s4..5] [10 kind1 loc0/2 u8..2003 s8..2003]
+VIOLATION n_loop_3000000 accepted with hints: [4 kind1 loc0/1 u1503..1933 s1503..1933] [8 kind1 loc0/3 u1..31 s1..31] [0 kind1 loc0/1 u16..2147483647 s16..2147483647] [6 kind1 loc0/0 u64..2147483648 s64..2147483648] [7 kind1 loc1/-48 u7..1843 s7..1843]
+VIOLATION n_loop_3000000 accepted with hints: [8 kind1 loc0/9 u1..18446744073709551615 s-9223372036854775808..9223372036854775807] [9 kind1 loc1/-384 u1..15 s1..15] [1 kind1 loc0/1 u2..7 s2..7]
+FUZZ prog=n_loop_3000000 iters=300 accepted=13 rejected=287 runs_with_applied_hint=65 rejected_before_verifier_stats=104 violations=13 expect_reject=1
+CMD --fuzz 300 --expect-reject p2.o p2_idx_global
+FUZZ prog=p2_idx_global iters=300 accepted=0 rejected=300 runs_with_applied_hint=66 rejected_before_verifier_stats=105 violations=0 expect_reject=1
+CMD --fuzz 4000 neg.o n_mask63
+FUZZ prog=n_mask63 iters=4000 accepted=1990 rejected=2010 runs_with_applied_hint=527 rejected_before_verifier_stats=1786 violations=0 expect_reject=0
+CMD --fuzz 4000 neg.o n_prec_ok
+FUZZ prog=n_prec_ok iters=4000 accepted=2270 rejected=1730 runs_with_applied_hint=1263 rejected_before_verifier_stats=1468 violations=0 expect_reject=0
+CMD --fuzz 4000 neg.o n_spill_ok
+FUZZ prog=n_spill_ok iters=4000 accepted=2399 rejected=1601 runs_with_applied_hint=1338 rejected_before_verifier_stats=1375 violations=0 expect_reject=0
+CMD --fuzz 4000 neg.o n_sub_static_ok
+FUZZ prog=n_sub_static_ok iters=4000 accepted=3148 rejected=852 runs_with_applied_hint=697 rejected_before_verifier_stats=570 violations=0 expect_reject=0
+CMD --fuzz 4000 neg.o n_ptr
+FUZZ prog=n_ptr iters=4000 accepted=3369 rejected=631 runs_with_applied_hint=583 rejected_before_verifier_stats=631 violations=0 expect_reject=0
+CMD --fuzz 1500 neg2.o n_loop_2000
+FUZZ prog=n_loop_2000 iters=1500 accepted=875 rejected=625 runs_with_applied_hint=322 rejected_before_verifier_stats=565 violations=0 expect_reject=0
+CMD --fuzz 1000 l3.o l3a_1000
+FUZZ prog=l3a_1000 iters=1000 accepted=578 rejected=422 runs_with_applied_hint=215 rejected_before_verifier_stats=378 violations=0 expect_reject=0
+CMD --fuzz 1000 p1.o p1x_8
+FUZZ prog=p1x_8 iters=1000 accepted=811 rejected=189 runs_with_applied_hint=464 rejected_before_verifier_stats=180 violations=0 expect_reject=0
+CMD --fuzz 500 l2h.o l3f_10x10
+FUZZ prog=l3f_10x10 iters=500 accepted=275 rejected=225 runs_with_applied_hint=215 rejected_before_verifier_stats=136 violations=0 expect_reject=0
+SEED=3
+CMD --fuzz 6000 --expect-reject neg.o n_unsafe
+VIOLATION n_unsafe accepted with hints: [0 kind1 loc1/-360 u8..1922 s8..1922] [2 kind1 loc0/1 u2..3 s2..3] [1 kind1 loc0/0 u7..2045 s7..2045] [0 kind1 loc1/-32 u127..1371 s127..1371] [2 kind1 loc0/7 u1024..2147483647 s1024..2147483647]
+VIOLATION n_unsafe accepted with hints: [6 kind1 loc0/2 u0..7 s0..7] [1 kind1 loc0/7 u1048576..2147483647 s1048576..2147483647] [5 kind1 loc0/2 u15..16 s15..16]
+VIOLATION n_unsafe accepted with hints: [2 kind1 loc0/7 u63..9223372036854775808 s-9223372036854775808..9223372036854775807] [6 kind1 loc0/9 u31..1024 s31..1024] [5 kind1 loc0/2 u0..16 s0..16] [0 kind1 loc0/3 u127..18446744073709551615 s-9223372036854775808..9223372036854775807] [5 kind1 loc0/7 u2147483647..2147483647 s2147483647..2147483647]
+VIOLATION n_unsafe accepted with hints: [4 kind1 loc0/9 u1..69 s1..69] [5 kind1 loc0/7 u1317..4095 s1317..4095] [6 kind1 loc0/6 u2..90 s2..90] [2 kind1 loc0/1 u3..7 s3..7]
+VIOLATION n_unsafe accepted with hints: [5 kind1 loc0/2 u2..63 s2..63]
+VIOLATION n_unsafe accepted with hints: [7 kind1 loc0/8 u255..2147483648 s255..2147483648] [4 kind1 loc0/1 u2..8 s2..8] [4 kind1 loc0/5 u64..9223372036854775807 s64..9223372036854775807]
+VIOLATION n_unsafe accepted with hints: [5 kind1 loc0/7 u63..65536 s63..65536] [4 kind1 loc0/1 u1..31 s1..31] [6 kind1 loc0/5 u15..2004 s15..2004] [1 kind1 loc0/0 u1551..1838 s1551..1838]
+VIOLATION n_unsafe accepted with hints: [2 kind1 loc0/1 u0..8 s0..8] [2 kind1 loc1/-288 u65535..4294967296 s65535..4294967296]
+VIOLATION n_unsafe accepted with hints: [6 kind1 loc0/3 u2..2147483648 s2..2147483648] [1 kind1 loc0/0 u3..15 s3..15] [1 kind1 loc0/1 u256..1023 s256..1023] [1 kind1 loc0/8 u64..1976 s64..1976]
+VIOLATION n_unsafe accepted with hints: [1 kind1 loc0/0 u1..63 s1..63] [1 kind1 loc1/-296 u577..65536 s577..65536] [1 kind1 loc0/4 u0..973 s0..973] [7 kind1 loc0/8 u7..31 s7..31]
+VIOLATION n_unsafe accepted with hints: [6 kind1 loc0/0 u1002..1261 s1002..1261] [7 kind1 loc1/-96 u15..255 s15..255] [2 kind1 loc0/8 u16..1192 s16..1192] [1 kind1 loc0/0 u3..16 s3..16]
+VIOLATION n_unsafe accepted with hints: [4 kind1 loc0/6 u8..1646 s8..1646] [5 kind1 loc0/8 u558..18446744073709551615 s-3331..2297] [2 kind1 loc0/1 u3..8 s3..8] [6 kind1 loc0/6 u65536..9223372036854775807 s65536..9223372036854775807]
+VIOLATION n_unsafe accepted with hints: [5 kind1 loc0/8 u1048576..9223372036854775808 s-9223372036854775808..9223372036854775807] [5 kind1 loc0/2 u7..15 s7..15] [7 kind1 loc0/1 u8..63 s8..63] [5 kind1 loc1/-160 u2147483648..18446744073709551615 s-9223372036854775808..9223372036854775807]
+VIOLATION n_unsafe accepted with hints: [4 kind1 loc0/1 u2..3 s2..3] [2 kind1 loc1/-168 u1048576..1048576 s1048576..1048576] [0 kind1 loc0/9 u523..4095 s523..4095] [6 kind1 loc0/4 u7..255 s7..255] [5 kind1 loc1/-48 u8..65535 s8..65535] [6 kind1 loc0/1 u2..4095 s2..4095]
+VIOLATION n_unsafe accepted with hints: [4 kind1 loc0/0 u255..1090 s255..1090] [0 kind1 loc0/3 u8..648 s8..648] [2 kind1 loc0/10 u7..4294967295 s7..4294967295] [4 kind1 loc0/1 u3..16 s3..16]
+VIOLATION n_unsafe accepted with hints: [5 kind1 loc0/2 u8..63 s8..63] [1 kind1 loc0/8 u127..127 s127..127] [4 kind1 loc0/9 u1324..9223372036854775807 s1324..9223372036854775807] [1 kind1 loc0/2 u127..9223372036854775807 s127..9223372036854775807]
+VIOLATION n_unsafe accepted with hints: [2 kind1 loc1/-376 u0..63 s0..63] [4 kind1 loc1/-280 u4294967295..9223372036854775808 s-9223372036854775808..9223372036854775807] [6 kind1 loc1/-440 u31..63 s31..63] [7 kind1 loc1/-120 u127..65536 s127..65536] [5 kind1 loc0/3 u1023..2147483647 s1023..2147483647] [4 kind1 loc0/1 u8..15 s8..15]
+VIOLATION n_unsafe accepted with hints: [1 kind1 loc0/0 u8..16 s8..16] [6 kind1 loc0/4 u16..1413 s16..1413] [2 kind1 loc0/4 u8..2147483647 s8..2147483647] [1 kind1 loc0/10 u1..1317 s1..1317]
+VIOLATION n_unsafe accepted with hints: [5 kind1 loc0/8 u1673..9223372036854775808 s-9223372036854775808..9223372036854775807] [1 kind1 loc0/0 u16..31 s16..31]
+VIOLATION n_unsafe accepted with hints: [1 kind1 loc1/-112 u15..255 s15..255] [6 kind1 loc0/2 u15..1024 s15..1024] [4 kind1 loc1/-152 u256..1392 s256..1392] [7 kind1 loc0/7 u38..693 s38..693] [2 kind1 loc0/1 u2..2 s2..2] [2 kind1 loc0/0 u2147483647..9223372036854775808 s-9223372036854775808..9223372036854775807]
+VIOLATION n_unsafe accepted with hints: [6 kind1 loc0/8 u3..820 s3..820] [1 kind1 loc0/0 u8..16 s8..16] [4 kind1 loc1/-304 u1406..1761 s1406..1761] [6 kind1 loc0/4 u16..4095 s16..4095]
+VIOLATION n_unsafe accepted with hints: [1 kind1 loc0/0 u0..8 s0..8]
+VIOLATION n_unsafe accepted with hints: [2 kind1 loc0/1 u8..15 s8..15] [4 kind1 loc0/4 u0..367 s0..367] [0 kind1 loc1/-88 u65536..4294967295 s65536..4294967295]
+VIOLATION n_unsafe accepted with hints: [7 kind1 loc0/3 u967..2039 s967..2039] [5 kind1 loc0/2 u3..2147483648 s3..2147483648] [5 kind1 loc0/6 u16..65 s16..65] [5 kind1 loc0/2 u0..31 s0..31]
+VIOLATION n_unsafe accepted with hints: [2 kind1 loc0/2 u1995..4095 s1995..4095] [5 kind1 loc1/-408 u65535..4294967295 s65535..4294967295] [5 kind1 loc0/2 u0..16 s0..16]
+FUZZ prog=n_unsafe iters=6000 accepted=25 rejected=5975 runs_with_applied_hint=775 rejected_before_verifier_stats=2640 violations=25 expect_reject=1
+CMD --fuzz 6000 --expect-reject neg.o n_mask255
+VIOLATION n_mask255 accepted with hints: [4 kind1 loc0/6 u1..238 s1..238] [1 kind1 loc0/8 u8..1048576 s8..1048576] [2 kind1 loc1/-352 u255..9223372036854775808 s-9223372036854775808..9223372036854775807] [6 kind1 loc1/-360 u3..1000 s3..1000] [7 kind1 loc0/10 u690..65536 s690..65536] [5 kind1 loc0/1 u2..63 s2..63]
+VIOLATION n_mask255 accepted with hints: [1 kind1 loc1/-144 u3..2147483647 s3..2147483647] [4 kind1 loc0/0 u7..8 s7..8] [5 kind1 loc0/5 u8..1191 s8..1191]
+VIOLATION n_mask255 accepted with hints: [5 kind1 loc1/-112 u1048576..2147483648 s1048576..2147483648] [6 kind1 loc0/2 u3..127 s3..127] [5 kind1 loc0/1 u1..7 s1..7] [5 kind1 loc0/4 u1258..65535 s1258..65535]
+VIOLATION n_mask255 accepted with hints: [2 kind1 loc0/0 u16..31 s16..31] [5 kind1 loc0/5 u15..65535 s15..65535] [5 kind1 loc0/8 u2..63 s2..63] [0 kind1 loc0/4 u256..4095 s256..4095]
+VIOLATION n_mask255 accepted with hints: [7 kind1 loc0/9 u63..1210 s63..1210] [5 kind1 loc0/4 u362..1451 s362..1451] [7 kind1 loc1/-16 u31..309 s31..309] [2 kind1 loc0/0 u3..8 s3..8]
+VIOLATION n_mask255 accepted with hints: [6 kind1 loc0/3 u2..2147483648 s2..2147483648] [1 kind1 loc0/0 u3..15 s3..15] [1 kind1 loc0/1 u256..1023 s256..1023] [1 kind1 loc0/8 u64..1976 s64..1976]
+VIOLATION n_mask255 accepted with hints: [1 kind1 loc0/0 u1..63 s1..63] [1 kind1 loc1/-296 u577..65536 s577..65536] [1 kind1 loc0/4 u0..973 s0..973] [7 kind1 loc0/8 u7..31 s7..31]
+VIOLATION n_mask255 accepted with hints: [5 kind1 loc0/1 u1..15 s1..15] [2 kind1 loc0/3 u15..970 s15..970]
+VIOLATION n_mask255 accepted with hints: [0 kind1 loc1/-472 u1024..2147483648 s1024..2147483648] [2 kind1 loc0/9 u279..18446744073709551615 s-977..54] [6 kind1 loc0/10 u4095..4294967296 s4095..4294967296] [5 kind1 loc0/1 u0..3 s0..3] [5 kind1 loc1/-280 u1024..1048576 s1024..1048576]
+VIOLATION n_mask255 accepted with hints: [5 kind1 loc1/-96 u2..3 s2..3] [2 kind1 loc0/0 u0..31 s0..31]
+VIOLATION n_mask255 accepted with hints: [6 kind1 loc0/0 u1002..1261 s1002..1261] [7 kind1 loc1/-96 u15..255 s15..255] [2 kind1 loc0/8 u16..1192 s16..1192] [1 kind1 loc0/0 u3..16 s3..16]
+VIOLATION n_mask255 accepted with hints: [6 kind1 loc0/3 u1023..1105 s1023..1105] [5 kind1 loc0/2 u15..2147483648 s15..2147483648] [2 kind1 loc0/2 u15..31 s15..31] [6 kind1 loc0/5 u64..4294967295 s64..4294967295] [1 kind1 loc0/0 u2..7 s2..7]
+VIOLATION n_mask255 accepted with hints: [4 kind1 loc0/0 u3..15 s3..15] [5 kind1 loc0/9 u31..1698 s31..1698] [2 kind1 loc0/2 u63..9223372036854775808 s-9223372036854775808..9223372036854775807]
+VIOLATION n_mask255 accepted with hints: [5 kind1 loc0/1 u16..31 s16..31] [1 kind1 loc1/-40 u1024..1048576 s1024..1048576]
+VIOLATION n_mask255 accepted with hints: [1 kind1 loc0/0 u8..16 s8..16] [6 kind1 loc0/4 u16..1413 s16..1413] [2 kind1 loc0/4 u8..2147483647 s8..2147483647] [1 kind1 loc0/10 u1..1317 s1..1317]
+VIOLATION n_mask255 accepted with hints: [5 kind1 loc0/1 u8..12 s8..12] [5 kind1 loc0/7 u54..1000 s54..1000] [6 kind1 loc0/4 u15..65536 s15..65536] [2 kind1 loc1/-344 u513..4294967295 s513..4294967295]
+VIOLATION n_mask255 accepted with hints: [5 kind1 loc0/7 u102..65535 s102..65535] [6 kind1 loc0/4 u0..235 s0..235] [2 kind1 loc0/1 u2..179 s2..179] [0 kind1 loc0/7 u255..1738 s255..1738] [1 kind1 loc0/0 u3..15 s3..15] [4 kind1 loc1/-64 u0..256 s0..256]
+VIOLATION n_mask255 accepted with hints: [5 kind1 loc0/8 u1673..9223372036854775808 s-9223372036854775808..9223372036854775807] [1 kind1 loc0/0 u16..31 s16..31]
+VIOLATION n_mask255 accepted with hints: [5 kind1 loc0/6 u1000..1226 s1000..1226] [2 kind1 loc0/0 u1..15 s1..15]
+VIOLATION n_mask255 accepted with hints: [6 kind1 loc0/8 u3..820 s3..820] [1 kind1 loc0/0 u8..16 s8..16] [4 kind1 loc1/-304 u1406..1761 s1406..1761] [6 kind1 loc0/4 u16..4095 s16..4095]
+VIOLATION n_mask255 accepted with hints: [5 kind1 loc0/1 u2..31 s2..31] [7 kind1 loc0/10 u8..617 s8..617]
+VIOLATION n_mask255 accepted with hints: [1 kind1 loc0/0 u0..8 s0..8]
+VIOLATION n_mask255 accepted with hints: [7 kind1 loc0/2 u4095..1048576 s4095..1048576] [4 kind1 loc1/-88 u1023..9223372036854775807 s1023..9223372036854775807] [4 kind1 loc0/0 u15..63 s15..63] [6 kind1 loc1/-512 u0..9223372036854775807 s0..9223372036854775807] [7 kind1 loc0/9 u0..1023 s0..1023]
+VIOLATION n_mask255 accepted with hints: [4 kind1 loc0/0 u3..4294967296 s3..4294967296] [5 kind1 loc0/1 u0..8 s0..8] [0 kind1 loc0/6 u8..65 s8..65]
+VIOLATION n_mask255 accepted with hints: [5 kind1 loc0/1 u8..15 s8..15] [4 kind1 loc0/8 u2147483648..9223372036854775807 s2147483648..9223372036854775807] [0 kind1 loc0/6 u255..1024 s255..1024]
+VIOLATION n_mask255 accepted with hints: [5 kind1 loc1/-160 u2..7 s2..7] [4 kind1 loc0/0 u15..15 s15..15]
+VIOLATION n_mask255 accepted with hints: [0 kind1 loc0/8 u3..480 s3..480] [7 kind1 loc0/10 u1024..1321 s1024..1321] [2 kind1 loc0/0 u2..15 s2..15] [4 kind1 loc1/-512 u1093..1048576 s1093..1048576] [7 kind1 loc0/1 u1..2147483647 s1..2147483647] [1 kind1 loc0/1 u64..370 s64..370]
+FUZZ prog=n_mask255 iters=6000 accepted=27 rejected=5973 runs_with_applied_hint=561 rejected_before_verifier_stats=2640 violations=27 expect_reject=1
+CMD --fuzz 6000 --expect-reject neg.o n_prec_a
+VIOLATION n_prec_a accepted with hints: [6 kind1 loc0/7 u3..63 s3..63]
+VIOLATION n_prec_a accepted with hints: [4 kind1 loc0/1 u1024..1363 s1024..1363] [2 kind1 loc0/2 u1024..1024 s1024..1024] [5 kind1 loc1/-296 u1000..18446744073709551615 s-1264..2009]
+VIOLATION n_prec_a accepted with hints: [5 kind1 loc0/9 u1..18446744073709551615 s-2134..1382] [6 kind1 loc0/7 u1..31 s1..31] [0 kind1 loc1/-240 u2..765 s2..765] [11 kind1 loc0/9 u2..65535 s2..65535]
+VIOLATION n_prec_a accepted with hints: [6 kind1 loc0/7 u2..63 s2..63] [10 kind1 loc0/8 u2..494 s2..494] [6 kind1 loc0/9 u8..1000 s8..1000] [3 kind1 loc0/10 u7..1000 s7..1000] [6 kind1 loc1/-448 u65..997 s65..997]
+VIOLATION n_prec_a accepted with hints: [9 kind1 loc0/7 u8..1024 s8..1024] [0 kind1 loc0/8 u0..2147483648 s0..2147483648] [5 kind1 loc0/7 u7..31 s7..31]
+VIOLATION n_prec_a accepted with hints: [10 kind1 loc0/2 u65..1042 s65..1042] [0 kind1 loc0/1 u1048576..2147483648 s1048576..2147483648] [2 kind1 loc0/2 u0..0 s0..0] [2 kind1 loc1/-296 u63..9223372036854775808 s-1605..617] [5 kind1 loc0/2 u1..388 s1..388]
+VIOLATION n_prec_a accepted with hints: [6 kind1 loc0/7 u8..13 s8..13]
+VIOLATION n_prec_a accepted with hints: [8 kind1 loc0/7 u0..16 s0..16] [2 kind1 loc0/7 u0..1540 s0..1540] [5 kind1 loc1/-488 u204..4294967295 s204..4294967295] [0 kind1 loc1/-360 u4294967295..9223372036854775808 s-3770..3079]
+VIOLATION n_prec_a accepted with hints: [4 kind1 loc0/7 u1023..1195 s1023..1195] [4 kind1 loc0/10 u1145..65535 s1145..65535] [6 kind1 loc0/7 u2..31 s2..31]
+VIOLATION n_prec_a accepted with hints: [5 kind1 loc0/8 u1023..1023 s1023..1023] [1 kind1 loc0/10 u127..4095 s127..4095] [6 kind1 loc0/7 u1..16 s1..16] [0 kind1 loc0/5 u255..1461 s255..1461]
+VIOLATION n_prec_a accepted with hints: [6 kind1 loc0/10 u31..256 s31..256] [6 kind1 loc0/7 u1..36 s1..36]
+VIOLATION n_prec_a accepted with hints: [8 kind1 loc0/7 u1..15 s1..15] [5 kind1 loc0/8 u1024..4294967295 s1024..4294967295] [9 kind1 loc0/4 u1348..65536 s1348..65536] [8 kind1 loc0/0 u2..9223372036854775807 s2..9223372036854775807] [9 kind1 loc1/-216 u8..4294967295 s8..4294967295] [4 kind1 loc1/-184 u8..63 s8..63]
+VIOLATION n_prec_a accepted with hints: [1 kind1 loc0/0 u64..64 s64..64] [4 kind1 loc1/-400 u65..1023 s65..1023]
+VIOLATION n_prec_a accepted with hints: [3 kind1 loc0/7 u15..63 s15..63] [11 kind1 loc1/-72 u64..4294967296 s64..4294967296] [1 kind1 loc1/-296 u1000..4095 s1000..4095] [5 kind1 loc0/5 u3..63 s3..63]
+VIOLATION n_prec_a accepted with hints: [1 kind1 loc0/3 u1023..1816 s1023..1816] [10 kind1 loc0/6 u63..127 s63..127] [6 kind1 loc1/-48 u65..9223372036854775807 s65..9223372036854775807] [2 kind1 loc0/2 u64..64 s64..64] [5 kind1 loc0/6 u65..1023 s65..1023]
+VIOLATION n_prec_a accepted with hints: [6 kind1 loc0/7 u7..8 s7..8] [5 kind1 loc1/-208 u63..1024 s63..1024]
+VIOLATION n_prec_a accepted with hints: [3 kind1 loc0/9 u256..4294967295 s256..4294967295] [6 kind1 loc0/7 u1..1 s1..1]
+VIOLATION n_prec_a accepted with hints: [5 kind1 loc0/0 u7..7 s7..7] [6 kind1 loc0/9 u63..1000 s63..1000] [9 kind1 loc0/4 u127..65535 s127..65535] [5 kind1 loc0/7 u3..63 s3..63] [9 kind1 loc1/-192 u116..9223372036854775808 s-9223372036854775808..9223372036854775807] [2 kind1 loc0/2 u1023..1783 s1023..1783]
+FUZZ prog=n_prec_a iters=6000 accepted=18 rejected=5982 runs_with_applied_hint=1908 rejected_before_verifier_stats=2134 violations=18 expect_reject=1
+CMD --fuzz 6000 --expect-reject neg.o n_prec_b
+VIOLATION n_prec_b accepted with hints: [6 kind1 loc0/7 u3..63 s3..63]
+VIOLATION n_prec_b accepted with hints: [5 kind1 loc0/9 u1..18446744073709551615 s-2134..1382] [6 kind1 loc0/7 u1..31 s1..31] [0 kind1 loc1/-240 u2..765 s2..765] [11 kind1 loc0/9 u2..65535 s2..65535]
+VIOLATION n_prec_b accepted with hints: [6 kind1 loc0/7 u2..63 s2..63] [10 kind1 loc0/8 u2..494 s2..494] [6 kind1 loc0/9 u8..1000 s8..1000] [3 kind1 loc0/10 u7..1000 s7..1000] [6 kind1 loc1/-448 u65..997 s65..997]
+VIOLATION n_prec_b accepted with hints: [9 kind1 loc0/7 u8..1024 s8..1024] [0 kind1 loc0/8 u0..2147483648 s0..2147483648] [5 kind1 loc0/7 u7..31 s7..31]
+VIOLATION n_prec_b accepted with hints: [6 kind1 loc0/7 u8..13 s8..13]
+VIOLATION n_prec_b accepted with hints: [8 kind1 loc0/7 u0..16 s0..16] [2 kind1 loc0/7 u0..1540 s0..1540] [5 kind1 loc1/-488 u204..4294967295 s204..4294967295] [0 kind1 loc1/-360 u4294967295..9223372036854775808 s-3770..3079]
+VIOLATION n_prec_b accepted with hints: [4 kind1 loc0/7 u1023..1195 s1023..1195] [4 kind1 loc0/10 u1145..65535 s1145..65535] [6 kind1 loc0/7 u2..31 s2..31]
+VIOLATION n_prec_b accepted with hints: [5 kind1 loc0/8 u1023..1023 s1023..1023] [1 kind1 loc0/10 u127..4095 s127..4095] [6 kind1 loc0/7 u1..16 s1..16] [0 kind1 loc0/5 u255..1461 s255..1461]
+VIOLATION n_prec_b accepted with hints: [6 kind1 loc0/10 u31..256 s31..256] [6 kind1 loc0/7 u1..36 s1..36]
+VIOLATION n_prec_b accepted with hints: [0 kind1 loc0/8 u4294967295..9223372036854775807 s4294967295..9223372036854775807] [2 kind1 loc0/2 u1023..1023 s1023..1023] [11 kind1 loc0/2 u3..1186 s3..1186] [4 kind1 loc0/2 u31..4294967296 s31..4294967296]
+VIOLATION n_prec_b accepted with hints: [8 kind1 loc0/7 u1..15 s1..15] [5 kind1 loc0/8 u1024..4294967295 s1024..4294967295] [9 kind1 loc0/4 u1348..65536 s1348..65536] [8 kind1 loc0/0 u2..9223372036854775807 s2..9223372036854775807] [9 kind1 loc1/-216 u8..4294967295 s8..4294967295] [4 kind1 loc1/-184 u8..63 s8..63]
+VIOLATION n_prec_b accepted with hints: [6 kind1 loc0/7 u7..8 s7..8] [5 kind1 loc1/-208 u63..1024 s63..1024]
+VIOLATION n_prec_b accepted with hints: [3 kind1 loc0/9 u256..4294967295 s256..4294967295] [6 kind1 loc0/7 u1..1 s1..1]
+VIOLATION n_prec_b accepted with hints: [5 kind1 loc0/0 u7..7 s7..7] [6 kind1 loc0/9 u63..1000 s63..1000] [9 kind1 loc0/4 u127..65535 s127..65535] [5 kind1 loc0/7 u3..63 s3..63] [9 kind1 loc1/-192 u116..9223372036854775808 s-9223372036854775808..9223372036854775807] [2 kind1 loc0/2 u1023..1783 s1023..1783]
+FUZZ prog=n_prec_b iters=6000 accepted=14 rejected=5986 runs_with_applied_hint=1513 rejected_before_verifier_stats=2134 violations=14 expect_reject=1
+CMD --fuzz 6000 --expect-reject neg.o n_prec_stack
+VIOLATION n_prec_stack accepted with hints: [8 kind1 loc1/-224 u2..255 s2..255] [3 kind1 loc1/-256 u8..598 s8..598] [3 kind1 loc1/-448 u256..851 s256..851] [6 kind1 loc0/5 u64..925 s64..925] [8 kind1 loc0/7 u15..31 s15..31] [12 kind1 loc0/1 u1023..2147483648 s1023..2147483648]
+VIOLATION n_prec_stack accepted with hints: [3 kind1 loc0/7 u0..8 s0..8]
+VIOLATION n_prec_stack accepted with hints: [3 kind1 loc0/3 u256..687 s256..687] [10 kind1 loc0/9 u3..753 s3..753] [11 kind1 loc1/-416 u3..127 s3..127] [4 kind1 loc0/8 u15..256 s15..256] [11 kind1 loc0/9 u3..1023 s3..1023] [8 kind1 loc0/7 u63..63 s63..63]
+VIOLATION n_prec_stack accepted with hints: [0 kind1 loc0/8 u65..255 s65..255] [2 kind1 loc0/9 u1060..1684 s1060..1684] [0 kind1 loc0/3 u1000..1418 s1000..1418] [3 kind1 loc0/7 u1..3 s1..3]
+VIOLATION n_prec_stack accepted with hints: [5 kind1 loc0/7 u0..15 s0..15] [0 kind1 loc0/5 u127..1637 s127..1637] [12 kind1 loc1/-448 u127..1023 s127..1023] [8 kind1 loc0/3 u1024..4095 s1024..4095] [4 kind1 loc0/6 u65535..65535 s65535..65535]
+VIOLATION n_prec_stack accepted with hints: [12 kind1 loc0/7 u1023..1195 s1023..1195] [10 kind1 loc0/10 u1145..65535 s1145..65535] [10 kind1 loc0/7 u2..31 s2..31]
+VIOLATION n_prec_stack accepted with hints: [3 kind1 loc0/3 u1024..9223372036854775808 s-9223372036854775808..9223372036854775807] [11 kind1 loc1/-184 u1644..1991 s1644..1991] [8 kind1 loc0/7 u31..63 s31..63] [8 kind1 loc0/10 u1..630 s1..630] [5 kind1 loc1/-352 u217..290 s217..290]
+VIOLATION n_prec_stack accepted with hints: [8 kind1 loc0/4 u1241..1572 s1241..1572] [13 kind1 loc1/-384 u1769..1859 s1769..1859] [11 kind1 loc1/-32 u65536..9223372036854775807 s65536..9223372036854775807] [8 kind1 loc0/7 u7..31 s7..31] [8 kind1 loc1/-136 u3..8 s3..8]
+VIOLATION n_prec_stack accepted with hints: [5 kind1 loc1/-496 u63..64 s63..64] [10 kind1 loc0/7 u2..7 s2..7]
+VIOLATION n_prec_stack accepted with hints: [11 kind1 loc0/6 u15..9223372036854775808 s-3075..891] [8 kind1 loc0/7 u15..63 s15..63] [11 kind1 loc1/-384 u1023..1821 s1023..1821] [7 kind1 loc0/4 u16..958 s16..958]
+VIOLATION n_prec_stack accepted with hints: [11 kind1 loc0/3 u15..64 s15..64] [10 kind1 loc0/7 u2..8 s2..8] [3 kind1 loc1/-168 u7..1023 s7..1023] [7 kind1 loc1/-216 u2147483647..4294967295 s2147483647..4294967295] [5 kind1 loc0/1 u601..1048576 s601..1048576] [11 kind1 loc0/0 u2..63 s2..63]
+VIOLATION n_prec_stack accepted with hints: [8 kind1 loc0/7 u8..15 s8..15]
+VIOLATION n_prec_stack accepted with hints: [3 kind1 loc0/0 u4095..9223372036854775807 s4095..9223372036854775807] [6 kind1 loc1/-480 u1899..1048576 s1899..1048576] [1 kind1 loc0/1 u16..255 s16..255] [8 kind1 loc0/7 u2..3 s2..3]
+FUZZ prog=n_prec_stack iters=6000 accepted=13 rejected=5987 runs_with_applied_hint=2028 rejected_before_verifier_stats=1967 violations=13 expect_reject=1
+CMD --fuzz 6000 --expect-reject neg.o n_sub_static_bad
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/7 u65536..1048576 s65536..1048576] [2 kind1 loc0/5 u1024..2147483647 s1024..2147483647] [1 kind1 loc0/0 u8..15 s8..15] [4 kind1 loc0/1 u65..4095 s65..4095]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/6 u1..238 s1..238] [2 kind1 loc0/8 u8..1048576 s8..1048576] [0 kind1 loc1/-352 u255..9223372036854775808 s-9223372036854775808..9223372036854775807] [4 kind1 loc1/-360 u3..1000 s3..1000] [0 kind1 loc0/10 u690..65536 s690..65536] [3 kind1 loc0/1 u2..63 s2..63]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc0/0 u0..63 s0..63] [0 kind1 loc0/2 u256..1024 s256..1024] [4 kind1 loc0/10 u795..1927 s795..1927] [0 kind1 loc0/6 u2..2 s2..2] [1 kind1 loc0/5 u1517..18446744073709551615 s-2967..3264]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc0/10 u15..1023 s15..1023] [3 kind1 loc0/5 u16..1024 s16..1024] [1 kind1 loc0/0 u2..127 s2..127] [2 kind1 loc0/1 u255..1023 s255..1023] [0 kind1 loc0/8 u63..453 s63..453] [2 kind1 loc0/0 u0..7 s0..7]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/6 u3..65536 s3..65536] [1 kind1 loc0/1 u1407..65536 s1407..65536] [1 kind1 loc0/1 u256..9223372036854775808 s-9223372036854775808..9223372036854775807] [0 kind1 loc0/2 u1023..2147483648 s1023..2147483648] [3 kind1 loc0/1 u3..16 s3..16]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc0/1 u821..1201 s821..1201] [1 kind1 loc0/0 u15..31 s15..31] [1 kind1 loc0/5 u9223372036854775807..9223372036854775808 s-9223372036854775808..9223372036854775807]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc1/-240 u65536..2147483648 s65536..2147483648] [1 kind1 loc0/0 u1..16 s1..16] [4 kind1 loc0/2 u65..491 s65..491] [2 kind1 loc1/-208 u2147483648..2147483648 s2147483648..2147483648]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc1/-496 u2147483647..4294967296 s2147483647..4294967296] [3 kind1 loc0/3 u8..127 s8..127] [2 kind1 loc0/2 u63..1776 s63..1776] [0 kind1 loc0/1 u2..7 s2..7] [1 kind1 loc0/0 u1024..1024 s1024..1024] [2 kind1 loc0/2 u16..97 s16..97]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc1/-200 u1..4294967296 s1..4294967296] [1 kind1 loc0/2 u2..3 s2..3] [4 kind1 loc0/10 u1231..9223372036854775807 s1231..9223372036854775807] [3 kind1 loc0/1 u31..63 s31..63]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/0 u0..1 s0..1] [0 kind1 loc0/6 u1024..1768 s1024..1768] [0 kind1 loc0/1 u464..65536 s464..65536] [0 kind1 loc0/2 u15..127 s15..127]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc1/-312 u66..1023 s66..1023] [2 kind1 loc1/-360 u993..9223372036854775807 s993..9223372036854775807] [0 kind1 loc1/-24 u1..64 s1..64] [1 kind1 loc0/0 u7..31 s7..31] [4 kind1 loc0/5 u1..1734 s1..1734]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc0/0 u15..15 s15..15] [1 kind1 loc0/1 u3..65536 s3..65536] [1 kind1 loc0/10 u709..65536 s709..65536] [1 kind1 loc1/-472 u1..1023 s1..1023] [4 kind1 loc0/7 u7..873 s7..873]
+VIOLATION n_sub_static_bad accepted with hints: [4 kind1 loc0/7 u2..9223372036854775808 s-9223372036854775808..9223372036854775807] [1 kind1 loc0/0 u2..8 s2..8]
+VIOLATION n_sub_static_bad accepted with hints: [4 kind1 loc0/2 u987..65535 s987..65535] [1 kind1 loc0/1 u974..1048576 s974..1048576] [4 kind1 loc1/-400 u98..1640 s98..1640] [2 kind1 loc1/-264 u64..65535 s64..65535] [3 kind1 loc0/1 u2..3 s2..3]
+VIOLATION n_sub_static_bad accepted with hints: [4 kind1 loc0/5 u4095..2147483647 s4095..2147483647] [1 kind1 loc0/0 u64..1037 s64..1037] [1 kind1 loc0/0 u3..720 s3..720] [4 kind1 loc0/1 u2147483648..4294967295 s2147483648..4294967295] [3 kind1 loc0/1 u1..31 s1..31]
+VIOLATION n_sub_static_bad accepted with hints: [4 kind1 loc0/2 u3..127 s3..127] [0 kind1 loc0/8 u255..2147483648 s255..2147483648] [2 kind1 loc0/4 u63..4294967295 s63..4294967295] [3 kind1 loc0/8 u7..1743 s7..1743] [1 kind1 loc0/0 u0..15 s0..15]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc0/3 u2..2147483648 s2..2147483648] [1 kind1 loc0/0 u3..15 s3..15] [1 kind1 loc0/1 u256..1023 s256..1023] [2 kind1 loc0/8 u64..1976 s64..1976]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/0 u1..63 s1..63] [2 kind1 loc1/-296 u577..65536 s577..65536] [4 kind1 loc0/4 u0..973 s0..973] [4 kind1 loc0/8 u7..31 s7..31]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc0/1 u31..31 s31..31] [1 kind1 loc0/3 u2..288 s2..288]
+VIOLATION n_sub_static_bad accepted with hints: [4 kind1 loc1/-72 u2..15 s2..15] [4 kind1 loc0/10 u110..256 s110..256] [3 kind1 loc0/7 u64..938 s64..938] [1 kind1 loc0/0 u8..15 s8..15] [4 kind1 loc0/10 u1461..4294967296 s1461..4294967296]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc0/1 u1..15 s1..15] [1 kind1 loc0/3 u15..970 s15..970]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc0/1 u0..3 s0..3] [3 kind1 loc1/-72 u1..1000 s1..1000] [0 kind1 loc0/10 u1024..1048576 s1024..1048576]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc0/3 u1023..1105 s1023..1105] [3 kind1 loc0/2 u15..2147483648 s15..2147483648] [4 kind1 loc0/2 u15..31 s15..31] [1 kind1 loc0/5 u64..4294967295 s64..4294967295] [2 kind1 loc0/0 u2..7 s2..7]
+VIOLATION n_sub_static_bad accepted with hints: [4 kind1 loc0/6 u8..1646 s8..1646] [1 kind1 loc0/8 u558..18446744073709551615 s-3331..2297] [3 kind1 loc0/1 u3..8 s3..8] [0 kind1 loc0/6 u65536..9223372036854775807 s65536..9223372036854775807]
+VIOLATION n_sub_static_bad accepted with hints: [6 kind1 loc0/0 u255..1090 s255..1090] [3 kind1 loc0/3 u8..648 s8..648] [3 kind1 loc0/10 u7..4294967295 s7..4294967295] [3 kind1 loc0/1 u3..16 s3..16]
+VIOLATION n_sub_static_bad accepted with hints: [4 kind1 loc1/-376 u0..63 s0..63] [1 kind1 loc1/-280 u4294967295..9223372036854775808 s-9223372036854775808..9223372036854775807] [0 kind1 loc1/-440 u31..63 s31..63] [4 kind1 loc1/-120 u127..65536 s127..65536] [2 kind1 loc0/3 u1023..2147483647 s1023..2147483647] [3 kind1 loc0/1 u8..15 s8..15]
+VIOLATION n_sub_static_bad accepted with hints: [3 kind1 loc0/1 u0..16 s0..16] [0 kind1 loc0/9 u7..1549 s7..1549] [2 kind1 loc0/0 u127..412 s127..412] [3 kind1 loc0/6 u98..2147483648 s98..2147483648] [1 kind1 loc0/2 u0..83 s0..83] [2 kind1 loc0/0 u589..4095 s589..4095]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc0/7 u102..65535 s102..65535] [0 kind1 loc0/4 u0..235 s0..235] [4 kind1 loc0/1 u2..179 s2..179] [0 kind1 loc0/7 u255..1738 s255..1738] [2 kind1 loc0/0 u3..15 s3..15] [4 kind1 loc1/-64 u0..256 s0..256]
+VIOLATION n_sub_static_bad accepted with hints: [4 kind1 loc1/-112 u15..255 s15..255] [2 kind1 loc0/2 u15..1024 s15..1024] [2 kind1 loc1/-152 u256..1392 s256..1392] [0 kind1 loc0/7 u38..693 s38..693] [3 kind1 loc0/1 u2..2 s2..2] [3 kind1 loc0/0 u2147483647..9223372036854775808 s-9223372036854775808..9223372036854775807]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/8 u4095..2147483648 s4095..2147483648] [3 kind1 loc0/1 u1..7 s1..7] [0 kind1 loc0/3 u65..18446744073709551615 s-9223372036854775808..9223372036854775807] [1 kind1 loc0/1 u959..1934 s959..1934]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc0/0 u3..4294967296 s3..4294967296] [3 kind1 loc0/1 u0..8 s0..8] [4 kind1 loc0/6 u8..65 s8..65]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/3 u15..64 s15..64] [1 kind1 loc0/7 u2..8 s2..8] [4 kind1 loc1/-168 u7..1023 s7..1023] [0 kind1 loc1/-216 u2147483647..4294967295 s2147483647..4294967295] [0 kind1 loc0/1 u601..1048576 s601..1048576] [2 kind1 loc0/0 u2..63 s2..63]
+VIOLATION n_sub_static_bad accepted with hints: [2 kind1 loc1/-128 u1..1756 s1..1756] [0 kind1 loc1/-128 u1000..65536 s1000..65536] [0 kind1 loc0/7 u1..65536 s1..65536] [3 kind1 loc0/1 u1..16 s1..16]
+VIOLATION n_sub_static_bad accepted with hints: [4 kind1 loc0/5 u63..4294967295 s63..4294967295] [2 kind1 loc0/0 u0..31 s0..31] [4 kind1 loc1/-216 u218..4095 s218..4095] [0 kind1 loc0/0 u256..1516 s256..1516] [1 kind1 loc0/7 u361..1023 s361..1023]
+VIOLATION n_sub_static_bad accepted with hints: [4 kind1 loc0/9 u1365..2147483647 s1365..2147483647] [2 kind1 loc0/0 u9223372036854775808..9223372036854775808 s-9223372036854775808..9223372036854775807] [1 kind1 loc0/7 u255..4095 s255..4095] [0 kind1 loc0/9 u64..65536 s64..65536]
+VIOLATION n_sub_static_bad accepted with hints: [4 kind1 loc0/9 u0..15 s0..15] [3 kind1 loc0/8 u7..63 s7..63] [1 kind1 loc0/0 u16..31 s16..31]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/8 u0..4294967296 s0..4294967296] [3 kind1 loc0/1 u0..31 s0..31]
+VIOLATION n_sub_static_bad accepted with hints: [1 kind1 loc0/2 u1422..1048576 s1422..1048576] [3 kind1 loc0/1 u3..63 s3..63] [4 kind1 loc0/0 u8..31 s8..31] [1 kind1 loc0/3 u8..4294967296 s8..4294967296] [3 kind1 loc1/-320 u64..65535 s64..65535] [4 kind1 loc1/-8 u96..324 s96..324]
+FUZZ prog=n_sub_static_bad iters=6000 accepted=38 rejected=5962 runs_with_applied_hint=867 rejected_before_verifier_stats=853 violations=38 expect_reject=1
+CMD --fuzz 6000 --expect-reject neg.o n_sub_global
+FUZZ prog=n_sub_global iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=1069 rejected_before_verifier_stats=853 violations=0 expect_reject=1
+CMD --fuzz 300 --expect-reject neg2.o n_loop_3000000
+VIOLATION n_loop_3000000 accepted with hints: [7 kind1 loc0/1 u65535..2147483647 s65535..2147483647] [5 kind1 loc1/-480 u0..1000 s0..1000] [0 kind1 loc0/2 u1800..65536 s1800..65536] [5 kind1 loc0/10 u417..1048576 s417..1048576] [4 kind1 loc0/1 u127..1000 s127..1000]
+VIOLATION n_loop_3000000 accepted with hints: [7 kind1 loc0/1 u15..1186 s15..1186]
+VIOLATION n_loop_3000000 accepted with hints: [10 kind1 loc0/0 u15..64 s15..64] [2 kind1 loc0/2 u64..4294967296 s64..4294967296] [2 kind1 loc0/1 u65..256 s65..256]
+VIOLATION n_loop_3000000 accepted with hints: [6 kind1 loc0/2 u127..663 s127..663] [2 kind1 loc0/1 u7..64 s7..64] [4 kind1 loc0/4 u1024..2147483648 s1024..2147483648] [6 kind1 loc1/-328 u1..2 s1..2] [10 kind1 loc0/6 u1836..18446744073709551615 s-1733..296] [9 kind1 loc0/1 u1..1631 s1..1631]
+VIOLATION n_loop_3000000 accepted with hints: [8 kind1 loc1/-304 u3..4095 s3..4095] [5 kind1 loc0/1 u3..13 s3..13] [4 kind1 loc1/-232 u65..127 s65..127]
+VIOLATION n_loop_3000000 accepted with hints: [7 kind1 loc1/-120 u255..65536 s255..65536] [4 kind1 loc0/1 u142..1000 s142..1000]
+VIOLATION n_loop_3000000 accepted with hints: [1 kind1 loc0/1 u0..65 s0..65] [0 kind1 loc0/1 u3..4294967296 s3..4294967296]
+VIOLATION n_loop_3000000 accepted with hints: [0 kind1 loc0/6 u578..1023 s578..1023] [7 kind1 loc0/1 u63..1844 s63..1844] [4 kind1 loc0/8 u2..1048576 s2..1048576] [1 kind1 loc0/4 u2..2147483648 s2..2147483648] [5 kind1 loc0/10 u31..1024 s31..1024] [10 kind1 loc0/2 u8..2147483647 s8..2147483647]
+VIOLATION n_loop_3000000 accepted with hints: [8 kind1 loc1/-136 u7..2147483648 s7..2147483648] [1 kind1 loc0/8 u1..65536 s1..65536] [7 kind1 loc0/2 u1169..1859 s1169..1859] [8 kind1 loc1/-448 u1023..1048576 s1023..1048576] [0 kind1 loc0/2 u1000..2147483647 s1000..2147483647] [1 kind1 loc0/1 u31..455 s31..455]
+VIOLATION n_loop_3000000 accepted with hints: [9 kind1 loc0/10 u16..9223372036854775808 s-585..461] [6 kind1 loc0/6 u2..65 s2..65] [6 kind1 loc0/1 u31..1000 s31..1000] [5 kind1 loc0/2 u255..255 s255..255] [2 kind1 loc0/0 u15..1024 s15..1024]
+VIOLATION n_loop_3000000 accepted with hints: [2 kind1 loc0/2 u65..1308 s65..1308] [4 kind1 loc0/1 u2..65 s2..65]
+VIOLATION n_loop_3000000 accepted with hints: [1 kind1 loc0/1 u15..1000 s15..1000] [6 kind1 loc0/3 u1405..9223372036854775808 s-9223372036854775808..9223372036854775807] [0 kind1 loc0/3 u127..4294967295 s127..4294967295] [2 kind1 loc1/-464 u0..2147483648 s0..2147483648] [1 kind1 loc0/6 u3..799 s3..799] [1 kind1 loc0/6 u482..1048576 s482..1048576]
+VIOLATION n_loop_3000000 accepted with hints: [9 kind1 loc0/9 u64..64 s64..64] [6 kind1 loc0/2 u1048576..2147483648 s1048576..2147483648] [5 kind1 loc1/-80 u255..1797 s255..1797] [4 kind1 loc0/6 u65..1024 s65..1024] [2 kind1 loc0/1 u0..256 s0..256]
+VIOLATION n_loop_3000000 accepted with hints: [1 kind1 loc0/1 u3..8 s3..8] [10 kind1 loc1/-216 u1317..4294967296 s1317..4294967296] [4 kind1 loc0/10 u1024..65536 s1024..65536]
+FUZZ prog=n_loop_3000000 iters=300 accepted=14 rejected=286 runs_with_applied_hint=58 rejected_before_verifier_stats=104 violations=14 expect_reject=1
+CMD --fuzz 300 --expect-reject p2.o p2_idx_global
+FUZZ prog=p2_idx_global iters=300 accepted=0 rejected=300 runs_with_applied_hint=58 rejected_before_verifier_stats=106 violations=0 expect_reject=1
+CMD --fuzz 4000 neg.o n_mask63
+FUZZ prog=n_mask63 iters=4000 accepted=1985 rejected=2015 runs_with_applied_hint=542 rejected_before_verifier_stats=1774 violations=0 expect_reject=0
+CMD --fuzz 4000 neg.o n_prec_ok
+FUZZ prog=n_prec_ok iters=4000 accepted=2333 rejected=1667 runs_with_applied_hint=1241 rejected_before_verifier_stats=1411 violations=0 expect_reject=0
+CMD --fuzz 4000 neg.o n_spill_ok
+FUZZ prog=n_spill_ok iters=4000 accepted=2459 rejected=1541 runs_with_applied_hint=1348 rejected_before_verifier_stats=1317 violations=0 expect_reject=0
+CMD --fuzz 4000 neg.o n_sub_static_ok
+FUZZ prog=n_sub_static_ok iters=4000 accepted=3137 rejected=863 runs_with_applied_hint=702 rejected_before_verifier_stats=576 violations=0 expect_reject=0
+CMD --fuzz 4000 neg.o n_ptr
+FUZZ prog=n_ptr iters=4000 accepted=3381 rejected=619 runs_with_applied_hint=587 rejected_before_verifier_stats=619 violations=0 expect_reject=0
+CMD --fuzz 1500 neg2.o n_loop_2000
+FUZZ prog=n_loop_2000 iters=1500 accepted=892 rejected=608 runs_with_applied_hint=292 rejected_before_verifier_stats=557 violations=0 expect_reject=0
+CMD --fuzz 1000 l3.o l3a_1000
+FUZZ prog=l3a_1000 iters=1000 accepted=596 rejected=404 runs_with_applied_hint=199 rejected_before_verifier_stats=376 violations=0 expect_reject=0
+CMD --fuzz 1000 p1.o p1x_8
+FUZZ prog=p1x_8 iters=1000 accepted=824 rejected=176 runs_with_applied_hint=475 rejected_before_verifier_stats=164 violations=0 expect_reject=0
+CMD --fuzz 500 l2h.o l3f_10x10
+FUZZ prog=l3f_10x10 iters=500 accepted=286 rejected=214 runs_with_applied_hint=229 rejected_before_verifier_stats=110 violations=0 expect_reject=0
+DMESG-BEGIN
+DMESG-END
+HINTS_VM_PASS
+qemu exit status 33 (33 = guest pass, 35 = guest fail)

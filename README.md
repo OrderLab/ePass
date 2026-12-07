@@ -3,119 +3,110 @@
 [![Build ePass](https://github.com/OrderLab/ePass/actions/workflows/build.yml/badge.svg)](https://github.com/OrderLab/ePass/actions/workflows/build.yml)
 
 ePass is an SSA-based compiler framework for eBPF programs. It lifts eBPF
-bytecode into an LLVM-like IR, runs configurable IR passes, and lowers IR back to
-eBPF bytecode for kernel verifier/JIT consumption.
+bytecode into an SSA IR, runs passes under an administrator policy, and lowers
+the IR back to bytecode for the kernel verifier and JIT.
 
-The actively developed core is the Rust userspace library under `core-rs/`. The
-old C implementation under `deprecated/core/` remains as historical reference.
+**v2** (branches `dev` and `refactor/kernel`) is a rewrite whose core is `no_std`, so the same
+source runs in userspace and, on a kernel branch, inside the Linux kernel. By default it runs in
+userspace, on an unmodified Linux 6.12.120. It's in [`core-rs/`](core-rs/), the design is in
+[`docs/design.md`](docs/design.md), and the plan is in
+[`docs/v2/MILESTONES.md`](docs/v2/MILESTONES.md). The old C core under
+`deprecated/core/` is historical reference.
 
-## Current architecture
+## Architecture
 
 ```text
-eBPF bytecode
-  -> lift
-  -> ePass SSA IR
-  -> pass manager
-  -> register allocation + codegen
-  -> eBPF bytecode
-  -> kernel verifier
+bytecode or IR blob ─▶ lift / decode + validate ─▶ SSA IR ─▶ passes (policy + popt)
+                    ─▶ codegen (regalloc, SSA-out, frame, layout, relax) ─▶ bytecode ─▶ verifier
 ```
 
-Key components:
+- `core-rs/epass-core`: `#![no_std]`, no dependencies, no panics, fallible
+  allocation everywhere. The same sources build into the kernel. Its C ABI is
+  `epass_compile` (`core-rs/epass-core/include/epass.h`).
+- `core-rs/epass-capi`: `libepass.a`/`.so` for userspace loaders.
+- `core-rs/epasstool`: CLI for ELF objects, dump files, `.epir` text and IR blobs.
+- `core-rs/epass-repair`: two drivers that load programs in the running kernel.
+  `epass-load` reads the verifier's log after a rejection, plans a repair,
+  recompiles and reloads. `epass-tune` searches for directives that lower the
+  verifier's work. See `docs/v2/USAGE.md`.
+- `core-rs/epass-interp`: reference interpreter. All of codegen is tested
+  against it.
+- `third-party/ePass-libbpf` (branch `refactor/kernel`): libbpf that runs ePass
+  before loading, and remaps `func_info`/`line_info`.
+- `third-party/ePass-kernel` (branch `linux-6.12` of OrderLab/ePass-kernel): unmodified
+  Linux 6.12.120, the kernel the development workflow builds and boots. ePass runs in userspace:
+  the libbpf hook (`LIBBPF_ENABLE_EPASS=1`) and `libepass`. [`kernel/userspace/`](kernel/userspace/)
+  has the loader and test build for this kernel.
+- The in-kernel integration is kept on branch `refactor/kernel` of OrderLab/ePass-kernel (Linux
+  7.2.8, [`kernel/README.md`](kernel/README.md)): ePass runs inside `BPF_PROG_LOAD` under the policy
+  in `/proc/sys/kernel/bpf_epass_policy`, and loaders pass options or IR in new `BPF_PROG_LOAD`
+  fields. It is not re-synced with the current core; `kernel/sync-core.sh` and `kernel/tests`
+  belong to it.
 
-- `core-rs/epass-ir`: pure userspace Rust library. No kernel headers and no
-  libbpf dependency.
-- `core-rs/epasstool`: CLI for dump-format and ELF-object workflows. ELF support
-  uses libbpf only in the CLI.
-- `third-party/ePass-libbpf`: patched libbpf that can call the Rust C ABI
-  (`epass_run`) before loading programs.
-- `third-party/ePass-bpftool`: bpftool built against the patched libbpf for
-  verifier testing.
+## Build and test
 
-## Features
-
-- SSA IR with arena allocation and typed handles (`InsnId`, `BbId`).
-- eBPF bytecode lifter with CFG discovery and SSA construction.
-- Pass manager with default-enabled and optional passes, pass-specific options,
-  pass-owned ordering, and post-pass validation.
-- Built-in passes: `const_prop`, `phi`, `optimize_ir`, optional `dump_ir`.
-- Register allocation and codegen back to eBPF bytecode.
-- Parseable `.epir` IR text dump/load format for debugging.
-- `IrBuilder` and CFG editing utilities for pass authors.
-- C ABI for patched libbpf integration.
-
-## Build
-
-Rust core and CLI:
+ePass is built and tested with one Rust toolchain, 1.93.1, pinned in
+[`rust-toolchain.toml`](rust-toolchain.toml); rustup installs it on first use.
+CI and the kernel build use the same toolchain.
 
 ```bash
 cd core-rs
 cargo build --release
-cargo test --release
+./scripts/check.sh        # tests, clippy, no_std, kernel intrinsics, C ABI smoke test
+
+cd ../third-party/ePass-libbpf/src && make -j   # links core-rs libepass.a
 ```
 
-Patched libbpf and bpftool for verifier testing:
+To build and boot the kernel and run the user-space path against it in a guest
+(`configure`, `build`, `tests`, `smoke`), see
+[`docs/DEV_ENVIRONMENT.md`](docs/DEV_ENVIRONMENT.md).
+
+## Quick start
 
 ```bash
-cd third-party/ePass-libbpf/src
-make -j
+T=core-rs/target/release/epasstool
+$T read -s prog -o out.txt prog.o               # compile an ELF program to dump format
+$T read -F asm prog.txt                         # dump in, assembly out
+$T read --gopt verbose=2 --popt dump_ir prog.o  # show the IR in the log
+$T lift prog.txt -o prog.epir && $T read prog.epir -F asm
 
-cd ../../ePass-bpftool/src
-make -j
+sudo LIBBPF_ENABLE_EPASS=1 LIBBPF_EPASS_GOPT=verbose=2 ./my_loader prog.o
 ```
-
-## CLI quick start
-
-```bash
-cd core-rs
-
-# Rewrite an ELF object's selected BPF program and emit dump-format output.
-./target/release/epasstool read -s prog -F log -o out.txt ../test/output/progs_simple1.o
-
-# Process dump-format input: one packed u64 per line.
-./target/release/epasstool read -F log -o out.txt prog.txt
-
-# Print without rewriting.
-./target/release/epasstool print --gopt print_dump ../test/output/progs_simple1.o
-
-# Dump lifted IR before normal passes.
-./target/release/epasstool read -P --popt 'dump_ir(/tmp/prog.epir)' -s prog ../test/output/progs_simple1.o
-
-# Load IR directly instead of lifting bytecode, then run passes and codegen.
-./target/release/epasstool read --gopt load_ir=/tmp/prog.epir -F log -o out.txt dummy.txt
-```
-
-## libbpf / verifier testing
-
-The patched libbpf runs ePass when enabled by environment variable:
-
-```bash
-sudo LIBBPF_ENABLE_EPASS=1 \
-     LIBBPF_EPASS_GOPT='verbose=1' \
-     third-party/ePass-bpftool/src/bpftool prog load test.o /sys/fs/bpf/test
-```
-
-The rewritten bytecode is submitted to the kernel verifier. Use `bpftool prog
-show pinned ...` to compare `xlated` byte sizes and confirm the modified program
-was loaded.
 
 ## Documentation
 
-- [Rust core architecture](docs/CORE_RS.md)
-- [Pass manager and pass options](docs/PASS_MANAGER.md)
-- [Writing passes](docs/WRITING_PASSES.md)
-- [IR text format](docs/IR_TEXT.md)
-- [IR builder and instruction construction](docs/CREATE_INSTRUCTION.md)
-- [Userspace / libbpf testing](docs/USERSPACE_TESTING.md)
-- [Testing](docs/TESTING.md)
+- [Kernel development environment and QEMU guests](docs/DEV_ENVIRONMENT.md)
+- [Usage: CLI, options, policy, libbpf, tests](docs/v2/USAGE.md)
+- [C ABI](docs/v2/ABI.md)
+- [IR v2](docs/v2/IR.md)
+- [Writing passes](docs/v2/WRITING_PASSES.md)
+- [Design](docs/design.md) and [milestones](docs/v2/MILESTONES.md)
+- [Falcolib build notes](docs/FALCOLIB_BUILD.md)
+- [Evaluation](eval/README.md): scripts, our own benchmark sources and result tables;
+  third-party corpora are fetched by scripts, not stored
+- v1 docs (archived): [docs/v1/](docs/v1/)
 
 ## Status
 
-- Core lifter, IR, pass framework, codegen, IR text load/dump, and verifier
-  testing path are active in `core-rs`.
-- Several old C demo/instrumentation passes (MSan, insn counter, masking,
-  helper validation, etc.) are not yet fully ported.
-- bpf-to-bpf calls and atomic memory ops remain unsupported/limited.
+- Done:
+  - the v2 core (lifter, IR, passes, codegen);
+  - the C ABI, epasstool, and libbpf userspace mode;
+  - the semantic and structural test gates (M0–M6);
+  - the kernel integration on Linux 7.2.8 (M7, branch `refactor/kernel` of the kernel; not
+    ported to Linux 6.12): boots in an incus VM, the selftest passes 56/56 with kernel output
+    byte-identical to userspace, and 337/339 Falco programs compile in-kernel.
+- Programs with subprograms (bpf-to-bpf calls, callbacks taken with
+  `ld_imm64` `BPF_PSEUDO_FUNC`, exception callbacks) and `may_goto` are
+  compiled one function at a time in userspace (epasstool, libbpf); the copy
+  in the `refactor/kernel` kernel branch is not re-synced. Not supported yet:
+  recursion; a function that needs an ePass stack slot while one of its frame
+  addresses reaches code whose reach in that frame cannot be bounded; without
+  kfunc prototypes from the loader, a subprogram that may pass an incoming
+  register on to a kfunc. Such programs fall back to the original.
+- In-VM acceptance (M8, [report](docs/v2/ACCEPTANCE.md); Linux 7.2.8 with the in-kernel integration):
+  - libbpf and bpftool support kernel mode;
+  - the set of accepted objects is unchanged in userspace, kernel and `mode=always` runs (81 of 111; all 69 CORRECT_PROGS);
+  - in-kernel ePass compiles all 121 programs of those objects, and dmesg stays clean.
 
 ## Contact
 

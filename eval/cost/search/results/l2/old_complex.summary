@@ -1,0 +1,9 @@
+lines=4262352 insn-visits=352458 distinct-insns=74 safe-prunes=170 jump-target-states=44200
+  insn   visits    safe  states distinct  varying registers (distinct values; kind)
+    19       85      85     850       86  R3:86 {'const': 85}; R2:86 {'pkt': 85}; R4:2 {'scalar': 85}; R10:2 {'fp0': 85}; R1:2 {'pkt_end': 85}
+    25       85       0     170       86  R3:86 {'const': 85}; R2:86 {'pkt': 85}; R4:2 {'const': 85}; R10:2 {'fp0': 85}; R1:2 {'pkt_end': 85}
+
+example states at insn 19 (first 3 distinct):
+   R1=pkt_end() R2=pkt(off=378,r=384) R3=378 R4=scalar(smin=smin32=0,smax=umax=smax32=umax32=255,var_off=(0x0; 0xff)) R10=fp0
+   
+   R1=pkt_end() R2=pkt(off=377,r=383) R3=377 R4=scalar(smin=smin32=0,smax=umax=smax32=umax32=255,var_off=(0x0; 0xff)) R10=fp0

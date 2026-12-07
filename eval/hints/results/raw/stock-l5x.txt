@@ -1,0 +1,13 @@
+RESULT prog=l5al4_100 verdict=OK err=0 insns=1111 total_states=101 peak_states=101 max_states_per_insn=65 vtime_us=656 wall_us=1376
+RESULT prog=l5al4_1000 verdict=OK err=0 insns=11011 total_states=1001 peak_states=1001 max_states_per_insn=65 vtime_us=4419 wall_us=5021
+RESULT prog=l5al4_100000 verdict=FAIL err=-7 insns=1000001 total_states=90909 peak_states=90909 max_states_per_insn=65 vtime_us=415318 wall_us=415975 msg="BPF program is too large. Processed 1000001 insn"
+RESULT prog=l5al8_100 verdict=OK err=0 insns=1111 total_states=101 peak_states=101 max_states_per_insn=65 vtime_us=430 wall_us=1298
+RESULT prog=l5al8_1000 verdict=OK err=0 insns=11011 total_states=1001 peak_states=1001 max_states_per_insn=65 vtime_us=4784 wall_us=5450
+RESULT prog=l5al8_100000 verdict=FAIL err=-7 insns=1000001 total_states=90909 peak_states=90909 max_states_per_insn=65 vtime_us=391663 wall_us=392535 msg="BPF program is too large. Processed 1000001 insn"
+RESULT prog=l5xo_100 verdict=FAIL err=-7 insns=98313 total_states=8193 peak_states=8193 max_states_per_insn=65 vtime_us=34779 wall_us=35596 msg="The sequence of 8193 jumps is too complex."
+RESULT prog=l5xo_1000 verdict=FAIL err=-7 insns=98313 total_states=8193 peak_states=8193 max_states_per_insn=65 vtime_us=37570 wall_us=38515 msg="The sequence of 8193 jumps is too complex."
+RESULT prog=l5xo_100000 verdict=FAIL err=-7 insns=98313 total_states=8193 peak_states=8193 max_states_per_insn=65 vtime_us=34168 wall_us=34891 msg="The sequence of 8193 jumps is too complex."
+RESULT prog=l5xo_1000000 verdict=FAIL err=-7 insns=98313 total_states=8193 peak_states=8193 max_states_per_insn=65 vtime_us=34340 wall_us=35147 msg="The sequence of 8193 jumps is too complex."
+RESULT prog=l5xo0_100 verdict=FAIL err=-7 insns=1000001 total_states=9665 peak_states=9665 max_states_per_insn=4 vtime_us=114492 wall_us=115322 msg="BPF program is too large. Processed 1000001 insn"
+RESULT prog=l5xo0_1000 verdict=FAIL err=-7 insns=1000001 total_states=9665 peak_states=9665 max_states_per_insn=4 vtime_us=112889 wall_us=113589 msg="BPF program is too large. Processed 1000001 insn"
+RESULT prog=l5xo0_100000 verdict=FAIL err=-7 insns=1000001 total_states=9665 peak_states=9665 max_states_per_insn=4 vtime_us=111861 wall_us=112676 msg="BPF program is too large. Processed 1000001 insn"

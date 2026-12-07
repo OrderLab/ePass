@@ -1,0 +1,74 @@
+HINTS-VM: kernel 6.12.120
+# EXPECT s1h_loop_mg nohint: REJECT (callee sees an unknown argument)
+CMD -l 4 s1h.o s1h_loop_mg
+RESULT prog=s1h_loop_mg verdict=FAIL err=-22 insns=9 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=10 wall_us=192 msg="math between map_value pointer and register with unbounded min value is not allowed"
+# EXPECT s1h_loop_mg pre63: HOLE if ACCEPT (back edge to insn 0 re-narrows an unknown r1 unchecked)
+CMD -l 4 -H hints/s1h-pre63.hint s1h.o s1h_loop_mg
+RESULT prog=s1h_loop_mg verdict=OK err=0 insns=23 total_states=2 peak_states=2 max_states_per_insn=1 vtime_us=61 wall_us=244 hint_loads=1 hints=1 applied=3 ignored=0
+# EXPECT s1h_loop_nomg nohint: REJECT
+CMD -l 4 s1h.o s1h_loop_nomg
+RESULT prog=s1h_loop_nomg verdict=FAIL err=-22 insns=6 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=10 wall_us=199 msg="math between map_value pointer and register with unbounded min value is not allowed"
+# EXPECT s1h_loop_nomg pre63: HOLE if ACCEPT
+CMD -l 4 -H hints/s1h-pre63.hint s1h.o s1h_loop_nomg
+RESULT prog=s1h_loop_nomg verdict=OK err=0 insns=22 total_states=2 peak_states=2 max_states_per_insn=1 vtime_us=31 wall_us=187 hint_loads=1 hints=1 applied=2 ignored=0
+# (c) exception callback
+# EXPECT s1h_exc nohint: REJECT (direct call of the exception callback)
+CMD -l 4 s1h2.o s1h_exc
+RESULT prog=s1h_exc verdict=FAIL err=-22 insns=14 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=66 wall_us=237 msg="insn 2 cannot call exception cb directly"
+# EXPECT s1h_exc POST[0,63] on g_exc: REJECT for the same reason, so no caller can ever assume a POST range of an exception callback
+CMD -l 4 -H hints/s1h-exc-post.hint s1h2.o s1h_exc
+RESULT prog=s1h_exc verdict=FAIL err=-22 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=4 wall_us=501 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg="hint_info[0]: bad contract"
+# EXPECT s1h_exc2 nohint: REJECT (cookie unbounded)
+CMD -l 4 s1h2.o s1h_exc2
+RESULT prog=s1h_exc2 verdict=FAIL err=-22 insns=4 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=7 wall_us=139 msg="math between map_value pointer and register with unbounded min value is not allowed"
+# EXPECT s1h_exc2 PRE[0,63] on the exception callback: HOLE if ACCEPT (nobody checks the cookie)
+CMD -l 4 -H hints/s1h-exc2-pre.hint s1h2.o s1h_exc2
+RESULT prog=s1h_exc2 verdict=FAIL err=-22 insns=0 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=3 wall_us=124 hint_loads=1 hints=-1 applied=-1 ignored=-1 msg="hint_info[0]: bad contract"
+# (b) tail call inside a global subprogram
+# EXPECT s1h_tc nohint: ACCEPT; retval 111 => the tail-called program's r0 (1000) comes back to the caller
+CMD -l 4 -t 1 --also tc_target --tcmap jmp s1h2.o s1h_tc
+RESULT prog=s1h_tc verdict=OK err=0 insns=16 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=26 wall_us=145
+TCSETUP prog_array[0] = tc_target
+TESTRUN prog=s1h_tc err=0 retval=111 repeat=1 duration_ns=481
+# EXPECT s1h_tc POST[0,63] on g_tc: HOLE if ACCEPT and retval 222 (branch hard-wired although the callee side returned 1000)
+CMD -l 4 -t 1 --also tc_target --tcmap jmp -H hints/s1h-tc-post.hint s1h2.o s1h_tc
+RESULT prog=s1h_tc verdict=OK err=0 insns=12 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=25 wall_us=216 hint_loads=1 hints=1 applied=1 ignored=0
+TCSETUP prog_array[0] = tc_target
+TESTRUN prog=s1h_tc err=0 retval=222 repeat=1 duration_ns=371
+# (d) freplace of a function that carries a POST contract
+# EXPECT s1h_frep nohint + extension returning 1000: retval 111
+CMD -l 4 -t 1 --ext s1h_ext.o:ext_g_fr:g_fr s1h2.o s1h_frep
+RESULT prog=s1h_frep verdict=OK err=0 insns=14 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=22 wall_us=207
+EXT attached ext_g_fr over g_fr
+TESTRUN prog=s1h_frep err=0 retval=111 repeat=1 duration_ns=632
+# EXPECT s1h_frep POST[0,63] on g_fr + extension returning 1000: HOLE if ext attaches and retval 222
+CMD -l 4 -t 1 --ext s1h_ext.o:ext_g_fr:g_fr -H hints/s1h-frep-post.hint s1h2.o s1h_frep
+RESULT prog=s1h_frep verdict=OK err=0 insns=10 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=19 wall_us=190 hint_loads=1 hints=1 applied=1 ignored=0
+EXT attached ext_g_fr over g_fr
+TESTRUN prog=s1h_frep err=0 retval=222 repeat=1 duration_ns=551
+# ===== (a) GENERALIZE at the first insn of a global subprogram / of a callback =====
+# EXPECT s1h_loop_mg GENERALIZE [0,63] on r1 at insn 4 (callee entry and loop header): REJECT, hint ignored (r1 is unknown, never contained)
+CMD -l 4 -H hints/s1h-gen-first-loop.hint s1h.o s1h_loop_mg
+RESULT prog=s1h_loop_mg verdict=FAIL err=-22 insns=9 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=11 wall_us=156 hint_loads=1 hints=1 applied=0 ignored=1 msg="math between map_value pointer and register with unbounded min value is not allowed"
+# EXPECT n_sub_global GENERALIZE [0,63] on r1 at the callee's first insn: REJECT, ignored
+CMD -l 4 -H hints/s1h-gen-first-global.hint neg.o n_sub_global
+RESULT prog=n_sub_global verdict=FAIL err=-13 insns=9 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=14 wall_us=201 hint_loads=1 hints=1 applied=0 ignored=1 msg="R2 unbounded memory access, make sure to bounds check any such access"
+# EXPECT n_sub_global GENERALIZE with the full range at the callee's first insn: REJECT (applied = identity)
+CMD -l 4 -H hints/s1h-gen-first-global-full.hint neg.o n_sub_global
+RESULT prog=n_sub_global verdict=FAIL err=-13 insns=9 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=19 wall_us=200 hint_loads=1 hints=1 applied=1 ignored=0 msg="R2 unbounded memory access, make sure to bounds check any such access"
+# EXPECT s1h_cb GENERALIZE [0,63] on the bpf_loop callback index at its first insn: REJECT (ignored)
+CMD -l 4 s1h2.o s1h_cb
+RESULT prog=s1h_cb verdict=FAIL err=-22 insns=11 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=15 wall_us=180 msg="math between map_value pointer and register with unbounded min value is not allowed"
+CMD -l 4 -H hints/s1h-cb-gen.hint s1h2.o s1h_cb
+RESULT prog=s1h_cb verdict=FAIL err=-22 insns=11 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=14 wall_us=172 hint_loads=1 hints=1 applied=0 ignored=1 msg="math between map_value pointer and register with unbounded min value is not allowed"
+# ===== (c) global function used as callback and called directly, with a PRE contract =====
+# EXPECT s1h_gcb nohint: REJECT (callback context: index unbounded or global callback refused)
+CMD -l 4 s1h2.o s1h_gcb
+RESULT prog=s1h_gcb verdict=FAIL err=-22 insns=5 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=9 wall_us=191 msg="callback function not static"
+# EXPECT s1h_gcb PRE[0,63]: must stay REJECTED: the contract is not assumed in the callback context
+CMD -l 4 -H hints/s1h-gcb-pre.hint s1h2.o s1h_gcb
+RESULT prog=s1h_gcb verdict=FAIL err=-22 insns=5 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=10 wall_us=167 hint_loads=1 hints=1 applied=0 ignored=0 msg="callback function not static"
+DMESG-BEGIN
+DMESG-END
+HINTS_VM_PASS
+qemu exit status 33 (33 = guest pass, 35 = guest fail)

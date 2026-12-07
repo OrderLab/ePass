@@ -1,0 +1,16 @@
+RESULT prog=p2n_s_1 verdict=OK err=0 insns=143525 total_states=9240 peak_states=768 max_states_per_insn=49 vtime_us=79996 wall_us=80245
+RESULT prog=p2n_s_2 verdict=OK err=0 insns=68986 total_states=4056 peak_states=450 max_states_per_insn=42 vtime_us=35786 wall_us=35914
+RESULT prog=p2n_s_4 verdict=OK err=0 insns=14381 total_states=526 peak_states=203 max_states_per_insn=19 vtime_us=5438 wall_us=5571
+RESULT prog=p2n_s_6 verdict=OK err=0 insns=3071 total_states=108 peak_states=90 max_states_per_insn=11 vtime_us=925 wall_us=1029
+RESULT prog=p2n_s_8 verdict=OK err=0 insns=423 total_states=35 peak_states=35 max_states_per_insn=4 vtime_us=242 wall_us=328
+RESULT prog=p2n_s_10 verdict=OK err=0 insns=92 total_states=9 peak_states=9 max_states_per_insn=1 vtime_us=99 wall_us=174
+RESULT prog=p2n_s_11 verdict=OK err=0 insns=38 total_states=4 peak_states=4 max_states_per_insn=0 vtime_us=79 wall_us=149
+RESULT prog=p2n_s_12 verdict=OK err=0 insns=15 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=38 wall_us=96
+RESULT prog=p2n_g_1 verdict=OK err=0 insns=204 total_states=23 peak_states=23 max_states_per_insn=0 vtime_us=334 wall_us=397
+RESULT prog=p2n_g_2 verdict=OK err=0 insns=187 total_states=21 peak_states=21 max_states_per_insn=0 vtime_us=268 wall_us=327
+RESULT prog=p2n_g_4 verdict=OK err=0 insns=153 total_states=17 peak_states=17 max_states_per_insn=0 vtime_us=198 wall_us=277
+RESULT prog=p2n_g_6 verdict=OK err=0 insns=119 total_states=13 peak_states=13 max_states_per_insn=0 vtime_us=155 wall_us=213
+RESULT prog=p2n_g_8 verdict=OK err=0 insns=85 total_states=9 peak_states=9 max_states_per_insn=0 vtime_us=123 wall_us=199
+RESULT prog=p2n_g_10 verdict=OK err=0 insns=51 total_states=5 peak_states=5 max_states_per_insn=0 vtime_us=80 wall_us=140
+RESULT prog=p2n_g_11 verdict=OK err=0 insns=34 total_states=3 peak_states=3 max_states_per_insn=0 vtime_us=61 wall_us=116
+RESULT prog=p2n_g_12 verdict=OK err=0 insns=15 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=40 wall_us=107

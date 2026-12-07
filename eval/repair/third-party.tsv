@@ -1,0 +1,3 @@
+name	url	ref	sha256	licence	used_for	how_fetched
+linux-7.2.8	https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.2.8.tar.xz	tag v7.2.8 (vanilla)	12e8d5a973d1ad7c5a5c69882e4022b131ed715db7003fdcd760ddf8c3e51941	GPL-2.0-only	kernel of the analyser guest for certificates and the may_goto check; source of veristat.c and libbpf 1.8 for the stock loader	fetched and verified by kernels/ (see kernels/README.md); not duplicated here
+ePass-libbpf	https://github.com/OrderLab/ePass-libbpf	the submodule commit recorded by this repository (third-party/ePass-libbpf)		LGPL-2.1 OR BSD-2-Clause	libbpf with the ePass hook, linked into the repository-flavour loaders (tools/build-loaders.sh)	git submodule of this repository

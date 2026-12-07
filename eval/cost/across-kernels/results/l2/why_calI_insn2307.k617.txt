@@ -1,0 +1,10 @@
+work/l2/calI.k617.log: insn 2307: arrivals not pruned (from-lines) 40, pruned via 'from..: safe' 10, pruned via 'T: safe' 8
+items that differ among the arrivals that were not pruned (distinct values):
+    fp-272   13   e.g. mmmm40 | mmmmscalar(id=71,smin=umin=smin32=umin32=96,smax=umax=smax32=umax32=14
+        R6    8   e.g. 3 | 5
+    fp-280    5   e.g. 60 | scalar(id=42,smin=smin32=0,smax=umax=smax32=umax32=57,var_off=(0x0; 0x
+    fp-328    2   e.g. ????1 | ????0
+    fp-296    2   e.g. mmmm5 | mmmm0
+        R8    2   e.g. 2 | 0xffffffff
+        R3    2   e.g. 0x100c880000000001 | None
+distinct whole states: 40 of 40

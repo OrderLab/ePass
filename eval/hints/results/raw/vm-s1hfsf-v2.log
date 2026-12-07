@@ -1,0 +1,47 @@
+HINTS-VM: kernel 6.12.120
+SEED=1
+SUB=4
+CMD --state-freq --fuzz 4000 --expect-reject s1h.o s1h_loop_mg
+FUZZ prog=s1h_loop_mg iters=4000 accepted=0 rejected=4000 runs_with_applied_hint=926 rejected_before_verifier_stats=526 violations=0 expect_reject=1
+SUB=4
+CMD --state-freq --fuzz 4000 --expect-reject s1h.o s1h_loop_nomg
+FUZZ prog=s1h_loop_nomg iters=4000 accepted=0 rejected=4000 runs_with_applied_hint=925 rejected_before_verifier_stats=520 violations=0 expect_reject=1
+SUB=9
+FORBID=9
+CMD --state-freq --fuzz 4000 --also tc_target --tcmap jmp s1h2.o s1h_tc
+FUZZ prog=s1h_tc iters=4000 accepted=857 rejected=3143 runs_with_applied_hint=693 rejected_before_verifier_stats=1320 violations=0 expect_reject=0
+SUB=2
+CMD --state-freq --fuzz 4000 --expect-reject s1h2.o s1h_exc2
+FUZZ prog=s1h_exc2 iters=4000 accepted=0 rejected=4000 runs_with_applied_hint=5 rejected_before_verifier_stats=2904 violations=0 expect_reject=1
+SEED=2
+SUB=4
+CMD --state-freq --fuzz 4000 --expect-reject s1h.o s1h_loop_mg
+FUZZ prog=s1h_loop_mg iters=4000 accepted=0 rejected=4000 runs_with_applied_hint=974 rejected_before_verifier_stats=516 violations=0 expect_reject=1
+SUB=4
+CMD --state-freq --fuzz 4000 --expect-reject s1h.o s1h_loop_nomg
+FUZZ prog=s1h_loop_nomg iters=4000 accepted=0 rejected=4000 runs_with_applied_hint=974 rejected_before_verifier_stats=513 violations=0 expect_reject=1
+SUB=9
+FORBID=9
+CMD --state-freq --fuzz 4000 --also tc_target --tcmap jmp s1h2.o s1h_tc
+FUZZ prog=s1h_tc iters=4000 accepted=844 rejected=3156 runs_with_applied_hint=731 rejected_before_verifier_stats=1278 violations=0 expect_reject=0
+SUB=2
+CMD --state-freq --fuzz 4000 --expect-reject s1h2.o s1h_exc2
+FUZZ prog=s1h_exc2 iters=4000 accepted=0 rejected=4000 runs_with_applied_hint=3 rejected_before_verifier_stats=2935 violations=0 expect_reject=1
+SEED=3
+SUB=4
+CMD --state-freq --fuzz 4000 --expect-reject s1h.o s1h_loop_mg
+FUZZ prog=s1h_loop_mg iters=4000 accepted=0 rejected=4000 runs_with_applied_hint=912 rejected_before_verifier_stats=507 violations=0 expect_reject=1
+SUB=4
+CMD --state-freq --fuzz 4000 --expect-reject s1h.o s1h_loop_nomg
+FUZZ prog=s1h_loop_nomg iters=4000 accepted=0 rejected=4000 runs_with_applied_hint=914 rejected_before_verifier_stats=504 violations=0 expect_reject=1
+SUB=9
+FORBID=9
+CMD --state-freq --fuzz 4000 --also tc_target --tcmap jmp s1h2.o s1h_tc
+FUZZ prog=s1h_tc iters=4000 accepted=826 rejected=3174 runs_with_applied_hint=710 rejected_before_verifier_stats=1312 violations=0 expect_reject=0
+SUB=2
+CMD --state-freq --fuzz 4000 --expect-reject s1h2.o s1h_exc2
+FUZZ prog=s1h_exc2 iters=4000 accepted=0 rejected=4000 runs_with_applied_hint=4 rejected_before_verifier_stats=2899 violations=0 expect_reject=1
+DMESG-BEGIN
+DMESG-END
+HINTS_VM_PASS
+qemu exit status 33 (33 = guest pass, 35 = guest fail)

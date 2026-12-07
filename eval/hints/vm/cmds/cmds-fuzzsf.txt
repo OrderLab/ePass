@@ -1,0 +1,58 @@
+SEED=1
+--state-freq --fuzz 6000 --expect-reject neg.o n_unsafe
+--state-freq --fuzz 6000 --expect-reject neg.o n_mask255
+--state-freq --fuzz 6000 --expect-reject neg.o n_prec_a
+--state-freq --fuzz 6000 --expect-reject neg.o n_prec_b
+--state-freq --fuzz 6000 --expect-reject neg.o n_prec_stack
+--state-freq --fuzz 6000 --expect-reject neg.o n_sub_static_bad
+--state-freq --fuzz 6000 --expect-reject neg.o n_sub_global
+--state-freq --fuzz 300 --expect-reject neg2.o n_loop_3000000
+--state-freq --fuzz 300 --expect-reject p2.o p2_idx_global
+--state-freq --fuzz 4000 neg.o n_mask63
+--state-freq --fuzz 4000 neg.o n_prec_ok
+--state-freq --fuzz 4000 neg.o n_spill_ok
+--state-freq --fuzz 4000 neg.o n_sub_static_ok
+--state-freq --fuzz 4000 neg.o n_ptr
+--state-freq --fuzz 1500 neg2.o n_loop_2000
+--state-freq --fuzz 1000 l3.o l3a_1000
+--state-freq --fuzz 1000 p1.o p1x_8
+--state-freq --fuzz 500 l2h.o l3f_10x10
+SEED=2
+--state-freq --fuzz 6000 --expect-reject neg.o n_unsafe
+--state-freq --fuzz 6000 --expect-reject neg.o n_mask255
+--state-freq --fuzz 6000 --expect-reject neg.o n_prec_a
+--state-freq --fuzz 6000 --expect-reject neg.o n_prec_b
+--state-freq --fuzz 6000 --expect-reject neg.o n_prec_stack
+--state-freq --fuzz 6000 --expect-reject neg.o n_sub_static_bad
+--state-freq --fuzz 6000 --expect-reject neg.o n_sub_global
+--state-freq --fuzz 300 --expect-reject neg2.o n_loop_3000000
+--state-freq --fuzz 300 --expect-reject p2.o p2_idx_global
+--state-freq --fuzz 4000 neg.o n_mask63
+--state-freq --fuzz 4000 neg.o n_prec_ok
+--state-freq --fuzz 4000 neg.o n_spill_ok
+--state-freq --fuzz 4000 neg.o n_sub_static_ok
+--state-freq --fuzz 4000 neg.o n_ptr
+--state-freq --fuzz 1500 neg2.o n_loop_2000
+--state-freq --fuzz 1000 l3.o l3a_1000
+--state-freq --fuzz 1000 p1.o p1x_8
+--state-freq --fuzz 500 l2h.o l3f_10x10
+SEED=3
+--state-freq --fuzz 6000 --expect-reject neg.o n_unsafe
+--state-freq --fuzz 6000 --expect-reject neg.o n_mask255
+--state-freq --fuzz 6000 --expect-reject neg.o n_prec_a
+--state-freq --fuzz 6000 --expect-reject neg.o n_prec_b
+--state-freq --fuzz 6000 --expect-reject neg.o n_prec_stack
+--state-freq --fuzz 6000 --expect-reject neg.o n_sub_static_bad
+--state-freq --fuzz 6000 --expect-reject neg.o n_sub_global
+--state-freq --fuzz 300 --expect-reject neg2.o n_loop_3000000
+--state-freq --fuzz 300 --expect-reject p2.o p2_idx_global
+--state-freq --fuzz 4000 neg.o n_mask63
+--state-freq --fuzz 4000 neg.o n_prec_ok
+--state-freq --fuzz 4000 neg.o n_spill_ok
+--state-freq --fuzz 4000 neg.o n_sub_static_ok
+--state-freq --fuzz 4000 neg.o n_ptr
+--state-freq --fuzz 1500 neg2.o n_loop_2000
+--state-freq --fuzz 1000 l3.o l3a_1000
+--state-freq --fuzz 1000 p1.o p1x_8
+--state-freq --fuzz 500 l2h.o l3f_10x10
+

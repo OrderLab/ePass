@@ -1,0 +1,17 @@
+RESULT prog=p2s_1 verdict=OK err=0 insns=61 total_states=5 peak_states=5 max_states_per_insn=1 vtime_us=34 wall_us=189
+RESULT prog=p2g_1 verdict=OK err=0 insns=117 total_states=9 peak_states=9 max_states_per_insn=0 vtime_us=44 wall_us=98
+RESULT prog=p2s_2 verdict=OK err=0 insns=116 total_states=10 peak_states=10 max_states_per_insn=0 vtime_us=48 wall_us=126
+RESULT prog=p2g_2 verdict=OK err=0 insns=120 total_states=9 peak_states=9 max_states_per_insn=0 vtime_us=47 wall_us=116
+RESULT prog=p2s_4 verdict=OK err=0 insns=227 total_states=22 peak_states=22 max_states_per_insn=1 vtime_us=71 wall_us=147
+RESULT prog=p2g_4 verdict=OK err=0 insns=127 total_states=10 peak_states=10 max_states_per_insn=0 vtime_us=51 wall_us=124
+RESULT prog=p2s_8 verdict=OK err=0 insns=451 total_states=44 peak_states=44 max_states_per_insn=2 vtime_us=83 wall_us=125
+RESULT prog=p2g_8 verdict=OK err=0 insns=144 total_states=12 peak_states=12 max_states_per_insn=0 vtime_us=54 wall_us=315
+RESULT prog=p2s_16 verdict=OK err=0 insns=893 total_states=88 peak_states=88 max_states_per_insn=4 vtime_us=127 wall_us=176
+RESULT prog=p2g_16 verdict=OK err=0 insns=166 total_states=14 peak_states=14 max_states_per_insn=0 vtime_us=58 wall_us=116
+RESULT prog=p2s_32 verdict=OK err=0 insns=1777 total_states=176 peak_states=176 max_states_per_insn=4 vtime_us=236 wall_us=294
+RESULT prog=p2g_32 verdict=OK err=0 insns=216 total_states=20 peak_states=20 max_states_per_insn=0 vtime_us=58 wall_us=112
+RESULT prog=p2s_64 verdict=OK err=0 insns=3545 total_states=352 peak_states=352 max_states_per_insn=5 vtime_us=820 wall_us=880
+RESULT prog=p2g_64 verdict=OK err=0 insns=310 total_states=30 peak_states=30 max_states_per_insn=0 vtime_us=69 wall_us=136
+RESULT prog=p2_idx_static verdict=OK err=0 insns=16 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=27 wall_us=89
+RESULT prog=p2_idx_global verdict=FAIL err=-13 insns=15 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=13 wall_us=75 msg="R2 unbounded memory access, make sure to bounds check any such access"
+RESULT prog=p2_idx_global_chk verdict=OK err=0 insns=19 total_states=2 peak_states=2 max_states_per_insn=0 vtime_us=26 wall_us=84

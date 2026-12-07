@@ -1,0 +1,116 @@
+HINTS-VM: kernel 6.12.120
+SEED=1
+CMD --state-freq --fuzz 6000 --expect-reject neg.o n_unsafe
+FUZZ prog=n_unsafe iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=5 rejected_before_verifier_stats=2783 violations=0 expect_reject=1
+CMD --state-freq --fuzz 6000 --expect-reject neg.o n_mask255
+FUZZ prog=n_mask255 iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=11 rejected_before_verifier_stats=2783 violations=0 expect_reject=1
+CMD --state-freq --fuzz 6000 --expect-reject neg.o n_prec_a
+FUZZ prog=n_prec_a iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=292 rejected_before_verifier_stats=2209 violations=0 expect_reject=1
+CMD --state-freq --fuzz 6000 --expect-reject neg.o n_prec_b
+FUZZ prog=n_prec_b iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=177 rejected_before_verifier_stats=2209 violations=0 expect_reject=1
+CMD --state-freq --fuzz 6000 --expect-reject neg.o n_prec_stack
+FUZZ prog=n_prec_stack iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=343 rejected_before_verifier_stats=2003 violations=0 expect_reject=1
+CMD --state-freq --fuzz 6000 --expect-reject neg.o n_sub_static_bad
+FUZZ prog=n_sub_static_bad iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=29 rejected_before_verifier_stats=923 violations=0 expect_reject=1
+CMD --state-freq --fuzz 6000 --expect-reject neg.o n_sub_global
+FUZZ prog=n_sub_global iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=30 rejected_before_verifier_stats=923 violations=0 expect_reject=1
+CMD --state-freq --fuzz 300 --expect-reject neg2.o n_loop_3000000
+FUZZ prog=n_loop_3000000 iters=300 accepted=0 rejected=300 runs_with_applied_hint=34 rejected_before_verifier_stats=106 violations=0 expect_reject=1
+CMD --state-freq --fuzz 300 --expect-reject p2.o p2_idx_global
+FUZZ prog=p2_idx_global iters=300 accepted=0 rejected=300 runs_with_applied_hint=0 rejected_before_verifier_stats=113 violations=0 expect_reject=1
+CMD --state-freq --fuzz 4000 neg.o n_mask63
+FUZZ prog=n_mask63 iters=4000 accepted=2136 rejected=1864 runs_with_applied_hint=24 rejected_before_verifier_stats=1861 violations=0 expect_reject=0
+CMD --state-freq --fuzz 4000 neg.o n_prec_ok
+FUZZ prog=n_prec_ok iters=4000 accepted=2477 rejected=1523 runs_with_applied_hint=115 rejected_before_verifier_stats=1487 violations=0 expect_reject=0
+CMD --state-freq --fuzz 4000 neg.o n_spill_ok
+FUZZ prog=n_spill_ok iters=4000 accepted=2660 rejected=1340 runs_with_applied_hint=130 rejected_before_verifier_stats=1311 violations=0 expect_reject=0
+CMD --state-freq --fuzz 4000 neg.o n_sub_static_ok
+FUZZ prog=n_sub_static_ok iters=4000 accepted=3386 rejected=614 runs_with_applied_hint=26 rejected_before_verifier_stats=602 violations=0 expect_reject=0
+CMD --state-freq --fuzz 4000 neg.o n_ptr
+FUZZ prog=n_ptr iters=4000 accepted=3331 rejected=669 runs_with_applied_hint=45 rejected_before_verifier_stats=669 violations=0 expect_reject=0
+CMD --state-freq --fuzz 1500 neg2.o n_loop_2000
+FUZZ prog=n_loop_2000 iters=1500 accepted=871 rejected=629 runs_with_applied_hint=143 rejected_before_verifier_stats=582 violations=0 expect_reject=0
+CMD --state-freq --fuzz 1000 l3.o l3a_1000
+FUZZ prog=l3a_1000 iters=1000 accepted=572 rejected=428 runs_with_applied_hint=76 rejected_before_verifier_stats=386 violations=0 expect_reject=0
+CMD --state-freq --fuzz 1000 p1.o p1x_8
+FUZZ prog=p1x_8 iters=1000 accepted=798 rejected=202 runs_with_applied_hint=60 rejected_before_verifier_stats=201 violations=0 expect_reject=0
+CMD --state-freq --fuzz 500 l2h.o l3f_10x10
+FUZZ prog=l3f_10x10 iters=500 accepted=333 rejected=167 runs_with_applied_hint=76 rejected_before_verifier_stats=134 violations=0 expect_reject=0
+SEED=2
+CMD --state-freq --fuzz 6000 --expect-reject neg.o n_unsafe
+FUZZ prog=n_unsafe iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=9 rejected_before_verifier_stats=2664 violations=0 expect_reject=1
+CMD --state-freq --fuzz 6000 --expect-reject neg.o n_mask255
+FUZZ prog=n_mask255 iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=14 rejected_before_verifier_stats=2664 violations=0 expect_reject=1
+CMD --state-freq --fuzz 6000 --expect-reject neg.o n_prec_a
+FUZZ prog=n_prec_a iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=323 rejected_before_verifier_stats=2174 violations=0 expect_reject=1
+CMD --state-freq --fuzz 6000 --expect-reject neg.o n_prec_b
+FUZZ prog=n_prec_b iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=205 rejected_before_verifier_stats=2174 violations=0 expect_reject=1
+CMD --state-freq --fuzz 6000 --expect-reject neg.o n_prec_stack
+FUZZ prog=n_prec_stack iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=356 rejected_before_verifier_stats=2051 violations=0 expect_reject=1
+CMD --state-freq --fuzz 6000 --expect-reject neg.o n_sub_static_bad
+FUZZ prog=n_sub_static_bad iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=18 rejected_before_verifier_stats=823 violations=0 expect_reject=1
+CMD --state-freq --fuzz 6000 --expect-reject neg.o n_sub_global
+FUZZ prog=n_sub_global iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=24 rejected_before_verifier_stats=823 violations=0 expect_reject=1
+CMD --state-freq --fuzz 300 --expect-reject neg2.o n_loop_3000000
+FUZZ prog=n_loop_3000000 iters=300 accepted=0 rejected=300 runs_with_applied_hint=29 rejected_before_verifier_stats=104 violations=0 expect_reject=1
+CMD --state-freq --fuzz 300 --expect-reject p2.o p2_idx_global
+FUZZ prog=p2_idx_global iters=300 accepted=0 rejected=300 runs_with_applied_hint=2 rejected_before_verifier_stats=105 violations=0 expect_reject=1
+CMD --state-freq --fuzz 4000 neg.o n_mask63
+FUZZ prog=n_mask63 iters=4000 accepted=2204 rejected=1796 runs_with_applied_hint=26 rejected_before_verifier_stats=1786 violations=0 expect_reject=0
+CMD --state-freq --fuzz 4000 neg.o n_prec_ok
+FUZZ prog=n_prec_ok iters=4000 accepted=2484 rejected=1516 runs_with_applied_hint=136 rejected_before_verifier_stats=1468 violations=0 expect_reject=0
+CMD --state-freq --fuzz 4000 neg.o n_spill_ok
+FUZZ prog=n_spill_ok iters=4000 accepted=2589 rejected=1411 runs_with_applied_hint=142 rejected_before_verifier_stats=1375 violations=0 expect_reject=0
+CMD --state-freq --fuzz 4000 neg.o n_sub_static_ok
+FUZZ prog=n_sub_static_ok iters=4000 accepted=3418 rejected=582 runs_with_applied_hint=21 rejected_before_verifier_stats=570 violations=0 expect_reject=0
+CMD --state-freq --fuzz 4000 neg.o n_ptr
+FUZZ prog=n_ptr iters=4000 accepted=3369 rejected=631 runs_with_applied_hint=29 rejected_before_verifier_stats=631 violations=0 expect_reject=0
+CMD --state-freq --fuzz 1500 neg2.o n_loop_2000
+FUZZ prog=n_loop_2000 iters=1500 accepted=887 rejected=613 runs_with_applied_hint=142 rejected_before_verifier_stats=565 violations=0 expect_reject=0
+CMD --state-freq --fuzz 1000 l3.o l3a_1000
+FUZZ prog=l3a_1000 iters=1000 accepted=578 rejected=422 runs_with_applied_hint=77 rejected_before_verifier_stats=378 violations=0 expect_reject=0
+CMD --state-freq --fuzz 1000 p1.o p1x_8
+FUZZ prog=p1x_8 iters=1000 accepted=815 rejected=185 runs_with_applied_hint=72 rejected_before_verifier_stats=180 violations=0 expect_reject=0
+CMD --state-freq --fuzz 500 l2h.o l3f_10x10
+FUZZ prog=l3f_10x10 iters=500 accepted=341 rejected=159 runs_with_applied_hint=58 rejected_before_verifier_stats=136 violations=0 expect_reject=0
+SEED=3
+CMD --state-freq --fuzz 6000 --expect-reject neg.o n_unsafe
+FUZZ prog=n_unsafe iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=6 rejected_before_verifier_stats=2640 violations=0 expect_reject=1
+CMD --state-freq --fuzz 6000 --expect-reject neg.o n_mask255
+FUZZ prog=n_mask255 iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=24 rejected_before_verifier_stats=2640 violations=0 expect_reject=1
+CMD --state-freq --fuzz 6000 --expect-reject neg.o n_prec_a
+FUZZ prog=n_prec_a iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=291 rejected_before_verifier_stats=2134 violations=0 expect_reject=1
+CMD --state-freq --fuzz 6000 --expect-reject neg.o n_prec_b
+FUZZ prog=n_prec_b iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=192 rejected_before_verifier_stats=2134 violations=0 expect_reject=1
+CMD --state-freq --fuzz 6000 --expect-reject neg.o n_prec_stack
+FUZZ prog=n_prec_stack iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=335 rejected_before_verifier_stats=1967 violations=0 expect_reject=1
+CMD --state-freq --fuzz 6000 --expect-reject neg.o n_sub_static_bad
+FUZZ prog=n_sub_static_bad iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=32 rejected_before_verifier_stats=853 violations=0 expect_reject=1
+CMD --state-freq --fuzz 6000 --expect-reject neg.o n_sub_global
+FUZZ prog=n_sub_global iters=6000 accepted=0 rejected=6000 runs_with_applied_hint=39 rejected_before_verifier_stats=853 violations=0 expect_reject=1
+CMD --state-freq --fuzz 300 --expect-reject neg2.o n_loop_3000000
+FUZZ prog=n_loop_3000000 iters=300 accepted=0 rejected=300 runs_with_applied_hint=26 rejected_before_verifier_stats=104 violations=0 expect_reject=1
+CMD --state-freq --fuzz 300 --expect-reject p2.o p2_idx_global
+FUZZ prog=p2_idx_global iters=300 accepted=0 rejected=300 runs_with_applied_hint=0 rejected_before_verifier_stats=106 violations=0 expect_reject=1
+CMD --state-freq --fuzz 4000 neg.o n_mask63
+FUZZ prog=n_mask63 iters=4000 accepted=2215 rejected=1785 runs_with_applied_hint=26 rejected_before_verifier_stats=1774 violations=0 expect_reject=0
+CMD --state-freq --fuzz 4000 neg.o n_prec_ok
+FUZZ prog=n_prec_ok iters=4000 accepted=2547 rejected=1453 runs_with_applied_hint=105 rejected_before_verifier_stats=1411 violations=0 expect_reject=0
+CMD --state-freq --fuzz 4000 neg.o n_spill_ok
+FUZZ prog=n_spill_ok iters=4000 accepted=2648 rejected=1352 runs_with_applied_hint=114 rejected_before_verifier_stats=1317 violations=0 expect_reject=0
+CMD --state-freq --fuzz 4000 neg.o n_sub_static_ok
+FUZZ prog=n_sub_static_ok iters=4000 accepted=3410 rejected=590 runs_with_applied_hint=33 rejected_before_verifier_stats=576 violations=0 expect_reject=0
+CMD --state-freq --fuzz 4000 neg.o n_ptr
+FUZZ prog=n_ptr iters=4000 accepted=3381 rejected=619 runs_with_applied_hint=35 rejected_before_verifier_stats=619 violations=0 expect_reject=0
+CMD --state-freq --fuzz 1500 neg2.o n_loop_2000
+FUZZ prog=n_loop_2000 iters=1500 accepted=893 rejected=607 runs_with_applied_hint=134 rejected_before_verifier_stats=557 violations=0 expect_reject=0
+CMD --state-freq --fuzz 1000 l3.o l3a_1000
+FUZZ prog=l3a_1000 iters=1000 accepted=583 rejected=417 runs_with_applied_hint=78 rejected_before_verifier_stats=376 violations=0 expect_reject=0
+CMD --state-freq --fuzz 1000 p1.o p1x_8
+FUZZ prog=p1x_8 iters=1000 accepted=836 rejected=164 runs_with_applied_hint=73 rejected_before_verifier_stats=164 violations=0 expect_reject=0
+CMD --state-freq --fuzz 500 l2h.o l3f_10x10
+FUZZ prog=l3f_10x10 iters=500 accepted=346 rejected=154 runs_with_applied_hint=74 rejected_before_verifier_stats=110 violations=0 expect_reject=0
+DMESG-BEGIN
+DMESG-END
+HINTS_VM_PASS
+qemu exit status 33 (33 = guest pass, 35 = guest fail)

@@ -1,0 +1,6 @@
+RESULT prog=s1_pre_ok verdict=FAIL err=-13 insns=13 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=25 wall_us=200 msg="R2 unbounded memory access, make sure to bounds check any such access"
+RESULT prog=s1_pre_bad_site verdict=FAIL err=-13 insns=14 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=27 wall_us=90 msg="R2 unbounded memory access, make sure to bounds check any such access"
+RESULT prog=s1_post_ok verdict=FAIL err=-13 insns=7 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=22 wall_us=97 msg="R2 unbounded memory access, make sure to bounds check any such access"
+RESULT prog=s1_post_bad verdict=FAIL err=-13 insns=7 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=21 wall_us=84 msg="R2 unbounded memory access, make sure to bounds check any such access"
+RESULT prog=s1_both verdict=FAIL err=-13 insns=9 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=34 wall_us=92 msg="R2 unbounded memory access, make sure to bounds check any such access"
+RESULT prog=s1_pre_prune verdict=FAIL err=-13 insns=13 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=31 wall_us=102 msg="R2 unbounded memory access, make sure to bounds check any such access"

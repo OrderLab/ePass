@@ -1,0 +1,8 @@
+# EXPECT s1_pre_prune nohint: REJECT
+-l 4 s1.o s1_pre_prune
+# EXPECT s1_pre_prune pre63-prune: REJECT: contract violated on the 500 path, not pruned
+-l 4 -H hints/s1-pre63-prune.hint s1.o s1_pre_prune
+# EXPECT s1_pre_prune nohint: REJECT
+-l 4 --state-freq s1.o s1_pre_prune
+# EXPECT s1_pre_prune pre63-prune: REJECT: contract violated on the 500 path, not pruned
+-l 4 -H hints/s1-pre63-prune.hint --state-freq s1.o s1_pre_prune

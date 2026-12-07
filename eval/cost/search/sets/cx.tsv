@@ -1,0 +1,28 @@
+cx00	cx	cx/c21-O0/epbt__test_asm_easy.bpf.o	prog	xdp	294945	c21-O0: The sequence of 8193 jumps is too complex.	ref/epbt__test_asm_easy.bpf.o
+cx01	cx	cx/c21-O0/st__loop6.bpf.o	trace_virtqueue_add_sgs	kprobe	281343	c21-O0: The sequence of 8193 jumps is too complex.	ref/st__loop6.bpf.o
+cx02	cx	cx/c21-O0/st__test_cls_redirect_dynptr.bpf.o	cls_redirect	sched_cls	77674	c21-O0: The sequence of 8193 jumps is too complex.	ref/st__test_cls_redirect_dynptr.bpf.o
+cx03	cx	cx/c21-O0/st__test_cls_redirect_subprogs.bpf.o	cls_redirect	sched_cls	314740	c21-O0: The sequence of 8193 jumps is too complex.	ref/st__test_cls_redirect_subprogs.bpf.o
+cx04	cx	cx/c21-O1/st__pyperf600_nounroll.bpf.o	on_event	raw_tracepoint	104244	c21-O1: The sequence of 8193 jumps is too complex.	ref/st__pyperf600_nounroll.bpf.o
+cx05	cx	cx/c21-O1/st__strobemeta.bpf.o	on_event	raw_tracepoint	1000001	c21-O1: BPF program is too large. Processed 1000001 insn	ref/st__strobemeta.bpf.o
+cx06	cx	cx/c21-O1/xdptools__xdp-trafficgen_xdp_trafficgen.bpf.o	xdp_redirect_update_port	xdp	1000001	c21-O1: 38: (16) if w2 == 0xffff goto pc-5 BPF program is too large.	ref/xdptools__xdp-trafficgen_xdp_trafficgen.bpf.o
+cx07	cx	cx/gcc-O2/epbt__loop2.bpf.o	prog	xdp	44037	gcc-O2: The sequence of 8193 jumps is too complex.	ref/epbt__loop2.bpf.o
+cx08	cx	cx/gcc-O2/eptp__loop2.bpf.o	prog	xdp	44037	gcc-O2: The sequence of 8193 jumps is too complex.	ref/eptp__loop2.bpf.o
+cx09	cx	cx/gcc-O2/st__bpf_iter_unix.bpf.o	dump_unix	tracing	110535	gcc-O2: The sequence of 8193 jumps is too complex.	ref/st__bpf_iter_unix.bpf.o
+cx10	cx	cx/gcc-O2/st__cpumask_success.bpf.o	test_global_mask_nested_deep_rcu	tracing	65534	gcc-O2: The sequence of 8193 jumps is too complex.	ref/st__cpumask_success.bpf.o
+cx11	cx	cx/gcc-O2/st__pyperf100.bpf.o	on_event	raw_tracepoint	58833	gcc-O2: insn 8623 cannot be patched due to 16-bit range	ref/st__pyperf100.bpf.o
+cx12	cx	cx/gcc-O2/st__pyperf180.bpf.o	on_event	raw_tracepoint	116175	gcc-O2: insn 38057 cannot be patched due to 16-bit range	ref/st__pyperf180.bpf.o
+cx13	cx	cx/gcc-O2/st__strncmp_bench.bpf.o	strncmp_no_helper	tracepoint	30727	gcc-O2: The sequence of 8193 jumps is too complex.	ref/st__strncmp_bench.bpf.o
+cx14	cx	cx/gcc-O2/st__strobemeta.bpf.o	on_event	raw_tracepoint	1000001	gcc-O2: BPF program is too large. Processed 1000001 insn	ref/st__strobemeta.bpf.o
+cx15	cx	cx/gcc-O2/st__strobemeta_nounroll1.bpf.o	on_event	raw_tracepoint	1000001	gcc-O2: BPF program is too large. Processed 1000001 insn	ref/st__strobemeta_nounroll1.bpf.o
+cx16	cx	cx/gcc-O2/st__strobemeta_nounroll2.bpf.o	on_event	raw_tracepoint	1000001	gcc-O2: BPF program is too large. Processed 1000001 insn	ref/st__strobemeta_nounroll2.bpf.o
+cx17	cx	cx/c21-Oz/st__pyperf600_nounroll.bpf.o	on_event	raw_tracepoint	99595	c21-Oz: The sequence of 8193 jumps is too complex.	ref/st__pyperf600_nounroll.bpf.o
+cx18	cx	cx/gcc-O1/epbt__loop2.bpf.o	prog	xdp	44037	gcc-O1: The sequence of 8193 jumps is too complex.	ref/epbt__loop2.bpf.o
+cx19	cx	cx/gcc-O1/eptp__loop2.bpf.o	prog	xdp	44037	gcc-O1: The sequence of 8193 jumps is too complex.	ref/eptp__loop2.bpf.o
+cx20	cx	cx/gcc-O1/st__bpf_iter_unix.bpf.o	dump_unix	tracing	93389	gcc-O1: The sequence of 8193 jumps is too complex.	ref/st__bpf_iter_unix.bpf.o
+cx21	cx	cx/gcc-O1/st__strobemeta_bpf_loop.bpf.o	on_event	raw_tracepoint	1000001	gcc-O1: BPF program is too large. Processed 1000001 insn	ref/st__strobemeta_bpf_loop.bpf.o
+cx22	cx	cx/gcc-Os/epbt__loop2.bpf.o	prog	xdp	65543	gcc-Os: The sequence of 8193 jumps is too complex.	ref/epbt__loop2.bpf.o
+cx23	cx	cx/gcc-Os/eptp__loop2.bpf.o	prog	xdp	65543	gcc-Os: The sequence of 8193 jumps is too complex.	ref/eptp__loop2.bpf.o
+cx24	cx	cx/gcc-Os/st__cpumask_success.bpf.o	test_global_mask_nested_deep_array_rcu	tracing	135138	gcc-Os: The sequence of 8193 jumps is too complex.	ref/st__cpumask_success.bpf.o
+cx25	cx	cx/gcc-Os/st__pyperf600_nounroll.bpf.o	on_event	raw_tracepoint	107714	gcc-Os: The sequence of 8193 jumps is too complex.	ref/st__pyperf600_nounroll.bpf.o
+cx26	cx	cx/gcc-Os/xdptools__xdp-forward_xdp_forward.bpf.o	xdp_fwd_fib_direct	xdp	35519	gcc-Os: The sequence of 8193 jumps is too complex.	ref/xdptools__xdp-forward_xdp_forward.bpf.o
+cx27	cx	cx/gcc-Os/xdptools__xdp-forward_xdp_forward.bpf.o	xdp_fwd_fib_full	xdp	35519	gcc-Os: The sequence of 8193 jumps is too complex.	ref/xdptools__xdp-forward_xdp_forward.bpf.o

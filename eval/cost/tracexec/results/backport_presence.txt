@@ -1,0 +1,5 @@
+linux-6.6.63: INSN_F_STACK_ACCESS=0 bt_set_slot=2 insn_stack_access_flags=0
+linux-6.6.66: INSN_F_STACK_ACCESS=3 bt_set_slot=1 insn_stack_access_flags=3
+linux-6.6.70: INSN_F_STACK_ACCESS=0 bt_set_slot=2 insn_stack_access_flags=0
+linux-6.6.163: INSN_F_STACK_ACCESS=3 bt_set_slot=1 insn_stack_access_flags=3
+linux-6.12.120: INSN_F_STACK_ACCESS=3 bt_set_slot=0 insn_stack_access_flags=3

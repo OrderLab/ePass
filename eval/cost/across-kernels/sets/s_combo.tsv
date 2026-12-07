@@ -1,0 +1,2 @@
+c21-O1__st__test_cls_redirect.bpf.o	cls_redirect
+c21-O1__xdptools__xdp-trafficgen_xdp_trafficgen.bpf.o	xdp_redirect_update_port

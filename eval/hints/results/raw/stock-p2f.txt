@@ -1,0 +1,10 @@
+RESULT prog=p2f_s2 verdict=OK err=0 insns=3071 total_states=108 peak_states=95 max_states_per_insn=11 vtime_us=812 wall_us=1080
+RESULT prog=p2f_g2 verdict=OK err=0 insns=119 total_states=13 peak_states=13 max_states_per_insn=0 vtime_us=74 wall_us=156
+RESULT prog=p2f_s3 verdict=OK err=0 insns=33018 total_states=1208 peak_states=551 max_states_per_insn=17 vtime_us=9387 wall_us=9469
+RESULT prog=p2f_g3 verdict=OK err=0 insns=165 total_states=19 peak_states=19 max_states_per_insn=0 vtime_us=114 wall_us=201
+RESULT prog=p2f_s4 verdict=OK err=0 insns=162010 total_states=7662 peak_states=3531 max_states_per_insn=20 vtime_us=50774 wall_us=50869
+RESULT prog=p2f_g4 verdict=OK err=0 insns=179 total_states=19 peak_states=19 max_states_per_insn=0 vtime_us=148 wall_us=269
+RESULT prog=p2f_s6 verdict=FAIL err=-7 insns=507794 total_states=5987 peak_states=5987 max_states_per_insn=35 vtime_us=144587 wall_us=144736 msg="The sequence of 8193 jumps is too complex."
+RESULT prog=p2f_g6 verdict=OK err=0 insns=227 total_states=25 peak_states=25 max_states_per_insn=0 vtime_us=678 wall_us=827
+RESULT prog=p2f_s8 verdict=FAIL err=-7 insns=671654 total_states=7756 peak_states=7756 max_states_per_insn=19 vtime_us=208578 wall_us=208713 msg="The sequence of 8193 jumps is too complex."
+RESULT prog=p2f_g8 verdict=OK err=0 insns=275 total_states=31 peak_states=31 max_states_per_insn=0 vtime_us=3375 wall_us=3511

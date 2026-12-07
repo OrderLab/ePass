@@ -23,13 +23,18 @@ jobs:
             pkg-config \
             zlib1g-dev
 
+      # The channel, components and targets come from rust-toolchain.toml,
+      # the one toolchain used locally and for the kernel.
       - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+        run: |
+          rustup toolchain install
+          rustc --version
+          cargo clippy --version
 
       - name: Build core-rs
         run: cargo build --release --workspace
         working-directory: core-rs
 
-      - name: Test core-rs
-        run: cargo test --release --workspace
+      - name: All gates (tests, clippy, no_std, C ABI)
+        run: ./scripts/check.sh
         working-directory: core-rs

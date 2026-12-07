@@ -1,0 +1,11 @@
+# L3f nested scalar-only: stock vs hint
+-l 4 l2h.o l3f_10x10
+-l 4 -H hints/l3f_10x10.hint l2h.o l3f_10x10
+-l 4 l2h.o l3f_100x100
+-l 4 -H hints/l3f_100x100.hint l2h.o l3f_100x100
+-l 4 l2h.o l3f_1000x1000
+-l 4 -H hints/l3f_1000x1000.hint l2h.o l3f_1000x1000
+# L1 plain loop with header hint (no termination argument)
+-l 4 -H hints/l1_100.hint l1.o l1_100
+-l 4 -H hints/l1_1000.hint l1.o l1_1000
+-l 4 -H hints/l1_10000.hint l1.o l1_10000

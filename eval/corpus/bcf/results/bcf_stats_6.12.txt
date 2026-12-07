@@ -1,0 +1,77 @@
+== 6.12 verdicts: {'rejected': 2754, 'accepted': 6862, 'not loadable': 742} total 10358
+== newer-kernel (7.2.8) verdicts: {'rejected': 2761, 'accepted': 6791, 'not loadable': 806}
+
+== by project
+  bcc                          programs=   16 accepted=    0 rejected=   16 not_loadable=   0
+  bpf-examples                 programs=  111 accepted=   25 rejected=   86 not_loadable=   0
+  calico                       programs= 9306 accepted= 6695 rejected= 2611 not_loadable=   0
+  cilium                       programs=  904 accepted=  140 rejected=   22 not_loadable= 742
+  collected                    programs=   10 accepted=    2 rejected=    8 not_loadable=   0
+  inspektor-gadget             programs=   11 accepted=    0 rejected=   11 not_loadable=   0
+
+== by compiler
+  clang13                      programs=   13 accepted=    2 rejected=   11 not_loadable=   0
+  clang14                      programs=  123 accepted=   18 rejected=   15 not_loadable=  90
+  clang15                      programs= 3223 accepted= 2249 rejected=  884 not_loadable=  90
+  clang16                      programs= 3223 accepted= 2253 rejected=  880 not_loadable=  90
+  clang17                      programs= 3223 accepted= 2256 rejected=  877 not_loadable=  90
+  clang18                      programs=  123 accepted=   20 rejected=   13 not_loadable=  90
+  clang19                      programs=  127 accepted=   20 rejected=   17 not_loadable=  90
+  clang20                      programs=  147 accepted=   21 rejected=   25 not_loadable= 101
+  clang21                      programs=  146 accepted=   21 rejected=   24 not_loadable= 101
+  unknown                      programs=   10 accepted=    2 rejected=    8 not_loadable=   0
+
+== by opt level
+  -O1                          programs=10279 accepted= 6854 rejected= 2683 not_loadable= 742
+  -O2                          programs=   25 accepted=    3 rejected=   22 not_loadable=   0
+  -O3                          programs=   25 accepted=    3 rejected=   22 not_loadable=   0
+  -Os                          programs=   19 accepted=    0 rejected=   19 not_loadable=   0
+  ?                            programs=   10 accepted=    2 rejected=    8 not_loadable=   0
+
+== error classes of the 6.12 rejections (programs)
+   2061 ldx R? invalid mem access 'scalar'
+    742 load error: (no message)
+    299 stx R? !read_ok
+    272 call R? type=scalar expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_p
+     51 stx invalid size of register spill
+     22 alu64 R? !read_ok
+     11 call invalid access to map value, value_size=N off=N size=N
+     11 stx invalid access to map value, value_size=N off=N size=N
+      8 ldx invalid access to map value, value_size=N off=N size=N
+      6 ldx invalid access to packet, off=N size=N, R?
+      6 alu32 R? !read_ok
+      2 ldx dereference of modified ctx ptr R? off=N disallowed
+      2 ldx invalid variable-offset read from stack R? var_off=(X; X) off=N size=N
+      1 alu64 math between map_value pointer and register with unbounded min value is not allowed
+      1 alu64 math between fp pointer and register with unbounded min value is not allowed
+      1 alu64 R? bitwise operator |= on pointer prohibited
+
+== transitions 7.2.8 -> 6.12 (programs)
+  accepted      -> accepted      6790
+  accepted      -> rejected      1
+  not loadable  -> accepted      42
+  not loadable  -> not loadable  742
+  not loadable  -> rejected      22
+  rejected      -> accepted      30
+  rejected      -> rejected      2731
+
+== accepted on 7.2.8, not accepted on 6.12: by 6.12 error class
+      1 alu64 math between fp pointer and register with unbounded min value is not allowed
+
+== rejected on 7.2.8, accepted on 6.12: by 7.2.8 error class
+     42 load error
+     12 ldx BPF program is too large. Processed N insn
+      6 alu64 BPF program is too large. Processed N insn
+      6 jmp32 BPF program is too large. Processed N insn
+      4 stx BPF program is too large. Processed N insn
+      2 jmp32 
+
+== rejected/not loadable on both: class changed? (7.2.8 class -> 6.12 class)
+  same class: 2729; different: 766
+    742 load error  ->  load error: (no message)
+     22 load error  ->  alu64 R? !read_ok
+      2 alu64 R? pointer arithmetic on buf_or_null prohibited, null-check it first  ->  ldx dereference of modified ctx ptr R? off=N disallowed
+
+== accepted on both: 6790; identical insns processed 151; 6.12/7.2.8 ratio p10=0.214 p50=0.800 p90=1.009 max=2.32 min=0.03
+
+== (source, program) groups across compiler/opt variants: {'none_ok': 986, 'mixed': 9, 'all_ok': 2249} groups 3244

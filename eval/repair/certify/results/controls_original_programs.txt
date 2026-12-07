@@ -1,0 +1,55 @@
+### 7.2.8 guest (analyser) maskings1 raw
+APPLY	ptype=6	loaded=0	errno=13	orig_insns=49	out_insns=49	identical=1	fp_exact=f728a7da653b3c1a	fp_struct=58043febf92bf449	processed=53	poison=0	gopt=	popt=
+FAIL	insn=39	origin=39	text=r4 = *(u8 *)(r4 +0)	msg=R4 max value is outside of the allowed memory range
+### 7.2.8 guest (analyser) maskings1 guard=1023 
+APPLY	ptype=6	loaded=1	errno=0	orig_insns=49	out_insns=53	identical=0	fp_exact=f728a7da653b3c1a	fp_struct=58043febf92bf449	processed=6712	poison=0	gopt=	popt=clamp(ptr:39:0:1023)
+### 7.2.8 guest (analyser) maskings1 guard=1023 --poison
+APPLY	ptype=6	loaded=0	errno=13	orig_insns=49	out_insns=55	identical=0	fp_exact=f728a7da653b3c1a	fp_struct=58043febf92bf449	processed=6194	poison=1	gopt=poison	popt=clamp(ptr:39:0:1023)
+FAIL	insn=46	origin=42	text=r0 = *(u64 *)(r0 +0)	msg=R0 invalid mem access 'scalar'
+### 7.2.8 guest (analyser) maskings1 guard=1022 
+APPLY	ptype=6	loaded=1	errno=0	orig_insns=49	out_insns=53	identical=0	fp_exact=f728a7da653b3c1a	fp_struct=58043febf92bf449	processed=6713	poison=0	gopt=	popt=clamp(ptr:39:0:1022)
+### 7.2.8 guest (analyser) maskings1 guard=1022 --poison
+APPLY	ptype=6	loaded=0	errno=13	orig_insns=49	out_insns=55	identical=0	fp_exact=f728a7da653b3c1a	fp_struct=58043febf92bf449	processed=6194	poison=1	gopt=poison	popt=clamp(ptr:39:0:1022)
+FAIL	insn=46	origin=42	text=r0 = *(u64 *)(r0 +0)	msg=R0 invalid mem access 'scalar'
+### 6.12.120 guest maskings1 raw
+APPLY	ptype=6	loaded=0	errno=13	orig_insns=49	out_insns=49	identical=1	fp_exact=f728a7da653b3c1a	fp_struct=58043febf92bf449	processed=53	poison=0	gopt=	popt=
+FAIL	insn=39	origin=39	text=r4 = *(u8 *)(r4 +0)	msg=R4 max value is outside of the allowed memory range
+### 6.12.120 guest maskings1 guard=1023 
+APPLY	ptype=6	loaded=1	errno=0	orig_insns=49	out_insns=53	identical=0	fp_exact=f728a7da653b3c1a	fp_struct=58043febf92bf449	processed=6714	poison=0	gopt=	popt=clamp(ptr:39:0:1023)
+### 6.12.120 guest maskings1 guard=1023 --poison
+APPLY	ptype=6	loaded=0	errno=13	orig_insns=49	out_insns=55	identical=0	fp_exact=f728a7da653b3c1a	fp_struct=58043febf92bf449	processed=6194	poison=1	gopt=poison	popt=clamp(ptr:39:0:1023)
+FAIL	insn=46	origin=42	text=r0 = *(u64 *)(r0 +0)	msg=R0 invalid mem access 'scalar'
+### 6.12.120 guest maskings1 guard=1022 
+APPLY	ptype=6	loaded=1	errno=0	orig_insns=49	out_insns=53	identical=0	fp_exact=f728a7da653b3c1a	fp_struct=58043febf92bf449	processed=6715	poison=0	gopt=	popt=clamp(ptr:39:0:1022)
+### 6.12.120 guest maskings1 guard=1022 --poison
+APPLY	ptype=6	loaded=0	errno=13	orig_insns=49	out_insns=55	identical=0	fp_exact=f728a7da653b3c1a	fp_struct=58043febf92bf449	processed=6194	poison=1	gopt=poison	popt=clamp(ptr:39:0:1022)
+FAIL	insn=46	origin=42	text=r0 = *(u64 *)(r0 +0)	msg=R0 invalid mem access 'scalar'
+### 6.6.163 guest maskings1 raw
+APPLY	ptype=6	loaded=0	errno=13	orig_insns=49	out_insns=49	identical=1	fp_exact=f728a7da653b3c1a	fp_struct=58043febf92bf449	processed=53	poison=0	gopt=	popt=
+FAIL	insn=39	origin=39	text=r4 = *(u8 *)(r4 +0)	msg=R4 max value is outside of the allowed memory range
+### 6.6.163 guest maskings1 guard=1023 
+APPLY	ptype=6	loaded=1	errno=0	orig_insns=49	out_insns=53	identical=0	fp_exact=f728a7da653b3c1a	fp_struct=58043febf92bf449	processed=6714	poison=0	gopt=	popt=clamp(ptr:39:0:1023)
+### 6.6.163 guest maskings1 guard=1023 --poison
+APPLY	ptype=6	loaded=0	errno=13	orig_insns=49	out_insns=55	identical=0	fp_exact=f728a7da653b3c1a	fp_struct=58043febf92bf449	processed=6194	poison=1	gopt=poison	popt=clamp(ptr:39:0:1023)
+FAIL	insn=46	origin=42	text=r0 = *(u64 *)(r0 +0)	msg=R0 invalid mem access 'scalar'
+### 6.6.163 guest maskings1 guard=1022 
+APPLY	ptype=6	loaded=1	errno=0	orig_insns=49	out_insns=53	identical=0	fp_exact=f728a7da653b3c1a	fp_struct=58043febf92bf449	processed=6715	poison=0	gopt=	popt=clamp(ptr:39:0:1022)
+### 6.6.163 guest maskings1 guard=1022 --poison
+APPLY	ptype=6	loaded=0	errno=13	orig_insns=49	out_insns=55	identical=0	fp_exact=f728a7da653b3c1a	fp_struct=58043febf92bf449	processed=6194	poison=1	gopt=poison	popt=clamp(ptr:39:0:1022)
+FAIL	insn=46	origin=42	text=r0 = *(u64 *)(r0 +0)	msg=R0 invalid mem access 'scalar'
+### 7.2.8 guest (analyser) custom loop1 raw
+APPLY	ptype=6	loaded=0	errno=7	orig_insns=12	out_insns=12	identical=1	fp_exact=26448393fbb84ba4	fp_struct=2df40523ae3ed129	processed=1000001	poison=0	gopt=	popt=
+FAIL	insn=7	origin=7	text=call bpf_trace_printk#6	msg=BPF program is too large. Processed 1000001 insn
+### 7.2.8 guest (analyser) custom loop1 loop_counter(20833) 
+APPLY	ptype=6	loaded=1	errno=0	orig_insns=12	out_insns=21	identical=0	fp_exact=26448393fbb84ba4	fp_struct=2df40523ae3ed129	processed=229187	poison=0	gopt=	popt=loop_counter(20833)
+### 7.2.8 guest (analyser) custom loop1 loop_counter(20833) --poison
+APPLY	ptype=6	loaded=0	errno=13	orig_insns=12	out_insns=23	identical=0	fp_exact=26448393fbb84ba4	fp_struct=2df40523ae3ed129	processed=229186	poison=1	gopt=poison	popt=loop_counter(20833)
+FAIL	insn=20	origin=9	text=r0 = *(u64 *)(r0 +0)	msg=R0 invalid mem access 'scalar'
+### 6.12.120 guest custom loop1 raw
+APPLY	ptype=6	loaded=0	errno=7	orig_insns=12	out_insns=12	identical=1	fp_exact=26448393fbb84ba4	fp_struct=2df40523ae3ed129	processed=1000001	poison=0	gopt=	popt=
+FAIL	insn=7	origin=7	text=call bpf_trace_printk#6	msg=BPF program is too large. Processed 1000001 insn
+### 6.12.120 guest custom loop1 loop_counter(20833) 
+APPLY	ptype=6	loaded=1	errno=0	orig_insns=12	out_insns=21	identical=0	fp_exact=26448393fbb84ba4	fp_struct=2df40523ae3ed129	processed=229187	poison=0	gopt=	popt=loop_counter(20833)
+### 6.12.120 guest custom loop1 loop_counter(20833) --poison
+APPLY	ptype=6	loaded=0	errno=13	orig_insns=12	out_insns=23	identical=0	fp_exact=26448393fbb84ba4	fp_struct=2df40523ae3ed129	processed=229186	poison=1	gopt=poison	popt=loop_counter(20833)
+FAIL	insn=20	origin=9	text=r0 = *(u64 *)(r0 +0)	msg=R0 invalid mem access 'scalar'

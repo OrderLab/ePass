@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# usage: gscp <name> [scp options] SRC... DST   -- a path starting with ':' is on the guest
+#   gscp g612a ./prog :~/eval/                (host -> guest)
+#   gscp g612a -r :~/eval/out ./out           (guest -> host)
+set -euo pipefail
+. "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
+n=${1:-}
+[[ -n "$n" ]] && port=$(guest_port "$n" 2>/dev/null) || { echo "usage: gscp <guest name, see env.sh EVAL_PORT_*> [scp options] SRC... DST (guest paths start with ':')" >&2; exit 2; }
+shift
+args=()
+for a in "$@"; do if [[ "$a" == :* ]]; then args+=("$EVAL_GUEST_USER@$EVAL_GUEST_HOST$a"); else args+=("$a"); fi; done
+exec scp -i "$EVAL_GUEST_KEY" -P "$port" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=10 \
+    -o "UserKnownHostsFile=$(dirname "$EVAL_GUEST_KEY")/known_hosts.$n" -o StrictHostKeyChecking=accept-new -o LogLevel=ERROR "${args[@]}"

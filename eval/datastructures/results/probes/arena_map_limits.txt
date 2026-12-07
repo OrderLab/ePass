@@ -1,0 +1,12 @@
+1 page, no map_extra                                       pages=1        extra=0 flags=0x400 -> OK
+4096 pages (16 MiB) at 1<<44 (what the benchmark uses)     pages=4096     extra=0x100000000000 flags=0x400 -> OK
+1M pages = 4 GiB at 1<<44                                  pages=1048576  extra=0x100000000000 flags=0x400 -> OK
+1M+1 pages (just over 4 GiB)                               pages=1048577  extra=0x100000000000 flags=0x400 -> Argument list too long
+1M pages, map_extra not 4 GiB aligned (+0x1000)            pages=1048576  extra=0x100000001000 flags=0x400 -> Numerical result out of range
+4096 pages, map_extra + 8 MiB (stays inside one 4 GiB window) pages=4096     extra=0x100000800000 flags=0x400 -> OK
+4096 pages, window crosses a 4 GiB boundary                pages=4096     extra=0x1000ff800000 flags=0x400 -> Numerical result out of range
+map_extra not page aligned                                 pages=16       extra=0x100000000008 flags=0x400 -> Invalid argument
+without BPF_F_MMAPABLE                                     pages=4096     extra=0x100000000000 flags=0 -> Invalid argument
+max_entries = 0                                            pages=0        extra=0x100000000000 flags=0x400 -> Invalid argument
+key_size != 0                                              pages=4096     extra=0x100000000000 flags=0x400 -> Invalid argument
+value_size != 0                                            pages=4096     extra=0x100000000000 flags=0x400 -> Invalid argument

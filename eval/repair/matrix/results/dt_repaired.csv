@@ -1,0 +1,101 @@
+cfg,obj,prog,type,status,inputs,mismatching_inputs,distinct_retvals,modifies_packet,changes_maps,det_ret,det_maps,det_glob,cmp_ret,cmp_maps,cmp_glob,vs_unrepaired,baseline_pipeline,note
+c21-O0,bcc__softirqs.bpf.o,softirq_exit,raw_tracepoint,match,10,0,1,0,1,1,1,0,ok,ok,n/a,rejected-by-kernel,,offset=0 size=32 | [53] DATASEC .rodata size=8 vlen=3 | 	 type_id=36 offset=0 size=1 | 	 type_id=37 
+c21-O0,epbt__test_asm_easy.bpf.o,prog,xdp,match,46,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,ype_id=8 nr_elems=4 | [13] VAR _license type_id=12 linkage=1 | [14] DATASEC .rodata size=20 vlen=2 |
+c21-O0,st__dynptr_fail.bpf.o,dynptr_invalidate_slice_success,raw_tracepoint,match,10,0,1,0,0,1,1,1,ok,ok,n/a,rejected-by-kernel,,] DATASEC .rodata size=128 vlen=0 | [394] DATASEC license size=4 vlen=1 | 	 type_id=383 offset=0 siz
+c21-O0,st__iters_num.bpf.o,num_fail_elem_cnt,raw_tracepoint,match,10,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,t=88 size=8 | 	 type_id=75 offset=96 size=8 | 	 type_id=77 offset=104 size=8 | 	 type_id=79 offset=1
+c21-O0,st__iters_num.bpf.o,num_overfetched_elem_cnt,raw_tracepoint,match,10,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,t=88 size=8 | 	 type_id=75 offset=96 size=8 | 	 type_id=77 offset=104 size=8 | 	 type_id=79 offset=1
+c21-O0,st__loop1.bpf.o,nested_loops,raw_tracepoint,match,10,0,6,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,e_id=8 index_type_id=10 nr_elems=4 | [10] INT __ARRAY_SIZE_TYPE__ size=4 bits_offset=0 nr_bits=32 en
+c21-O0,st__loop2.bpf.o,while_true,raw_tracepoint,match,10,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,ype_id=8 index_type_id=10 nr_elems=4 | [10] INT __ARRAY_SIZE_TYPE__ size=4 bits_offset=0 nr_bits=32 
+c21-O0,st__loop4.bpf.o,combinations,socket_filter,match,46,0,2,1,0,1,1,1,ok,ok,ok,rejected-by-kernel,,] ARRAY (anon) type_id=20 index_type_id=9 nr_elems=4 | [22] VAR _license type_id=21 linkage=1 | [23]
+c21-O0,st__loop5.bpf.o,while_true,socket_filter,match,46,0,2,1,0,1,1,1,ok,ok,ok,rejected-by-kernel,,21] ARRAY (anon) type_id=20 index_type_id=9 nr_elems=4 | [22] VAR _license type_id=21 linkage=1 | [2
+c21-O0,st__skb_pkt_end.bpf.o,main_prog,sched_cls,match,46,0,2,1,0,1,1,1,ok,ok,ok,rejected-by-kernel,,[20] ARRAY (anon) type_id=19 index_type_id=8 nr_elems=4 | [21] VAR _license type_id=20 linkage=1 | [
+c21-O0,st__test_cls_redirect_dynptr.bpf.o,cls_redirect,sched_cls,match,46,0,1,1,1,1,1,1,ok,ok,ok,rejected-by-kernel,,et=0 size=4 | 	 type_id=155 offset=4 size=2 | [159] DATASEC license size=13 vlen=1 | 	 type_id=149 o
+c21-O0,st__test_core_extern.bpf.o,handle_sys_enter,raw_tracepoint,match,10,0,1,0,0,1,1,1,ok,ok,n/a,rejected-by-kernel,,d=35 offset=32 size=2 | 	 type_id=30 offset=34 size=1 | 	 type_id=27 offset=35 size=1 | 	 type_id=31
+c21-O0,st__test_get_stack_rawtp.bpf.o,bpf_prog1,raw_tracepoint,match,10,0,1,0,0,1,0,1,ok,n/a,ok,rejected-by-kernel,,type_id=37 linkage=1 | [39] DATASEC .maps size=96 vlen=3 | 	 type_id=22 offset=0 size=32 | 	 type_id
+c21-O0,st__test_global_func8.bpf.o,global_func8,cgroup_skb,match,46,0,2,1,0,1,1,1,ok,ok,ok,rejected-by-kernel,,C foo type_id=1 | [19] FUNC_PROTO (anon) return=2 args=(3 (anon)) | [20] FUNC global_func8 type_id=1
+c21-O0,st__test_l4lb_noinline.bpf.o,balancer_ingress,sched_cls,match,46,0,2,1,0,1,1,1,ok,ok,ok,rejected-by-kernel,,36 offset=64 size=32 | 	 type_id=44 offset=96 size=32 | 	 type_id=52 offset=128 size=32 | [98] DATAS
+c21-O0,st__test_l4lb_noinline_dynptr.bpf.o,balancer_ingress,sched_cls,match,46,0,2,1,0,1,1,1,ok,ok,ok,rejected-by-kernel,,size=32 | 	 type_id=52 offset=128 size=32 | [113] DATASEC license size=4 vlen=1 | 	 type_id=110 offs
+c21-O0,st__test_module_attach.bpf.o,handle_raw_tp_writable_bare,raw_tracepoint_writable,match,10,0,1,1,0,1,1,1,ok,ok,ok,rejected-by-kernel,, fown_struct struct | [117] FWD address_space struct | [118] FWD inode struct | [119] FWD dentry str
+c21-O0,st__test_rdonly_maps.bpf.o,full_loop,raw_tracepoint,match,10,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,ype_id=20 linkage=1 | [22] DATASEC .bss size=12 vlen=1 | 	 type_id=19 offset=0 size=12 | [23] DATASE
+c21-O0,st__test_sk_lookup.bpf.o,access_ctx_sk,sk_lookup,match,6,0,1,0,0,1,1,1,ok,ok,n/a,rejected-by-kernel,,6 offset=184 size=36 | 	 type_id=98 offset=220 size=4 | 	 type_id=99 offset=224 size=4 | 	 type_id=1
+c21-O0,st__test_sk_lookup.bpf.o,check_ifindex,sk_lookup,match,6,0,1,0,0,1,1,1,ok,ok,n/a,rejected-by-kernel,,6 offset=184 size=36 | 	 type_id=98 offset=220 size=4 | 	 type_id=99 offset=224 size=4 | 	 type_id=1
+c21-O0,st__test_sk_lookup.bpf.o,ctx_narrow_access,sk_lookup,match,6,0,1,0,0,1,1,1,ok,ok,n/a,rejected-by-kernel,,6 offset=184 size=36 | 	 type_id=98 offset=220 size=4 | 	 type_id=99 offset=224 size=4 | 	 type_id=1
+c21-O0,st__test_sk_lookup.bpf.o,redir_ip4,sk_lookup,match,6,0,1,0,0,1,1,1,ok,ok,n/a,rejected-by-kernel,,6 offset=184 size=36 | 	 type_id=98 offset=220 size=4 | 	 type_id=99 offset=224 size=4 | 	 type_id=1
+c21-O0,st__test_sk_lookup.bpf.o,redir_ip6,sk_lookup,match,6,0,1,0,0,1,1,1,ok,ok,n/a,rejected-by-kernel,,6 offset=184 size=36 | 	 type_id=98 offset=220 size=4 | 	 type_id=99 offset=224 size=4 | 	 type_id=1
+c21-O0,st__test_sk_lookup.bpf.o,redir_port,sk_lookup,match,6,0,1,0,0,1,1,1,ok,ok,n/a,rejected-by-kernel,,6 offset=184 size=36 | 	 type_id=98 offset=220 size=4 | 	 type_id=99 offset=224 size=4 | 	 type_id=1
+c21-O0,st__test_sk_lookup.bpf.o,select_sock_a,sk_lookup,match,6,0,1,0,0,1,1,1,ok,ok,n/a,rejected-by-kernel,,6 offset=184 size=36 | 	 type_id=98 offset=220 size=4 | 	 type_id=99 offset=224 size=4 | 	 type_id=1
+c21-O0,st__test_sk_lookup.bpf.o,select_sock_a_no_reuseport,sk_lookup,match,6,0,1,0,0,1,1,1,ok,ok,n/a,rejected-by-kernel,,6 offset=184 size=36 | 	 type_id=98 offset=220 size=4 | 	 type_id=99 offset=224 size=4 | 	 type_id=1
+c21-O0,st__test_sk_lookup.bpf.o,sk_assign_eexist,sk_lookup,match,6,0,1,0,0,1,1,1,ok,ok,n/a,rejected-by-kernel,,6 offset=184 size=36 | 	 type_id=98 offset=220 size=4 | 	 type_id=99 offset=224 size=4 | 	 type_id=1
+c21-O0,st__test_sk_lookup.bpf.o,sk_assign_esocknosupport,sk_lookup,match,6,0,1,0,0,1,1,1,ok,ok,n/a,rejected-by-kernel,,6 offset=184 size=36 | 	 type_id=98 offset=220 size=4 | 	 type_id=99 offset=224 size=4 | 	 type_id=1
+c21-O0,st__test_sk_lookup.bpf.o,sk_assign_null,sk_lookup,match,6,0,1,0,0,1,1,1,ok,ok,n/a,rejected-by-kernel,,6 offset=184 size=36 | 	 type_id=98 offset=220 size=4 | 	 type_id=99 offset=224 size=4 | 	 type_id=1
+c21-O0,st__test_sk_lookup.bpf.o,sk_assign_replace_flag,sk_lookup,match,6,0,1,0,0,1,1,1,ok,ok,n/a,rejected-by-kernel,,6 offset=184 size=36 | 	 type_id=98 offset=220 size=4 | 	 type_id=99 offset=224 size=4 | 	 type_id=1
+c21-O0,st__test_tcp_check_syncookie_kern.bpf.o,check_syncookie_clsact,sched_cls,match,46,0,1,1,0,1,1,1,ok,ok,ok,rejected-by-kernel,,d=31 linkage=1 | [33] DATASEC .maps size=32 vlen=1 | 	 type_id=11 offset=0 size=32 | [34] DATASEC li
+c21-O0,st__test_tcp_check_syncookie_kern.bpf.o,check_syncookie_xdp,xdp,match,46,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,d=31 linkage=1 | [33] DATASEC .maps size=32 vlen=1 | 	 type_id=11 offset=0 size=32 | [34] DATASEC li
+c21-O0,st__test_verif_scale1.bpf.o,balancer_ingress,sched_cls,match,46,0,1,1,0,1,1,1,ok,ok,ok,rejected-by-kernel,,RAY (anon) type_id=24 index_type_id=8 nr_elems=4 | [26] VAR _license type_id=25 linkage=1 | [27] DAT
+c21-O0,st__test_xdp.bpf.o,_xdp_tx_iptunnel,xdp,match,46,0,2,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,ems=4 | [38] VAR _license type_id=37 linkage=1 | [39] DATASEC .maps size=64 vlen=2 | 	 type_id=14 of
+c21-O0,st__test_xdp_loop.bpf.o,_xdp_tx_iptunnel,xdp,match,46,0,2,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,ems=4 | [38] VAR _license type_id=37 linkage=1 | [39] DATASEC .maps size=64 vlen=2 | 	 type_id=14 of
+c21-O0,st__test_xdp_noinline.bpf.o,balancer_ingress_v4,xdp,match,46,0,3,1,0,1,1,1,ok,ok,ok,rejected-by-kernel,,t=32 size=40 | 	 type_id=44 offset=72 size=32 | 	 type_id=51 offset=104 size=32 | 	 type_id=59 offse
+c21-O0,st__test_xdp_noinline.bpf.o,balancer_ingress_v6,xdp,match,46,0,3,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,t=32 size=40 | 	 type_id=44 offset=72 size=32 | 	 type_id=51 offset=104 size=32 | 	 type_id=59 offse
+c21-O0,st__vrf_socket_lookup.bpf.o,tc_socket_lookup,sched_cls,match,46,0,2,1,1,1,1,1,ok,ok,ok,rejected-by-kernel,, type_id=27 offset=0 size=1 | 	 type_id=31 offset=4 size=4 | 	 type_id=32 offset=8 size=1 | [34] DAT
+c21-O0,st__vrf_socket_lookup.bpf.o,xdp_socket_lookup,xdp,match,46,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,, type_id=27 offset=0 size=1 | 	 type_id=31 offset=4 size=4 | 	 type_id=32 offset=8 size=1 | [34] DAT
+c21-O0,st__xdp_features.bpf.o,xdp_do_redirect_cpumap,xdp,match,46,0,1,1,0,1,1,1,ok,ok,ok,rejected-by-kernel,, size=32 | 	 type_id=25 offset=96 size=32 | [69] DATASEC .rodata size=32 vlen=2 | 	 type_id=66 offse
+c21-O0,st__xdp_features.bpf.o,xdp_do_tx,xdp,match,46,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,, size=32 | 	 type_id=25 offset=96 size=32 | [69] DATASEC .rodata size=32 vlen=2 | 	 type_id=66 offse
+c21-O0,st__xdping_kern.bpf.o,xdping_client,xdp,match,46,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,on) type_id=26 index_type_id=4 nr_elems=4 | [28] VAR _license type_id=27 linkage=1 | [29] DATASEC .m
+c21-O0,st__xdping_kern.bpf.o,xdping_server,xdp,match,46,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,on) type_id=26 index_type_id=4 nr_elems=4 | [28] VAR _license type_id=27 linkage=1 | [29] DATASEC .m
+c21-O0,xdptut__packet-solutions_tc_reply_kern_02.bpf.o,_fix_port_egress,sched_cls,match,46,0,1,1,0,1,1,1,ok,ok,ok,rejected-by-kernel,,RAY (anon) type_id=19 index_type_id=8 nr_elems=4 | [21] VAR _license type_id=20 linkage=1 | [22] DAT
+c21-O0,xdptut__packet02-rewriting_xdp_prog_kern.bpf.o,xdp_parser_func,xdp,match,46,0,2,0,1,1,1,1,ok,ok,ok,rejected-by-kernel,,_id=26 index_type_id=4 nr_elems=4 | [28] VAR _license type_id=27 linkage=1 | [29] DATASEC .maps size
+c21-O0,xdptut__packet02-rewriting_xdp_prog_kern.bpf.o,xdp_vlan_swap_func,xdp,match,46,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,_id=26 index_type_id=4 nr_elems=4 | [28] VAR _license type_id=27 linkage=1 | [29] DATASEC .maps size
+c21-O0,xdptut__packet03-redirecting_xdp_prog_kern.bpf.o,xdp_icmp_echo_func,xdp,match,46,0,2,0,1,1,1,1,ok,ok,ok,rejected-by-kernel,,0 size=40 | 	 type_id=16 offset=40 size=40 | 	 type_id=29 offset=80 size=40 | [49] DATASEC .rodata s
+c21-O0,xdptut__packet03-redirecting_xdp_prog_kern.bpf.o,xdp_redirect_func,xdp,match,46,0,1,0,1,1,1,1,ok,ok,ok,rejected-by-kernel,,0 size=40 | 	 type_id=16 offset=40 size=40 | 	 type_id=29 offset=80 size=40 | [49] DATASEC .rodata s
+c21-O0,xdptut__packet03-redirecting_xdp_prog_kern.bpf.o,xdp_redirect_map_func,xdp,match,46,0,1,0,1,1,1,1,ok,ok,ok,rejected-by-kernel,,0 size=40 | 	 type_id=16 offset=40 size=40 | 	 type_id=29 offset=80 size=40 | [49] DATASEC .rodata s
+c21-O0,xdptut__packet03-redirecting_xdp_prog_kern.bpf.o,xdp_router_func,xdp,match,46,0,2,0,1,1,1,1,ok,ok,ok,rejected-by-kernel,,0 size=40 | 	 type_id=16 offset=40 size=40 | 	 type_id=29 offset=80 size=40 | [49] DATASEC .rodata s
+c21-O0,xdptut__tracing03-xdp-debug-print_xdp_prog_kern.bpf.o,xdp_prog_simple,xdp,match,46,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,, type_id=17 index_type_id=19 nr_elems=4 | [22] VAR _license type_id=21 linkage=1 | [23] DATASEC .rod
+c21-O1,scx__scx_mitosis_mitosis.bpf.o,apply_cell_config,syscall,cand-load-fail,10,,,,,,,,,,,,,ll | processed 1592 insns (limit 1000000) max_states_per_insn 2 total_states 154 peak_states 154 mar
+c21-O1,st__iters_num.bpf.o,num_neg_pos_sum,raw_tracepoint,match,10,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+c21-O1,st__iters_num.bpf.o,num_neg_sum,raw_tracepoint,match,10,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+c21-O1,st__iters_num.bpf.o,num_simple_sum,raw_tracepoint,match,10,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+c21-O1,st__iters_num.bpf.o,num_very_big_sum,raw_tracepoint,match,10,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+c21-O1,st__iters_num.bpf.o,num_very_neg_sum,raw_tracepoint,match,10,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+c21-O1,xdptools__xdp-forward_xdp_flowtable.bpf.o,xdp_fwd_flow_direct,xdp,match,46,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+c21-O1,xdptools__xdp-forward_xdp_flowtable.bpf.o,xdp_fwd_flow_full,xdp,match,46,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+c21-O1,xdptools__xdp-trafficgen_xdp_trafficgen.bpf.o,xdp_redirect_update_port,xdp,ref-load-fail,0,,,,,,,,,,,,,libbpf: Error in bpf_create_map_xattr(rx_cnt): -EINVAL. Retrying without BTF. | libbpf: map 'rx_cnt'
+gcc-O1,st__dynptr_success.bpf.o,test_dynptr_skb_no_buff,cgroup_skb,match,46,0,2,1,0,1,1,1,ok,ok,n/a,rejected-by-kernel,,
+gcc-O1,st__profiler1.bpf.o,raw_tracepoint__sched_process_fork,raw_tracepoint,match,10,0,1,0,1,1,0,1,ok,n/a,ok,rejected-by-kernel,,
+gcc-O1,st__test_l4lb_noinline.bpf.o,balancer_ingress,sched_cls,match,46,0,2,1,0,1,1,1,ok,ok,ok,rejected-by-kernel,,ype_id=75 linkage=1 | [85] VAR ctl_array type_id=77 linkage=1 | [86] VAR stats type_id=78 linkage=1 
+gcc-O1,st__test_l4lb_noinline_dynptr.bpf.o,balancer_ingress,sched_cls,match,46,0,2,1,0,1,1,1,ok,ok,ok,rejected-by-kernel,,e_id=86 linkage=1 | [96] VAR ctl_array type_id=88 linkage=1 | [97] VAR stats type_id=89 linkage=1 | 
+gcc-O1,st__test_log_fixup.bpf.o,use_missing_map,raw_tracepoint,match,10,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+gcc-O1,st__test_sk_lookup.bpf.o,access_ctx_sk,sk_lookup,match,6,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+gcc-O1,st__test_sk_lookup.bpf.o,sk_assign_eexist,sk_lookup,match,6,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+gcc-O1,st__test_sk_lookup.bpf.o,sk_assign_null,sk_lookup,match,6,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+gcc-O1,st__test_sk_lookup.bpf.o,sk_assign_replace_flag,sk_lookup,match,6,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+gcc-O1,st__test_sk_lookup_kern.bpf.o,sk_lookup_success,sched_cls,match,46,0,2,1,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+gcc-O1,st__xdp_synproxy_kern.bpf.o,syncookie_tc,sched_cls,match,46,0,2,1,0,1,1,1,ok,ok,n/a,rejected-by-kernel,,
+gcc-O2,st__dynptr_success.bpf.o,test_dynptr_skb_no_buff,cgroup_skb,match,46,0,2,1,0,1,1,1,ok,ok,n/a,rejected-by-kernel,,
+gcc-O2,st__dynptr_success.bpf.o,test_dynptr_skb_strcmp,cgroup_skb,match,46,0,2,1,0,1,1,1,ok,ok,n/a,rejected-by-kernel,,
+gcc-O2,st__profiler1.bpf.o,raw_tracepoint__sched_process_fork,raw_tracepoint,match,10,0,1,0,1,1,0,1,ok,n/a,ok,rejected-by-kernel,,
+gcc-O2,st__profiler2.bpf.o,raw_tracepoint__sched_process_fork,raw_tracepoint,match,10,0,1,0,1,1,0,1,ok,n/a,ok,rejected-by-kernel,,
+gcc-O2,st__pyperf100.bpf.o,on_event,raw_tracepoint,match,10,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+gcc-O2,st__pyperf180.bpf.o,on_event,raw_tracepoint,match,10,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+gcc-O2,st__test_l4lb_noinline.bpf.o,balancer_ingress,sched_cls,match,46,0,2,1,0,1,1,1,ok,ok,ok,rejected-by-kernel,,ype_id=75 linkage=1 | [85] VAR ctl_array type_id=77 linkage=1 | [86] VAR stats type_id=78 linkage=1 
+gcc-O2,st__test_l4lb_noinline_dynptr.bpf.o,balancer_ingress,sched_cls,match,46,0,2,1,0,1,1,1,ok,ok,ok,rejected-by-kernel,,e_id=86 linkage=1 | [96] VAR ctl_array type_id=88 linkage=1 | [97] VAR stats type_id=89 linkage=1 | 
+gcc-O2,st__test_log_fixup.bpf.o,use_missing_map,raw_tracepoint,match,10,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+gcc-O2,st__test_sk_lookup.bpf.o,sk_assign_eexist,sk_lookup,match,6,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+gcc-O2,st__test_sk_lookup.bpf.o,sk_assign_null,sk_lookup,match,6,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+gcc-O2,st__test_sk_lookup.bpf.o,sk_assign_replace_flag,sk_lookup,match,6,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+gcc-O2,st__test_sk_lookup_kern.bpf.o,sk_lookup_success,sched_cls,match,46,0,2,1,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+gcc-O2,st__verifier_global_subprogs.bpf.o,arg_tag_dynptr,xdp,match,46,0,1,0,0,1,1,1,ok,ok,n/a,rejected-by-kernel,,
+gcc-Os,st__dynptr_success.bpf.o,test_dynptr_skb_no_buff,cgroup_skb,match,46,0,2,1,0,1,1,1,ok,ok,n/a,rejected-by-kernel,,
+gcc-Os,st__dynptr_success.bpf.o,test_dynptr_skb_strcmp,cgroup_skb,match,46,0,2,1,0,1,1,1,ok,ok,n/a,rejected-by-kernel,,
+gcc-Os,st__local_kptr_stash.bpf.o,stash_rb_nodes,sched_cls,match,46,0,1,1,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+gcc-Os,st__pyperf600_nounroll.bpf.o,on_event,raw_tracepoint,match,10,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+gcc-Os,st__strobemeta_bpf_loop.bpf.o,on_event,raw_tracepoint,match,10,0,1,0,1,1,0,1,ok,n/a,ok,rejected-by-kernel,,
+gcc-Os,st__test_l4lb_noinline.bpf.o,balancer_ingress,sched_cls,match,46,0,2,1,0,1,1,1,ok,ok,ok,rejected-by-kernel,,ype_id=75 linkage=1 | [85] VAR ctl_array type_id=77 linkage=1 | [86] VAR stats type_id=78 linkage=1 
+gcc-Os,st__test_l4lb_noinline_dynptr.bpf.o,balancer_ingress,sched_cls,match,46,0,2,1,0,1,1,1,ok,ok,ok,rejected-by-kernel,,e_id=86 linkage=1 | [96] VAR ctl_array type_id=88 linkage=1 | [97] VAR stats type_id=89 linkage=1 | 
+gcc-Os,st__test_log_fixup.bpf.o,use_missing_map,raw_tracepoint,match,10,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+gcc-Os,st__test_sk_lookup.bpf.o,access_ctx_sk,sk_lookup,match,6,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+gcc-Os,st__test_sk_lookup.bpf.o,sk_assign_eexist,sk_lookup,match,6,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+gcc-Os,st__test_sk_lookup.bpf.o,sk_assign_null,sk_lookup,match,6,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+gcc-Os,st__test_sk_lookup.bpf.o,sk_assign_replace_flag,sk_lookup,match,6,0,1,0,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+gcc-Os,st__test_sk_lookup_kern.bpf.o,sk_lookup_success,sched_cls,match,46,0,2,1,0,1,1,1,ok,ok,ok,rejected-by-kernel,,
+gcc-Os,st__verifier_global_subprogs.bpf.o,arg_tag_dynptr,xdp,match,46,0,1,0,0,1,1,1,ok,ok,n/a,rejected-by-kernel,,
+gcc-Os,xdptut__packet03-redirecting_xdp_prog_kern.bpf.o,xdp_router_func,xdp,match,46,0,2,0,1,1,1,1,ok,ok,ok,rejected-by-kernel,,

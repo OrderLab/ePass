@@ -1,0 +1,35 @@
+first divergence between the level-2 logs of calS on 6.12.120 and on 6.14.11 (614ne) at log line 46
+
+6.12.120 | mark_precise: frame0: last_idx 27 first_idx 0 subseq_idx -1 
+6.12.120 | mark_precise: frame0: regs=r2 stack= before 26: (b4) w2 = 31
+6.12.120 | 28: R0=scalar()
+6.12.120 | ; asm volatile ( \ @ bpf.h:221
+6.12.120 | 28: (95) exit
+6.12.120 | 
+6.12.120 | from 9 to 29: R0_w=map_value(map=cali_state4,ks=4,vs=480) R6_w=0 R7_w=map_value(map=cali_state4,ks=4,vs=480) R8_w=ctx() R10=fp0 fp-208=????mmmm
+6.12.120 | 29: R0_w=map_value(map=cali_state4,ks=4,vs=480) R6_w=0 R7_w=map_value(map=cali_state4,ks=4,vs=480) R8_w=ctx() R10=fp0 fp-208=????mmmm
+6.12.120 | ; DECLARE_TC_CTX(_ctx, @ tc.c:1275
+6.12.120 | 29: (61) r1 = *(u32 *)(r8 +40)        ; R1_w=scalar(smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff)) R8_w=ctx()
+6.12.120 | ; key.hook = COUNTERS_TC_INGRESS; @ counters.h:43
+6.12.120 | 30: (63) *(u32 *)(r10 -68) = r6
+6.12.120 | mark_precise: frame0: last_idx 30 first_idx 0 subseq_idx -1 
+6.12.120 | mark_precise: frame0: regs=r6 stack= before 29: (61) r1 = *(u32 *)(r8 +40)
+6.12.120 | mark_precise: frame0: regs=r6 stack= before 9: (55) if r7 != 0x0 goto pc+19
+6.12.120 | mark_precise: frame0: regs=r6 stack= before 8: (bf) r7 = r0
+
+6.14.11  | mark_precise: frame0: last_idx 27 first_idx 0 subseq_idx -1 
+6.14.11  | mark_precise: frame0: regs=r2 stack= before 26: (b4) w2 = 31
+6.14.11  | 28: R0=scalar()
+6.14.11  | ; asm volatile ( \ @ bpf.h:221
+6.14.11  | 28: (95) exit
+6.14.11  | 
+6.14.11  | from 9 to 29: R0_w=map_value(map=cali_state4,ks=4,vs=480) R6_w=0 R7_w=map_value(map=cali_state4,ks=4,vs=480) R8_w=ctx() R10=fp0 fp-208=????0
+6.14.11  | 29: R0_w=map_value(map=cali_state4,ks=4,vs=480) R6_w=0 R7_w=map_value(map=cali_state4,ks=4,vs=480) R8_w=ctx() R10=fp0 fp-208=????0
+6.14.11  | ; DECLARE_TC_CTX(_ctx, @ tc.c:1275
+6.14.11  | 29: (61) r1 = *(u32 *)(r8 +40)        ; R1_w=scalar(smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff)) R8_w=ctx()
+6.14.11  | ; key.hook = COUNTERS_TC_INGRESS; @ counters.h:43
+6.14.11  | 30: (63) *(u32 *)(r10 -68) = r6
+6.14.11  | mark_precise: frame0: last_idx 30 first_idx 0 subseq_idx -1 
+6.14.11  | mark_precise: frame0: regs=r6 stack= before 29: (61) r1 = *(u32 *)(r8 +40)
+6.14.11  | mark_precise: frame0: regs=r6 stack= before 9: (55) if r7 != 0x0 goto pc+19
+6.14.11  | mark_precise: frame0: regs=r6 stack= before 8: (bf) r7 = r0

@@ -1,0 +1,2 @@
+name	url	ref	sha256	licence	used_for	how_fetched
+bcf-dataset	https://github.com/SunHao-0/BCF.git	46359113d0dab666ecd6859a77395b6507118f36 (commit dated 2025-11-06)	not recorded (commit pin; the 1588 object files are counted by fetch.sh)	GPL-2.0 (LICENSE of the repository)	the objects under bpf-progs/ (10,358 programs, mostly Calico builds with clang 15-17) and their accepted_prog_index.json / obj_prog_type.json	corpus/bcf/fetch.sh (git clone, detached checkout of the commit, object count check); objects are only copied by stage-objects.sh, never compiled or edited

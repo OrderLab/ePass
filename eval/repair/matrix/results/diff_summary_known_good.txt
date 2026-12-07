@@ -1,0 +1,3 @@
+== results/diff/ref_epass.txt
+  status: {'SKIP_TYPE': 1536, 'EQUAL': 1122, 'SKIP_LOAD_A': 487, 'NONDET_PARTIAL': 38, 'SKIP_RUN': 33, 'NONDET': 9, 'SKIP_NOEPASS': 3}
+  EQUAL programs: 1122 in 305 objects, 13464 equal input runs; by type: {'socket_filter': 346, 'sched_cls': 293, 'raw_tp': 191, 'xdp': 181, 'cgroup_skb': 65, 'syscall': 29, 'lwt_xmit': 7, 'flow_dissector': 6, 'lwt_in': 2, 'lwt_out': 1, 'sched_act': 1}

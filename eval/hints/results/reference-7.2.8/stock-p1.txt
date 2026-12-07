@@ -1,0 +1,31 @@
+RESULT prog=p1x_4 verdict=OK err=0 insns=182 total_states=15 peak_states=15 max_states_per_insn=4 vtime_us=78 wall_us=279
+RESULT prog=p1x_6 verdict=OK err=0 insns=734 total_states=64 peak_states=33 max_states_per_insn=4 vtime_us=174 wall_us=245
+RESULT prog=p1x_8 verdict=OK err=0 insns=2942 total_states=260 peak_states=59 max_states_per_insn=4 vtime_us=456 wall_us=527
+RESULT prog=p1x_10 verdict=OK err=0 insns=11774 total_states=1044 peak_states=84 max_states_per_insn=4 vtime_us=1534 wall_us=1606
+RESULT prog=p1x_12 verdict=OK err=0 insns=47102 total_states=4180 peak_states=108 max_states_per_insn=4 vtime_us=6857 wall_us=6930
+RESULT prog=p1x_14 verdict=OK err=0 insns=188414 total_states=16724 peak_states=132 max_states_per_insn=4 vtime_us=23228 wall_us=23315
+RESULT prog=p1x_15 verdict=OK err=0 insns=376830 total_states=33449 peak_states=144 max_states_per_insn=4 vtime_us=46043 wall_us=46132
+RESULT prog=p1x_16 verdict=OK err=0 insns=753662 total_states=66900 peak_states=156 max_states_per_insn=4 vtime_us=93055 wall_us=93154
+RESULT prog=p1x_17 verdict=FAIL err=-7 insns=1000001 total_states=88768 peak_states=163 max_states_per_insn=4 vtime_us=121317 wall_us=121454 msg="BPF program is too large. Processed 1000001 insn"
+RESULT prog=p1x_18 verdict=FAIL err=-7 insns=1000001 total_states=88769 peak_states=163 max_states_per_insn=4 vtime_us=121973 wall_us=122091 msg="BPF program is too large. Processed 1000001 insn"
+RESULT prog=p1x_20 verdict=FAIL err=-7 insns=1000001 total_states=88769 peak_states=164 max_states_per_insn=4 vtime_us=121816 wall_us=121901 msg="BPF program is too large. Processed 1000001 insn"
+RESULT prog=p1x_24 verdict=FAIL err=-7 insns=1000001 total_states=88769 peak_states=166 max_states_per_insn=4 vtime_us=122997 wall_us=217360 msg="BPF program is too large. Processed 1000001 insn"
+RESULT prog=p1u_4 verdict=OK err=0 insns=45 total_states=4 peak_states=4 max_states_per_insn=0 vtime_us=56 wall_us=143
+RESULT prog=p1u_8 verdict=OK err=0 insns=87 total_states=8 peak_states=8 max_states_per_insn=0 vtime_us=83 wall_us=149
+RESULT prog=p1u_12 verdict=OK err=0 insns=129 total_states=12 peak_states=12 max_states_per_insn=0 vtime_us=110 wall_us=175
+RESULT prog=p1u_16 verdict=OK err=0 insns=171 total_states=16 peak_states=16 max_states_per_insn=0 vtime_us=137 wall_us=201
+RESULT prog=p1u_20 verdict=OK err=0 insns=213 total_states=20 peak_states=20 max_states_per_insn=0 vtime_us=165 wall_us=232
+RESULT prog=p1u_24 verdict=OK err=0 insns=255 total_states=24 peak_states=24 max_states_per_insn=0 vtime_us=192 wall_us=255
+RESULT prog=p1s_4 verdict=OK err=0 insns=156 total_states=13 peak_states=13 max_states_per_insn=3 vtime_us=71 wall_us=130
+RESULT prog=p1s_8 verdict=OK err=0 insns=512 total_states=49 peak_states=47 max_states_per_insn=5 vtime_us=149 wall_us=224
+RESULT prog=p1s_12 verdict=OK err=0 insns=1075 total_states=106 peak_states=97 max_states_per_insn=7 vtime_us=257 wall_us=338
+RESULT prog=p1s_16 verdict=OK err=0 insns=1876 total_states=191 peak_states=160 max_states_per_insn=7 vtime_us=414 wall_us=481
+RESULT prog=p1s_20 verdict=OK err=0 insns=2895 total_states=299 peak_states=236 max_states_per_insn=9 vtime_us=589 wall_us=656
+RESULT prog=p1s_24 verdict=OK err=0 insns=4069 total_states=424 peak_states=316 max_states_per_insn=10 vtime_us=827 wall_us=898
+RESULT prog=p1l_4 verdict=OK err=0 insns=57 total_states=4 peak_states=4 max_states_per_insn=0 vtime_us=78 wall_us=140
+RESULT prog=p1l_8 verdict=OK err=0 insns=114 total_states=8 peak_states=8 max_states_per_insn=0 vtime_us=126 wall_us=186
+RESULT prog=p1l_12 verdict=OK err=0 insns=166 total_states=12 peak_states=12 max_states_per_insn=0 vtime_us=176 wall_us=240
+RESULT prog=p1l_16 verdict=OK err=0 insns=217 total_states=16 peak_states=16 max_states_per_insn=0 vtime_us=223 wall_us=287
+RESULT prog=p1l_20 verdict=OK err=0 insns=274 total_states=20 peak_states=20 max_states_per_insn=0 vtime_us=269 wall_us=332
+RESULT prog=p1l_24 verdict=OK err=0 insns=326 total_states=24 peak_states=24 max_states_per_insn=0 vtime_us=337 wall_us=407
+RESULT prog=p1l_28 verdict=OK err=0 insns=377 total_states=28 peak_states=28 max_states_per_insn=0 vtime_us=378 wall_us=447

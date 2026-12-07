@@ -1,0 +1,14 @@
+### 6.12.120 guest exact guard clamp(size:15:1:39:0;ptr:16:0:36)  -g throw_ret=7 (400 runs of one 64-byte packet)
+APPLY	ptype=6	loaded=1	errno=0	orig_insns=23	out_insns=27	identical=0	fp_exact=96dc2f57de6c8f6e	fp_struct=bdbc913fa23d9807	processed=26	pois
+retval 0 x 400
+### 7.2.8 guest (analyser) poisoned exact
+APPLY	ptype=6	loaded=1	errno=0	orig_insns=23	out_insns=29	identical=0	fp_exact=96dc2f57de6c8f6e	fp_struct=bdbc913fa23d9807	processed=23	poison=1	gopt=poison	popt=clamp(size:15:1:39:0;ptr:16:0:36)
+### 6.12.120 guest tighten1 guard clamp(size:15:1:39:0;ptr:16:0:36) --tighten 1 -g throw_ret=7 (400 runs of one 64-byte packet)
+APPLY	ptype=6	loaded=1	errno=0	orig_insns=23	out_insns=27	identical=0	fp_exact=96dc2f57de6c8f6e	fp_struct=bdbc913fa23d9807	processed=26	pois
+retval 0 x 357
+retval 7 x 43
+### 7.2.8 guest (analyser) poisoned tighten1
+APPLY	ptype=6	loaded=0	errno=13	orig_insns=23	out_insns=29	identical=0	fp_exact=96dc2f57de6c8f6e	fp_struct=bdbc913fa23d9807	processed=25	poison=1	gopt=poison	popt=clamp(size:15:1:38:0;ptr:16:0:35)
+FAIL	insn=26	origin=22	text=r0 = *(u64 *)(r0 +0)	msg=R0 invalid mem access 'scalar'
+### 7.2.8 guest (analyser) original, 400 runs
+retval 0 x 400

@@ -1,0 +1,26 @@
+--- a/kernel/bpf/verifier.c
++++ b/kernel/bpf/verifier.c
+@@ -4545,6 +4545,23 @@
+ 				hist = get_insn_hist_entry(env, hist_start, hist_end, i);
+ 				err = backtrack_insn(env, i, subseq_idx, hist, bt);
+ 			}
++			/* MUTATION m1 (intentionally unsound): treat a hinted location as
++			 * defined at the hinted insn, i.e. stop precision there.
++			 */
++			if (env->insn_aux_data[i].has_hint) {
++				u32 k;
++
++				for (k = 0; k < env->hint_cnt; k++) {
++					struct bpf_hint_info *hh = &env->hints[k].info;
++
++					if (hh->insn_off != i || hh->kind != BPF_HINT_GENERALIZE)
++						continue;
++					if (hh->loc_kind == BPF_HINT_LOC_REG)
++						bt_clear_reg(bt, hh->loc);
++					else
++						bt_clear_frame_slot(bt, bt->frame, __get_spi(hh->loc));
++				}
++			}
+ 			if (err == -ENOTSUPP) {
+ 				mark_all_scalars_precise(env, env->cur_state);
+ 				bt_reset(bt);

@@ -1,0 +1,31 @@
+--- a/kernel/bpf/verifier.c
++++ b/kernel/bpf/verifier.c
+@@ -10499,13 +10499,10 @@
+ 				h->loc, subprog, i, h->umin, h->umax, h->smin, h->smax);
+ 			return -EACCES;
+ 		}
+-		/* The check reads the argument: for the pruning logic it must count as a
+-		 * read (6.12 liveness, REG_LIVE_READ), otherwise a checkpoint made at this
+-		 * call treats the register as unused and prunes a later path that violates
+-		 * the contract, and it must count as a precise use.
++		/* VARIANT v1: the check does not mark the argument as read (the first port;
++		 * a checkpoint at the call then treats the register as unused).
+ 		 */
+-		err = mark_reg_read(env, &regs[h->loc], regs[h->loc].parent, REG_LIVE_READ64);
+-		err = err ?: mark_chain_precision(env, h->loc);
++		err = mark_chain_precision(env, h->loc);
+ 		if (err)
+ 			return err;
+ 		env->hints[i].checked++;
+@@ -10552,9 +10549,8 @@
+ 				subprog, i, h->umin, h->umax, h->smin, h->smax);
+ 			return -EACCES;
+ 		}
+-		err = mark_reg_read(env, &frame->regs[BPF_REG_0], frame->regs[BPF_REG_0].parent,
+-				    REG_LIVE_READ64);
+-		err = err ?: mark_chain_precision(env, BPF_REG_0);
++		/* VARIANT v1: no read mark for r0 either */
++		err = mark_chain_precision(env, BPF_REG_0);
+ 		if (err)
+ 			return err;
+ 		env->hints[i].checked++;

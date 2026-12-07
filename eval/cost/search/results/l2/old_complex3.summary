@@ -1,0 +1,2 @@
+lines=53 insn-visits=45 distinct-insns=38 safe-prunes=0 jump-target-states=0
+  insn   visits    safe  states distinct  varying registers (distinct values; kind)

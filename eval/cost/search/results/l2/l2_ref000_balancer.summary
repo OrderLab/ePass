@@ -1,0 +1,17 @@
+lines=1180218 insn-visits=562887 distinct-insns=12137 safe-prunes=4005 jump-target-states=4184
+  insn   visits    safe  states distinct  varying registers (distinct values; kind)
+ 12011      178       0      89       89  R8:89 {'scalar': 88}; R7:89 {'scalar': 88}; R5:89 {'const': 89}; R4:89 {'pkt': 89}; R3:89 {'pkt': 89}; R2:89 {'pkt': 89}; fp-8:88 {'scalar': 87}; fp-16:88 {'scalar': 87}
+ 11876       89      87      88       88  R8:88 {'scalar': 87}; R7:88 {'scalar': 87}; R5:88 {'const': 88}; R4:88 {'pkt': 88}; R3:88 {'pkt': 88}; R2:88 {'pkt': 88}; fp-8:87 {'scalar': 86}; fp-16:87 {'scalar': 86}
+ 11741       88      86      87       87  R8:87 {'scalar': 86}; R7:87 {'scalar': 86}; R5:87 {'const': 87}; R4:87 {'pkt': 87}; R3:87 {'pkt': 87}; R2:87 {'pkt': 87}; fp-8:86 {'scalar': 85}; fp-16:86 {'scalar': 85}
+ 11606       87      85      86       86  R8:86 {'scalar': 85}; R7:86 {'scalar': 85}; R5:86 {'const': 86}; R4:86 {'pkt': 86}; R3:86 {'pkt': 86}; R2:86 {'pkt': 86}; fp-8:85 {'scalar': 84}; fp-16:85 {'scalar': 84}
+ 11471       86      84      85       85  R8:85 {'scalar': 84}; R7:85 {'scalar': 84}; R5:85 {'const': 85}; R4:85 {'pkt': 85}; R3:85 {'pkt': 85}; R2:85 {'pkt': 85}; fp-8:84 {'scalar': 83}; fp-16:84 {'scalar': 83}
+ 11336       85      83      84       84  R8:84 {'scalar': 83}; R7:84 {'scalar': 83}; R5:84 {'const': 84}; R4:84 {'pkt': 84}; R3:84 {'pkt': 84}; R2:84 {'pkt': 84}; fp-8:83 {'scalar': 82}; fp-16:83 {'scalar': 82}
+ 11201       84      82      83       83  R8:83 {'scalar': 82}; R7:83 {'scalar': 82}; R5:83 {'const': 83}; R4:83 {'pkt': 83}; R3:83 {'pkt': 83}; R2:83 {'pkt': 83}; fp-8:82 {'scalar': 81}; fp-16:82 {'scalar': 81}
+ 11066       83      81      82       82  R8:82 {'scalar': 81}; R7:82 {'scalar': 81}; R5:82 {'const': 82}; R4:82 {'pkt': 82}; R3:82 {'pkt': 82}; R2:82 {'pkt': 82}; fp-8:81 {'scalar': 80}; fp-16:81 {'scalar': 80}
+ 10931       82      80      81       81  R8:81 {'scalar': 80}; R7:81 {'scalar': 80}; R5:81 {'const': 81}; R4:81 {'pkt': 81}; R3:81 {'pkt': 81}; R2:81 {'pkt': 81}; fp-8:80 {'scalar': 79}; fp-16:80 {'scalar': 79}
+ 10796       81      79      80       80  R8:80 {'scalar': 79}; R7:80 {'scalar': 79}; R5:80 {'const': 80}; R4:80 {'pkt': 80}; R3:80 {'pkt': 80}; R2:80 {'pkt': 80}; fp-8:79 {'scalar': 78}; fp-16:79 {'scalar': 78}
+
+example states at insn 12011 (first 3 distinct):
+   R0_w=pkt_end() R1=ctx() R2_w=pkt(off=102,r=0xfffffffffffffffe) R3=pkt(r=101) R4_w=pkt(off=88,r=101) R5=88 R6=scalar(smin=smin32=0,smax=umax=smax32=umax32=0xffffff,var_off=(0x0; 0xffffff)) R7=scalar(id=1578,smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff)) R8=scalar(id=1574,smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff)) R9=scalar(smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff)) R
+   R0_w=pkt_end() R1=ctx() R2_w=pkt(off=101,r=0xfffffffffffffffe) R3=pkt(r=100) R4_w=pkt(off=87,r=100) R5=87 R6=scalar(smin=smin32=0,smax=umax=smax32=umax32=0xffffff,var_off=(0x0; 0xffffff)) R7=scalar(id=1560,smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff)) R8=scalar(id=1556,smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff)) R9=scalar(smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff)) R
+   R0_w=pkt_end() R1=ctx() R2_w=pkt(off=100,r=0xfffffffffffffffe) R3=pkt(r=99) R4_w=pkt(off=86,r=99) R5=86 R6=scalar(smin=smin32=0,smax=umax=smax32=umax32=0xffffff,var_off=(0x0; 0xffffff)) R7=scalar(id=1542,smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff)) R8=scalar(id=1538,smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff)) R9=scalar(smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff)) R10

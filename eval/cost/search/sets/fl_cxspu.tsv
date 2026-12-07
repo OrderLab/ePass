@@ -1,0 +1,6 @@
+cx01	cx	cx/c21-O0/st__loop6.bpf.o	trace_virtqueue_add_sgs	kprobe	281343	c21-O0: The sequence of 8193 jumps is too complex.	ref/st__loop6.bpf.o
+cx02	cx	cx/c21-O0/st__test_cls_redirect_dynptr.bpf.o	cls_redirect	sched_cls	77674	c21-O0: The sequence of 8193 jumps is too complex.	ref/st__test_cls_redirect_dynptr.bpf.o
+cx03	cx	cx/c21-O0/st__test_cls_redirect_subprogs.bpf.o	cls_redirect	sched_cls	314740	c21-O0: The sequence of 8193 jumps is too complex.	ref/st__test_cls_redirect_subprogs.bpf.o
+cx10	cx	cx/gcc-O2/st__cpumask_success.bpf.o	test_global_mask_nested_deep_rcu	tracing	65534	gcc-O2: The sequence of 8193 jumps is too complex.	ref/st__cpumask_success.bpf.o
+cx21	cx	cx/gcc-O1/st__strobemeta_bpf_loop.bpf.o	on_event	raw_tracepoint	1000001	gcc-O1: BPF program is too large. Processed 1000001 insn	ref/st__strobemeta_bpf_loop.bpf.o
+cx24	cx	cx/gcc-Os/st__cpumask_success.bpf.o	test_global_mask_nested_deep_array_rcu	tracing	135138	gcc-Os: The sequence of 8193 jumps is too complex.	ref/st__cpumask_success.bpf.o

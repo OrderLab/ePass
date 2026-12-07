@@ -1,0 +1,100 @@
+refall000	ref100all	ref/st__test_verif_scale3.bpf.o	balancer_ingress	sched_cls	837487	calls/callbacks
+refall001	ref100all	ref/st__test_verif_scale2.bpf.o	balancer_ingress	sched_cls	779692	
+refall002	ref100all	ref/xdptools__xdp-forward_xdp_flowtable.bpf.o	xdp_fwd_flow_direct	xdp	554051	calls/callbacks
+refall003	ref100all	ref/xdptools__xdp-forward_xdp_flowtable.bpf.o	xdp_fwd_flow_full	xdp	554051	calls/callbacks
+refall004	ref100all	ref/st__core_kern.bpf.o	balancer_ingress	sched_cls	547344	
+refall005	ref100all	ref/st__test_verif_scale1.bpf.o	balancer_ingress	sched_cls	546742	calls/callbacks
+refall006	ref100all	ref/st__pyperf600_nounroll.bpf.o	on_event	raw_tracepoint	503293	
+refall007	ref100all	ref/st__loop1.bpf.o	nested_loops	raw_tracepoint	361349	
+refall008	ref100all	ref/st__strobemeta.bpf.o	on_event	raw_tracepoint	178993	
+refall009	ref100all	ref/epbt__1mloop.bpf.o	prog	xdp	136024	
+refall010	ref100all	ref/xdptools__xdp-trafficgen_xdp_trafficgen.bpf.o	xdp_handle_tcp_recv	xdp	133057	
+refall011	ref100all	ref/st__pyperf180.bpf.o	on_event	raw_tracepoint	125518	
+refall012	ref100all	ref/scx__scx_cake_cake.bpf.o	cake_select_cpu	struct_ops	113763	calls/callbacks
+refall013	ref100all	ref/st__strobemeta_nounroll2.bpf.o	on_event	raw_tracepoint	104087	
+refall014	ref100all	ref/epbt__loop2.bpf.o	prog	xdp	90018	
+refall015	ref100all	ref/eptp__loop2.bpf.o	prog	xdp	90018	
+refall016	ref100all	ref/st__pyperf100.bpf.o	on_event	raw_tracepoint	66346	
+refall017	ref100all	ref/st__strobemeta_nounroll1.bpf.o	on_event	raw_tracepoint	55831	
+refall018	ref100all	ref/st__strobemeta_subprogs.bpf.o	on_event	raw_tracepoint	53484	calls/callbacks
+refall019	ref100all	ref/st__profiler2.bpf.o	tracepoint__syscalls__sys_enter_kill	tracepoint	51301	calls/callbacks
+refall020	ref100all	ref/scx__scx_cake_cake.bpf.o	cake_dispatch	struct_ops	42415	calls/callbacks
+refall021	ref100all	ref/st__verifier_gotol.bpf.o	gotol_large_imm	socket_filter	40004	
+refall022	ref100all	ref/st__verifier_loops1.bpf.o	jumps_out_rather_than_in	tracepoint	40004	
+refall023	ref100all	ref/xdptools__xdp-forward_xdp_forward.bpf.o	xdp_fwd_fib_direct	xdp	39022	
+refall024	ref100all	ref/xdptools__xdp-forward_xdp_forward.bpf.o	xdp_fwd_fib_full	xdp	39022	
+refall025	ref100all	ref/st__test_cls_redirect.bpf.o	cls_redirect	sched_cls	37167	
+refall026	ref100all	ref/st__pyperf50.bpf.o	on_event	raw_tracepoint	30056	
+refall027	ref100all	ref/st__pyperf_subprogs.bpf.o	on_event	raw_tracepoint	29645	calls/callbacks
+refall028	ref100all	ref/st__profiler1.bpf.o	tracepoint__syscalls__sys_enter_kill	tracepoint	29235	
+refall029	ref100all	ref/st__linked_list.bpf.o	inner_map_list_push_pop_multiple	sched_cls	25681	calls/callbacks
+refall030	ref100all	ref/st__linked_list.bpf.o	map_list_push_pop_multiple	sched_cls	24464	calls/callbacks
+refall031	ref100all	ref/scx__scx_cake_cake.bpf.o	cake_cpu_release	struct_ops	23899	calls/callbacks
+refall032	ref100all	ref/st__linked_list.bpf.o	global_list_push_pop_multiple	sched_cls	23649	calls/callbacks
+refall033	ref100all	ref/st__iters_task_vma.bpf.o	iter_task_vma_for_each	raw_tracepoint	21037	calls/callbacks
+refall034	ref100all	ref/scx__scx_pandemonium_main.bpf.o	pandemonium_select_cpu	struct_ops	20098	calls/callbacks
+refall035	ref100all	ref/st__access_map_in_map.bpf.o	access_map_in_array	kprobe	18457	
+refall036	ref100all	ref/st__access_map_in_map.bpf.o	access_map_in_htab	kprobe	18457	
+refall037	ref100all	ref/st__access_map_in_map.bpf.o	sleepable_access_map_in_array	tracing	18457	
+refall038	ref100all	ref/st__access_map_in_map.bpf.o	sleepable_access_map_in_htab	tracing	18457	
+refall039	ref100all	ref/st__verifier_iterating_callbacks.bpf.o	loop_inside_iter_volatile_limit	socket_filter	18024	calls/callbacks
+refall040	ref100all	ref/st__verifier_iterating_callbacks.bpf.o	loop_inside_iter	socket_filter	17022	calls/callbacks
+refall041	ref100all	ref/st__verifier_iterating_callbacks.bpf.o	loop_inside_iter_signed	socket_filter	17022	calls/callbacks
+refall042	ref100all	ref/xdptools__xdp-bench_xdp_basic.bpf.o	xdp_parse_prog	xdp	16240	
+refall043	ref100all	ref/scx__scx_pandemonium_main.bpf.o	pandemonium_enqueue	struct_ops	15814	calls/callbacks
+refall044	ref100all	ref/st__netif_receive_skb.bpf.o	trace_netif_receive_skb	tracing	14637	
+refall045	ref100all	ref/st__xdp_synproxy_kern.bpf.o	syncookie_xdp	xdp	13852	calls/callbacks
+refall046	ref100all	ref/st__test_tcp_custom_syncookie.bpf.o	tcp_custom_syncookie	sched_cls	13049	calls/callbacks
+refall047	ref100all	ref/st__verifier_bounds.bpf.o	crossing_32_bit_signed_boundary_2	xdp	12330	
+refall048	ref100all	ref/st__verifier_bounds.bpf.o	crossing_64_bit_signed_boundary_2	xdp	12330	
+refall049	ref100all	ref/st__test_seg6_loop.bpf.o	__add_egr_x	lwt_seg6local	12075	
+refall050	ref100all	ref/st__profiler1.bpf.o	kprobe__vfs_link	kprobe	11742	
+refall051	ref100all	ref/st__profiler3.bpf.o	kprobe__vfs_link	kprobe	11402	calls/callbacks
+refall052	ref100all	ref/st__loop6.bpf.o	trace_virtqueue_add_sgs	kprobe	9945	
+refall053	ref100all	ref/st__iters.bpf.o	checkpoint_states_deletion	raw_tracepoint	9828	calls/callbacks
+refall054	ref100all	ref/st__bpf_iter_unix.bpf.o	dump_unix	tracing	9103	
+refall055	ref100all	ref/bcc__ksnoop.bpf.o	kprobe_entry	kprobe	7864	calls/callbacks
+refall056	ref100all	ref/st__profiler2.bpf.o	raw_tracepoint__sched_process_exec	raw_tracepoint	7708	calls/callbacks
+refall057	ref100all	ref/epbt__test_asm_easy.bpf.o	prog	xdp	7482	
+refall058	ref100all	ref/st__profiler1.bpf.o	kprobe_ret__do_filp_open	kprobe	7394	calls/callbacks
+refall059	ref100all	ref/st__profiler1.bpf.o	kprobe__vfs_symlink	kprobe	7241	
+refall060	ref100all	ref/st__bpf_iter_task_stack.bpf.o	dump_task_stack	tracing	7209	
+refall061	ref100all	ref/st__verifier_iterating_callbacks.bpf.o	test1	socket_filter	7004	
+refall062	ref100all	ref/st__profiler2.bpf.o	kprobe__proc_sys_write	kprobe	6416	calls/callbacks
+refall063	ref100all	ref/st__pyperf_global.bpf.o	on_event	raw_tracepoint	6377	calls/callbacks
+refall064	ref100all	ref/st__pyperf600_iter.bpf.o	on_event	raw_tracepoint	6354	calls/callbacks
+refall065	ref100all	ref/bcc__ksnoop.bpf.o	kprobe_return	kprobe	5945	calls/callbacks
+refall066	ref100all	ref/st__setget_sockopt.bpf.o	skops_sockopt	sock_ops	4735	calls/callbacks
+refall067	ref100all	ref/st__test_l4lb.bpf.o	balancer_ingress	sched_cls	4661	calls/callbacks
+refall068	ref100all	ref/scx__scx_mitosis_mitosis.bpf.o	apply_cell_config	syscall	4508	calls/callbacks
+refall069	ref100all	ref/st__profiler1.bpf.o	raw_tracepoint__sched_process_exec	raw_tracepoint	4457	
+refall070	ref100all	ref/st__pyperf600_bpf_loop.bpf.o	on_event	raw_tracepoint	4251	
+refall071	ref100all	ref/st__timer.bpf.o	test1	tracing	4240	
+refall072	ref100all	ref/st__profiler3.bpf.o	raw_tracepoint__sched_process_exec	raw_tracepoint	4182	calls/callbacks
+refall073	ref100all	ref/st__test_xdp_noinline.bpf.o	balancer_ingress_v4	xdp	3600	calls/callbacks
+refall074	ref100all	ref/st__test_xdp_noinline.bpf.o	balancer_ingress_v6	xdp	3394	calls/callbacks
+refall075	ref100all	ref/st__profiler1.bpf.o	kprobe__proc_sys_write	kprobe	3270	
+refall076	ref100all	ref/st__profiler2.bpf.o	raw_tracepoint__sched_process_exit	raw_tracepoint	3098	
+refall077	ref100all	ref/scx__scx_mitosis_mitosis.bpf.o	mitosis_enqueue	struct_ops	3082	calls/callbacks
+refall078	ref100all	ref/st__profiler3.bpf.o	kprobe__proc_sys_write	kprobe	2950	calls/callbacks
+refall079	ref100all	ref/st__test_cls_redirect_dynptr.bpf.o	cls_redirect	sched_cls	2830	calls/callbacks
+refall080	ref100all	ref/scx__scx_pandemonium_main.bpf.o	pandemonium_tick	struct_ops	2804	calls/callbacks
+refall081	ref100all	ref/st__strobemeta_bpf_loop.bpf.o	on_event	raw_tracepoint	2735	
+refall082	ref100all	ref/scx__scx_mitosis_mitosis.bpf.o	mitosis_select_cpu	struct_ops	2439	calls/callbacks
+refall083	ref100all	ref/st__test_tcp_hdr_options.bpf.o	estab	sock_ops	2381	calls/callbacks
+refall084	ref100all	ref/st__bpf_cubic.bpf.o	bpf_cubic_cong_avoid	struct_ops	2304	calls/callbacks
+refall085	ref100all	ref/scx__scx_mitosis_mitosis.bpf.o	mitosis_init_task	struct_ops	2174	calls/callbacks
+refall086	ref100all	ref/st__test_usdt.bpf.o	usdt12	kprobe	2109	calls/callbacks
+refall087	ref100all	ref/scx__scx_mlfq_main.bpf.o	mlfq_stopping	struct_ops	2101	calls/callbacks
+refall088	ref100all	ref/epbt__loop3.bpf.o	prog	xdp	2002	
+refall089	ref100all	ref/epbt__loop3r.bpf.o	prog	tracepoint	2002	
+refall090	ref100all	ref/eptp__loop3.bpf.o	prog	xdp	2002	
+refall091	ref100all	ref/st__loop2.bpf.o	while_true	raw_tracepoint	1783	
+refall092	ref100all	ref/st__profiler3.bpf.o	raw_tracepoint__sched_process_exit	raw_tracepoint	1679	calls/callbacks
+refall093	ref100all	ref/st__arena_list.bpf.o	arena_list_add	syscall	1676	calls/callbacks
+refall094	ref100all	ref/st__cpumask_success.bpf.o	test_global_mask_nested_deep_array_rcu	tracing	1656	calls/callbacks
+refall095	ref100all	ref/scx__scx_mitosis_mitosis.bpf.o	mitosis_init	struct_ops	1652	calls/callbacks
+refall096	ref100all	ref/st__bpf_flow.bpf.o	flow_dissector_1	flow_dissector	1544	
+refall097	ref100all	ref/st__profiler1.bpf.o	raw_tracepoint__sched_process_exit	raw_tracepoint	1508	
+refall098	ref100all	ref/st__test_sysctl_loop2.bpf.o	sysctl_tcp_mem	cgroup_sysctl	1502	calls/callbacks
+refall099	ref100all	ref/st__test_parse_tcp_hdr_opt.bpf.o	xdp_ingress_v6	xdp	1430	

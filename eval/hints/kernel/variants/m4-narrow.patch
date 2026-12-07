@@ -1,0 +1,12 @@
+--- a/kernel/bpf/verifier.c
++++ b/kernel/bpf/verifier.c
+@@ -10408,8 +10408,7 @@
+ 	if (reg->type != SCALAR_VALUE && !ptr)
+ 		return false;
+ 	/* never narrow: the verifier's own value must lie inside both ranges */
+-	if (!hint_range_contains(reg, h))
+-		return false;
++	/* MUTATION m4: no containment check */
+ 
+ 	if (!ptr) {
+ 		/* scalar: unlinked (id 0, ADD_CONST delta in ->off cleared), imprecise */

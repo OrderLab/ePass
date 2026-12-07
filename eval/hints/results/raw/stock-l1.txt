@@ -1,0 +1,16 @@
+RESULT prog=l1_100 verdict=OK err=0 insns=602 total_states=12 peak_states=12 max_states_per_insn=4 vtime_us=81 wall_us=1791
+RESULT prog=l1_1000 verdict=OK err=0 insns=6002 total_states=102 peak_states=102 max_states_per_insn=4 vtime_us=642 wall_us=1646
+RESULT prog=l1_10000 verdict=OK err=0 insns=60002 total_states=1002 peak_states=1002 max_states_per_insn=4 vtime_us=6656 wall_us=7667
+RESULT prog=l1_100000 verdict=OK err=0 insns=600002 total_states=10002 peak_states=10002 max_states_per_insn=4 vtime_us=73760 wall_us=74784
+RESULT prog=l1_1000000 verdict=FAIL err=-7 insns=1000001 total_states=16668 peak_states=16668 max_states_per_insn=4 vtime_us=101589 wall_us=103261 msg="BPF program is too large. Processed 1000001 insn"
+RESULT prog=l1_150000 verdict=OK err=0 insns=900002 total_states=15002 peak_states=15002 max_states_per_insn=4 vtime_us=91038 wall_us=92331
+RESULT prog=l1_200000 verdict=FAIL err=-7 insns=1000001 total_states=16668 peak_states=16668 max_states_per_insn=4 vtime_us=104968 wall_us=106385 msg="BPF program is too large. Processed 1000001 insn"
+RESULT prog=l1_250000 verdict=FAIL err=-7 insns=1000001 total_states=16668 peak_states=16668 max_states_per_insn=4 vtime_us=102335 wall_us=103485 msg="BPF program is too large. Processed 1000001 insn"
+RESULT prog=l2_10x10 verdict=OK err=0 insns=843 total_states=14 peak_states=14 max_states_per_insn=4 vtime_us=115 wall_us=1365
+RESULT prog=l2_30x30 verdict=OK err=0 insns=7323 total_states=94 peak_states=94 max_states_per_insn=4 vtime_us=732 wall_us=1693
+RESULT prog=l2_100x100 verdict=OK err=0 insns=80403 total_states=1004 peak_states=1004 max_states_per_insn=4 vtime_us=9478 wall_us=10507
+RESULT prog=l2_200x200 verdict=OK err=0 insns=320803 total_states=4004 peak_states=4004 max_states_per_insn=4 vtime_us=33995 wall_us=35449
+RESULT prog=l2_300x300 verdict=OK err=0 insns=721203 total_states=9004 peak_states=9004 max_states_per_insn=4 vtime_us=79370 wall_us=80662
+RESULT prog=l2_1000x1000 verdict=FAIL err=-7 insns=1000001 total_states=12496 peak_states=12496 max_states_per_insn=4 vtime_us=105744 wall_us=107110 msg="BPF program is too large. Processed 1000001 insn"
+RESULT prog=l2_1000x10 verdict=OK err=0 insns=84003 total_states=1004 peak_states=1004 max_states_per_insn=4 vtime_us=8036 wall_us=9218
+RESULT prog=l2_10x1000 verdict=OK err=0 insns=80043 total_states=1004 peak_states=1004 max_states_per_insn=4 vtime_us=8429 wall_us=9871

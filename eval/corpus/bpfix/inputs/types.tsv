@@ -1,0 +1,4 @@
+progs__counter	socket
+progs__filter	socket
+progs__hashmap	socket
+progs__latency	kprobe/x

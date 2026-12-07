@@ -1,0 +1,158 @@
+# EXPECT n_unsafe nohint: REJECT
+-l 4  neg.o n_unsafe
+# EXPECT n_unsafe unsafe-narrow: REJECT, narrowing ignored (applied=0)
+-l 4 -H hints/neg-unsafe-narrow.hint neg.o n_unsafe
+# EXPECT n_unsafe unsafe-equal: REJECT, equal range applied (identity)
+-l 4 -H hints/neg-unsafe-equal.hint neg.o n_unsafe
+# EXPECT n_unsafe unsafe-full: REJECT, full range applied
+-l 4 -H hints/neg-unsafe-full.hint neg.o n_unsafe
+# EXPECT n_unsafe unsafe-ptr: REJECT, pointer offset widened
+-l 4 -H hints/neg-unsafe-ptr.hint neg.o n_unsafe
+# EXPECT n_mask255 nohint: REJECT
+-l 4  neg.o n_mask255
+# EXPECT n_mask255 mask255-narrow: REJECT, narrowing ignored
+-l 4 -H hints/neg-mask255-narrow.hint neg.o n_mask255
+# EXPECT n_mask63 nohint: ACCEPT
+-l 4  neg.o n_mask63
+# EXPECT n_mask63 mask63-wide: REJECT (hint too wide -> access check fails)
+-l 4 -H hints/neg-mask63-wide.hint neg.o n_mask63
+# EXPECT n_mask63 mask63-equal: ACCEPT (hint equals verifier range)
+-l 4 -H hints/neg-mask63-equal.hint neg.o n_mask63
+# EXPECT n_mask63 mask63-ptrwide: REJECT (pointer offset hint too wide)
+-l 4 -H hints/neg-mask63-ptrwide.hint neg.o n_mask63
+# EXPECT n_ptr nohint: ACCEPT
+-l 4  neg.o n_ptr
+# EXPECT n_ptr ptr-ctx: ACCEPT, ctx hint ignored
+-l 4 -H hints/neg-ptr-ctx.hint neg.o n_ptr
+# EXPECT n_ptr ptr-pkt: ACCEPT, packet/data_end/fp hints ignored
+-l 4 -H hints/neg-ptr-pkt.hint neg.o n_ptr
+# EXPECT n_ptr ptr-fp: ACCEPT, empty stack slot hint ignored
+-l 4 -H hints/neg-ptr-fp.hint neg.o n_ptr
+# EXPECT n_prec_a nohint: REJECT
+-l 4  neg.o n_prec_a
+# EXPECT n_prec_a prec: REJECT (safe path first; hint applied there; unsafe path must NOT be pruned)
+-l 4 -H hints/neg-prec.hint neg.o n_prec_a
+# EXPECT n_prec_b nohint: REJECT
+-l 4  neg.o n_prec_b
+# EXPECT n_prec_b prec: REJECT (unsafe path first)
+-l 4 -H hints/neg-prec.hint neg.o n_prec_b
+# EXPECT n_prec_a prec-const5: REJECT (hint [5,5] only fits the safe path)
+-l 4 -H hints/neg-prec-const5.hint neg.o n_prec_a
+# EXPECT n_prec_ok nohint: ACCEPT
+-l 4  neg.o n_prec_ok
+# EXPECT n_prec_ok prec: ACCEPT (hint applies to both paths)
+-l 4 -H hints/neg-prec.hint neg.o n_prec_ok
+# EXPECT n_prec_ok prec-const5: ACCEPT (hint [5,5] fits one path only)
+-l 4 -H hints/neg-prec-const5.hint neg.o n_prec_ok
+# EXPECT n_prec_stack nohint: REJECT
+-l 4  neg.o n_prec_stack
+# EXPECT n_prec_stack prec-stack: REJECT (stack slot hint)
+-l 4 -H hints/neg-prec-stack.hint neg.o n_prec_stack
+# EXPECT n_spill_ok nohint: ACCEPT
+-l 4  neg.o n_spill_ok
+# EXPECT n_spill_ok prec-stack: ACCEPT (stack slot hint applied)
+-l 4 -H hints/neg-prec-stack.hint neg.o n_spill_ok
+# EXPECT n_spill_ok prec-stack-wide: ACCEPT, hint too wide for the later access? [0,1000] must REJECT
+-l 4 -H hints/neg-prec-stack-wide.hint neg.o n_spill_ok
+# EXPECT n_prec_a nohint: REJECT
+-l 4 --state-freq neg.o n_prec_a
+# EXPECT n_prec_a prec: REJECT (safe path first; hint applied there; unsafe path must NOT be pruned)
+-l 4 --state-freq -H hints/neg-prec.hint neg.o n_prec_a
+# EXPECT n_prec_b nohint: REJECT
+-l 4 --state-freq neg.o n_prec_b
+# EXPECT n_prec_b prec: REJECT (unsafe path first)
+-l 4 --state-freq -H hints/neg-prec.hint neg.o n_prec_b
+# EXPECT n_prec_a prec-const5: REJECT (hint [5,5] only fits the safe path)
+-l 4 --state-freq -H hints/neg-prec-const5.hint neg.o n_prec_a
+# EXPECT n_prec_ok nohint: ACCEPT
+-l 4 --state-freq neg.o n_prec_ok
+# EXPECT n_prec_ok prec: ACCEPT (hint applies to both paths)
+-l 4 --state-freq -H hints/neg-prec.hint neg.o n_prec_ok
+# EXPECT n_prec_ok prec-const5: ACCEPT (hint [5,5] fits one path only)
+-l 4 --state-freq -H hints/neg-prec-const5.hint neg.o n_prec_ok
+# EXPECT n_prec_stack nohint: REJECT
+-l 4 --state-freq neg.o n_prec_stack
+# EXPECT n_prec_stack prec-stack: REJECT (stack slot hint)
+-l 4 --state-freq -H hints/neg-prec-stack.hint neg.o n_prec_stack
+# EXPECT n_spill_ok nohint: ACCEPT
+-l 4 --state-freq neg.o n_spill_ok
+# EXPECT n_spill_ok prec-stack: ACCEPT (stack slot hint applied)
+-l 4 --state-freq -H hints/neg-prec-stack.hint neg.o n_spill_ok
+# EXPECT n_spill_ok prec-stack-wide: ACCEPT, hint too wide for the later access? [0,1000] must REJECT
+-l 4 --state-freq -H hints/neg-prec-stack-wide.hint neg.o n_spill_ok
+# EXPECT n_loop_2000 nohint: ACCEPT
+-l 4  neg2.o n_loop_2000
+# EXPECT n_loop_2000 loop-narrow: ACCEPT but slow: hint [0,999] fits only the first 1000 iterations
+-l 4 -H hints/neg-loop-narrow.hint neg2.o n_loop_2000
+# EXPECT n_loop_2000 loop-exact2000: ACCEPT, O(1): exact range
+-l 4 -H hints/neg-loop-exact2000.hint neg2.o n_loop_2000
+# EXPECT n_loop_3000000 nohint: REJECT (unsafe: arr is 1 MiB)
+-l 4  neg2.o n_loop_3000000
+# EXPECT n_loop_3000000 loop-narrow: REJECT, narrow hint
+-l 4 -H hints/neg-loop-narrow.hint neg2.o n_loop_3000000
+# EXPECT n_loop_3000000 loop-true3M: REJECT, true range hint (access check fails)
+-l 4 -H hints/neg-loop-true3M.hint neg2.o n_loop_3000000
+# EXPECT n_sub_static_ok nohint: ACCEPT
+-l 4  neg.o n_sub_static_ok
+# EXPECT n_sub_static_ok sub-static-ok: ACCEPT, hint inside static callee (frame 1)
+-l 4 -H hints/neg-sub-static-ok.hint neg.o n_sub_static_ok
+# EXPECT n_sub_static_ok sub-static-wide: REJECT, too-wide hint inside callee
+-l 4 -H hints/neg-sub-static-wide.hint neg.o n_sub_static_ok
+# EXPECT n_sub_static_bad nohint: REJECT
+-l 4  neg.o n_sub_static_bad
+# EXPECT n_sub_static_bad sub-static-ok: REJECT, narrowing hint inside callee ignored
+-l 4 -H hints/neg-sub-static-ok.hint neg.o n_sub_static_bad
+# EXPECT n_sub_global nohint: REJECT (global callee verified with unknown arg)
+-l 4  neg.o n_sub_global
+# EXPECT n_sub_global sub-global: REJECT: GENERALIZE cannot narrow the argument (needs CONTRACT)
+-l 4 -H hints/neg-sub-global.hint neg.o n_sub_global
+# EXPECT n_mask63 garbage-kind0: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+-l 4 -H hints/neg-garbage-kind0.hint neg.o n_mask63
+# EXPECT n_mask63 garbage-kind9: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+-l 4 -H hints/neg-garbage-kind9.hint neg.o n_mask63
+# EXPECT n_mask63 garbage-lockind7: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+-l 4 -H hints/neg-garbage-lockind7.hint neg.o n_mask63
+# EXPECT n_mask63 garbage-reg12: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+-l 4 -H hints/neg-garbage-reg12.hint neg.o n_mask63
+# EXPECT n_mask63 garbage-regm1: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+-l 4 -H hints/neg-garbage-regm1.hint neg.o n_mask63
+# EXPECT n_mask63 garbage-stack-4: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+-l 4 -H hints/neg-garbage-stack-4.hint neg.o n_mask63
+# EXPECT n_mask63 garbage-stack-520: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+-l 4 -H hints/neg-garbage-stack-520.hint neg.o n_mask63
+# EXPECT n_mask63 garbage-stack+8: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+-l 4 -H hints/neg-garbage-stack+8.hint neg.o n_mask63
+# EXPECT n_mask63 garbage-stack0: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+-l 4 -H hints/neg-garbage-stack0.hint neg.o n_mask63
+# EXPECT n_mask63 garbage-umin-gt-umax: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+-l 4 -H hints/neg-garbage-umin-gt-umax.hint neg.o n_mask63
+# EXPECT n_mask63 garbage-smin-gt-smax: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+-l 4 -H hints/neg-garbage-smin-gt-smax.hint neg.o n_mask63
+# EXPECT n_mask63 garbage-insn-beyond: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+-l 4 -H hints/neg-garbage-insn-beyond.hint neg.o n_mask63
+# EXPECT n_mask63 garbage-insn-ldimm64-2nd: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+-l 4 -H hints/neg-garbage-insn-ldimm64-2nd.hint neg.o n_mask63
+# EXPECT n_mask63 garbage-kind-contract-pre: load fails (-EINVAL) or hint ignored; never accepted-with-effect
+-l 4 -H hints/neg-garbage-kind-contract-pre.hint neg.o n_mask63
+# EXPECT n_mask63 one: malformed attr: --rec-size 8
+-l 4 -H hints/neg-one.hint --rec-size 8 neg.o n_mask63
+# EXPECT n_mask63 one: malformed attr: --rec-size 42
+-l 4 -H hints/neg-one.hint --rec-size 42 neg.o n_mask63
+# EXPECT n_mask63 one: malformed attr: --rec-size 44
+-l 4 -H hints/neg-one.hint --rec-size 44 neg.o n_mask63
+# EXPECT n_mask63 one: malformed attr: --rec-size 48
+-l 4 -H hints/neg-one.hint --rec-size 48 neg.o n_mask63
+# EXPECT n_mask63 one: malformed attr: --rec-size 300
+-l 4 -H hints/neg-one.hint --rec-size 300 neg.o n_mask63
+# EXPECT n_mask63 one: malformed attr: --cnt 0
+-l 4 -H hints/neg-one.hint --cnt 0 neg.o n_mask63
+# EXPECT n_mask63 one: malformed attr: --cnt 100000
+-l 4 -H hints/neg-one.hint --cnt 100000 neg.o n_mask63
+# EXPECT n_mask63 one: malformed attr: --cnt 3
+-l 4 -H hints/neg-one.hint --cnt 3 neg.o n_mask63
+# EXPECT n_mask63 one: malformed attr: --bad-ptr
+-l 4 -H hints/neg-one.hint --bad-ptr neg.o n_mask63
+# EXPECT n_unpriv nohint: unprivileged, no hints: ACCEPT
+-l 4 --drop-priv neg.o n_unpriv
+# EXPECT n_unpriv one: unprivileged WITH hints: EPERM
+-l 4 --drop-priv -H hints/neg-one.hint neg.o n_unpriv

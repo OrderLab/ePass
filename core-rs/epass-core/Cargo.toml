@@ -1,0 +1,35 @@
+[package]
+name = "epass-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+# The toolchain is pinned in ../../rust-toolchain.toml, also for the kernel.
+description = "ePass v2 core: no_std eBPF SSA compiler usable in the kernel and in userspace."
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+default = []
+# The .epir text parser (userspace debugging format).
+text = []
+# The C ABI (include/epass.h): kernel glue and libepass.a.
+ffi = []
+
+# epass-core must never depend on another crate: the kernel build compiles
+# these sources directly with rustc.
+[dependencies]
+
+[lints.rust]
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+indexing_slicing = "deny"
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+unreachable = "deny"
+todo = "deny"
+unimplemented = "deny"

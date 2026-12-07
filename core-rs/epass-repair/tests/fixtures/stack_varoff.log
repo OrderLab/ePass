@@ -1,0 +1,40 @@
+arg#0 reference type('UNKNOWN ') size cannot be determined: -22
+0: R1=ctx() R10=fp0
+; int id = bpf_ktime_get_ns() % 20; @ mem1.c:13
+0: (85) call bpf_ktime_get_ns#5       ; R0=scalar()
+1: (b4) w1 = 9                        ; R1=9
+; arr[i] = i; @ mem1.c:16
+2: (63) *(u32 *)(r10 -4) = r1         ; R1=9 R10=fp0 fp-8=mmmm????
+3: (b4) w1 = 8                        ; R1=8
+4: (63) *(u32 *)(r10 -8) = r1         ; R1=8 R10=fp0 fp-8=mmmm8
+5: (b4) w1 = 7                        ; R1=7
+6: (63) *(u32 *)(r10 -12) = r1        ; R1=7 R10=fp0 fp-16=mmmm????
+7: (b4) w1 = 6                        ; R1=6
+8: (63) *(u32 *)(r10 -16) = r1        ; R1=6 R10=fp0 fp-16=mmmm6
+9: (b4) w1 = 5                        ; R1=5
+10: (63) *(u32 *)(r10 -20) = r1       ; R1=5 R10=fp0 fp-24=mmmm????
+11: (b4) w1 = 4                       ; R1=4
+12: (63) *(u32 *)(r10 -24) = r1       ; R1=4 R10=fp0 fp-24=mmmm4
+13: (b4) w1 = 3                       ; R1=3
+14: (63) *(u32 *)(r10 -28) = r1       ; R1=3 R10=fp0 fp-32=mmmm????
+15: (b4) w1 = 2                       ; R1=2
+16: (63) *(u32 *)(r10 -32) = r1       ; R1=2 R10=fp0 fp-32=mmmm2
+17: (b4) w1 = 1                       ; R1=1
+18: (63) *(u32 *)(r10 -36) = r1       ; R1=1 R10=fp0 fp-40=mmmm????
+19: (b4) w1 = 0                       ; R1=0
+20: (63) *(u32 *)(r10 -40) = r1       ; R1=0 R10=fp0 fp-40=mmmm0
+; int id = bpf_ktime_get_ns() % 20; @ mem1.c:13
+21: (97) r0 %= 20                     ; R0=scalar(smin=smin32=0,smax=umax=smax32=umax32=19,var_off=(0x0; 0x1f))
+; if (id > 10 || id < 0) { @ mem1.c:18
+22: (25) if r0 > 0xa goto pc+9        ; R0=scalar(smin=smin32=0,smax=umax=smax32=umax32=10,var_off=(0x0; 0xf))
+; bpf_trace_printk("%d", 1, arr[id]); @ mem1.c:21
+23: (67) r0 <<= 2                     ; R0=scalar(smin=smin32=0,smax=umax=smax32=umax32=40,var_off=(0x0; 0x3c))
+24: (bf) r1 = r10                     ; R1=fp0 R10=fp0
+25: (07) r1 += -40                    ; R1=fp-40
+26: (0f) r1 += r0                     ; R0=scalar(smin=smin32=0,smax=umax=smax32=umax32=40,var_off=(0x0; 0x3c)) R1=fp(smin=smin32=-40,smax=smax32=0,var_off=(0x0; 0xfffffffffffffffc))
+27: (61) r3 = *(u32 *)(r1 +0)
+invalid variable-offset read from stack R1 var_off=(0x0; 0xfffffffffffffffc) off=0 size=4
+verification time 63 usec
+stack depth 40 max 0
+insns processed 28
+processed 28 insns (limit 1000000) max_states_per_insn 0 total_states 0 peak_states 0 mark_read 0

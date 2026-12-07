@@ -1,0 +1,57 @@
+SEED=1
+--fuzz 6000 --expect-reject neg.o n_unsafe
+--fuzz 6000 --expect-reject neg.o n_mask255
+--fuzz 6000 --expect-reject neg.o n_prec_a
+--fuzz 6000 --expect-reject neg.o n_prec_b
+--fuzz 6000 --expect-reject neg.o n_prec_stack
+--fuzz 6000 --expect-reject neg.o n_sub_static_bad
+--fuzz 6000 --expect-reject neg.o n_sub_global
+--fuzz 300 --expect-reject neg2.o n_loop_3000000
+--fuzz 300 --expect-reject p2.o p2_idx_global
+--fuzz 4000 neg.o n_mask63
+--fuzz 4000 neg.o n_prec_ok
+--fuzz 4000 neg.o n_spill_ok
+--fuzz 4000 neg.o n_sub_static_ok
+--fuzz 4000 neg.o n_ptr
+--fuzz 1500 neg2.o n_loop_2000
+--fuzz 1000 l3.o l3a_1000
+--fuzz 1000 p1.o p1x_8
+--fuzz 500 l2h.o l3f_10x10
+SEED=2
+--fuzz 6000 --expect-reject neg.o n_unsafe
+--fuzz 6000 --expect-reject neg.o n_mask255
+--fuzz 6000 --expect-reject neg.o n_prec_a
+--fuzz 6000 --expect-reject neg.o n_prec_b
+--fuzz 6000 --expect-reject neg.o n_prec_stack
+--fuzz 6000 --expect-reject neg.o n_sub_static_bad
+--fuzz 6000 --expect-reject neg.o n_sub_global
+--fuzz 300 --expect-reject neg2.o n_loop_3000000
+--fuzz 300 --expect-reject p2.o p2_idx_global
+--fuzz 4000 neg.o n_mask63
+--fuzz 4000 neg.o n_prec_ok
+--fuzz 4000 neg.o n_spill_ok
+--fuzz 4000 neg.o n_sub_static_ok
+--fuzz 4000 neg.o n_ptr
+--fuzz 1500 neg2.o n_loop_2000
+--fuzz 1000 l3.o l3a_1000
+--fuzz 1000 p1.o p1x_8
+--fuzz 500 l2h.o l3f_10x10
+SEED=3
+--fuzz 6000 --expect-reject neg.o n_unsafe
+--fuzz 6000 --expect-reject neg.o n_mask255
+--fuzz 6000 --expect-reject neg.o n_prec_a
+--fuzz 6000 --expect-reject neg.o n_prec_b
+--fuzz 6000 --expect-reject neg.o n_prec_stack
+--fuzz 6000 --expect-reject neg.o n_sub_static_bad
+--fuzz 6000 --expect-reject neg.o n_sub_global
+--fuzz 300 --expect-reject neg2.o n_loop_3000000
+--fuzz 300 --expect-reject p2.o p2_idx_global
+--fuzz 4000 neg.o n_mask63
+--fuzz 4000 neg.o n_prec_ok
+--fuzz 4000 neg.o n_spill_ok
+--fuzz 4000 neg.o n_sub_static_ok
+--fuzz 4000 neg.o n_ptr
+--fuzz 1500 neg2.o n_loop_2000
+--fuzz 1000 l3.o l3a_1000
+--fuzz 1000 p1.o p1x_8
+--fuzz 500 l2h.o l3f_10x10

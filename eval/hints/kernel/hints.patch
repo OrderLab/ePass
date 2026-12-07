@@ -1,0 +1,746 @@
+--- a/include/linux/bpf.h	2026-11-30 11:47:02.000000000 +0000
++++ b/include/linux/bpf.h	2026-12-01 19:12:51.900906475 +0000
+@@ -1441,6 +1441,7 @@
+ 	bool unreliable;
+ 	bool called : 1;
+ 	bool verified : 1;
++	bool post_contract : 1;	/* callers assume a CONTRACT_POST range: not replaceable */
+ };
+ 
+ enum bpf_jit_poke_reason {
+--- a/include/linux/bpf_verifier.h	2026-11-30 11:47:02.000000000 +0000
++++ b/include/linux/bpf_verifier.h	2026-12-01 19:12:51.901062860 +0000
+@@ -604,6 +604,8 @@
+ 	 * accepts callback function as a parameter.
+ 	 */
+ 	bool calls_callback;
++	/* a BPF_PROG_LOAD hint_info record is attached to this instruction */
++	bool has_hint;
+ 	/* true if some jump or call instruction targets this instruction */
+ 	bool jump_target;
+ };
+@@ -712,6 +714,14 @@
+ 	u32 ids[BPF_ID_MAP_SIZE];
+ };
+ 
++/* A hint record plus how often the verifier could apply it. */
++struct bpf_hint {
++	struct bpf_hint_info info;
++	u32 applied;
++	u32 ignored;
++	u32 checked;	/* CONTRACT: successful call-site / exit checks */
++};
++
+ /* single container for all structs
+  * one verifier_env per bpf_check() call
+  */
+@@ -801,6 +811,9 @@
+ 	char tmp_str_buf[TMP_STR_BUF_LEN];
+ 	struct bpf_insn insn_buf[INSN_BUF_SIZE];
+ 	struct bpf_insn epilogue_buf[INSN_BUF_SIZE];
++	/* untrusted verifier hints from BPF_PROG_LOAD, sorted by insn_off */
++	struct bpf_hint *hints;
++	u32 hint_cnt;
+ };
+ 
+ static inline struct bpf_func_info_aux *subprog_aux(struct bpf_verifier_env *env, int subprog)
+--- a/include/uapi/linux/bpf.h	2026-11-30 11:47:02.000000000 +0000
++++ b/include/uapi/linux/bpf.h	2026-12-01 19:12:51.899756787 +0000
+@@ -1573,6 +1573,16 @@
+ 		 * If provided, prog_flags should have BPF_F_TOKEN_FD flag set.
+ 		 */
+ 		__s32		prog_token_fd;
++		/* Untrusted verifier hints (struct bpf_hint_info records,
++		 * sorted by insn_off). Hints only make the verifier's
++		 * abstract state more abstract after checking that it
++		 * still covers the current one; a wrong hint can make a
++		 * load fail or take longer, never accept an unsafe
++		 * program. Needs CAP_BPF.
++		 */
++		__u32		hint_info_cnt;
++		__aligned_u64	hint_info;
++		__u32		hint_info_rec_size;
+ 	};
+ 
+ 	struct { /* anonymous struct used by BPF_OBJ_* commands */
+@@ -7322,6 +7332,42 @@
+ 	__u32	line_col;
+ };
+ 
++/* BPF_PROG_LOAD hint_info record. GENERALIZE: when the verifier reaches
++ * insn_off, a SCALAR register (loc_kind REG, loc = regno 0-9) or 8-byte
++ * spilled scalar (loc_kind STACK, loc = fp offset) of the current frame
++ * whose abstract value lies within [umin, umax] and [smin, smax] is
++ * replaced by an unknown scalar in that range (for a PTR_TO_MAP_VALUE
++ * register the variable offset is replaced, type and map are kept).
++ * Otherwise the hint is ignored.
++ *
++ * CONTRACT_PRE (insn_off = first insn of a global subprog, loc = argument
++ * register 1-5) must hold at every call of that function (a violation
++ * rejects the program) and is assumed on entry of the function.
++ * CONTRACT_POST (same insn_off, loc 0) must hold for r0 at every exit of
++ * the function (a violation rejects the program) and is assumed after calls.
++ */
++enum {
++	BPF_HINT_GENERALIZE	= 1,
++	BPF_HINT_CONTRACT_PRE	= 2,
++	BPF_HINT_CONTRACT_POST	= 3,
++};
++
++enum {
++	BPF_HINT_LOC_REG	= 0,
++	BPF_HINT_LOC_STACK	= 1,
++};
++
++struct bpf_hint_info {
++	__u32	insn_off;
++	__u8	kind;
++	__u8	loc_kind;
++	__s16	loc;
++	__u64	umin;
++	__u64	umax;
++	__s64	smin;
++	__s64	smax;
++};
++
+ struct bpf_spin_lock {
+ 	__u32	val;
+ };
+--- a/tools/include/uapi/linux/bpf.h	2026-11-30 11:47:02.000000000 +0000
++++ b/tools/include/uapi/linux/bpf.h	2026-12-01 19:12:51.900741474 +0000
+@@ -1573,6 +1573,16 @@
+ 		 * If provided, prog_flags should have BPF_F_TOKEN_FD flag set.
+ 		 */
+ 		__s32		prog_token_fd;
++		/* Untrusted verifier hints (struct bpf_hint_info records,
++		 * sorted by insn_off). Hints only make the verifier's
++		 * abstract state more abstract after checking that it
++		 * still covers the current one; a wrong hint can make a
++		 * load fail or take longer, never accept an unsafe
++		 * program. Needs CAP_BPF.
++		 */
++		__u32		hint_info_cnt;
++		__aligned_u64	hint_info;
++		__u32		hint_info_rec_size;
+ 	};
+ 
+ 	struct { /* anonymous struct used by BPF_OBJ_* commands */
+@@ -7322,6 +7332,42 @@
+ 	__u32	line_col;
+ };
+ 
++/* BPF_PROG_LOAD hint_info record. GENERALIZE: when the verifier reaches
++ * insn_off, a SCALAR register (loc_kind REG, loc = regno 0-9) or 8-byte
++ * spilled scalar (loc_kind STACK, loc = fp offset) of the current frame
++ * whose abstract value lies within [umin, umax] and [smin, smax] is
++ * replaced by an unknown scalar in that range (for a PTR_TO_MAP_VALUE
++ * register the variable offset is replaced, type and map are kept).
++ * Otherwise the hint is ignored.
++ *
++ * CONTRACT_PRE (insn_off = first insn of a global subprog, loc = argument
++ * register 1-5) must hold at every call of that function (a violation
++ * rejects the program) and is assumed on entry of the function.
++ * CONTRACT_POST (same insn_off, loc 0) must hold for r0 at every exit of
++ * the function (a violation rejects the program) and is assumed after calls.
++ */
++enum {
++	BPF_HINT_GENERALIZE	= 1,
++	BPF_HINT_CONTRACT_PRE	= 2,
++	BPF_HINT_CONTRACT_POST	= 3,
++};
++
++enum {
++	BPF_HINT_LOC_REG	= 0,
++	BPF_HINT_LOC_STACK	= 1,
++};
++
++struct bpf_hint_info {
++	__u32	insn_off;
++	__u8	kind;
++	__u8	loc_kind;
++	__s16	loc;
++	__u64	umin;
++	__u64	umax;
++	__s64	smin;
++	__s64	smax;
++};
++
+ struct bpf_spin_lock {
+ 	__u32	val;
+ };
+--- a/kernel/bpf/syscall.c	2026-11-30 11:47:02.000000000 +0000
++++ b/kernel/bpf/syscall.c	2026-12-01 19:12:51.901247287 +0000
+@@ -2632,7 +2632,7 @@
+ }
+ 
+ /* last field in 'union bpf_attr' used by this command */
+-#define BPF_PROG_LOAD_LAST_FIELD prog_token_fd
++#define BPF_PROG_LOAD_LAST_FIELD hint_info_rec_size
+ 
+ static int bpf_prog_load(union bpf_attr *attr, bpfptr_t uattr, u32 uattr_size)
+ {
+--- a/kernel/bpf/verifier.c	2026-11-30 11:47:02.000000000 +0000
++++ b/kernel/bpf/verifier.c	2026-12-01 19:25:16.674394536 +0000
+@@ -10218,6 +10218,459 @@
+ 	return 0;
+ }
+ 
++/*
++ * Untrusted verifier hints (BPF_PROG_LOAD hint_info).
++ *
++ * A hint is advice, not an assertion: GENERALIZE may only make the verifier
++ * MORE abstract. When the verifier is about to process the hinted
++ * instruction, the scalar at the hinted location is replaced by an unknown
++ * scalar constrained to the hinted range, but only if the verifier's own
++ * abstract value is already contained in that range (otherwise the hint is
++ * ignored). The replaced value is a superset of the old one, so everything
++ * the verifier proves about the continuation holds for the old value too.
++ *
++ * Interactions that matter (6.12: scalar bounds are umin/umax/smin/smax plus
++ * 32-bit bounds plus var_off, and liveness is tracked with REG_LIVE_* marks):
++ *  - precision: the replacement is invisible to precision backtracking, which
++ *    keeps walking into the states before the hinted instruction. The result
++ *    of the containment test depends on the pre-hint value, so those states
++ *    must keep their precision marks, or a path whose value lies outside the
++ *    hinted range could be pruned against a state that was only verified
++ *    under the hint.
++ *  - liveness: the replacement must NOT count as a write. The register keeps
++ *    its parentage pointer and its live marks, so a later read of the
++ *    generalized value is propagated (REG_LIVE_READ) to the checkpoints that
++ *    hold the pre-hint value; otherwise those checkpoints would be cleaned as
++ *    "register not used" and match any later state.
++ *  - the new scalar is imprecise and unlinked (id and the ADD_CONST delta in
++ *    ->off cleared) and keeps its subreg_def, so zero-extension bookkeeping
++ *    still refers to the definition.
++ *  - the hook runs before the pruning logic for the instruction, so the
++ *    checkpoint stored there already holds the generalized state and a
++ *    later iteration, generalized the same way, is found equal to it.
++ *    A plain loop (no may_goto/iterator) still trips "infinite loop
++ *    detected" because the state no longer changes.
++ */
++#define BPF_MAX_HINTS		(1U << 16)
++#define BPF_MAX_HINT_REC_SIZE	256
++
++static int bpf_hint_cmp(const void *a, const void *b)
++{
++	const struct bpf_hint_info *x = &((const struct bpf_hint *)a)->info;
++	const struct bpf_hint_info *y = &((const struct bpf_hint *)b)->info;
++
++	if (x->insn_off != y->insn_off)
++		return x->insn_off < y->insn_off ? -1 : 1;
++	if (x->loc_kind != y->loc_kind)
++		return x->loc_kind < y->loc_kind ? -1 : 1;
++	return x->loc - y->loc;
++}
++
++static int check_hint_info(struct bpf_verifier_env *env, const union bpf_attr *attr,
++			   bpfptr_t uattr)
++{
++	const u32 cnt = attr->hint_info_cnt, rec_size = attr->hint_info_rec_size;
++	struct bpf_prog *prog = env->prog;
++	struct bpf_hint *hints;
++	bpfptr_t uhint;
++	u32 i;
++	int err;
++
++	if (!cnt)
++		return 0;
++	if (!env->bpf_capable)
++		return -EPERM;
++	if (cnt > BPF_MAX_HINTS)
++		return -E2BIG;
++	if (rec_size < sizeof(struct bpf_hint_info) || rec_size > BPF_MAX_HINT_REC_SIZE ||
++	    rec_size & (sizeof(u32) - 1))
++		return -EINVAL;
++
++	hints = kvcalloc(cnt, sizeof(*hints), GFP_KERNEL_ACCOUNT | __GFP_NOWARN);
++	if (!hints)
++		return -ENOMEM;
++
++	uhint = make_bpfptr(attr->hint_info, uattr.is_kernel);
++	for (i = 0; i < cnt; i++) {
++		struct bpf_hint_info *h = &hints[i].info;
++
++		err = bpf_check_uarg_tail_zero(uhint, sizeof(*h), rec_size);
++		if (err)
++			goto err_free;
++		if (copy_from_bpfptr(h, uhint, sizeof(*h))) {
++			err = -EFAULT;
++			goto err_free;
++		}
++		err = -EINVAL;
++		/* Malformed records fail the load; a well-formed hint that does
++		 * not fit the verifier's state is merely ignored later.
++		 */
++		if (h->insn_off >= prog->len ||
++		    (h->insn_off &&
++		     prog->insnsi[h->insn_off - 1].code == (BPF_LD | BPF_IMM | BPF_DW))) {
++			verbose(env, "hint_info[%u]: bad insn_off %u\n", i, h->insn_off);
++			goto err_free;
++		}
++		if (h->kind == BPF_HINT_CONTRACT_PRE || h->kind == BPF_HINT_CONTRACT_POST) {
++			/* register contract of a global subprogram: insn_off is its
++			 * first instruction, PRE loc is an argument, POST loc is r0
++			 */
++			int sp = find_subprog(env, h->insn_off);
++
++			if (sp <= 0 || env->subprog_info[sp].start != h->insn_off ||
++			    !subprog_is_global(env, sp) || sp == env->exception_callback_subprog ||
++			    h->loc_kind != BPF_HINT_LOC_REG ||
++			    (h->kind == BPF_HINT_CONTRACT_PRE ? (h->loc < BPF_REG_1 || h->loc > BPF_REG_5)
++							       : h->loc != BPF_REG_0)) {
++				verbose(env, "hint_info[%u]: bad contract\n", i);
++				goto err_free;
++			}
++			/* callers will rely on the result range: nobody may replace
++			 * the function later (freplace), see bpf_check_attach_target()
++			 */
++			if (h->kind == BPF_HINT_CONTRACT_POST)
++				subprog_aux(env, sp)->post_contract = true;
++		} else if (h->kind != BPF_HINT_GENERALIZE) {
++			verbose(env, "hint_info[%u]: unknown kind %u\n", i, h->kind);
++			goto err_free;
++		}
++		if (h->loc_kind == BPF_HINT_LOC_REG) {
++			if (h->loc < 0 || h->loc >= MAX_BPF_REG)
++				goto bad_loc;
++		} else if (h->loc_kind == BPF_HINT_LOC_STACK) {
++			if (h->loc > -BPF_REG_SIZE || h->loc < -MAX_BPF_STACK ||
++			    h->loc % BPF_REG_SIZE)
++				goto bad_loc;
++		} else {
++bad_loc:
++			verbose(env, "hint_info[%u]: bad location %u/%d\n", i, h->loc_kind, h->loc);
++			goto err_free;
++		}
++		if (h->umin > h->umax || h->smin > h->smax) {
++			verbose(env, "hint_info[%u]: empty range\n", i);
++			goto err_free;
++		}
++		bpfptr_add(&uhint, rec_size);
++	}
++	sort(hints, cnt, sizeof(*hints), bpf_hint_cmp, NULL);
++	for (i = 0; i < cnt; i++)
++		env->insn_aux_data[hints[i].info.insn_off].has_hint = true;
++	env->hints = hints;
++	env->hint_cnt = cnt;
++	return 0;
++
++err_free:
++	kvfree(hints);
++	return err;
++}
++
++/* Is the verifier's own range of @reg inside the hinted ranges? The 64-bit
++ * unsigned and signed bounds are what the hint speaks about; both must hold.
++ */
++static bool hint_range_contains(const struct bpf_reg_state *reg, const struct bpf_hint_info *h)
++{
++	return reg->umin_value >= h->umin && reg->umax_value <= h->umax &&
++	       reg->smin_value >= h->smin && reg->smax_value <= h->smax;
++}
++
++/* The bounds invariants of reg_bounds_sanity_check(), without the log message
++ * and without its "recover by making the register unbounded" fallback.
++ */
++static bool hint_reg_bounds_ok(const struct bpf_reg_state *reg)
++{
++	if (reg->umin_value > reg->umax_value || reg->smin_value > reg->smax_value ||
++	    reg->u32_min_value > reg->u32_max_value || reg->s32_min_value > reg->s32_max_value)
++		return false;
++	if (tnum_is_const(reg->var_off) &&
++	    (reg->umin_value != reg->var_off.value || reg->umax_value != reg->var_off.value ||
++	     reg->smin_value != (s64)reg->var_off.value || reg->smax_value != (s64)reg->var_off.value))
++		return false;
++	if (tnum_subreg_is_const(reg->var_off)) {
++		u32 uval32 = tnum_subreg(reg->var_off).value;
++
++		if (reg->u32_min_value != uval32 || reg->u32_max_value != uval32 ||
++		    reg->s32_min_value != (s32)uval32 || reg->s32_max_value != (s32)uval32)
++			return false;
++	}
++	return true;
++}
++
++/* Replace @reg by an unknown value in the hinted range if it is contained.
++ * SCALAR_VALUE: the scalar itself; PTR_TO_MAP_VALUE (the common strength-reduced
++ * loop induction variable): the variable offset, type, fixed offset and map stay.
++ * ->parent and ->live stay too: this is not a write (see the comment above).
++ */
++static bool hint_generalize_reg(struct bpf_reg_state *reg, const struct bpf_hint_info *h)
++{
++	bool ptr = reg->type == PTR_TO_MAP_VALUE;
++	struct bpf_reg_state tmp = *reg;
++
++	if (reg->type != SCALAR_VALUE && !ptr)
++		return false;
++	/* never narrow: the verifier's own value must lie inside both ranges */
++	if (!hint_range_contains(reg, h))
++		return false;
++
++	if (!ptr) {
++		/* scalar: unlinked (id 0, ADD_CONST delta in ->off cleared), imprecise */
++		tmp.off = 0;
++		tmp.id = 0;
++		tmp.ref_obj_id = 0;
++	}
++	tmp.precise = false;
++	tmp.var_off = tnum_range(h->umin, h->umax);
++	tmp.umin_value = h->umin;
++	tmp.umax_value = h->umax;
++	tmp.smin_value = h->smin;
++	tmp.smax_value = h->smax;
++	tmp.u32_min_value = 0;
++	tmp.u32_max_value = U32_MAX;
++	tmp.s32_min_value = S32_MIN;
++	tmp.s32_max_value = S32_MAX;
++	reg_bounds_sync(&tmp);
++	if (!hint_reg_bounds_ok(&tmp))
++		return false;
++	*reg = tmp;
++	return true;
++}
++
++/* index of the first hint record for insn_idx */
++static u32 hint_lower_bound(struct bpf_verifier_env *env, u32 insn_idx)
++{
++	u32 lo = 0, hi = env->hint_cnt;
++
++	while (lo < hi) {
++		u32 mid = lo + (hi - lo) / 2;
++
++		if (env->hints[mid].info.insn_off < insn_idx)
++			lo = mid + 1;
++		else
++			hi = mid;
++	}
++	return lo;
++}
++
++/* Does the verifier's own value of the scalar @reg lie inside the hinted range? */
++static bool hint_reg_within(const struct bpf_reg_state *reg, const struct bpf_hint_info *h)
++{
++	return reg->type == SCALAR_VALUE && hint_range_contains(reg, h);
++}
++
++/* CONTRACT only: intersect the scalar @reg with the hinted range. This NARROWS
++ * and is only valid where the range has been checked on every path that
++ * reaches it (call sites / subprogram exits).
++ */
++static bool hint_narrow_reg(struct bpf_reg_state *reg, const struct bpf_hint_info *h)
++{
++	struct bpf_reg_state tmp = *reg;
++
++	if (reg->type != SCALAR_VALUE)
++		return false;
++	tmp.umin_value = max(tmp.umin_value, h->umin);
++	tmp.umax_value = min(tmp.umax_value, h->umax);
++	tmp.smin_value = max(tmp.smin_value, h->smin);
++	tmp.smax_value = min(tmp.smax_value, h->smax);
++	tmp.var_off = tnum_intersect(tmp.var_off, tnum_range(h->umin, h->umax));
++	reg_bounds_sync(&tmp);
++	if (!hint_reg_bounds_ok(&tmp))
++		return false;
++	*reg = tmp;
++	return true;
++}
++
++/* Caller side of CONTRACT_PRE: every argument contract must hold at this call
++ * (the check depends on the argument's range, so it is marked precise).
++ */
++static int hint_check_pre(struct bpf_verifier_env *env, int subprog, struct bpf_reg_state *regs)
++{
++	u32 start = env->subprog_info[subprog].start, i;
++	int err;
++
++	if (!env->hint_cnt)
++		return 0;
++	for (i = hint_lower_bound(env, start);
++	     i < env->hint_cnt && env->hints[i].info.insn_off == start; i++) {
++		const struct bpf_hint_info *h = &env->hints[i].info;
++
++		if (h->kind != BPF_HINT_CONTRACT_PRE)
++			continue;
++		if (!hint_reg_within(&regs[h->loc], h)) {
++			verbose(env, "R%d violates the contract of func#%d (hint %u: u[%llu,%llu] s[%lld,%lld])\n",
++				h->loc, subprog, i, h->umin, h->umax, h->smin, h->smax);
++			return -EACCES;
++		}
++		/* The check reads the argument: for the pruning logic it must count as a
++		 * read (6.12 liveness, REG_LIVE_READ), otherwise a checkpoint made at this
++		 * call treats the register as unused and prunes a later path that violates
++		 * the contract, and it must count as a precise use.
++		 */
++		err = mark_reg_read(env, &regs[h->loc], regs[h->loc].parent, REG_LIVE_READ64);
++		err = err ?: mark_chain_precision(env, h->loc);
++		if (err)
++			return err;
++		env->hints[i].checked++;
++	}
++	return 0;
++}
++
++/* Caller side of CONTRACT_POST: r0 after a global call lies in the checked range. */
++static void hint_assume_post(struct bpf_verifier_env *env, int subprog, struct bpf_reg_state *r0)
++{
++	u32 start = env->subprog_info[subprog].start, i;
++
++	for (i = hint_lower_bound(env, start);
++	     i < env->hint_cnt && env->hints[i].info.insn_off == start; i++)
++		if (env->hints[i].info.kind == BPF_HINT_CONTRACT_POST) {
++			if (hint_narrow_reg(r0, &env->hints[i].info))
++				env->hints[i].applied++;
++			else
++				env->hints[i].ignored++;
++		}
++}
++
++/* Callee side of CONTRACT_POST: r0 must lie in the range at every exit of the
++ * global function that is being verified as a root (frame 0).
++ */
++static int hint_check_post(struct bpf_verifier_env *env)
++{
++	struct bpf_func_state *frame = env->cur_state->frame[0];
++	u32 subprog = frame->subprogno, start, i;
++	int err;
++
++	if (!env->hint_cnt || !subprog || frame->in_async_callback_fn ||
++	    frame->in_exception_callback_fn)
++		return 0;
++	start = env->subprog_info[subprog].start;
++	for (i = hint_lower_bound(env, start);
++	     i < env->hint_cnt && env->hints[i].info.insn_off == start; i++) {
++		const struct bpf_hint_info *h = &env->hints[i].info;
++
++		if (h->kind != BPF_HINT_CONTRACT_POST)
++			continue;
++		if (!hint_reg_within(&frame->regs[BPF_REG_0], h)) {
++			verbose(env, "func#%d returns a value outside its contract (hint %u: u[%llu,%llu] s[%lld,%lld])\n",
++				subprog, i, h->umin, h->umax, h->smin, h->smax);
++			return -EACCES;
++		}
++		err = mark_reg_read(env, &frame->regs[BPF_REG_0], frame->regs[BPF_REG_0].parent,
++				    REG_LIVE_READ64);
++		err = err ?: mark_chain_precision(env, BPF_REG_0);
++		if (err)
++			return err;
++		env->hints[i].checked++;
++	}
++	return 0;
++}
++
++/* Callee side of CONTRACT_PRE: assume the checked argument ranges ONCE, where
++ * the root verification of a global subprogram initialises its argument
++ * registers (do_check_common). It must not be done per instruction: the first
++ * insn of the function can be a loop header that is re-entered with registers
++ * that no call site has checked.
++ */
++static void hint_assume_pre(struct bpf_verifier_env *env, int subprog, struct bpf_reg_state *regs)
++{
++	u32 start = env->subprog_info[subprog].start, i;
++
++	for (i = hint_lower_bound(env, start);
++	     i < env->hint_cnt && env->hints[i].info.insn_off == start; i++) {
++		struct bpf_hint *hint = &env->hints[i];
++
++		if (hint->info.kind != BPF_HINT_CONTRACT_PRE)
++			continue;
++		if (hint_narrow_reg(&regs[hint->info.loc], &hint->info))
++			hint->applied++;
++		else
++			hint->ignored++;
++	}
++}
++
++/* Does a CONTRACT_POST hint cover the global subprogram @subprog? */
++static bool hint_has_post(struct bpf_verifier_env *env, int subprog)
++{
++	u32 start = env->subprog_info[subprog].start, i;
++
++	for (i = hint_lower_bound(env, start);
++	     i < env->hint_cnt && env->hints[i].info.insn_off == start; i++)
++		if (env->hints[i].info.kind == BPF_HINT_CONTRACT_POST)
++			return true;
++	return false;
++}
++
++/* Is the function verified as the root of this state a global function with a
++ * CONTRACT_POST hint? Then no tail call may be reached anywhere below it: a
++ * taken tail call hands the target's r0 back to the caller of the function (or
++ * of a static callee), bypassing the exit check, and this verifier does not
++ * model a taken tail call.
++ */
++static bool hint_root_has_post(struct bpf_verifier_env *env)
++{
++	struct bpf_func_state *frame;
++
++	if (!env->hint_cnt)
++		return false;
++	frame = env->cur_state->frame[0];
++	return frame->subprogno && !frame->in_async_callback_fn &&
++	       !frame->in_exception_callback_fn && hint_has_post(env, frame->subprogno);
++}
++
++static void apply_hints(struct bpf_verifier_env *env, struct bpf_verifier_state *state, u32 insn_idx)
++{
++	struct bpf_func_state *frame = state->frame[state->curframe];
++	u32 lo = hint_lower_bound(env, insn_idx);
++
++	for (; lo < env->hint_cnt && env->hints[lo].info.insn_off == insn_idx; lo++) {
++		struct bpf_hint *hint = &env->hints[lo];
++		const struct bpf_hint_info *h = &hint->info;
++		struct bpf_reg_state *reg = NULL;
++		int spi = -1;
++
++		if (h->kind != BPF_HINT_GENERALIZE)
++			continue;	/* CONTRACT: call sites, entry set-up and exits */
++		if (h->loc_kind == BPF_HINT_LOC_REG) {
++			reg = &frame->regs[h->loc];
++		} else {
++			spi = __get_spi(h->loc);
++			if (spi < frame->allocated_stack / BPF_REG_SIZE &&
++			    is_spilled_scalar_reg(&frame->stack[spi]) &&
++			    !memchr_inv(frame->stack[spi].slot_type, STACK_SPILL, BPF_REG_SIZE))
++				reg = &frame->stack[spi].spilled_ptr;
++		}
++		if (reg && hint_generalize_reg(reg, h)) {
++			hint->applied++;
++			if (spi < 0)
++				mark_reg_scratched(env, h->loc);
++			else
++				mark_stack_slot_scratched(env, spi);
++		} else {
++			hint->ignored++;
++		}
++	}
++}
++
++static void print_hint_stats(struct bpf_verifier_env *env)
++{
++	u32 i, applied = 0, ignored = 0;
++
++	if (!env->hint_cnt)
++		return;
++	for (i = 0; i < env->hint_cnt; i++) {
++		applied += env->hints[i].applied;
++		ignored += env->hints[i].ignored;
++	}
++	verbose(env, "hints: %u records, %u applied, %u ignored\n", env->hint_cnt, applied, ignored);
++	if (!(env->log.level & BPF_LOG_LEVEL2))
++		return;
++	for (i = 0; i < env->hint_cnt; i++) {
++		const struct bpf_hint_info *h = &env->hints[i].info;
++
++		verbose(env, "hint[%u]: kind %u insn %u %s%d u[%llu,%llu] s[%lld,%lld] applied %u ignored %u checked %u\n",
++			i, h->kind, h->insn_off, h->loc_kind == BPF_HINT_LOC_REG ? "r" : "fp",
++			h->loc, h->umin, h->umax, h->smin, h->smax,
++			env->hints[i].applied, env->hints[i].ignored, env->hints[i].checked);
++	}
++}
++
+ static int check_func_call(struct bpf_verifier_env *env, struct bpf_insn *insn,
+ 			   int *insn_idx)
+ {
+@@ -10259,6 +10712,10 @@
+ 			return err;
+ 		}
+ 
++		err = hint_check_pre(env, subprog, caller->regs);
++		if (err)
++			return err;
++
+ 		verbose(env, "Func#%d ('%s') is global and assumed valid.\n",
+ 			subprog, sub_name);
+ 		if (env->subprog_info[subprog].changes_pkt_data)
+@@ -10270,6 +10727,7 @@
+ 		/* All global functions return a 64-bit SCALAR_VALUE */
+ 		mark_reg_unknown(env, caller->regs, BPF_REG_0);
+ 		caller->regs[BPF_REG_0].subreg_def = DEF_NOT_SUBREG;
++		hint_assume_post(env, subprog, &caller->regs[BPF_REG_0]);
+ 
+ 		/* continue with next insn after call */
+ 		return 0;
+@@ -11053,6 +11511,11 @@
+ 
+ 	switch (func_id) {
+ 	case BPF_FUNC_tail_call:
++		if (hint_root_has_post(env)) {
++			verbose(env, "tail call in func#%d which has a CONTRACT_POST hint\n",
++				env->cur_state->frame[0]->subprogno);
++			return -EINVAL;
++		}
+ 		if (env->cur_state->active_lock.ptr) {
+ 			verbose(env, "tail_call cannot be used inside bpf_spin_lock-ed region\n");
+ 			return -EINVAL;
+@@ -19063,6 +19526,10 @@
+ 
+ 		state->last_insn_idx = env->prev_insn_idx;
+ 
++		/* untrusted GENERALIZE hints, before the pruning logic */
++		if (env->insn_aux_data[env->insn_idx].has_hint)
++			apply_hints(env, state, env->insn_idx);
++
+ 		if (is_prune_point(env, env->insn_idx)) {
+ 			err = is_state_visited(env, env->insn_idx);
+ 			if (err < 0)
+@@ -19315,6 +19782,8 @@
+ 				}
+ 
+ 				err = check_return_code(env, BPF_REG_0, "R0");
++				if (!err)
++					err = hint_check_post(env);
+ 				if (err)
+ 					return err;
+ process_bpf_exit:
+@@ -22407,6 +22876,12 @@
+ 				goto out;
+ 			}
+ 		}
++		/* CONTRACT_PRE of a global function verified as a root; not for the
++		 * exception callback (the runtime passes its cookie, no call site)
++		 * and not for freplace programs (subprog 0)
++		 */
++		if (subprog && !subprog_is_exc_cb(env, subprog))
++			hint_assume_pre(env, subprog, regs);
+ 	} else {
+ 		/* if main BPF program has associated BTF info, validate that
+ 		 * it's matching expected signature, and otherwise mark BTF
+@@ -22538,6 +23013,7 @@
+ 		}
+ 		verbose(env, "\n");
+ 	}
++	print_hint_stats(env);
+ 	verbose(env, "processed %d insns (limit %d) max_states_per_insn %d "
+ 		"total_states %d peak_states %d mark_read %d\n",
+ 		env->insn_processed, BPF_COMPLEXITY_LIMIT_INSNS,
+@@ -22746,6 +23222,11 @@
+ 					"Cannot replace static functions\n");
+ 				return -EINVAL;
+ 			}
++			if (aux->func_info_aux[subprog].post_contract) {
++				bpf_log(log,
++					"Cannot replace a function with a CONTRACT_POST hint\n");
++				return -EINVAL;
++			}
+ 			if (!prog->jit_requested) {
+ 				bpf_log(log,
+ 					"Extension programs should be JITed\n");
+@@ -23291,6 +23772,10 @@
+ 	if (ret < 0)
+ 		goto skip_full_check;
+ 
++	ret = check_hint_info(env, attr, uattr);
++	if (ret < 0)
++		goto skip_full_check;
++
+ 	if (bpf_prog_is_offloaded(env->prog->aux)) {
+ 		ret = bpf_prog_offload_verifier_prep(env->prog);
+ 		if (ret)
+@@ -23440,6 +23925,7 @@
+ err_unlock:
+ 	if (!is_priv)
+ 		mutex_unlock(&bpf_verifier_lock);
++	kvfree(env->hints);
+ 	vfree(env->insn_aux_data);
+ 	kvfree(env->insn_hist);
+ err_free_env:

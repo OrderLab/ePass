@@ -1,0 +1,83 @@
+HINTS-VM: kernel 6.12.120
+# EXPECT n_prec_a nohint: REJECT
+CMD -l 4  neg.o n_prec_a
+RESULT prog=n_prec_a verdict=FAIL err=-13 insns=15 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=15 wall_us=246 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_prec_a prec: REJECT (safe path first; hint applied there; unsafe path must NOT be pruned)
+CMD -l 4 -H hints/neg-prec.hint neg.o n_prec_a
+RESULT prog=n_prec_a verdict=FAIL err=-13 insns=15 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=17 wall_us=293 hint_loads=1 hints=1 applied=1 ignored=1 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_prec_b nohint: REJECT
+CMD -l 4  neg.o n_prec_b
+RESULT prog=n_prec_b verdict=FAIL err=-13 insns=9 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=12 wall_us=233 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_prec_b prec: REJECT (unsafe path first)
+CMD -l 4 -H hints/neg-prec.hint neg.o n_prec_b
+RESULT prog=n_prec_b verdict=FAIL err=-13 insns=9 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=13 wall_us=229 hint_loads=1 hints=1 applied=0 ignored=1 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_prec_a prec-const5: REJECT (hint [5,5] only fits the safe path)
+CMD -l 4 -H hints/neg-prec-const5.hint neg.o n_prec_a
+RESULT prog=n_prec_a verdict=FAIL err=-13 insns=15 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=14 wall_us=214 hint_loads=1 hints=1 applied=1 ignored=1 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_prec_ok nohint: ACCEPT
+CMD -l 4  neg.o n_prec_ok
+RESULT prog=n_prec_ok verdict=OK err=0 insns=17 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=25 wall_us=395
+# EXPECT n_prec_ok prec: ACCEPT (hint applies to both paths)
+CMD -l 4 -H hints/neg-prec.hint neg.o n_prec_ok
+RESULT prog=n_prec_ok verdict=OK err=0 insns=17 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=15 wall_us=218 hint_loads=1 hints=1 applied=2 ignored=0
+# EXPECT n_prec_ok prec-const5: ACCEPT (hint [5,5] fits one path only)
+CMD -l 4 -H hints/neg-prec-const5.hint neg.o n_prec_ok
+RESULT prog=n_prec_ok verdict=OK err=0 insns=17 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=14 wall_us=186 hint_loads=1 hints=1 applied=1 ignored=1
+# EXPECT n_prec_stack nohint: REJECT
+CMD -l 4  neg.o n_prec_stack
+RESULT prog=n_prec_stack verdict=FAIL err=-13 insns=19 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=18 wall_us=232 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_prec_stack prec-stack: REJECT (stack slot hint)
+CMD -l 4 -H hints/neg-prec-stack.hint neg.o n_prec_stack
+RESULT prog=n_prec_stack verdict=FAIL err=-13 insns=19 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=16 wall_us=195 hint_loads=1 hints=1 applied=1 ignored=1 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_spill_ok nohint: ACCEPT
+CMD -l 4  neg.o n_spill_ok
+RESULT prog=n_spill_ok verdict=OK err=0 insns=21 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=16 wall_us=197
+# EXPECT n_spill_ok prec-stack: ACCEPT (stack slot hint applied)
+CMD -l 4 -H hints/neg-prec-stack.hint neg.o n_spill_ok
+RESULT prog=n_spill_ok verdict=OK err=0 insns=21 total_states=1 peak_states=1 max_states_per_insn=0 vtime_us=18 wall_us=227 hint_loads=1 hints=1 applied=2 ignored=0
+# EXPECT n_spill_ok prec-stack-wide: ACCEPT, hint too wide for the later access? [0,1000] must REJECT
+CMD -l 4 -H hints/neg-prec-stack-wide.hint neg.o n_spill_ok
+RESULT prog=n_spill_ok verdict=FAIL err=-13 insns=11 total_states=0 peak_states=0 max_states_per_insn=0 vtime_us=15 wall_us=220 hint_loads=1 hints=1 applied=1 ignored=0 msg="R1 max value is outside of the allowed memory range"
+# EXPECT n_prec_a nohint: REJECT
+CMD -l 4 --state-freq neg.o n_prec_a
+RESULT prog=n_prec_a verdict=FAIL err=-13 insns=15 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=18 wall_us=198 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_prec_a prec: REJECT (safe path first; hint applied there; unsafe path must NOT be pruned)
+CMD -l 4 --state-freq -H hints/neg-prec.hint neg.o n_prec_a
+RESULT prog=n_prec_a verdict=FAIL err=-13 insns=15 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=14 wall_us=156 hint_loads=1 hints=1 applied=1 ignored=1 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_prec_b nohint: REJECT
+CMD -l 4 --state-freq neg.o n_prec_b
+RESULT prog=n_prec_b verdict=FAIL err=-13 insns=9 total_states=3 peak_states=3 max_states_per_insn=0 vtime_us=45 wall_us=206 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_prec_b prec: REJECT (unsafe path first)
+CMD -l 4 --state-freq -H hints/neg-prec.hint neg.o n_prec_b
+RESULT prog=n_prec_b verdict=FAIL err=-13 insns=9 total_states=3 peak_states=3 max_states_per_insn=0 vtime_us=10 wall_us=140 hint_loads=1 hints=1 applied=0 ignored=1 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_prec_a prec-const5: REJECT (hint [5,5] only fits the safe path)
+CMD -l 4 --state-freq -H hints/neg-prec-const5.hint neg.o n_prec_a
+RESULT prog=n_prec_a verdict=FAIL err=-13 insns=15 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=19 wall_us=1337 hint_loads=1 hints=1 applied=1 ignored=1 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_prec_ok nohint: ACCEPT
+CMD -l 4 --state-freq neg.o n_prec_ok
+RESULT prog=n_prec_ok verdict=OK err=0 insns=17 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=14 wall_us=174
+# EXPECT n_prec_ok prec: ACCEPT (hint applies to both paths)
+CMD -l 4 --state-freq -H hints/neg-prec.hint neg.o n_prec_ok
+RESULT prog=n_prec_ok verdict=OK err=0 insns=17 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=13 wall_us=141 hint_loads=1 hints=1 applied=2 ignored=0
+# EXPECT n_prec_ok prec-const5: ACCEPT (hint [5,5] fits one path only)
+CMD -l 4 --state-freq -H hints/neg-prec-const5.hint neg.o n_prec_ok
+RESULT prog=n_prec_ok verdict=OK err=0 insns=17 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=12 wall_us=132 hint_loads=1 hints=1 applied=1 ignored=1
+# EXPECT n_prec_stack nohint: REJECT
+CMD -l 4 --state-freq neg.o n_prec_stack
+RESULT prog=n_prec_stack verdict=FAIL err=-13 insns=19 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=16 wall_us=153 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_prec_stack prec-stack: REJECT (stack slot hint)
+CMD -l 4 --state-freq -H hints/neg-prec-stack.hint neg.o n_prec_stack
+RESULT prog=n_prec_stack verdict=FAIL err=-13 insns=19 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=17 wall_us=202 hint_loads=1 hints=1 applied=1 ignored=1 msg="R1 min value is outside of the allowed memory range"
+# EXPECT n_spill_ok nohint: ACCEPT
+CMD -l 4 --state-freq neg.o n_spill_ok
+RESULT prog=n_spill_ok verdict=OK err=0 insns=21 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=17 wall_us=196
+# EXPECT n_spill_ok prec-stack: ACCEPT (stack slot hint applied)
+CMD -l 4 --state-freq -H hints/neg-prec-stack.hint neg.o n_spill_ok
+RESULT prog=n_spill_ok verdict=OK err=0 insns=21 total_states=4 peak_states=4 max_states_per_insn=1 vtime_us=24 wall_us=183 hint_loads=1 hints=1 applied=2 ignored=0
+# EXPECT n_spill_ok prec-stack-wide: ACCEPT, hint too wide for the later access? [0,1000] must REJECT
+CMD -l 4 --state-freq -H hints/neg-prec-stack-wide.hint neg.o n_spill_ok
+RESULT prog=n_spill_ok verdict=FAIL err=-13 insns=11 total_states=3 peak_states=3 max_states_per_insn=0 vtime_us=12 wall_us=146 hint_loads=1 hints=1 applied=1 ignored=0 msg="R1 max value is outside of the allowed memory range"
+DMESG-BEGIN
+DMESG-END
+HINTS_VM_PASS
+qemu exit status 33 (33 = guest pass, 35 = guest fail)

@@ -1,0 +1,1172 @@
+cfg,obj,prog,cause,genuine,verdict,outcome,reason,ein,eout,insns_proc,prog_size,ref_insns,ref_size,msg
+c21-O0,bcc__bashreadline.bpf.o,printret,K01,0,failure,compiled,,77,56,3,56,64,60,R1 invalid mem access 'scalar'
+c21-O0,bcc__bindsnoop.bpf.o,ipv4_bind_entry,K01,0,failure,compiled,,64,55,3,55,19,30,R1 invalid mem access 'scalar'
+c21-O0,bcc__bindsnoop.bpf.o,ipv4_bind_exit,K01,0,failure,compiled,,512,377,42,377,197,263,R2 invalid mem access 'scalar'
+c21-O0,bcc__bindsnoop.bpf.o,ipv6_bind_entry,K01,0,failure,compiled,,64,55,3,55,19,30,R1 invalid mem access 'scalar'
+c21-O0,bcc__bindsnoop.bpf.o,ipv6_bind_exit,K01,0,failure,compiled,,512,377,42,377,196,263,R2 invalid mem access 'scalar'
+c21-O0,bcc__biopattern.bpf.o,handle__block_rq_complete,K01,0,failure,compiled,,193,138,6,138,93,94,R1 invalid mem access 'scalar'
+c21-O0,bcc__biosnoop.bpf.o,blk_account_io_merge_bio,K01,0,failure,compiled,,49,37,2,37,23,30,R1 invalid mem access 'scalar'
+c21-O0,bcc__biosnoop.bpf.o,block_rq_complete,K01,0,failure,compiled,,199,158,54,158,118,134,R1 invalid mem access 'scalar'
+c21-O0,bcc__biosnoop.bpf.o,block_rq_insert,K01,0,failure,compiled,,328,272,32,272,90,159,R1 invalid mem access 'scalar'
+c21-O0,bcc__biosnoop.bpf.o,block_rq_issue,K01,0,failure,compiled,,328,272,32,272,90,159,R1 invalid mem access 'scalar'
+c21-O0,bcc__biostacks.bpf.o,blk_account_io_merge_bio,K01,0,failure,compiled,,198,172,4,172,131,110,R1 invalid mem access 'scalar'
+c21-O0,bcc__biostacks.bpf.o,blk_account_io_start,K01,0,failure,compiled,,194,168,42,168,96,100,R1 invalid mem access 'scalar'
+c21-O0,bcc__biostacks.bpf.o,block_io_start,K01,0,failure,compiled,,194,168,42,168,96,100,R1 invalid mem access 'scalar'
+c21-O0,bcc__biotop.bpf.o,__blk_account_io_done,K01,0,failure,compiled,,245,216,4,216,222,141,R1 invalid mem access 'scalar'
+c21-O0,bcc__biotop.bpf.o,__blk_account_io_start,K01,0,failure,compiled,,50,39,2,39,25,29,R1 invalid mem access 'scalar'
+c21-O0,bcc__biotop.bpf.o,blk_account_io_done,K01,0,failure,compiled,,245,216,4,216,222,141,R1 invalid mem access 'scalar'
+c21-O0,bcc__biotop.bpf.o,blk_account_io_start,K01,0,failure,compiled,,50,39,2,39,25,29,R1 invalid mem access 'scalar'
+c21-O0,bcc__biotop.bpf.o,blk_mq_start_request,K01,0,failure,compiled,,34,29,2,29,22,23,R1 invalid mem access 'scalar'
+c21-O0,bcc__biotop.bpf.o,block_io_done,K01,0,failure,compiled,,241,212,49,212,222,141,R1 invalid mem access 'scalar'
+c21-O0,bcc__bitesize.bpf.o,block_rq_issue,K01,0,failure,compiled,,393,341,72,341,246,130,R2 invalid mem access 'scalar'
+c21-O0,bcc__execsnoop.bpf.o,tracepoint__syscalls__sys_enter_execve,K01,0,failure,compiled,,239,176,2,176,640,1749,R2 invalid mem access 'scalar'
+c21-O0,bcc__execsnoop.bpf.o,tracepoint__syscalls__sys_enter_execveat,K01,0,failure,compiled,,239,176,2,176,640,1749,R2 invalid mem access 'scalar'
+c21-O0,bcc__execsnoop.bpf.o,tracepoint__syscalls__sys_exit_execve,K01,0,failure,compiled,,99,76,27,76,44,54,R2 invalid mem access 'scalar'
+c21-O0,bcc__execsnoop.bpf.o,tracepoint__syscalls__sys_exit_execveat,K01,0,failure,compiled,,99,76,27,76,44,54,R2 invalid mem access 'scalar'
+c21-O0,bcc__exitsnoop.bpf.o,sched_process_exit,K01,0,failure,compiled,,144,115,34,115,82,94,R1 invalid mem access 'scalar'
+c21-O0,bcc__filelife.bpf.o,security_inode_create,K01,0,failure,compiled,,75,60,2,60,34,39,R1 invalid mem access 'scalar'
+c21-O0,bcc__filelife.bpf.o,vfs_create,K01,0,failure,compiled,,167,132,2,132,40,55,R1 invalid mem access 'scalar'
+c21-O0,bcc__filelife.bpf.o,vfs_open,K01,0,failure,compiled,,110,80,2,80,53,57,R1 invalid mem access 'scalar'
+c21-O0,bcc__filelife.bpf.o,vfs_unlink,K01,0,failure,compiled,,120,94,2,94,42,47,R1 invalid mem access 'scalar'
+c21-O0,bcc__filelife.bpf.o,vfs_unlink_ret,K01,0,failure,compiled,,305,262,7,262,68,161,R2 invalid mem access 'scalar'
+c21-O0,bcc__filetop.bpf.o,vfs_read_entry,K01,0,failure,compiled,,294,280,4,280,170,171,R1 invalid mem access 'scalar'
+c21-O0,bcc__filetop.bpf.o,vfs_write_entry,K01,0,failure,compiled,,294,280,4,280,168,171,R1 invalid mem access 'scalar'
+c21-O0,bcc__fsdist.bpf.o,file_open_exit,K06,1,success,compiled,,240,150,949,150,744,92,"R2 unbounded memory access, make sure to bounds check any such access"
+c21-O0,bcc__fsdist.bpf.o,file_read_exit,K06,1,success,compiled,,240,150,949,150,744,92,"R2 unbounded memory access, make sure to bounds check any such access"
+c21-O0,bcc__fsdist.bpf.o,file_sync_exit,K06,1,success,compiled,,240,150,949,150,744,92,"R2 unbounded memory access, make sure to bounds check any such access"
+c21-O0,bcc__fsdist.bpf.o,file_write_exit,K06,1,success,compiled,,240,150,949,150,744,92,"R2 unbounded memory access, make sure to bounds check any such access"
+c21-O0,bcc__fsdist.bpf.o,getattr_exit,K06,1,success,compiled,,240,150,949,150,744,92,"R2 unbounded memory access, make sure to bounds check any such access"
+c21-O0,bcc__fsslower.bpf.o,file_open_entry,K01,0,failure,compiled,,68,56,2,56,22,26,R1 invalid mem access 'scalar'
+c21-O0,bcc__fsslower.bpf.o,file_open_exit,K01,0,failure,compiled,,149,120,76,120,80,88,R1 invalid mem access 'scalar'
+c21-O0,bcc__fsslower.bpf.o,file_read_entry,K01,0,failure,compiled,,89,69,2,69,39,42,R1 invalid mem access 'scalar'
+c21-O0,bcc__fsslower.bpf.o,file_read_exit,K01,0,failure,compiled,,155,124,2,124,80,88,R1 invalid mem access 'scalar'
+c21-O0,bcc__fsslower.bpf.o,file_sync_entry,K01,0,failure,compiled,,74,60,3,60,24,28,R1 invalid mem access 'scalar'
+c21-O0,bcc__fsslower.bpf.o,file_sync_exit,K01,0,failure,compiled,,149,120,78,120,84,88,R1 invalid mem access 'scalar'
+c21-O0,bcc__fsslower.bpf.o,file_write_entry,K01,0,failure,compiled,,89,69,2,69,39,42,R1 invalid mem access 'scalar'
+c21-O0,bcc__fsslower.bpf.o,file_write_exit,K01,0,failure,compiled,,155,124,2,124,80,88,R1 invalid mem access 'scalar'
+c21-O0,bcc__gethostlatency.bpf.o,handle_entry,K01,0,failure,compiled,,79,70,5,70,45,48,R2 invalid mem access 'scalar'
+c21-O0,bcc__hardirqs.bpf.o,irq_handler_exit,K01,0,failure,compiled,,366,246,48,246,100,155,R1 invalid mem access 'scalar'
+c21-O0,bcc__hardirqs.bpf.o,irq_handler_exit_btf,K01,0,failure,compiled,,366,246,48,246,100,155,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,down_read_exit,K16,1,failure,compiled,,108,83,3,83,38,47,func 'down_read' doesn't have 3-th argument | invalid bpf_context access off=8 size=8
+c21-O0,bcc__klockstat.bpf.o,down_write_exit,K16,1,failure,compiled,,108,83,3,83,38,47,func 'down_write' doesn't have 3-th argument | invalid bpf_context access off=8 size=8
+c21-O0,bcc__klockstat.bpf.o,kprobe_down_read,K01,0,failure,compiled,,122,105,3,105,53,66,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_down_read_exit,K01,0,failure,compiled,,132,105,2,105,51,61,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_down_read_exit_nested,K01,0,failure,compiled,,132,105,2,105,51,61,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_down_read_interruptible,K01,0,failure,compiled,,122,105,3,105,53,66,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_down_read_interruptible_exit,K01,0,failure,compiled,,174,139,2,139,71,92,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_down_read_killable,K01,0,failure,compiled,,122,105,3,105,53,66,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_down_read_killable_exit,K01,0,failure,compiled,,174,139,2,139,71,92,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_down_read_killable_exit_nested,K01,0,failure,compiled,,174,139,2,139,71,92,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_down_read_killable_nested,K01,0,failure,compiled,,122,105,3,105,53,66,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_down_read_nested,K01,0,failure,compiled,,122,105,3,105,53,66,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_down_read_trylock,K01,0,failure,compiled,,22,20,2,20,13,14,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_down_read_trylock_exit,K01,0,failure,compiled,,201,165,3,165,94,115,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_down_write,K01,0,failure,compiled,,122,105,3,105,53,66,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_down_write_exit,K01,0,failure,compiled,,132,105,2,105,51,61,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_down_write_exit_nested,K01,0,failure,compiled,,132,105,2,105,51,61,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_down_write_killable,K01,0,failure,compiled,,122,105,3,105,53,66,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_down_write_killable_exit,K01,0,failure,compiled,,174,139,2,139,71,92,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_down_write_killable_exit_nested,K01,0,failure,compiled,,174,139,2,139,71,92,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_down_write_killable_nested,K01,0,failure,compiled,,122,105,3,105,53,66,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_down_write_nested,K01,0,failure,compiled,,122,105,3,105,53,66,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_down_write_trylock,K01,0,failure,compiled,,22,20,2,20,13,14,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_down_write_trylock_exit,K01,0,failure,compiled,,201,165,3,165,94,115,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_mutex_lock,K01,0,failure,compiled,,122,105,3,105,53,66,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_mutex_lock_exit,K01,0,failure,compiled,,132,105,2,105,51,61,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_mutex_lock_exit_nested,K01,0,failure,compiled,,132,105,2,105,51,61,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_mutex_lock_interruptible,K01,0,failure,compiled,,122,105,3,105,53,66,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_mutex_lock_interruptible_exit,K01,0,failure,compiled,,174,139,2,139,71,92,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_mutex_lock_interruptible_exit_nested,K01,0,failure,compiled,,174,139,2,139,71,92,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_mutex_lock_interruptible_nested,K01,0,failure,compiled,,122,105,3,105,53,66,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_mutex_lock_killable,K01,0,failure,compiled,,122,105,3,105,53,66,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_mutex_lock_killable_exit,K01,0,failure,compiled,,174,139,2,139,71,92,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_mutex_lock_killable_exit_nested,K01,0,failure,compiled,,174,139,2,139,71,92,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_mutex_lock_killable_nested,K01,0,failure,compiled,,122,105,3,105,53,66,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_mutex_lock_nested,K01,0,failure,compiled,,122,105,3,105,53,66,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_mutex_trylock,K01,0,failure,compiled,,22,20,2,20,13,14,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_mutex_trylock_exit,K01,0,failure,compiled,,201,165,3,165,94,115,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_mutex_unlock,K01,0,failure,compiled,,260,212,3,212,166,153,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_netlink_dump,K01,0,failure,compiled,,79,50,3,50,29,30,R2 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_netlink_dump_exit,K01,0,failure,compiled,,21,18,3,18,8,9,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_rtnetlink_rcv_msg,K01,0,failure,compiled,,52,45,3,45,20,21,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_rtnetlink_rcv_msg_exit,K01,0,failure,compiled,,21,18,3,18,8,9,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_up_read,K01,0,failure,compiled,,260,212,3,212,166,153,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,kprobe_up_write,K01,0,failure,compiled,,260,212,3,212,166,153,R1 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,mutex_lock_exit,K16,1,failure,compiled,,108,83,3,83,38,47,func 'mutex_lock' doesn't have 3-th argument | invalid bpf_context access off=8 size=8
+c21-O0,bcc__klockstat.bpf.o,netlink_dump,K01,0,failure,compiled,,72,42,5,42,29,30,R2 invalid mem access 'scalar'
+c21-O0,bcc__klockstat.bpf.o,rtnetlink_rcv_msg,K01,0,failure,compiled,,40,33,14,33,20,21,R1 invalid mem access 'scalar'
+c21-O0,bcc__ksnoop.bpf.o,kprobe_entry,K01,0,failure,compiled,,970,771,87,771,7864,699,R1 invalid mem access 'scalar'
+c21-O0,bcc__ksnoop.bpf.o,kprobe_return,K99,1,failure,compiled,,970,771,274,771,5945,699,"invalid access to map value, value_size=144 off=2048 size=8 | R1 max value is outside of the allowed memory range"
+c21-O0,bcc__llcstat.bpf.o,on_cache_miss,K01,0,failure,compiled,,103,74,2,74,69,49,R2 invalid mem access 'scalar'
+c21-O0,bcc__llcstat.bpf.o,on_cache_ref,K01,0,failure,compiled,,103,74,2,74,69,49,R2 invalid mem access 'scalar'
+c21-O0,bcc__mdflush.bpf.o,kprobe_md_flush_request,K01,0,failure,compiled,,98,64,3,64,54,62,R1 invalid mem access 'scalar'
+c21-O0,bcc__mdflush.bpf.o,md_flush_request,K01,0,failure,compiled,,90,56,15,56,54,62,R1 invalid mem access 'scalar'
+c21-O0,bcc__mountsnoop.bpf.o,fsconfig_entry,K01,0,failure,compiled,,104,99,9,99,32,37,R2 invalid mem access 'scalar'
+c21-O0,bcc__mountsnoop.bpf.o,fsconfig_exit,K01,0,failure,compiled,,278,236,2,236,187,179,R2 invalid mem access 'scalar'
+c21-O0,bcc__mountsnoop.bpf.o,fsmount_entry,K01,0,failure,compiled,,92,87,9,87,30,35,R2 invalid mem access 'scalar'
+c21-O0,bcc__mountsnoop.bpf.o,fsmount_exit,K01,0,failure,compiled,,278,236,2,236,187,179,R2 invalid mem access 'scalar'
+c21-O0,bcc__mountsnoop.bpf.o,fsopen_entry,K01,0,failure,compiled,,86,81,9,81,28,33,R2 invalid mem access 'scalar'
+c21-O0,bcc__mountsnoop.bpf.o,fsopen_exit,K01,0,failure,compiled,,278,236,2,236,187,179,R2 invalid mem access 'scalar'
+c21-O0,bcc__mountsnoop.bpf.o,mount_entry,K01,0,failure,compiled,,104,99,9,99,29,34,R2 invalid mem access 'scalar'
+c21-O0,bcc__mountsnoop.bpf.o,mount_exit,K01,0,failure,compiled,,278,236,2,236,187,179,R2 invalid mem access 'scalar'
+c21-O0,bcc__mountsnoop.bpf.o,move_mount_entry,K01,0,failure,compiled,,98,93,9,93,28,33,R2 invalid mem access 'scalar'
+c21-O0,bcc__mountsnoop.bpf.o,move_mount_exit,K01,0,failure,compiled,,278,236,2,236,187,179,R2 invalid mem access 'scalar'
+c21-O0,bcc__mountsnoop.bpf.o,umount_entry,K01,0,failure,compiled,,86,81,9,81,24,29,R2 invalid mem access 'scalar'
+c21-O0,bcc__mountsnoop.bpf.o,umount_exit,K01,0,failure,compiled,,278,236,2,236,187,179,R2 invalid mem access 'scalar'
+c21-O0,bcc__oomkill.bpf.o,oom_kill_process,K01,0,failure,compiled,,144,129,2,129,72,86,R1 invalid mem access 'scalar'
+c21-O0,bcc__readahead.bpf.o,filemap_alloc_folio_noprof_ret,K01,0,failure,compiled,,46,37,5,37,29,30,R2 invalid mem access 'scalar'
+c21-O0,bcc__readahead.bpf.o,folio_mark_accessed,K01,0,failure,compiled,,224,137,3,137,504,83,R2 invalid mem access 'scalar'
+c21-O0,bcc__runqlat.bpf.o,handle_sched_switch,K01,0,failure,compiled,,537,475,22,475,727,245,R1 invalid mem access 'scalar'
+c21-O0,bcc__runqlat.bpf.o,handle_sched_wakeup,K01,0,failure,compiled,,85,65,7,65,37,46,R1 invalid mem access 'scalar'
+c21-O0,bcc__runqlat.bpf.o,handle_sched_wakeup_new,K01,0,failure,compiled,,85,65,7,65,37,46,R1 invalid mem access 'scalar'
+c21-O0,bcc__runqlat.bpf.o,sched_switch,K01,0,failure,compiled,,537,475,22,475,727,245,R1 invalid mem access 'scalar'
+c21-O0,bcc__runqlat.bpf.o,sched_wakeup,K01,0,failure,compiled,,68,55,7,55,23,32,R1 invalid mem access 'scalar'
+c21-O0,bcc__runqlat.bpf.o,sched_wakeup_new,K01,0,failure,compiled,,68,55,7,55,23,32,R1 invalid mem access 'scalar'
+c21-O0,bcc__runqlen.bpf.o,do_sample,K01,0,failure,compiled,,147,95,8,95,81,81,R1 invalid mem access 'scalar'
+c21-O0,bcc__runqslower.bpf.o,handle_sched_switch,K01,0,failure,compiled,,323,263,24,263,127,172,R1 invalid mem access 'scalar'
+c21-O0,bcc__runqslower.bpf.o,handle_sched_wakeup,K01,0,failure,compiled,,159,136,14,136,46,76,R1 invalid mem access 'scalar'
+c21-O0,bcc__runqslower.bpf.o,handle_sched_wakeup_new,K01,0,failure,compiled,,159,136,14,136,46,76,R1 invalid mem access 'scalar'
+c21-O0,bcc__runqslower.bpf.o,sched_switch,K01,0,failure,compiled,,323,263,24,263,127,172,R1 invalid mem access 'scalar'
+c21-O0,bcc__runqslower.bpf.o,sched_wakeup,K01,0,failure,compiled,,126,101,3,101,26,50,R1 invalid mem access 'scalar'
+c21-O0,bcc__runqslower.bpf.o,sched_wakeup_new,K01,0,failure,compiled,,126,101,3,101,26,50,R1 invalid mem access 'scalar'
+c21-O0,bcc__sigsnoop.bpf.o,kill_entry,K01,0,failure,compiled,,140,124,3,124,64,68,R2 invalid mem access 'scalar'
+c21-O0,bcc__sigsnoop.bpf.o,kill_exit,K01,0,failure,compiled,,57,47,2,47,37,32,R2 invalid mem access 'scalar'
+c21-O0,bcc__sigsnoop.bpf.o,sig_trace,K01,0,failure,compiled,,152,136,10,136,68,74,R2 invalid mem access 'scalar'
+c21-O0,bcc__sigsnoop.bpf.o,tgkill_entry,K01,0,failure,compiled,,140,124,3,124,64,68,R2 invalid mem access 'scalar'
+c21-O0,bcc__sigsnoop.bpf.o,tgkill_exit,K01,0,failure,compiled,,57,47,2,47,37,32,R2 invalid mem access 'scalar'
+c21-O0,bcc__sigsnoop.bpf.o,tkill_entry,K01,0,failure,compiled,,140,124,3,124,64,68,R2 invalid mem access 'scalar'
+c21-O0,bcc__sigsnoop.bpf.o,tkill_exit,K01,0,failure,compiled,,57,47,2,47,37,32,R2 invalid mem access 'scalar'
+c21-O0,bcc__slabratetop.bpf.o,kmem_cache_alloc,K01,0,failure,compiled,,102,85,3,85,54,59,R1 invalid mem access 'scalar'
+c21-O0,bcc__slabratetop.bpf.o,kmem_cache_alloc_noprof,K01,0,failure,compiled,,102,85,3,85,54,59,R1 invalid mem access 'scalar'
+c21-O0,bcc__softirqs.bpf.o,softirq_exit,K06,1,success,compiled,,280,187,67,187,39,106,"R2 unbounded memory access, make sure to bounds check any such access"
+c21-O0,bcc__softirqs.bpf.o,softirq_exit_btf,K06,1,success,compiled,,280,187,67,187,39,106,"R2 unbounded memory access, make sure to bounds check any such access"
+c21-O0,bcc__solisten.bpf.o,inet_listen_entry,K01,0,failure,compiled,,163,128,4,128,101,98,R1 invalid mem access 'scalar'
+c21-O0,bcc__solisten.bpf.o,inet_listen_exit,K01,0,failure,compiled,,43,36,3,36,24,26,R1 invalid mem access 'scalar'
+c21-O0,bcc__solisten.bpf.o,inet_listen_fexit,K01,0,failure,compiled,,158,122,33,122,107,105,R1 invalid mem access 'scalar'
+c21-O0,bcc__statsnoop.bpf.o,handle_newfstat_entry,K01,0,failure,compiled,,72,66,2,66,21,25,R2 invalid mem access 'scalar'
+c21-O0,bcc__statsnoop.bpf.o,handle_newfstat_return,K01,0,failure,compiled,,133,119,2,119,103,93,R2 invalid mem access 'scalar'
+c21-O0,bcc__statsnoop.bpf.o,handle_newfstatat_entry,K01,0,failure,compiled,,76,70,2,70,24,27,R2 invalid mem access 'scalar'
+c21-O0,bcc__statsnoop.bpf.o,handle_newfstatat_return,K01,0,failure,compiled,,133,119,2,119,103,93,R2 invalid mem access 'scalar'
+c21-O0,bcc__statsnoop.bpf.o,handle_newlstat_entry,K01,0,failure,compiled,,71,65,2,65,20,24,R2 invalid mem access 'scalar'
+c21-O0,bcc__statsnoop.bpf.o,handle_newlstat_return,K01,0,failure,compiled,,133,119,2,119,103,93,R2 invalid mem access 'scalar'
+c21-O0,bcc__statsnoop.bpf.o,handle_newstat_entry,K01,0,failure,compiled,,71,65,2,65,20,24,R2 invalid mem access 'scalar'
+c21-O0,bcc__statsnoop.bpf.o,handle_newstat_return,K01,0,failure,compiled,,133,119,2,119,103,93,R2 invalid mem access 'scalar'
+c21-O0,bcc__statsnoop.bpf.o,handle_statfs_entry,K01,0,failure,compiled,,71,65,2,65,20,24,R2 invalid mem access 'scalar'
+c21-O0,bcc__statsnoop.bpf.o,handle_statfs_return,K01,0,failure,compiled,,133,119,2,119,103,93,R2 invalid mem access 'scalar'
+c21-O0,bcc__statsnoop.bpf.o,handle_statx_entry,K01,0,failure,compiled,,76,70,2,70,24,27,R2 invalid mem access 'scalar'
+c21-O0,bcc__statsnoop.bpf.o,handle_statx_return,K01,0,failure,compiled,,133,119,2,119,103,93,R2 invalid mem access 'scalar'
+c21-O0,bcc__syscount.bpf.o,sys_exit,K01,0,failure,compiled,,211,179,15,179,68,115,R2 invalid mem access 'scalar'
+c21-O0,bcc__tcpconnlat.bpf.o,fentry_tcp_rcv_state_process,K01,0,failure,compiled,,195,148,18,148,135,127,R1 invalid mem access 'scalar'
+c21-O0,bcc__tcpconnlat.bpf.o,tcp_destroy_sock,K01,0,failure,compiled,,14,13,3,13,8,9,R2 invalid mem access 'scalar'
+c21-O0,bcc__tcpconnlat.bpf.o,tcp_rcv_state_process,K01,0,failure,compiled,,199,152,2,152,135,127,R1 invalid mem access 'scalar'
+c21-O0,bcc__tcpconnlat.bpf.o,tcp_v4_connect,K01,0,failure,compiled,,54,45,3,45,28,32,R1 invalid mem access 'scalar'
+c21-O0,bcc__tcpconnlat.bpf.o,tcp_v6_connect,K01,0,failure,compiled,,54,45,3,45,28,32,R1 invalid mem access 'scalar'
+c21-O0,bcc__tcppktlat.bpf.o,tcp_destroy_sock_btf,K01,0,failure,compiled,,34,23,7,23,12,14,R1 invalid mem access 'scalar'
+c21-O0,bcc__tcppktlat.bpf.o,tcp_probe_btf,K01,0,failure,compiled,,166,139,17,139,60,85,R1 invalid mem access 'scalar'
+c21-O0,bcc__tcppktlat.bpf.o,tcp_rcv_space_adjust_btf,K01,0,failure,compiled,,257,192,10,192,140,156,R1 invalid mem access 'scalar'
+c21-O0,bcc__tcpstates.bpf.o,handle_set_state,K01,0,failure,compiled,,216,204,4,204,130,134,R2 invalid mem access 'scalar'
+c21-O0,bcc__tcpsynbl.bpf.o,tcp_v4_syn_recv,K01,0,failure,compiled,,262,244,7,244,332,72,R1 invalid mem access 'scalar'
+c21-O0,bcc__tcpsynbl.bpf.o,tcp_v4_syn_recv_kprobe,K01,0,failure,compiled,,266,248,3,248,332,72,R1 invalid mem access 'scalar'
+c21-O0,bcc__tcpsynbl.bpf.o,tcp_v6_syn_recv,K01,0,failure,compiled,,262,244,7,244,332,72,R1 invalid mem access 'scalar'
+c21-O0,bcc__tcpsynbl.bpf.o,tcp_v6_syn_recv_kprobe,K01,0,failure,compiled,,266,248,3,248,332,72,R1 invalid mem access 'scalar'
+c21-O0,bcc__tcptop.bpf.o,tcp_cleanup_rbuf,K01,0,failure,compiled,,237,199,2,199,142,150,R1 invalid mem access 'scalar'
+c21-O0,bcc__tcptop.bpf.o,tcp_sendmsg,K01,0,failure,compiled,,235,199,3,199,139,148,R1 invalid mem access 'scalar'
+c21-O0,bcc__tcptracer.bpf.o,enter_tcp_set_state,K01,0,failure,compiled,,292,250,3,250,325,163,R1 invalid mem access 'scalar'
+c21-O0,bcc__tcptracer.bpf.o,entry_trace_close,K01,0,failure,compiled,,350,236,3,236,228,184,R1 invalid mem access 'scalar'
+c21-O0,bcc__tcptracer.bpf.o,exit_inet_csk_accept,K01,0,failure,compiled,,365,336,4,336,267,197,R1 invalid mem access 'scalar'
+c21-O0,bcc__tcptracer.bpf.o,tcp_v4_connect,K01,0,failure,compiled,,94,72,2,72,33,40,R1 invalid mem access 'scalar'
+c21-O0,bcc__tcptracer.bpf.o,tcp_v4_connect_ret,K01,0,failure,compiled,,212,144,2,144,113,98,R1 invalid mem access 'scalar'
+c21-O0,bcc__tcptracer.bpf.o,tcp_v6_connect,K01,0,failure,compiled,,94,72,2,72,33,40,R1 invalid mem access 'scalar'
+c21-O0,bcc__tcptracer.bpf.o,tcp_v6_connect_ret,K01,0,failure,compiled,,212,148,2,148,117,102,R1 invalid mem access 'scalar'
+c21-O0,bcc__vfsstat.bpf.o,fentry_vfs_create,K04,1,success,compiled,,17,7,6,7,5,6,math between map_value pointer and register with unbounded min value is not allowed
+c21-O0,bcc__vfsstat.bpf.o,fentry_vfs_fsync,K04,1,success,compiled,,17,7,6,7,5,6,math between map_value pointer and register with unbounded min value is not allowed
+c21-O0,bcc__vfsstat.bpf.o,fentry_vfs_mkdir,K04,1,success,compiled,,17,7,6,7,5,6,math between map_value pointer and register with unbounded min value is not allowed
+c21-O0,bcc__vfsstat.bpf.o,fentry_vfs_open,K04,1,success,compiled,,17,7,6,7,5,6,math between map_value pointer and register with unbounded min value is not allowed
+c21-O0,bcc__vfsstat.bpf.o,fentry_vfs_rmdir,K04,1,success,compiled,,17,7,6,7,5,6,math between map_value pointer and register with unbounded min value is not allowed
+c21-O0,bcc__vfsstat.bpf.o,fentry_vfs_unlink,K04,1,success,compiled,,17,7,6,7,5,6,math between map_value pointer and register with unbounded min value is not allowed
+c21-O0,bcc__vfsstat.bpf.o,fentry_vfs_write,K04,1,success,compiled,,17,7,6,7,5,6,math between map_value pointer and register with unbounded min value is not allowed
+c21-O0,bcc__vfsstat.bpf.o,kprobe_vfs_create,K04,1,success,compiled,,17,7,6,7,5,6,math between map_value pointer and register with unbounded min value is not allowed
+c21-O0,bcc__vfsstat.bpf.o,kprobe_vfs_fsync,K04,1,success,compiled,,17,7,6,7,5,6,math between map_value pointer and register with unbounded min value is not allowed
+c21-O0,bcc__vfsstat.bpf.o,kprobe_vfs_mkdir,K04,1,success,compiled,,17,7,6,7,5,6,math between map_value pointer and register with unbounded min value is not allowed
+c21-O0,bcc__vfsstat.bpf.o,kprobe_vfs_open,K04,1,success,compiled,,17,7,6,7,5,6,math between map_value pointer and register with unbounded min value is not allowed
+c21-O0,bcc__vfsstat.bpf.o,kprobe_vfs_rmdir,K04,1,success,compiled,,17,7,6,7,5,6,math between map_value pointer and register with unbounded min value is not allowed
+c21-O0,bcc__vfsstat.bpf.o,kprobe_vfs_unlink,K04,1,success,compiled,,17,7,6,7,5,6,math between map_value pointer and register with unbounded min value is not allowed
+c21-O0,bcc__vfsstat.bpf.o,kprobe_vfs_write,K04,1,success,compiled,,17,7,6,7,5,6,math between map_value pointer and register with unbounded min value is not allowed
+c21-O0,epbt__lsm.bpf.o,prog,K03,1,success,compiled,,26,15,16,15,8,8,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [-4095, 0]"
+c21-O0,epbt__msan.bpf.o,prog,K04,1,failure,compiled,,38,33,19,33,26,21,math between fp pointer and register with unbounded min value is not allowed
+c21-O0,epbt__product.bpf.o,prog,K04,1,failure,compiled,,161,144,261,144,627,224,math between fp pointer and register with unbounded min value is not allowed
+c21-O0,epbt__simple_product.bpf.o,prog,K04,1,failure,compiled,,145,124,128,124,178,179,math between fp pointer and register with unbounded min value is not allowed
+c21-O0,epbt__test_asm_easy.bpf.o,prog,K11,1,success,compiled,,109,58,11298,58,7482,150,The sequence of 8193 jumps is too complex.
+c21-O0,epbt__test_spill.bpf.o,prog,K04,1,failure,compiled,,51,45,28,45,28,27,math between fp pointer and register with unbounded min value is not allowed
+c21-O0,epbt__uninit1.bpf.o,prog,K04,1,failure,compiled,,37,32,19,32,21,17,math between fp pointer and register with unbounded min value is not allowed
+c21-O0,eptp__fn_oob.bpf.o,handle_tracepoint,K04,1,failure,compiled,,18,17,12,17,2,2,math between fp pointer and register with unbounded min value is not allowed
+c21-O0,eptp__libbpf_bootstrap.bpf.o,handle_exit,K01,0,failure,compiled,,127,100,48,100,82,82,R1 invalid mem access 'scalar'
+c21-O0,eptp__libbpf_bootstrap.bpf.o,prog,K01,0,failure,compiled,,87,77,35,77,60,62,R1 invalid mem access 'scalar'
+c21-O0,eptp__libbpf_fentry.bpf.o,do_unlinkat_exit,K01,0,failure,compiled,,27,17,8,17,12,13,R2 invalid mem access 'scalar'
+c21-O0,eptp__libbpf_fentry.bpf.o,prog,K01,0,failure,compiled,,24,15,7,15,10,11,R2 invalid mem access 'scalar'
+c21-O0,eptp__libbpf_kprobe.bpf.o,do_unlinkat_exit,K01,0,failure,compiled,,22,14,2,14,10,11,R1 invalid mem access 'scalar'
+c21-O0,eptp__libbpf_kprobe.bpf.o,prog,K01,0,failure,compiled,,41,28,2,28,18,19,R1 invalid mem access 'scalar'
+c21-O0,eptp__libbpf_ksyscall.bpf.o,entry_probe,K01,0,failure,compiled,,144,136,8,136,48,55,R2 invalid mem access 'scalar'
+c21-O0,eptp__libbpf_ksyscall.bpf.o,prog,K01,0,failure,compiled,,169,161,8,161,60,70,R2 invalid mem access 'scalar'
+c21-O0,eptp__libbpf_lsm.bpf.o,prog,K03,1,success,compiled,,26,15,16,15,8,8,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [-4095, 0]"
+c21-O0,eptp__libbpf_task_iter.bpf.o,prog,K01,0,failure,compiled,,112,72,2,72,51,44,R2 invalid mem access 'scalar'
+c21-O0,eptp__libbpf_uprobe.bpf.o,prog,K01,0,failure,compiled,,24,17,2,17,7,8,R1 invalid mem access 'scalar'
+c21-O0,eptp__libbpf_uprobe.bpf.o,uprobe_sub,K01,0,failure,compiled,,24,17,2,17,7,8,R1 invalid mem access 'scalar'
+c21-O0,eptp__libbpf_uprobe.bpf.o,uretprobe_add,K01,0,failure,compiled,,17,11,2,11,6,7,R1 invalid mem access 'scalar'
+c21-O0,eptp__libbpf_uprobe.bpf.o,uretprobe_sub,K01,0,failure,compiled,,17,11,2,11,6,7,R1 invalid mem access 'scalar'
+c21-O0,eptp__tengjiang_syscount.bpf.o,prog,K01,0,failure,compiled,,47,41,3,41,33,35,R2 invalid mem access 'scalar'
+c21-O0,eptp__tengjiang_xdp.bpf.o,prog,K01,0,failure,compiled,,60,42,2,42,24,21,R2 invalid mem access 'scalar'
+c21-O0,lbb__bootstrap.bpf.o,handle_exec,K01,0,failure,compiled,,87,77,35,77,60,62,R1 invalid mem access 'scalar'
+c21-O0,lbb__bootstrap.bpf.o,handle_exit,K01,0,failure,compiled,,127,100,48,100,82,82,R1 invalid mem access 'scalar'
+c21-O0,lbb__bootstrap_legacy.bpf.o,handle_exec,K01,0,failure,compiled,,100,93,45,93,76,80,R1 invalid mem access 'scalar'
+c21-O0,lbb__bootstrap_legacy.bpf.o,handle_exit,K01,0,failure,compiled,,138,117,60,117,99,101,R1 invalid mem access 'scalar'
+c21-O0,lbb__fentry.bpf.o,do_unlinkat,K01,0,failure,compiled,,24,15,7,15,10,11,R2 invalid mem access 'scalar'
+c21-O0,lbb__fentry.bpf.o,do_unlinkat_exit,K01,0,failure,compiled,,27,17,8,17,12,13,R2 invalid mem access 'scalar'
+c21-O0,lbb__kprobe.bpf.o,do_unlinkat,K01,0,failure,compiled,,41,28,2,28,18,19,R1 invalid mem access 'scalar'
+c21-O0,lbb__kprobe.bpf.o,do_unlinkat_exit,K01,0,failure,compiled,,22,14,2,14,10,11,R1 invalid mem access 'scalar'
+c21-O0,lbb__ksyscall.bpf.o,entry_probe,K01,0,failure,compiled,,144,136,8,136,48,55,R2 invalid mem access 'scalar'
+c21-O0,lbb__ksyscall.bpf.o,tgkill_entry,K01,0,failure,compiled,,169,161,8,161,60,70,R2 invalid mem access 'scalar'
+c21-O0,lbb__lsm.bpf.o,lsm_bpf,K03,1,success,compiled,,26,15,16,15,8,8,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [-4095, 0]"
+c21-O0,lbb__task_iter.bpf.o,get_tasks,K01,0,failure,compiled,,112,72,2,72,51,44,R2 invalid mem access 'scalar'
+c21-O0,lbb__tc.bpf.o,tc_ingress,K01,0,failure,compiled,,65,42,3,42,21,18,R2 invalid mem access 'scalar'
+c21-O0,lbb__uprobe.bpf.o,uprobe_add,K01,0,failure,compiled,,24,17,2,17,7,8,R1 invalid mem access 'scalar'
+c21-O0,lbb__uprobe.bpf.o,uprobe_sub,K01,0,failure,compiled,,24,17,2,17,7,8,R1 invalid mem access 'scalar'
+c21-O0,lbb__uprobe.bpf.o,uretprobe_add,K01,0,failure,compiled,,17,11,2,11,6,7,R1 invalid mem access 'scalar'
+c21-O0,lbb__uprobe.bpf.o,uretprobe_sub,K01,0,failure,compiled,,17,11,2,11,6,7,R1 invalid mem access 'scalar'
+c21-O0,st__access_map_in_map.bpf.o,access_map_in_array,K13,1,success,compiled,,59,48,22573,48,18457,34,infinite loop detected at insn 43
+c21-O0,st__access_map_in_map.bpf.o,access_map_in_htab,K13,1,success,compiled,,59,48,22573,48,18457,34,infinite loop detected at insn 43
+c21-O0,st__access_map_in_map.bpf.o,sleepable_access_map_in_array,K13,1,success,compiled,,59,48,22573,48,18457,34,infinite loop detected at insn 43
+c21-O0,st__access_map_in_map.bpf.o,sleepable_access_map_in_htab,K13,1,success,compiled,,59,48,22573,48,18457,34,infinite loop detected at insn 43
+c21-O0,st__arena_atomics.bpf.o,and,K22,1,failure,compiled,,32,20,12,20,16,19,BPF_ATOMIC stores into R2 arena is not allowed
+c21-O0,st__arena_atomics.bpf.o,or,K22,1,failure,compiled,,32,20,12,20,16,19,BPF_ATOMIC stores into R2 arena is not allowed
+c21-O0,st__arena_atomics.bpf.o,xor,K22,1,failure,compiled,,32,20,12,20,16,19,BPF_ATOMIC stores into R2 arena is not allowed
+c21-O0,st__bench_local_storage_create.bpf.o,kmalloc,K02,0,failure,none,,,,0,21,5,6,fd 6 is not pointing to valid bpf_map
+c21-O0,st__bench_local_storage_create.bpf.o,sched_process_fork,K02,0,failure,none,,,,0,43,22,21,fd 6 is not pointing to valid bpf_map
+c21-O0,st__bench_local_storage_create.bpf.o,socket_post_create,K02,0,failure,none,,,,0,58,26,24,fd 6 is not pointing to valid bpf_map
+c21-O0,st__bind4_prog.bpf.o,bind_v4_prog,K03,1,success,compiled,,362,272,404,272,356,235,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 3]"
+c21-O0,st__bind6_prog.bpf.o,bind_v6_prog,K04,1,failure,compiled,,424,314,67,314,421,298,math between ctx pointer and register with unbounded min value is not allowed
+c21-O0,st__bind_perm.bpf.o,bind_v4_prog,K03,1,success,compiled,,35,18,19,18,15,12,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 3]"
+c21-O0,st__bind_perm.bpf.o,bind_v6_prog,K03,1,success,compiled,,35,18,19,18,15,12,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 3]"
+c21-O0,st__bloom_filter_map.bpf.o,check_bloom,K02,0,failure,compiled,,38,28,5,28,25,26,missing btf func_info
+c21-O0,st__bloom_filter_map.bpf.o,inner_map,K02,0,failure,compiled,,56,44,21,44,36,37,missing btf func_info
+c21-O0,st__bpf_cc_cubic.bpf.o,bpf_cubic_cong_control,K01,0,failure,none,,,,0,456,189,116,R1 invalid mem access 'scalar'
+c21-O0,st__bpf_cubic.bpf.o,bpf_cubic_acked,K02,0,failure,none,,,,0,328,153,90,fd 4 is not pointing to valid bpf_map
+c21-O0,st__bpf_cubic.bpf.o,bpf_cubic_cong_avoid,K02,0,failure,none,,,,0,669,2304,274,fd 5 is not pointing to valid bpf_map
+c21-O0,st__bpf_cubic.bpf.o,bpf_cubic_cwnd_event,K01,0,failure,none,,,,0,73,25,20,R1 invalid mem access 'scalar'
+c21-O0,st__bpf_cubic.bpf.o,bpf_cubic_init,K02,0,failure,none,,,,0,112,23,23,fd 5 is not pointing to valid bpf_map
+c21-O0,st__bpf_cubic.bpf.o,bpf_cubic_recalc_ssthresh,K02,0,failure,none,,,,0,81,24,22,fd 5 is not pointing to valid bpf_map
+c21-O0,st__bpf_cubic.bpf.o,bpf_cubic_state,K01,0,failure,none,,,,0,89,27,26,R1 invalid mem access 'scalar'
+c21-O0,st__bpf_dctcp.bpf.o,bpf_dctcp_cwnd_event,K01,0,failure,none,,,,0,169,87,55,R1 invalid mem access 'scalar'
+c21-O0,st__bpf_dctcp.bpf.o,bpf_dctcp_cwnd_undo,K01,0,failure,none,,,,0,45,10,9,R1 invalid mem access 'scalar'
+c21-O0,st__bpf_dctcp.bpf.o,bpf_dctcp_init,K02,0,failure,none,,,,0,179,36,95,fd 5 is not pointing to valid bpf_map
+c21-O0,st__bpf_dctcp.bpf.o,bpf_dctcp_ssthresh,K01,0,failure,none,,,,0,61,21,20,R1 invalid mem access 'scalar'
+c21-O0,st__bpf_dctcp.bpf.o,bpf_dctcp_state,K01,0,failure,none,,,,0,154,34,43,R1 invalid mem access 'scalar'
+c21-O0,st__bpf_dctcp.bpf.o,bpf_dctcp_update_alpha,K02,0,failure,none,,,,0,179,73,40,fd 7 is not pointing to valid bpf_map
+c21-O0,st__bpf_hashmap_full_update_bench.bpf.o,benchmark,K02,0,failure,compiled,,42,41,11,41,32,35,missing btf func_info
+c21-O0,st__bpf_iter_bpf_array_map.bpf.o,dump_bpf_array_map,K01,0,failure,compiled,,75,50,10,50,47,44,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_iter_bpf_hash_map.bpf.o,dump_bpf_hash_map,K01,0,failure,compiled,,169,128,4,128,107,101,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_iter_bpf_hash_map.bpf.o,sleepable_dummy_dump,K01,0,failure,compiled,,28,20,3,20,13,13,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_iter_bpf_link.bpf.o,dump_bpf_link,K01,0,failure,compiled,,31,20,4,20,14,13,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_iter_bpf_map.bpf.o,dump_bpf_map,K01,0,failure,compiled,,89,70,3,70,54,39,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_iter_bpf_sk_storage_helpers.bpf.o,delete_bpf_sk_storage_map,K02,0,failure,none,,,,0,13,8,7,fd 4 is not pointing to valid bpf_map
+c21-O0,st__bpf_iter_bpf_sk_storage_helpers.bpf.o,fill_socket_owner,K02,0,failure,none,,,,0,56,24,18,fd 4 is not pointing to valid bpf_map
+c21-O0,st__bpf_iter_bpf_sk_storage_helpers.bpf.o,negate_socket_local_storage,K02,0,failure,none,,,,0,32,14,13,fd 4 is not pointing to valid bpf_map
+c21-O0,st__bpf_iter_bpf_sk_storage_map.bpf.o,rw_bpf_sk_storage_map,K02,0,failure,none,,,,0,46,27,25,fd 5 is not pointing to valid bpf_map
+c21-O0,st__bpf_iter_ipv6_route.bpf.o,dump_ipv6_route,K01,0,failure,compiled,,219,177,2,177,216,113,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_iter_ksym.bpf.o,dump_ksym,K01,0,failure,compiled,,311,242,4,242,241,141,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_iter_netlink.bpf.o,dump_netlink,K01,0,failure,compiled,,190,154,2,154,97,96,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_iter_setsockopt.bpf.o,change_tcp_cc,K01,0,failure,compiled,,161,131,4,131,333,72,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_iter_setsockopt_unix.bpf.o,change_sndbuf,K01,0,failure,compiled,,124,87,2,87,139,128,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_iter_sockmap.bpf.o,copy,K03,1,success,compiled,,74,50,58,50,52,43,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__bpf_iter_task_btf.bpf.o,dump_task_struct,K01,0,failure,compiled,,82,60,2,60,45,42,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_iter_task_file.bpf.o,dump_task_file,K01,0,failure,compiled,,148,121,2,121,76,63,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_iter_task_stack.bpf.o,dump_task_stack,K01,0,failure,compiled,,99,70,2,70,7209,55,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_iter_task_stack.bpf.o,get_task_user_stacks,K01,0,failure,compiled,,54,34,2,34,21,22,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_iter_task_vmas.bpf.o,proc_maps,K01,0,failure,compiled,,239,193,2,193,143,120,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_iter_tasks.bpf.o,dump_task,K01,0,failure,compiled,,104,85,2,85,79,54,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_iter_tasks.bpf.o,dump_task_sleepable,K01,0,failure,compiled,,175,140,3,140,105,100,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_iter_tcp4.bpf.o,dump_tcp4,K01,0,failure,compiled,,789,726,4,726,761,430,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_iter_tcp6.bpf.o,dump_tcp6,K01,0,failure,compiled,,914,863,4,863,884,492,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_iter_test_kern1.bpf.o,dump_task,K01,0,failure,compiled,,34,26,2,26,18,17,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_iter_test_kern2.bpf.o,dump_task,K01,0,failure,compiled,,34,26,2,26,18,17,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_iter_test_kern4.bpf.o,dump_bpf_map,K01,0,failure,compiled,,136,109,2,109,77,68,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_iter_udp4.bpf.o,dump_udp4,K01,0,failure,compiled,,232,176,3,176,138,94,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_iter_udp6.bpf.o,dump_udp6,K01,0,failure,compiled,,264,211,3,211,129,113,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_iter_unix.bpf.o,dump_unix,K01,0,failure,compiled,,300,222,2,222,9103,132,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_iter_vma_offset.bpf.o,get_vma_offset,K01,0,failure,compiled,,124,99,3,99,60,51,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_loop.bpf.o,prog_invalid_flags,K02,0,failure,compiled,,49,39,14,39,47,31,missing btf func_info
+c21-O0,st__bpf_loop.bpf.o,prog_nested_calls,K02,0,failure,compiled,,82,68,16,68,142,60,missing btf func_info
+c21-O0,st__bpf_loop.bpf.o,prog_non_constant_callback,K02,0,failure,compiled,,49,35,14,35,38,33,missing btf func_info
+c21-O0,st__bpf_loop.bpf.o,prog_null_ctx,K02,0,failure,compiled,,30,23,11,23,20,21,missing btf func_info
+c21-O0,st__bpf_loop.bpf.o,stack_check,K02,0,failure,compiled,,158,136,87,136,292,272,missing btf func_info
+c21-O0,st__bpf_loop.bpf.o,test_prog,K02,0,failure,compiled,,64,52,14,52,65,40,missing btf func_info
+c21-O0,st__bpf_loop_bench.bpf.o,benchmark,K02,0,failure,compiled,,31,24,1,24,22,24,missing btf func_info
+c21-O0,st__bpf_mod_race.bpf.o,fexit_init_module,K01,0,failure,compiled,,28,18,6,18,10,11,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_mod_race.bpf.o,widen_race,K01,0,failure,compiled,,38,27,6,27,17,18,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_syscall_macro.bpf.o,handle_sys_prctl,K01,0,failure,compiled,,174,140,13,140,105,116,R1 invalid mem access 'scalar'
+c21-O0,st__bpf_syscall_macro.bpf.o,prctl_enter,K01,0,failure,compiled,,212,141,7,141,66,83,R2 invalid mem access 'scalar'
+c21-O0,st__bpf_syscall_macro.bpf.o,splice_enter,K01,0,failure,compiled,,239,169,7,169,82,104,R2 invalid mem access 'scalar'
+c21-O0,st__bprm_opts.bpf.o,secure_exec,K02,0,failure,none,,,,0,26,18,16,fd 4 is not pointing to valid bpf_map
+c21-O0,st__btf_type_tag_percpu.bpf.o,test_percpu_helper,K01,0,failure,compiled,,25,15,6,15,10,9,R2 invalid mem access 'scalar'
+c21-O0,st__cgroup_ancestor.bpf.o,log_cgroup_id,K01,0,failure,compiled,,87,51,3,51,36,33,R2 invalid mem access 'scalar'
+c21-O0,st__cgroup_hierarchical_stats.bpf.o,counter,K01,0,failure,compiled,,83,62,16,62,34,33,R2 invalid mem access 'scalar'
+c21-O0,st__cgroup_hierarchical_stats.bpf.o,dumper,K01,0,failure,compiled,,83,64,8,64,42,40,R2 invalid mem access 'scalar'
+c21-O0,st__cgroup_hierarchical_stats.bpf.o,flusher,K01,0,failure,compiled,,144,105,13,105,98,76,R2 invalid mem access 'scalar'
+c21-O0,st__cgroup_iter.bpf.o,cgroup_id_printer,K01,0,failure,compiled,,105,79,2,79,71,50,R2 invalid mem access 'scalar'
+c21-O0,st__cgroup_skb_sk_lookup_kern.bpf.o,ingress_lookup,K03,1,failure,compiled,,170,140,8,140,96,86,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__cgroup_tcp_skb.bpf.o,client_egress,K03,1,failure,compiled,,197,141,17,141,91,68,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 3]"
+c21-O0,st__cgroup_tcp_skb.bpf.o,client_egress_srv,K03,1,failure,compiled,,207,149,17,149,121,73,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 3]"
+c21-O0,st__cgroup_tcp_skb.bpf.o,client_ingress,K03,1,failure,compiled,,219,157,17,157,121,73,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__cgroup_tcp_skb.bpf.o,client_ingress_srv,K03,1,failure,compiled,,197,141,17,141,91,68,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__cgroup_tcp_skb.bpf.o,server_egress,K03,1,failure,compiled,,207,149,17,149,121,73,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 3]"
+c21-O0,st__cgroup_tcp_skb.bpf.o,server_egress_srv,K03,1,failure,compiled,,197,141,17,141,91,68,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 3]"
+c21-O0,st__cgroup_tcp_skb.bpf.o,server_ingress,K03,1,failure,compiled,,231,164,17,164,105,80,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__cgroup_tcp_skb.bpf.o,server_ingress_srv,K03,1,failure,compiled,,253,180,17,180,108,82,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__cgrp_kfunc_success.bpf.o,test_cgrp_acquire_leave_in_map,K01,0,failure,compiled,,133,105,38,105,75,60,R1 invalid mem access 'scalar'
+c21-O0,st__cgrp_kfunc_success.bpf.o,test_cgrp_from_id,K01,0,failure,compiled,,109,77,34,77,51,42,R2 invalid mem access 'scalar'
+c21-O0,st__cgrp_kfunc_success.bpf.o,test_cgrp_get_ancestors,K01,0,failure,compiled,,127,91,34,91,54,47,R2 invalid mem access 'scalar'
+c21-O0,st__cgrp_kfunc_success.bpf.o,test_cgrp_get_release,K01,0,failure,compiled,,181,141,38,141,124,87,R1 invalid mem access 'scalar'
+c21-O0,st__cgrp_kfunc_success.bpf.o,test_cgrp_xchg_release,K01,0,failure,compiled,,204,155,38,155,140,101,R1 invalid mem access 'scalar'
+c21-O0,st__cgrp_ls_attach_cgroup.bpf.o,set_cookie,K02,0,failure,none,,,,0,62,31,24,fd 4 is not pointing to valid bpf_map
+c21-O0,st__cgrp_ls_attach_cgroup.bpf.o,update_cookie_sockops,K02,0,failure,none,,,,0,77,35,29,fd 4 is not pointing to valid bpf_map
+c21-O0,st__cgrp_ls_attach_cgroup.bpf.o,update_cookie_tracing,K02,0,failure,none,,,,0,62,24,22,fd 4 is not pointing to valid bpf_map
+c21-O0,st__cgrp_ls_recursion.bpf.o,on_enter,K02,0,failure,none,,,,0,80,56,51,fd 6 is not pointing to valid bpf_map
+c21-O0,st__cgrp_ls_recursion.bpf.o,on_update,K02,0,failure,none,,,,0,74,61,59,fd 6 is not pointing to valid bpf_map
+c21-O0,st__cgrp_ls_sleepable.bpf.o,cgroup_iter,K02,0,failure,none,,,,0,39,18,16,fd 4 is not pointing to valid bpf_map
+c21-O0,st__cgrp_ls_sleepable.bpf.o,cgrp1_no_rcu_lock,K02,0,failure,none,,,,0,59,30,29,fd 5 is not pointing to valid bpf_map
+c21-O0,st__cgrp_ls_sleepable.bpf.o,yes_rcu_lock,K02,0,failure,none,,,,0,101,53,51,fd 5 is not pointing to valid bpf_map
+c21-O0,st__cgrp_ls_tp_btf.bpf.o,on_enter,K02,0,failure,none,,,,0,119,89,90,fd 6 is not pointing to valid bpf_map
+c21-O0,st__cgrp_ls_tp_btf.bpf.o,on_exit,K02,0,failure,none,,,,0,93,64,61,fd 6 is not pointing to valid bpf_map
+c21-O0,st__connect4_dropper.bpf.o,connect_v4_dropper,K03,1,success,compiled,,17,10,12,10,9,7,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__connect4_prog.bpf.o,connect_v4_prog,K03,1,failure,compiled,,402,323,422,323,623,340,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__connect6_prog.bpf.o,connect_v6_prog,K03,1,success,compiled,,115,83,105,83,97,73,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__connect_force_port4.bpf.o,connect4,K02,0,failure,none,,,,0,49,34,32,fd 4 is not pointing to valid bpf_map
+c21-O0,st__connect_force_port4.bpf.o,getpeername4,K02,0,failure,none,,,,0,63,35,32,fd 4 is not pointing to valid bpf_map
+c21-O0,st__connect_force_port4.bpf.o,getsockname4,K03,1,failure,none,,,,0,47,26,23,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [1, 1]"
+c21-O0,st__connect_force_port6.bpf.o,connect6,K02,0,failure,none,,,,0,69,46,43,fd 4 is not pointing to valid bpf_map
+c21-O0,st__connect_force_port6.bpf.o,getpeername6,K02,0,failure,none,,,,0,75,41,38,fd 4 is not pointing to valid bpf_map
+c21-O0,st__connect_force_port6.bpf.o,getsockname6,K03,1,failure,none,,,,0,53,28,26,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [1, 1]"
+c21-O0,st__core_kern_overflow.bpf.o,core_relo_proto,K01,0,failure,compiled,,8,7,2,7,5,6,R1 invalid mem access 'scalar'
+c21-O0,st__cpumask_success.bpf.o,test_and_or_xor,K99,1,success,compiled,,254,227,358,227,220,188,Unreleased reference id=4 alloc_insn=222 | Unreleased reference id=6 alloc_insn=222 | Unreleased reference id=8 alloc_insn=222
+c21-O0,st__cpumask_success.bpf.o,test_copy_any_anyand,K99,1,success,compiled,,255,228,351,228,211,198,Unreleased reference id=4 alloc_insn=223 | Unreleased reference id=6 alloc_insn=223 | Unreleased reference id=8 alloc_insn=223
+c21-O0,st__cpumask_success.bpf.o,test_global_mask_array_l2_rcu,K02,0,failure,compiled,,159,117,70,117,116,99,map '.bss.MASK' has to have BTF in order to use bpf_kptr_xchg
+c21-O0,st__cpumask_success.bpf.o,test_global_mask_array_one_rcu,K02,0,failure,compiled,,103,70,58,70,46,45,map '.bss.MASK' has to have BTF in order to use bpf_kptr_xchg
+c21-O0,st__cpumask_success.bpf.o,test_global_mask_array_rcu,K02,0,failure,compiled,,159,117,70,117,116,99,map '.bss.MASK' has to have BTF in order to use bpf_kptr_xchg
+c21-O0,st__cpumask_success.bpf.o,test_global_mask_nested_deep_array_rcu,K04,1,failure,compiled,,206,152,1049,152,1656,261,math between map_value pointer and register with unbounded min value is not allowed
+c21-O0,st__cpumask_success.bpf.o,test_global_mask_nested_deep_rcu,K04,1,failure,compiled,,195,139,180,139,445,122,math between map_value pointer and register with unbounded min value is not allowed
+c21-O0,st__cpumask_success.bpf.o,test_global_mask_nested_rcu,K02,0,failure,compiled,,159,117,70,117,116,99,map '.bss.MASK' has to have BTF in order to use bpf_kptr_xchg
+c21-O0,st__cpumask_success.bpf.o,test_global_mask_rcu,K02,0,failure,compiled,,106,72,58,72,48,48,map '.bss.MASK' has to have BTF in order to use bpf_kptr_xchg
+c21-O0,st__cpumask_success.bpf.o,test_insert_leave,K02,0,failure,compiled,,129,99,104,99,67,58,map '__cpumask_map' has to have BTF in order to use bpf_kptr_xchg
+c21-O0,st__cpumask_success.bpf.o,test_insert_remove_release,K02,0,failure,compiled,,161,123,98,123,96,80,map '__cpumask_map' has to have BTF in order to use bpf_kptr_xchg
+c21-O0,st__cpumask_success.bpf.o,test_intersects_subset,K99,1,success,compiled,,235,209,334,209,201,186,Unreleased reference id=4 alloc_insn=203 | Unreleased reference id=6 alloc_insn=203 | Unreleased reference id=8 alloc_insn=203
+c21-O0,st__crypto_bench.bpf.o,crypto_decrypt,K16,1,failure,compiled,,56,47,38,47,39,42,"arg#0 pointer type STRUCT bpf_crypto_ctx must point to scalar, or struct with scalar"
+c21-O0,st__crypto_bench.bpf.o,crypto_encrypt,K16,1,failure,compiled,,62,58,46,58,42,45,"arg#0 pointer type STRUCT bpf_crypto_ctx must point to scalar, or struct with scalar"
+c21-O0,st__crypto_bench.bpf.o,crypto_setup,K01,0,failure,compiled,,2277,1935,54,1935,922,918,R1 invalid mem access 'scalar'
+c21-O0,st__crypto_sanity.bpf.o,decrypt_sanity,K01,0,failure,compiled,,149,138,10,138,109,83,R2 invalid mem access 'scalar'
+c21-O0,st__crypto_sanity.bpf.o,encrypt_sanity,K01,0,failure,compiled,,152,141,12,141,94,82,R2 invalid mem access 'scalar'
+c21-O0,st__crypto_sanity.bpf.o,skb_crypto_setup,K01,0,failure,compiled,,2265,1925,54,1925,915,913,R1 invalid mem access 'scalar'
+c21-O0,st__decap_sanity.bpf.o,decap_sanity,K01,0,failure,compiled,,169,150,4,150,85,67,R2 invalid mem access 'scalar'
+c21-O0,st__dev_cgroup.bpf.o,bpf_prog1,K03,1,success,compiled,,27,14,22,14,23,15,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__dummy_st_ops_success.bpf.o,test_1,K01,0,failure,none,,,,0,21,7,7,R2 invalid mem access 'scalar'
+c21-O0,st__dummy_st_ops_success.bpf.o,test_2,K02,0,failure,none,,,,0,31,17,18,fd 4 is not pointing to valid bpf_map
+c21-O0,st__dynptr_fail.bpf.o,dynptr_invalidate_slice_success,K99,1,success,compiled,,74,68,104,68,66,62,Expected an initialized dynptr as arg #0
+c21-O0,st__dynptr_success.bpf.o,test_dynptr_data,K06,1,success,compiled,,114,93,93,93,80,70,"R2 unbounded memory access, use 'var &= const' or 'if (var < const)'"
+c21-O0,st__dynptr_success.bpf.o,test_dynptr_skb_data,K03,1,failure,compiled,,31,26,13,26,23,18,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 3]"
+c21-O0,st__dynptr_success.bpf.o,test_dynptr_skb_no_buff,K03,1,failure,compiled,,33,25,13,25,23,21,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 3]"
+c21-O0,st__dynptr_success.bpf.o,test_dynptr_skb_strcmp,K03,1,failure,compiled,,34,29,13,29,23,23,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 3]"
+c21-O0,st__dynptr_success.bpf.o,test_read_write,K99,1,failure,compiled,,107,97,88,97,959,80,value -2147483648 makes fp pointer be out of bounds
+c21-O0,st__dynptr_success.bpf.o,test_ringbuf,K02,0,failure,compiled,,96,79,59,79,77,61,missing btf func_info
+c21-O0,st__dynptr_success.bpf.o,test_skb_readonly,K03,1,failure,compiled,,36,31,14,31,27,22,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 3]"
+c21-O0,st__exhandler_kern.bpf.o,trace_task_newtask,K01,0,failure,compiled,,54,30,13,30,20,18,R2 invalid mem access 'scalar'
+c21-O0,st__find_vma.bpf.o,handle_getpid,K01,0,failure,compiled,,87,78,6,78,74,53,R2 invalid mem access 'scalar'
+c21-O0,st__find_vma.bpf.o,handle_pe,K01,0,failure,compiled,,87,78,6,78,74,53,R2 invalid mem access 'scalar'
+c21-O0,st__for_each_array_map_elem.bpf.o,test_pkt_access,K02,0,failure,compiled,,80,59,4,59,62,57,missing btf func_info
+c21-O0,st__for_each_hash_map_elem.bpf.o,test_pkt_access,K02,0,failure,compiled,,121,96,7,96,135,81,missing btf func_info
+c21-O0,st__for_each_multi_maps.bpf.o,test_pkt_access,K02,0,failure,compiled,,43,35,7,35,65,27,missing btf func_info
+c21-O0,st__get_func_ip_test.bpf.o,test8,K01,0,failure,compiled,,30,18,2,18,14,12,R1 invalid mem access 'scalar'
+c21-O0,st__getpeername4_prog.bpf.o,getpeername_v4_prog,K01,0,failure,compiled,,13,11,2,11,4,4,R2 invalid mem access 'scalar'
+c21-O0,st__getpeername6_prog.bpf.o,getpeername_v6_prog,K01,0,failure,compiled,,28,26,2,26,7,7,R2 invalid mem access 'scalar'
+c21-O0,st__getsockname4_prog.bpf.o,getsockname_v4_prog,K01,0,failure,compiled,,13,11,2,11,4,4,R2 invalid mem access 'scalar'
+c21-O0,st__getsockname6_prog.bpf.o,getsockname_v6_prog,K01,0,failure,compiled,,28,26,2,26,7,7,R2 invalid mem access 'scalar'
+c21-O0,st__ima.bpf.o,bprm_committed_creds,K01,0,failure,compiled,,76,58,3,58,45,42,R2 invalid mem access 'scalar'
+c21-O0,st__ima.bpf.o,bprm_creds_for_exec,K01,0,failure,compiled,,87,65,10,65,60,47,R2 invalid mem access 'scalar'
+c21-O0,st__ima.bpf.o,kernel_read_file,K03,1,failure,compiled,,142,101,81,101,75,61,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [-4095, 0]"
+c21-O0,st__ip_check_defrag.bpf.o,defrag,K01,0,failure,compiled,,179,129,3,129,70,63,R2 invalid mem access 'scalar'
+c21-O0,st__iters_num.bpf.o,num_fail_elem_cnt,K13,1,success,compiled,,40,27,473,27,873,90,infinite loop detected at insn 10
+c21-O0,st__iters_num.bpf.o,num_overfetched_elem_cnt,K13,1,success,compiled,,37,26,472,26,865,89,infinite loop detected at insn 10
+c21-O0,st__kfree_skb.bpf.o,fentry_eth_type_trans,K16,1,failure,compiled,,37,19,3,19,12,11,func 'eth_type_trans' doesn't have 3-th argument | invalid bpf_context access off=16 size=8
+c21-O0,st__kfree_skb.bpf.o,fexit_eth_type_trans,K01,0,failure,compiled,,40,23,6,23,19,14,R2 invalid mem access 'scalar'
+c21-O0,st__kfree_skb.bpf.o,trace_kfree_skb,K01,0,failure,compiled,,151,126,7,126,80,84,R2 invalid mem access 'scalar'
+c21-O0,st__kprobe_multi_session.bpf.o,test_kprobe,K03,1,failure,compiled,,91,69,30,69,211,74,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__kprobe_multi_session_cookie.bpf.o,test_kprobe_1,K03,1,success,compiled,,46,29,35,29,26,25,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__kprobe_multi_session_cookie.bpf.o,test_kprobe_2,K03,1,success,compiled,,46,29,35,29,26,24,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__kprobe_multi_session_cookie.bpf.o,test_kprobe_3,K03,1,success,compiled,,46,29,35,29,26,24,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__local_storage.bpf.o,exec,K02,0,failure,none,,,,0,62,28,28,fd 9 is not pointing to valid bpf_map
+c21-O0,st__local_storage.bpf.o,inode_rename,K02,0,failure,none,,,,0,70,33,30,fd 4 is not pointing to valid bpf_map
+c21-O0,st__local_storage.bpf.o,socket_bind,K02,0,failure,none,,,,0,118,57,55,fd 9 is not pointing to valid bpf_map
+c21-O0,st__local_storage.bpf.o,socket_post_create,K02,0,failure,none,,,,0,52,20,18,fd 9 is not pointing to valid bpf_map
+c21-O0,st__local_storage.bpf.o,unlink_hook,K02,0,failure,none,,,,0,109,54,49,fd 9 is not pointing to valid bpf_map
+c21-O0,st__local_storage_bench.bpf.o,get_local,K02,0,failure,none,,,,0,116,135,123,fd 8 is not pointing to valid bpf_map
+c21-O0,st__local_storage_rcu_tasks_trace_bench.bpf.o,get_local,K02,0,failure,none,,,,0,31,21,22,fd 4 is not pointing to valid bpf_map
+c21-O0,st__local_storage_rcu_tasks_trace_bench.bpf.o,postgp,K02,0,failure,none,,,,0,39,35,28,fd 5 is not pointing to valid bpf_map
+c21-O0,st__local_storage_rcu_tasks_trace_bench.bpf.o,pregp_step,K02,0,failure,none,,,,0,7,5,6,fd 5 is not pointing to valid bpf_map
+c21-O0,st__loop1.bpf.o,nested_loops,K13,1,success,compiled,,42,21,473104,21,361349,21,infinite loop detected at insn 9
+c21-O0,st__loop2.bpf.o,while_true,K13,1,success,compiled,,23,13,1270,13,1783,12,infinite loop detected at insn 16
+c21-O0,st__loop4.bpf.o,combinations,K13,1,success,compiled,,25,12,583,12,524,14,infinite loop detected at insn 19
+c21-O0,st__loop5.bpf.o,while_true,K13,1,success,compiled,,34,18,68,18,84,18,infinite loop detected at insn 24
+c21-O0,st__loop6.bpf.o,trace_virtqueue_add_sgs,K11,1,success,compiled,,225,173,10839,173,9945,153,The sequence of 8193 jumps is too complex.
+c21-O0,st__lru_bug.bpf.o,nanosleep,K01,0,failure,compiled,,60,51,34,51,38,40,R2 invalid mem access 'scalar'
+c21-O0,st__lru_bug.bpf.o,printk,K01,0,failure,compiled,,26,23,8,23,17,18,R2 invalid mem access 'scalar'
+c21-O0,st__lsm.bpf.o,test_int_hook,K03,1,failure,compiled,,88,60,14,60,28,26,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [-4095, 0]"
+c21-O0,st__lsm.bpf.o,test_sys_setdomainname,K01,0,failure,compiled,,65,43,3,43,35,22,R2 invalid mem access 'scalar'
+c21-O0,st__lsm.bpf.o,test_void_hook,K01,0,failure,compiled,,170,116,17,116,130,94,R2 invalid mem access 'scalar'
+c21-O0,st__lsm_cgroup.bpf.o,socket_alloc,K03,1,success,compiled,,64,45,35,45,31,35,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__lsm_cgroup.bpf.o,socket_bind,K01,0,failure,compiled,,94,86,25,86,40,38,R2 invalid mem access 'scalar'
+c21-O0,st__lsm_cgroup.bpf.o,socket_bind2,K01,0,failure,compiled,,94,86,25,86,40,38,R2 invalid mem access 'scalar'
+c21-O0,st__lsm_cgroup.bpf.o,socket_clone,K03,1,success,compiled,,71,47,47,47,38,37,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [1, 1] | Note, BPF_LSM_CGROUP that attach to void LSM hooks can't modify return v"
+c21-O0,st__lsm_cgroup.bpf.o,socket_post_create,K01,0,failure,compiled,,97,65,19,65,56,52,R2 invalid mem access 'scalar'
+c21-O0,st__lsm_cgroup.bpf.o,socket_post_create2,K01,0,failure,compiled,,97,65,19,65,56,52,R2 invalid mem access 'scalar'
+c21-O0,st__map_percpu_stats.bpf.o,dump_bpf_map,K01,0,failure,compiled,,45,35,2,35,22,21,R2 invalid mem access 'scalar'
+c21-O0,st__mptcp_sock.bpf.o,_sockops,K02,0,failure,none,,,,0,143,68,58,fd 4 is not pointing to valid bpf_map
+c21-O0,st__mptcp_sock.bpf.o,trace_mptcp_pm_new_connection,K02,0,failure,none,,,,0,23,10,9,fd 5 is not pointing to valid bpf_map
+c21-O0,st__recvmsg4_prog.bpf.o,recvmsg4_prog,K03,1,success,compiled,,66,42,53,42,35,28,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [1, 1]"
+c21-O0,st__recvmsg6_prog.bpf.o,recvmsg6_prog,K03,1,success,compiled,,72,45,56,45,37,33,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [1, 1]"
+c21-O0,st__sendmsg4_prog.bpf.o,sendmsg_v4_prog,K03,1,success,compiled,,73,50,70,50,51,35,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__sendmsg6_prog.bpf.o,sendmsg_v6_prog,K03,1,success,compiled,,80,53,70,53,46,39,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__setget_sockopt.bpf.o,_getsockopt,K01,0,failure,compiled,,68,52,3,52,25,22,R2 invalid mem access 'scalar'
+c21-O0,st__setget_sockopt.bpf.o,skops_sockopt,K01,0,failure,compiled,,813,595,3,595,4735,734,R2 invalid mem access 'scalar'
+c21-O0,st__setget_sockopt.bpf.o,socket_post_create,K01,0,failure,compiled,,700,529,7,529,1059,491,R2 invalid mem access 'scalar'
+c21-O0,st__skb_pkt_end.bpf.o,main_prog,K05,1,success,compiled,,65,32,43,32,23,20,"invalid access to packet, off=23 size=1, R1(id=0,off=23,r=0) | R1 offset is outside of the packet"
+c21-O0,st__sock_destroy_prog.bpf.o,iter_tcp6_client,K01,0,failure,compiled,,49,39,3,39,23,20,R2 invalid mem access 'scalar'
+c21-O0,st__sock_destroy_prog.bpf.o,iter_tcp6_server,K01,0,failure,compiled,,58,36,2,36,26,20,R2 invalid mem access 'scalar'
+c21-O0,st__sock_destroy_prog.bpf.o,iter_udp6_client,K01,0,failure,compiled,,42,32,3,32,22,18,R2 invalid mem access 'scalar'
+c21-O0,st__sock_destroy_prog.bpf.o,iter_udp6_server,K01,0,failure,compiled,,38,22,2,22,14,13,R2 invalid mem access 'scalar'
+c21-O0,st__sock_destroy_prog.bpf.o,sock_connect,K01,0,failure,compiled,,62,55,7,55,38,30,R2 invalid mem access 'scalar'
+c21-O0,st__sock_iter_batch.bpf.o,iter_tcp_soreuse,K01,0,failure,compiled,,491,285,3,285,302,167,R2 invalid mem access 'scalar'
+c21-O0,st__sock_iter_batch.bpf.o,iter_udp_soreuse,K01,0,failure,compiled,,147,120,3,120,71,51,R2 invalid mem access 'scalar'
+c21-O0,st__sockopt_multi.bpf.o,_getsockopt_child,K03,1,success,compiled,,51,28,37,28,36,25,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__sockopt_multi.bpf.o,_getsockopt_parent,K03,1,success,compiled,,51,28,37,28,36,25,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__sockopt_multi.bpf.o,_setsockopt,K03,1,success,compiled,,45,25,33,25,34,24,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__sockopt_qos_to_cc.bpf.o,sockopt_qos_to_cc,K01,0,failure,compiled,,102,83,3,83,64,53,R2 invalid mem access 'scalar'
+c21-O0,st__stacktrace_map_skip.bpf.o,oncpu,K06,1,success,compiled,,72,59,60,59,51,48,"R3 unbounded memory access, use 'var &= const' or 'if (var < const)'"
+c21-O0,st__strncmp_bench.bpf.o,strncmp_no_helper,K06,1,success,compiled,,57,33,56,33,21,32,"R1 unbounded memory access, make sure to bounds check any such access"
+c21-O0,st__syscall.bpf.o,update_outer_map,K01,0,failure,compiled,,196,185,47,185,161,137,R1 invalid mem access 'scalar'
+c21-O0,st__tcp_ca_update.bpf.o,ca_update_1_init,K02,0,failure,none,,,,0,11,5,6,fd 4 is not pointing to valid bpf_map
+c21-O0,st__tcp_ca_update.bpf.o,ca_update_2_init,K02,0,failure,none,,,,0,11,5,6,fd 4 is not pointing to valid bpf_map
+c21-O0,st__tcp_ca_update.bpf.o,ca_update_ssthresh,K01,0,failure,none,,,,0,15,3,3,R1 invalid mem access 'scalar'
+c21-O0,st__tcp_ca_update.bpf.o,ca_update_undo_cwnd,K01,0,failure,none,,,,0,15,3,3,R1 invalid mem access 'scalar'
+c21-O0,st__tcp_ca_write_sk_pacing.bpf.o,write_sk_pacing_cong_control,K01,0,failure,none,,,,0,128,37,27,R2 invalid mem access 'scalar'
+c21-O0,st__tcp_ca_write_sk_pacing.bpf.o,write_sk_pacing_init,K01,0,failure,none,,,,0,13,7,7,R2 invalid mem access 'scalar'
+c21-O0,st__tcp_ca_write_sk_pacing.bpf.o,write_sk_pacing_ssthresh,K01,0,failure,none,,,,0,15,3,3,R1 invalid mem access 'scalar'
+c21-O0,st__tcp_ca_write_sk_pacing.bpf.o,write_sk_pacing_undo_cwnd,K01,0,failure,none,,,,0,15,3,3,R1 invalid mem access 'scalar'
+c21-O0,st__tcp_rtt.bpf.o,_sockops,K02,0,failure,none,,,,0,77,44,39,fd 4 is not pointing to valid bpf_map
+c21-O0,st__test_access_variable_array.bpf.o,fentry_fentry,K01,0,failure,compiled,,19,12,5,12,6,7,R2 invalid mem access 'scalar'
+c21-O0,st__test_attach_probe.bpf.o,handle_kprobe_auto,K01,0,failure,compiled,,84,53,7,53,22,24,R2 invalid mem access 'scalar'
+c21-O0,st__test_attach_probe.bpf.o,handle_kretprobe_auto,K01,0,failure,compiled,,14,9,2,9,4,5,R1 invalid mem access 'scalar'
+c21-O0,st__test_attach_probe.bpf.o,handle_uprobe_byname2,K01,0,failure,compiled,,33,23,2,23,18,15,R1 invalid mem access 'scalar'
+c21-O0,st__test_attach_probe.bpf.o,handle_uretprobe_byname2,K01,0,failure,compiled,,14,9,2,9,4,5,R1 invalid mem access 'scalar'
+c21-O0,st__test_bpf_cookie.bpf.o,test_int_hook,K03,1,success,compiled,,51,35,38,35,21,20,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [-4095, 0]"
+c21-O0,st__test_bpf_nf.bpf.o,nf_skb_ct_test,K99,1,failure,fallback,invalid input: reserved fields or an unknown opcode,,,0,767,666,485,unknown opcode 8d
+c21-O0,st__test_bpf_nf.bpf.o,nf_xdp_ct_test,K99,1,failure,fallback,invalid input: reserved fields or an unknown opcode,,,0,767,666,485,unknown opcode 8d
+c21-O0,st__test_btf_skc_cls_ingress.bpf.o,cls_ingress,K01,0,failure,compiled,,394,301,3,301,233,194,R2 invalid mem access 'scalar'
+c21-O0,st__test_cgroup1_hierarchy.bpf.o,lsm_run,K01,0,failure,compiled,,96,77,16,77,87,47,R2 invalid mem access 'scalar'
+c21-O0,st__test_cgroup1_hierarchy.bpf.o,lsm_s_run,K01,0,failure,compiled,,96,77,16,77,87,47,R2 invalid mem access 'scalar'
+c21-O0,st__test_cls_redirect_dynptr.bpf.o,cls_redirect,K11,1,failure,compiled,,1840,1673,74230,1673,2830,1275,The sequence of 8193 jumps is too complex.
+c21-O0,st__test_cls_redirect_subprogs.bpf.o,cls_redirect,K11,1,failure,compiled,,2583,2147,288202,2147,64049,1310,The sequence of 8193 jumps is too complex.
+c21-O0,st__test_core_extern.bpf.o,handle_sys_enter,K99,1,failure,fallback,invalid input: reserved fields or an unknown opcode,,,0,101,69,96,unknown opcode 8d
+c21-O0,st__test_core_read_macros.bpf.o,handler,K01,0,failure,compiled,,164,139,11,139,104,112,R1 invalid mem access 'scalar'
+c21-O0,st__test_core_reloc_existence.bpf.o,test_core_existence,K01,0,failure,compiled,,133,45,4,45,28,74,R1 invalid mem access 'scalar'
+c21-O0,st__test_core_reloc_kernel.bpf.o,test_core_kernel,K01,0,failure,compiled,,601,528,15,528,461,422,R1 invalid mem access 'scalar'
+c21-O0,st__test_core_reloc_type_based.bpf.o,test_core_type_based,K01,0,failure,compiled,,314,220,4,220,155,156,R1 invalid mem access 'scalar'
+c21-O0,st__test_core_reloc_type_id.bpf.o,test_core_type_id,K01,0,failure,compiled,,107,65,4,65,43,64,R1 invalid mem access 'scalar'
+c21-O0,st__test_core_retro.bpf.o,handle_sys_enter,K01,0,failure,compiled,,49,40,6,40,30,30,R1 invalid mem access 'scalar'
+c21-O0,st__test_d_path.bpf.o,prog_close,K01,0,failure,compiled,,62,42,20,42,34,36,R2 invalid mem access 'scalar'
+c21-O0,st__test_d_path.bpf.o,prog_stat,K16,1,failure,compiled,,63,41,2,41,32,34,func 'security_inode_getattr' doesn't have 2-th argument | invalid bpf_context access off=8 size=8
+c21-O0,st__test_deny_namespace.bpf.o,test_userns_create,K01,0,failure,compiled,,31,17,4,17,10,9,R2 invalid mem access 'scalar'
+c21-O0,st__test_fsverity.bpf.o,test_file_open,K99,1,success,compiled,,66,52,540,52,424,41,value -2147483648 makes map_value pointer be out of bounds
+c21-O0,st__test_get_stack_rawtp.bpf.o,bpf_prog1,K06,1,success,compiled,,113,95,97,95,76,74,"R3 unbounded memory access, use 'var &= const' or 'if (var < const)'"
+c21-O0,st__test_get_xattr.bpf.o,test_file_open,K99,1,success,compiled,,53,43,40,43,33,33,"R2 invalid zero-sized read: u64=[0,4294967295]"
+c21-O0,st__test_get_xattr.bpf.o,test_inode_getxattr,K99,1,failure,compiled,,55,45,43,45,34,35,"R2 invalid zero-sized read: u64=[0,4294967295]"
+c21-O0,st__test_global_func8.bpf.o,global_func8,K03,1,success,compiled,,14,8,9,8,9,8,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__test_ksyms_btf.bpf.o,handler,K01,0,failure,compiled,,84,66,15,66,54,55,R2 invalid mem access 'scalar'
+c21-O0,st__test_l4lb_noinline.bpf.o,balancer_ingress,K05,1,success,compiled,,1294,827,10942,827,4522,594,"invalid access to packet, off=0 size=1, R1(id=2,off=0,r=0) | R1 offset is outside of the packet"
+c21-O0,st__test_l4lb_noinline_dynptr.bpf.o,balancer_ingress,K10,1,success,compiled,,1335,923,6382,923,1126,653,invalid size of register fill
+c21-O0,st__test_ldsx_insn.bpf.o,_getsockopt,K01,0,failure,compiled,,47,43,2,43,14,16,R4 invalid mem access 'scalar'
+c21-O0,st__test_ldsx_insn.bpf.o,_tc,K01,0,failure,compiled,,28,19,2,19,10,11,R3 invalid mem access 'scalar'
+c21-O0,st__test_libbpf_get_fd_by_id_opts.bpf.o,check_access,K03,1,success,compiled,,24,15,18,15,12,11,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [-4095, 0]"
+c21-O0,st__test_lookup_key.bpf.o,bpf,K03,1,success,compiled,,52,37,42,37,34,27,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [-4095, 0]"
+c21-O0,st__test_map_lock.bpf.o,bpf_map_lock_test,K03,1,failure,compiled,,69,54,17,54,62,61,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__test_map_lookup_percpu_elem.bpf.o,sysenter_getuid,K02,0,failure,compiled,,87,80,19,80,45,68,missing btf func_info
+c21-O0,st__test_map_ops.bpf.o,map_for_each_fail,K02,0,failure,compiled,,46,39,27,39,29,31,missing btf func_info
+c21-O0,st__test_map_ops.bpf.o,map_for_each_pass,K02,0,failure,compiled,,46,39,27,39,29,31,missing btf func_info
+c21-O0,st__test_migrate_reuseport.bpf.o,migrate_reuseport,K99,1,success,compiled,,79,63,68,63,48,41,R1 invalid mem access 'sock_common_or_null'
+c21-O0,st__test_misc_tcp_hdr_options.bpf.o,misc_estab,K03,1,success,compiled,,1150,1005,2705,1005,1061,523,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__test_module_attach.bpf.o,handle_raw_tp_writable_bare,K01,0,success,compiled,,30,19,17,19,21,18,R1 invalid mem access 'scalar'
+c21-O0,st__test_parse_tcp_hdr_opt.bpf.o,xdp_ingress_v6,K13,1,failure,compiled,,173,120,102,120,1430,63,infinite loop detected at insn 52
+c21-O0,st__test_parse_tcp_hdr_opt_dynptr.bpf.o,xdp_ingress_v6,K99,1,failure,compiled,,163,139,199,139,1235,70,caller: |  R10=fp0 fp-16=ctx() fp-24=????mmmm fp-32=mmmmmmmm fp-40=mmmmmmmm fp-48=m??????? fp-56=rdonly_mem(sz=20) fp-64=m???0 fp-72=mmmm???? fp-88=dynptr_xdp(i
+c21-O0,st__test_perf_skip.bpf.o,handler,K01,0,failure,compiled,,18,12,4,12,8,8,R3 invalid mem access 'scalar'
+c21-O0,st__test_pkt_access.bpf.o,test_pkt_access,K05,1,failure,compiled,,346,166,135,166,327,229,"invalid access to packet, off=16 size=2, R2(id=6,off=16,r=0) | R2 offset is outside of the packet"
+c21-O0,st__test_probe_user.bpf.o,handle_sys_connect,K01,0,failure,compiled,,121,89,7,89,41,57,R2 invalid mem access 'scalar'
+c21-O0,st__test_ptr_untrusted.bpf.o,lsm_run,K01,0,failure,compiled,,25,16,7,16,10,10,R2 invalid mem access 'scalar'
+c21-O0,st__test_rdonly_maps.bpf.o,full_loop,K99,1,success,compiled,,35,19,39,19,31,33,"invalid access to map value, value_size=20 off=20 size=4 | R1 min value is outside of the allowed memory range"
+c21-O0,st__test_seg6_loop.bpf.o,__add_egr_x,K99,1,success,compiled,,464,378,43098,378,12075,178,"R4 invalid zero-sized read: u64=[0,255]"
+c21-O0,st__test_sig_in_xattr.bpf.o,test_file_open,K03,1,failure,compiled,,92,79,52,79,68,66,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [-4095, 0]"
+c21-O0,st__test_sk_assign_libbpf.bpf.o,bpf_sk_assign_test,K05,1,failure,compiled,,335,230,218,230,292,128,"invalid access to packet, off=60 size=2, R1(id=0,off=60,r=38) | R1 offset is outside of the packet"
+c21-O0,st__test_sk_lookup.bpf.o,access_ctx_sk,K99,1,success,compiled,,129,106,107,106,103,69,R1 invalid mem access 'sock_or_null'
+c21-O0,st__test_sk_lookup.bpf.o,check_ifindex,K03,1,success,compiled,,11,6,7,6,6,5,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__test_sk_lookup.bpf.o,ctx_narrow_access,K03,1,success,compiled,,884,566,793,566,426,282,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__test_sk_lookup.bpf.o,redir_ip4,K03,1,success,compiled,,51,34,37,34,30,27,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__test_sk_lookup.bpf.o,redir_ip6,K03,1,success,compiled,,75,52,60,52,39,33,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__test_sk_lookup.bpf.o,redir_port,K03,1,success,compiled,,39,26,27,26,27,23,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__test_sk_lookup.bpf.o,select_sock_a,K03,1,success,compiled,,33,22,22,22,20,20,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__test_sk_lookup.bpf.o,select_sock_a_no_reuseport,K03,1,success,compiled,,33,22,22,22,20,20,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__test_sk_lookup.bpf.o,sk_assign_eexist,K03,1,success,compiled,,61,52,59,52,43,40,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__test_sk_lookup.bpf.o,sk_assign_esocknosupport,K03,1,success,compiled,,39,29,34,29,29,26,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__test_sk_lookup.bpf.o,sk_assign_null,K03,1,success,compiled,,91,75,91,75,70,55,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__test_sk_lookup.bpf.o,sk_assign_replace_flag,K03,1,success,compiled,,60,51,58,51,43,39,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__test_sk_storage_tracing.bpf.o,inet_csk_accept,K02,0,failure,none,,,,0,51,26,26,fd 4 is not pointing to valid bpf_map
+c21-O0,st__test_sk_storage_tracing.bpf.o,tcp_bad_csum,K02,0,failure,none,,,,0,17,8,9,fd 4 is not pointing to valid bpf_map
+c21-O0,st__test_sk_storage_tracing.bpf.o,tcp_retransmit_synack,K02,0,failure,none,,,,0,26,13,15,fd 4 is not pointing to valid bpf_map
+c21-O0,st__test_sk_storage_tracing.bpf.o,trace_inet_csk_listen_start,K02,0,failure,none,,,,0,47,26,26,fd 4 is not pointing to valid bpf_map
+c21-O0,st__test_sk_storage_tracing.bpf.o,trace_inet_sock_set_state,K02,0,failure,none,,,,0,37,19,17,fd 4 is not pointing to valid bpf_map
+c21-O0,st__test_sk_storage_tracing.bpf.o,trace_tcp_connect,K02,0,failure,none,,,,0,47,26,26,fd 4 is not pointing to valid bpf_map
+c21-O0,st__test_skb_ctx.bpf.o,process,K04,1,failure,compiled,,81,54,27,54,53,42,math between ctx pointer and register with unbounded min value is not allowed
+c21-O0,st__test_skb_helpers.bpf.o,test_skb_helpers,K01,0,failure,compiled,,21,20,4,20,18,18,R1 invalid mem access 'scalar'
+c21-O0,st__test_skc_to_unix_sock.bpf.o,unix_listen,K01,0,failure,compiled,,97,70,13,70,1338,40,R2 invalid mem access 'scalar'
+c21-O0,st__test_skmsg_load_helpers.bpf.o,prog_msg_verdict,K02,0,failure,none,,,,0,58,32,32,fd 6 is not pointing to valid bpf_map
+c21-O0,st__test_skmsg_load_helpers.bpf.o,prog_msg_verdict_clone,K02,0,failure,none,,,,0,58,32,32,fd 6 is not pointing to valid bpf_map
+c21-O0,st__test_skmsg_load_helpers.bpf.o,prog_msg_verdict_clone2,K02,0,failure,none,,,,0,58,32,32,fd 6 is not pointing to valid bpf_map
+c21-O0,st__test_sock_fields.bpf.o,egress_read_sock_fields,K02,0,failure,none,,,,0,461,368,224,fd 4 is not pointing to valid bpf_map
+c21-O0,st__test_sock_fields.bpf.o,ingress_read_sock_fields,K02,0,failure,none,,,,0,300,156,136,fd 4 is not pointing to valid bpf_map
+c21-O0,st__test_sock_fields.bpf.o,read_sk_dst_port,K02,0,failure,none,,,,0,131,79,50,fd 4 is not pointing to valid bpf_map
+c21-O0,st__test_sockhash_kern.bpf.o,bpf_prog3,K05,1,success,compiled,,112,90,131,90,83,70,value -2147483648 makes pkt pointer be out of bounds
+c21-O0,st__test_sockmap_kern.bpf.o,bpf_prog3,K05,1,success,compiled,,111,89,129,89,93,68,value -2147483648 makes pkt pointer be out of bounds
+c21-O0,st__test_spin_lock.bpf.o,bpf_spin_lock_test,K02,0,failure,compiled,,131,108,37,108,177,92,map 'hmap' has to have BTF in order to use bpf_spin_lock
+c21-O0,st__test_spin_lock.bpf.o,lock_static_subprog_call,K02,0,failure,compiled,,35,24,3,24,26,23,map '.data.A' has to have BTF in order to use bpf_spin_lock
+c21-O0,st__test_spin_lock.bpf.o,lock_static_subprog_lock,K02,0,failure,compiled,,40,26,13,26,29,26,map '.data.A' has to have BTF in order to use bpf_spin_lock
+c21-O0,st__test_spin_lock.bpf.o,lock_static_subprog_unlock,K02,0,failure,compiled,,40,27,3,27,25,26,map '.data.A' has to have BTF in order to use bpf_spin_lock
+c21-O0,st__test_stacktrace_build_id.bpf.o,oncpu,K06,1,success,compiled,,57,45,50,45,54,39,"R3 unbounded memory access, use 'var &= const' or 'if (var < const)'"
+c21-O0,st__test_stacktrace_map.bpf.o,oncpu,K06,1,success,compiled,,57,45,50,45,54,39,"R3 unbounded memory access, use 'var &= const' or 'if (var < const)'"
+c21-O0,st__test_subprogs.bpf.o,prog1,K01,0,failure,compiled,,72,59,4,59,55,53,R1 invalid mem access 'scalar'
+c21-O0,st__test_subprogs.bpf.o,prog2,K01,0,failure,compiled,,82,67,4,67,61,59,R1 invalid mem access 'scalar'
+c21-O0,st__test_subprogs.bpf.o,prog3,K01,0,failure,compiled,,77,62,4,62,59,58,R1 invalid mem access 'scalar'
+c21-O0,st__test_subprogs.bpf.o,prog4,K01,0,failure,compiled,,92,77,4,77,68,67,R1 invalid mem access 'scalar'
+c21-O0,st__test_sysctl_loop2.bpf.o,sysctl_tcp_mem,K99,1,failure,compiled,,168,144,90,144,1502,100,invalid variable-offset read from stack R1 var_off=(0x0; 0xff) off=-96 size=1
+c21-O0,st__test_sysctl_prog.bpf.o,sysctl_tcp_mem,K99,1,failure,compiled,,139,116,62,116,158,116,invalid variable-offset read from stack R1 var_off=(0x0; 0xff) off=-40 size=1
+c21-O0,st__test_task_under_cgroup.bpf.o,lsm_run,K01,0,failure,compiled,,52,38,9,38,32,25,R3 invalid mem access 'scalar'
+c21-O0,st__test_task_under_cgroup.bpf.o,tp_btf_run,K01,0,failure,compiled,,74,52,20,52,42,36,R3 invalid mem access 'scalar'
+c21-O0,st__test_tc_dtime.bpf.o,egress_fwdns_prio100,K06,1,failure,compiled,,447,250,142,250,400,123,"R2 unbounded memory access, make sure to bounds check any such access"
+c21-O0,st__test_tc_dtime.bpf.o,egress_fwdns_prio101,K06,1,failure,compiled,,476,267,150,267,498,154,"R2 unbounded memory access, make sure to bounds check any such access"
+c21-O0,st__test_tc_dtime.bpf.o,egress_host,K06,1,failure,compiled,,475,268,162,268,479,151,"R2 unbounded memory access, make sure to bounds check any such access"
+c21-O0,st__test_tc_dtime.bpf.o,ingress_fwdns_prio100,K06,1,failure,compiled,,414,221,142,221,372,117,"R2 unbounded memory access, make sure to bounds check any such access"
+c21-O0,st__test_tc_dtime.bpf.o,ingress_fwdns_prio101,K06,1,failure,compiled,,537,309,160,309,916,172,"R2 unbounded memory access, make sure to bounds check any such access"
+c21-O0,st__test_tc_dtime.bpf.o,ingress_host,K06,1,failure,compiled,,432,239,143,239,398,125,"R2 unbounded memory access, make sure to bounds check any such access"
+c21-O0,st__test_tcp_check_syncookie_kern.bpf.o,check_syncookie_clsact,K01,0,success,compiled,,329,242,397,242,277,171,R2 invalid mem access 'scalar'
+c21-O0,st__test_tcp_check_syncookie_kern.bpf.o,check_syncookie_xdp,K01,0,success,compiled,,329,242,397,242,277,171,R2 invalid mem access 'scalar'
+c21-O0,st__test_tcp_custom_syncookie.bpf.o,tcp_custom_syncookie,K01,0,failure,compiled,,3221,3012,24,3012,13049,1394,R3 invalid mem access 'scalar'
+c21-O0,st__test_tcp_estats.bpf.o,_dummy_tracepoint,K23,1,success,compiled,,668,663,671,663,429,411,combined stack size of 2 calls is 528. Too large
+c21-O0,st__test_tcp_hdr_options.bpf.o,estab,K02,0,failure,none,,,,0,1684,2381,1057,fd 4 is not pointing to valid bpf_map
+c21-O0,st__test_tcpbpf_kern.bpf.o,bpf_testcb,K01,0,failure,compiled,,311,285,31,285,233,159,R2 invalid mem access 'scalar'
+c21-O0,st__test_tcpnotify_kern.bpf.o,bpf_testcb,K03,1,success,compiled,,96,78,98,78,73,63,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__test_uprobe.bpf.o,test3,K01,0,failure,compiled,,29,18,2,18,11,12,R1 invalid mem access 'scalar'
+c21-O0,st__test_uprobe_autoattach.bpf.o,handle_uprobe_byname,K01,0,failure,compiled,,72,65,2,65,31,34,R1 invalid mem access 'scalar'
+c21-O0,st__test_uprobe_autoattach.bpf.o,handle_uprobe_byname2,K01,0,failure,compiled,,38,25,2,25,13,15,R1 invalid mem access 'scalar'
+c21-O0,st__test_uprobe_autoattach.bpf.o,handle_uretprobe_byname,K01,0,failure,compiled,,32,26,3,26,17,20,R1 invalid mem access 'scalar'
+c21-O0,st__test_uprobe_autoattach.bpf.o,handle_uretprobe_byname2,K01,0,failure,compiled,,32,20,2,20,13,15,R1 invalid mem access 'scalar'
+c21-O0,st__test_varlen.bpf.o,handler32_unsigned,K06,1,success,compiled,,73,47,52,47,40,44,"R1 unbounded memory access, make sure to bounds check any such access"
+c21-O0,st__test_verif_scale1.bpf.o,balancer_ingress,K05,1,success,compiled,,2685,1648,711449,1648,546742,1018,value -2147483648 makes pkt pointer be out of bounds
+c21-O0,st__test_verif_scale3.bpf.o,balancer_ingress,K05,1,failure,compiled,,2685,1648,1000001,1648,837487,1089,value -2147483648 makes pkt pointer be out of bounds
+c21-O0,st__test_verify_pkcs7_sig.bpf.o,bpf,K01,0,failure,compiled,,131,119,32,119,107,79,R1 invalid mem access 'scalar'
+c21-O0,st__test_vmlinux.bpf.o,handle__kprobe,K01,0,failure,compiled,,36,25,2,25,8,7,R1 invalid mem access 'scalar'
+c21-O0,st__test_vmlinux.bpf.o,handle__raw_tp,K01,0,failure,compiled,,48,28,8,28,29,24,R1 invalid mem access 'scalar'
+c21-O0,st__test_vmlinux.bpf.o,handle__tp,K01,0,failure,compiled,,38,27,2,27,21,17,R2 invalid mem access 'scalar'
+c21-O0,st__test_vmlinux.bpf.o,handle__tp_btf,K01,0,failure,compiled,,48,28,8,28,29,24,R1 invalid mem access 'scalar'
+c21-O0,st__test_xdp.bpf.o,_xdp_tx_iptunnel,K05,1,success,compiled,,569,395,576,395,348,249,"invalid access to packet, off=34 size=2, R1(id=0,off=34,r=34) | R1 offset is outside of the packet"
+c21-O0,st__test_xdp_do_redirect.bpf.o,tc_count_pkts,K01,0,failure,compiled,,64,43,3,43,23,20,R2 invalid mem access 'scalar'
+c21-O0,st__test_xdp_do_redirect.bpf.o,xdp_count_pkts,K01,0,failure,compiled,,64,43,3,43,23,20,R2 invalid mem access 'scalar'
+c21-O0,st__test_xdp_do_redirect.bpf.o,xdp_redirect,K01,0,failure,compiled,,104,77,2,77,52,48,R2 invalid mem access 'scalar'
+c21-O0,st__test_xdp_loop.bpf.o,_xdp_tx_iptunnel,K05,1,success,compiled,,569,395,576,395,395,242,"invalid access to packet, off=34 size=2, R1(id=0,off=34,r=34) | R1 offset is outside of the packet"
+c21-O0,st__test_xdp_noinline.bpf.o,balancer_ingress_v4,K05,1,success,compiled,,2093,1307,8527,1307,3600,1003,"invalid access to packet, off=0 size=1, R1(id=2,off=0,r=0) | R1 offset is outside of the packet"
+c21-O0,st__test_xdp_noinline.bpf.o,balancer_ingress_v6,K05,1,success,compiled,,2093,1307,10312,1307,3394,1003,"invalid access to packet, off=6 size=1, R1(id=2,off=6,r=0) | R1 offset is outside of the packet"
+c21-O0,st__timer.bpf.o,race,K02,0,failure,compiled,,61,54,27,54,58,45,map 'race_array' has to have BTF in order to use bpf_timer
+c21-O0,st__timer.bpf.o,test1,K02,0,failure,compiled,,191,166,23,166,4240,137,map 'array' has to have BTF in order to use bpf_timer
+c21-O0,st__timer.bpf.o,test2,K02,0,failure,compiled,,396,339,33,339,447,305,map 'hmap' has to have BTF in order to use bpf_timer
+c21-O0,st__timer.bpf.o,test3,K02,0,failure,compiled,,85,64,18,64,49,53,map 'abs_timer' has to have BTF in order to use bpf_timer
+c21-O0,st__timer.bpf.o,test4,K02,0,failure,compiled,,104,80,25,80,54,60,map 'soft_timer_pinn' has to have BTF in order to use bpf_timer
+c21-O0,st__timer.bpf.o,test5,K02,0,failure,compiled,,105,80,25,80,57,63,map 'abs_timer_pinne' has to have BTF in order to use bpf_timer
+c21-O0,st__timer_crash.bpf.o,sys_enter,K01,0,failure,compiled,,64,55,16,55,73,41,R1 invalid mem access 'scalar'
+c21-O0,st__timer_lockup.bpf.o,timer1_prog,K02,0,failure,compiled,,49,44,13,44,36,37,map 'timer1_map' has to have BTF in order to use bpf_timer
+c21-O0,st__timer_lockup.bpf.o,timer2_prog,K02,0,failure,compiled,,49,44,13,44,36,37,map 'timer2_map' has to have BTF in order to use bpf_timer
+c21-O0,st__timer_mim.bpf.o,test1,K02,0,failure,compiled,,142,127,41,127,125,113,map '' has to have BTF in order to use bpf_timer
+c21-O0,st__token_lsm.bpf.o,token_capable,K03,1,success,compiled,,34,23,28,23,20,16,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [-4095, 0]"
+c21-O0,st__token_lsm.bpf.o,token_cmd,K03,1,success,compiled,,34,23,28,23,20,16,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [-4095, 0]"
+c21-O0,st__twfw.bpf.o,twfw_verifier,K03,1,failure,compiled,,50,36,29,36,26,24,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+c21-O0,st__type_cast.bpf.o,md_skb,K02,0,failure,none,,,,0,65,25,31,fd 5 is not pointing to valid bpf_map
+c21-O0,st__type_cast.bpf.o,md_xdp,K02,0,failure,none,,,,0,137,52,56,fd 5 is not pointing to valid bpf_map
+c21-O0,st__udp_limit.bpf.o,sock,K02,0,failure,none,,,,0,40,25,25,fd 4 is not pointing to valid bpf_map
+c21-O0,st__udp_limit.bpf.o,sock_release,K02,0,failure,none,,,,0,35,24,24,fd 4 is not pointing to valid bpf_map
+c21-O0,st__uprobe_multi_pid_filter.bpf.o,uprobe_multi_1,K04,1,success,compiled,,38,33,31,33,17,19,math between map_value pointer and register with unbounded min value is not allowed
+c21-O0,st__uprobe_multi_pid_filter.bpf.o,uprobe_multi_2,K04,1,success,compiled,,38,33,31,33,17,19,math between map_value pointer and register with unbounded min value is not allowed
+c21-O0,st__user_ringbuf_success.bpf.o,test_user_ringbuf,K02,0,failure,compiled,,115,88,19,88,74,72,missing btf func_info
+c21-O0,st__user_ringbuf_success.bpf.o,test_user_ringbuf_epoll,K02,0,failure,compiled,,50,33,19,33,25,25,missing btf func_info
+c21-O0,st__user_ringbuf_success.bpf.o,test_user_ringbuf_protocol,K02,0,failure,fallback,unsupported: an incoming argument register reaches a call of unknown signature or an optional argument,,,30,264,153,143,missing btf func_info
+c21-O0,st__verifier_const.bpf.o,tcx5,K01,0,failure,compiled,,15,12,2,12,7,8,R2 invalid mem access 'scalar'
+c21-O0,st__verifier_const.bpf.o,tcx6,K01,0,failure,compiled,,15,12,2,12,7,8,R2 invalid mem access 'scalar'
+c21-O0,st__verifier_global_ptr_args.bpf.o,trusted_task_arg_nonnull,K01,0,failure,compiled,,19,16,5,16,8,8,R2 invalid mem access 'scalar'
+c21-O0,st__verifier_global_ptr_args.bpf.o,trusted_task_arg_nullable,K01,0,failure,compiled,,81,56,19,56,49,47,R1 invalid mem access 'scalar'
+c21-O0,st__verifier_global_subprogs.bpf.o,arg_tag_ctx_fentry,K02,0,failure,none,,,,0,24,16,17,fd 5 is not pointing to valid bpf_map
+c21-O0,st__verifier_global_subprogs.bpf.o,arg_tag_ctx_fexit,K02,0,failure,none,,,,0,24,16,17,fd 5 is not pointing to valid bpf_map
+c21-O0,st__verifier_global_subprogs.bpf.o,arg_tag_ctx_kprobe,K02,0,failure,none,,,,0,30,21,22,fd 5 is not pointing to valid bpf_map
+c21-O0,st__verifier_global_subprogs.bpf.o,arg_tag_ctx_perf,K02,0,failure,none,,,,0,38,26,27,fd 5 is not pointing to valid bpf_map
+c21-O0,st__verifier_global_subprogs.bpf.o,arg_tag_ctx_raw_tp,K02,0,failure,none,,,,0,30,21,22,fd 5 is not pointing to valid bpf_map
+c21-O0,st__verifier_global_subprogs.bpf.o,arg_tag_ctx_raw_tp_btf,K02,0,failure,none,,,,0,30,21,22,fd 5 is not pointing to valid bpf_map
+c21-O0,st__verifier_global_subprogs.bpf.o,arg_tag_ctx_raw_tp_writable,K02,0,failure,none,,,,0,30,21,22,fd 5 is not pointing to valid bpf_map
+c21-O0,st__verifier_global_subprogs.bpf.o,arg_tag_ctx_tp,K02,0,failure,none,,,,0,21,14,15,fd 5 is not pointing to valid bpf_map
+c21-O0,st__verifier_global_subprogs.bpf.o,arg_tag_nonnull_ptr_good,K02,0,failure,none,,,,0,16,10,11,fd 7 is not pointing to valid bpf_map
+c21-O0,st__verifier_global_subprogs.bpf.o,chained_global_func_calls_success,K02,0,failure,none,,,,0,30,12,22,fd 4 is not pointing to valid bpf_map
+c21-O0,st__verifier_global_subprogs.bpf.o,guarded_unsupp_global_called,K02,0,failure,none,,,,0,26,5,12,fd 4 is not pointing to valid bpf_map
+c21-O0,st__verifier_netfilter_ctx.bpf.o,with_valid_ctx_access_test6,K01,0,failure,compiled,,100,90,4,90,53,45,R2 invalid mem access 'scalar'
+c21-O0,st__verifier_sockmap_mutate.bpf.o,test_trace_iter,K01,0,failure,compiled,,40,31,2,31,21,28,R2 invalid mem access 'scalar'
+c21-O0,st__vrf_socket_lookup.bpf.o,tc_socket_lookup,K05,1,success,compiled,,115,80,103,80,67,51,value -2147483648 makes pkt pointer be out of bounds
+c21-O0,st__vrf_socket_lookup.bpf.o,xdp_socket_lookup,K05,1,success,compiled,,115,80,103,80,67,51,value -2147483648 makes pkt pointer be out of bounds
+c21-O0,st__xdp_features.bpf.o,xdp_do_redirect_cpumap,K05,1,success,compiled,,351,181,237,181,209,133,"invalid access to packet, off=10 size=1, R1(id=0,off=10,r=0) | R1 offset is outside of the packet"
+c21-O0,st__xdp_features.bpf.o,xdp_do_tx,K05,1,success,compiled,,384,226,303,226,176,136,"invalid access to packet, off=10 size=1, R1(id=0,off=10,r=0) | R1 offset is outside of the packet"
+c21-O0,st__xdp_flowtable.bpf.o,xdp_flowtable_do_lookup,K01,0,failure,compiled,,402,364,4,364,242,145,R2 invalid mem access 'scalar'
+c21-O0,st__xdping_kern.bpf.o,xdping_client,K05,1,success,compiled,,252,199,1010,199,491,136,"invalid access to packet, off=26 size=4, R1(id=0,off=26,r=0) | R1 offset is outside of the packet"
+c21-O0,st__xdping_kern.bpf.o,xdping_server,K05,1,success,compiled,,153,74,80,74,58,53,"invalid access to packet, off=26 size=4, R1(id=0,off=26,r=0) | R1 offset is outside of the packet"
+c21-O0,st__xfrm_info.bpf.o,get_xfrm_info,K01,0,failure,compiled,,23,21,13,21,15,15,R1 invalid mem access 'scalar'
+c21-O0,st__xfrm_info.bpf.o,set_xfrm_info,K01,0,failure,compiled,,27,26,3,26,13,13,R1 invalid mem access 'scalar'
+c21-O0,xdptut__packet-solutions_tc_reply_kern_02.bpf.o,_fix_port_egress,K05,1,success,compiled,,404,153,717,153,455,94,value -2147483648 makes pkt pointer be out of bounds
+c21-O0,xdptut__packet02-rewriting_xdp_prog_kern.bpf.o,xdp_parser_func,K05,1,success,compiled,,366,174,501,174,261,91,value -2147483648 makes pkt pointer be out of bounds
+c21-O0,xdptut__packet02-rewriting_xdp_prog_kern.bpf.o,xdp_vlan_swap_func,K05,1,success,compiled,,170,53,112,53,37,22,value -2147483648 makes pkt pointer be out of bounds
+c21-O0,xdptut__packet03-redirecting_xdp_prog_kern.bpf.o,xdp_icmp_echo_func,K05,1,success,compiled,,325,148,487,148,274,99,value -2147483648 makes pkt pointer be out of bounds
+c21-O0,xdptut__packet03-redirecting_xdp_prog_kern.bpf.o,xdp_redirect_func,K05,1,success,compiled,,167,77,140,77,71,41,value -2147483648 makes pkt pointer be out of bounds
+c21-O0,xdptut__packet03-redirecting_xdp_prog_kern.bpf.o,xdp_redirect_map_func,K05,1,success,compiled,,202,114,186,114,125,69,value -2147483648 makes pkt pointer be out of bounds
+c21-O0,xdptut__packet03-redirecting_xdp_prog_kern.bpf.o,xdp_router_func,K01,0,success,compiled,,160,117,192,117,107,81,R2 invalid mem access 'scalar'
+c21-O0,xdptut__tracing03-xdp-debug-print_xdp_prog_kern.bpf.o,xdp_prog_simple,K05,1,success,compiled,,69,38,131,38,49,49,value -2147483648 makes pkt pointer be out of bounds
+c21-O1,scx__scx_mitosis_mitosis.bpf.o,apply_cell_config,K12,1,success,compiled,,1667,1827,10553,1827,4508,1396,R1 !read_ok
+c21-O1,scx__scx_mitosis_mitosis.bpf.o,mitosis_enqueue,K99,1,failure,compiled,,2456,2606,2237,2606,3082,2129,invalid size of register spill
+c21-O1,scx__scx_mitosis_mitosis.bpf.o,mitosis_init_task,K99,1,failure,compiled,,1523,1605,902,1605,2174,1312,invalid size of register spill
+c21-O1,scx__scx_mitosis_mitosis.bpf.o,mitosis_select_cpu,K99,1,failure,compiled,,1921,2015,1568,2015,2439,1644,invalid size of register spill
+c21-O1,scx__scx_panda_main.bpf.o,panda_select_cpu,K12,1,success,compiled,,4061,4379,41709,4379,34438,3862,R5 !read_ok
+c21-O1,st__arena_htab.bpf.o,arena_htab_llvm,K13,1,failure,compiled,,207,232,189,232,437,213,infinite loop detected at insn 28
+c21-O1,st__arena_htab_asm.bpf.o,arena_htab_asm,K13,1,failure,compiled,,215,235,159,235,445,206,infinite loop detected at insn 26
+c21-O1,st__arena_list.bpf.o,arena_list_add,K13,1,failure,compiled,,96,100,309,100,1676,101,infinite loop detected at insn 63
+c21-O1,st__bind6_prog.bpf.o,bind_v6_prog,K99,1,failure,compiled,,259,322,42,322,421,298,dereference of modified ctx ptr R3 off=4 disallowed
+c21-O1,st__ima.bpf.o,kernel_read_file,K03,1,failure,compiled,,65,73,96,73,75,61,"At program exit the register R0 has smin=-9223372034707292160 should have been in [-4095, 0]"
+c21-O1,st__iters_num.bpf.o,num_neg_pos_sum,K12,1,success,compiled,,32,34,117,34,86,28,R7 !read_ok
+c21-O1,st__iters_num.bpf.o,num_neg_sum,K12,1,success,compiled,,30,32,101,32,78,26,R7 !read_ok
+c21-O1,st__iters_num.bpf.o,num_simple_sum,K12,1,success,compiled,,30,32,101,32,78,26,R7 !read_ok
+c21-O1,st__iters_num.bpf.o,num_very_big_sum,K12,1,success,compiled,,32,34,117,34,86,28,R7 !read_ok
+c21-O1,st__iters_num.bpf.o,num_very_neg_sum,K12,1,success,compiled,,30,32,101,32,78,26,R7 !read_ok
+c21-O1,st__pyperf600_nounroll.bpf.o,on_event,K11,1,failure,compiled,,1430,1577,115942,1577,503293,1429,The sequence of 8193 jumps is too complex.
+c21-O1,st__strobemeta.bpf.o,on_event,K11,1,failure,compiled,,14840,20136,1000001,20136,178993,14977,BPF program is too large. Processed 1000001 insn
+c21-O1,st__test_l4lb_noinline_dynptr.bpf.o,balancer_ingress,K12,1,failure,compiled,,667,732,63,732,1126,653,R1 !read_ok
+c21-O1,st__test_migrate_reuseport.bpf.o,drop_ack,K99,1,failure,compiled,,55,63,85,63,65,41,R1 invalid mem access 'scalar'
+c21-O1,xdptools__xdp-forward_xdp_flowtable.bpf.o,xdp_fwd_flow_direct,K12,1,success,compiled,,1347,1418,281242,1418,554051,1307,R5 !read_ok
+c21-O1,xdptools__xdp-forward_xdp_flowtable.bpf.o,xdp_fwd_flow_full,K12,1,success,compiled,,1347,1418,281242,1418,554051,1307,R5 !read_ok
+c21-O1,xdptools__xdp-trafficgen_xdp_trafficgen.bpf.o,xdp_redirect_update_port,K11,1,success,compiled,,67,74,98,74,103,68,38: (16) if w2 == 0xffff goto pc-5 BPF program is too large. Processed 1000001 insn
+c21-Os,st__bind6_prog.bpf.o,bind_v6_prog,K99,1,failure,compiled,,252,318,42,318,421,298,dereference of modified ctx ptr R2 off=4 disallowed
+c21-Os,st__cgroup_tcp_skb.bpf.o,client_egress,K18,1,failure,compiled,,91,102,87,102,91,68,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Os,st__cgroup_tcp_skb.bpf.o,client_egress_srv,K18,1,failure,compiled,,92,100,93,100,121,73,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Os,st__cgroup_tcp_skb.bpf.o,client_ingress,K18,1,failure,compiled,,92,100,93,100,121,73,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Os,st__cgroup_tcp_skb.bpf.o,client_ingress_srv,K18,1,failure,compiled,,91,102,87,102,91,68,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Os,st__cgroup_tcp_skb.bpf.o,server_egress,K18,1,failure,compiled,,92,100,93,100,121,73,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Os,st__cgroup_tcp_skb.bpf.o,server_egress_srv,K18,1,failure,compiled,,91,102,87,102,91,68,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Os,st__cgroup_tcp_skb.bpf.o,server_ingress,K18,1,failure,compiled,,111,122,112,122,105,80,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Os,st__cgroup_tcp_skb.bpf.o,server_ingress_srv,K18,1,failure,compiled,,112,120,115,120,108,82,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Os,st__connect_force_port4.bpf.o,getpeername4,K18,1,failure,compiled,,40,43,3,43,35,32,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Os,st__connect_force_port4.bpf.o,getsockname4,K18,1,failure,compiled,,31,34,3,34,26,23,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Os,st__connect_force_port6.bpf.o,getpeername6,K18,1,failure,compiled,,46,49,3,49,41,38,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Os,st__connect_force_port6.bpf.o,getsockname6,K18,1,failure,compiled,,34,37,3,37,28,26,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Os,st__recvmsg4_prog.bpf.o,recvmsg4_prog,K18,1,failure,compiled,,37,39,10,39,35,28,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Os,st__recvmsg6_prog.bpf.o,recvmsg6_prog,K18,1,failure,compiled,,42,44,10,44,37,33,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Os,st__sendmsg4_prog.bpf.o,sendmsg_v4_prog,K18,1,failure,compiled,,43,53,5,53,51,35,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Os,st__sendmsg6_prog.bpf.o,sendmsg_v6_prog,K18,1,failure,compiled,,47,54,5,54,46,39,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Oz,bcc__cpufreq.bpf.o,do_sample,K19,1,failure,compiled,,67,68,78,68,141,69,math between map_value pointer and register with unbounded min value is not allowed
+c21-Oz,st__arena_htab.bpf.o,arena_htab_llvm,K24,1,failure,compiled,,176,194,34,194,437,213,Global function htab_init() doesn't return scalar. Only those are supported. | Caller passes invalid args into func#2 ('htab_init')
+c21-Oz,st__arena_htab_asm.bpf.o,arena_htab_asm,K24,1,failure,compiled,,189,197,33,197,445,206,Global function htab_init() doesn't return scalar. Only those are supported. | Caller passes invalid args into func#2 ('htab_init')
+c21-Oz,st__bind6_prog.bpf.o,bind_v6_prog,K99,1,failure,compiled,,238,297,46,297,421,298,dereference of modified ctx ptr R3 off=4 disallowed
+c21-Oz,st__cgroup_tcp_skb.bpf.o,client_egress,K18,1,failure,compiled,,102,114,98,114,91,68,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Oz,st__cgroup_tcp_skb.bpf.o,client_egress_srv,K18,1,failure,compiled,,103,112,101,112,121,73,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Oz,st__cgroup_tcp_skb.bpf.o,client_ingress,K18,1,failure,compiled,,103,112,101,112,121,73,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Oz,st__cgroup_tcp_skb.bpf.o,client_ingress_srv,K18,1,failure,compiled,,102,114,98,114,91,68,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Oz,st__cgroup_tcp_skb.bpf.o,server_egress,K18,1,failure,compiled,,103,112,101,112,121,73,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Oz,st__cgroup_tcp_skb.bpf.o,server_egress_srv,K18,1,failure,compiled,,102,114,98,114,91,68,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Oz,st__cgroup_tcp_skb.bpf.o,server_ingress,K18,1,failure,compiled,,111,122,112,122,105,80,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Oz,st__cgroup_tcp_skb.bpf.o,server_ingress_srv,K18,1,failure,compiled,,112,120,115,120,108,82,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+c21-Oz,st__connect_force_port4.bpf.o,getpeername4,K18,1,failure,compiled,,40,43,3,43,35,32,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Oz,st__connect_force_port4.bpf.o,getsockname4,K18,1,failure,compiled,,31,34,3,34,26,23,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Oz,st__connect_force_port6.bpf.o,getpeername6,K18,1,failure,compiled,,46,49,3,49,41,38,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Oz,st__connect_force_port6.bpf.o,getsockname6,K18,1,failure,compiled,,34,37,3,37,28,26,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Oz,st__pyperf600_nounroll.bpf.o,on_event,K11,1,failure,compiled,,1367,1522,112474,1522,503293,1429,The sequence of 8193 jumps is too complex.
+c21-Oz,st__recvmsg4_prog.bpf.o,recvmsg4_prog,K18,1,failure,compiled,,37,39,10,39,35,28,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Oz,st__recvmsg6_prog.bpf.o,recvmsg6_prog,K18,1,failure,compiled,,42,44,10,44,37,33,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Oz,st__sendmsg4_prog.bpf.o,sendmsg_v4_prog,K18,1,failure,compiled,,43,53,5,53,51,35,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Oz,st__sendmsg6_prog.bpf.o,sendmsg_v6_prog,K18,1,failure,compiled,,47,54,5,54,46,39,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+c21-Oz,st__test_sock_fields.bpf.o,egress_read_sock_fields,K99,1,failure,compiled,,232,244,21,244,368,224,R1 pointer arithmetic on sock_common prohibited
+c21-Oz,st__test_sock_fields.bpf.o,ingress_read_sock_fields,K99,1,failure,compiled,,146,152,19,152,156,136,R1 pointer arithmetic on sock_common prohibited
+c21-Oz,st__test_tcp_custom_syncookie.bpf.o,tcp_custom_syncookie,K04,1,failure,compiled,,1395,1475,1999,1475,13049,1394,math between map_value pointer and register with unbounded min value is not allowed
+c21-v1,bcc__softirqs.bpf.o,softirq_exit,K06,1,failure,compiled,,120,137,39,137,39,106,"R1 unbounded memory access, make sure to bounds check any such access"
+c21-v1,bcc__softirqs.bpf.o,softirq_exit_btf,K06,1,failure,compiled,,120,137,39,137,39,106,"R1 unbounded memory access, make sure to bounds check any such access"
+c21-v2,bcc__softirqs.bpf.o,softirq_exit,K06,1,failure,compiled,,119,134,38,134,39,106,"R1 unbounded memory access, make sure to bounds check any such access"
+c21-v2,bcc__softirqs.bpf.o,softirq_exit_btf,K06,1,failure,compiled,,119,134,38,134,39,106,"R1 unbounded memory access, make sure to bounds check any such access"
+c19-O2,bcc__cpufreq.bpf.o,do_sample,K19,1,failure,compiled,,67,68,78,68,141,69,math between map_value pointer and register with unbounded min value is not allowed
+c19-O2,scx__scx_panda_main.bpf.o,panda_dispatch,K99,1,failure,compiled,,2223,2043,2092,2043,27847,2226,"invalid access to map value, value_size=536 off=8432 size=8 | R0 max value is outside of the allowed memory range"
+c19-O2,xdptools__xdp-bench_xdp_basic.bpf.o,tp_xdp_redirect,K06,1,success,compiled,,63,63,72,63,75,67,"R0 unbounded memory access, make sure to bounds check any such access"
+c19-O2,xdptools__xdp-bench_xdp_basic.bpf.o,tp_xdp_redirect_err,K06,1,success,compiled,,63,63,72,63,75,67,"R0 unbounded memory access, make sure to bounds check any such access"
+c19-O2,xdptools__xdp-bench_xdp_redirect_basic.bpf.o,tp_xdp_redirect,K06,1,success,compiled,,63,63,72,63,75,67,"R0 unbounded memory access, make sure to bounds check any such access"
+c19-O2,xdptools__xdp-bench_xdp_redirect_basic.bpf.o,tp_xdp_redirect_err,K06,1,success,compiled,,63,63,72,63,75,67,"R0 unbounded memory access, make sure to bounds check any such access"
+c19-O2,xdptools__xdp-bench_xdp_redirect_cpumap.bpf.o,tp_xdp_redirect,K06,1,success,compiled,,63,63,72,63,75,67,"R0 unbounded memory access, make sure to bounds check any such access"
+c19-O2,xdptools__xdp-bench_xdp_redirect_cpumap.bpf.o,tp_xdp_redirect_err,K06,1,success,compiled,,63,63,72,63,75,67,"R0 unbounded memory access, make sure to bounds check any such access"
+c19-O2,xdptools__xdp-bench_xdp_redirect_devmap.bpf.o,tp_xdp_redirect,K06,1,success,compiled,,63,63,72,63,75,67,"R0 unbounded memory access, make sure to bounds check any such access"
+c19-O2,xdptools__xdp-bench_xdp_redirect_devmap.bpf.o,tp_xdp_redirect_err,K06,1,success,compiled,,63,63,72,63,75,67,"R0 unbounded memory access, make sure to bounds check any such access"
+c19-O2,xdptools__xdp-bench_xdp_redirect_devmap_multi.bpf.o,tp_xdp_redirect,K06,1,success,compiled,,63,63,72,63,75,67,"R0 unbounded memory access, make sure to bounds check any such access"
+c19-O2,xdptools__xdp-bench_xdp_redirect_devmap_multi.bpf.o,tp_xdp_redirect_err,K06,1,success,compiled,,63,63,72,63,75,67,"R0 unbounded memory access, make sure to bounds check any such access"
+c19-O2,xdptools__xdp-monitor_xdp_monitor.bpf.o,tp_xdp_redirect,K06,1,success,compiled,,63,63,72,63,75,67,"R0 unbounded memory access, make sure to bounds check any such access"
+c19-O2,xdptools__xdp-monitor_xdp_monitor.bpf.o,tp_xdp_redirect_err,K06,1,success,compiled,,63,63,72,63,75,67,"R0 unbounded memory access, make sure to bounds check any such access"
+c19-O2,xdptools__xdp-trafficgen_xdp_trafficgen.bpf.o,tp_xdp_redirect,K06,1,success,compiled,,63,63,72,63,75,67,"R0 unbounded memory access, make sure to bounds check any such access"
+c19-O2,xdptools__xdp-trafficgen_xdp_trafficgen.bpf.o,tp_xdp_redirect_err,K06,1,success,compiled,,63,63,72,63,75,67,"R0 unbounded memory access, make sure to bounds check any such access"
+c18-O2,bcc__cpufreq.bpf.o,do_sample,K19,1,failure,compiled,,67,68,78,68,141,69,math between map_value pointer and register with unbounded min value is not allowed
+c18-O2,epbt__mem2.bpf.o,prog,K19,1,failure,compiled,,46,45,22,45,135,46,math between fp pointer and register with unbounded min value is not allowed
+c18-O2,epbt__msan.bpf.o,prog,K19,1,failure,compiled,,21,21,9,21,26,21,value -9223372036854775796 makes fp pointer be out of bounds
+c18-O2,epbt__test_spill.bpf.o,prog,K19,1,failure,compiled,,27,27,19,27,28,27,value -9223372036854775800 makes fp pointer be out of bounds
+c18-O2,epbt__uninit1.bpf.o,prog,K19,1,failure,compiled,,17,17,8,17,21,17,value -9223372036854775796 makes fp pointer be out of bounds
+c18-O2,eptp__mem2.bpf.o,prog,K19,1,failure,compiled,,46,45,22,45,135,46,math between fp pointer and register with unbounded min value is not allowed
+c18-O2,scx__scx_flow_main.bpf.o,flow_dispatch,K06,1,failure,compiled,,609,572,23,572,598,598,"R2 unbounded memory access, make sure to bounds check any such access"
+c18-O2,scx__scx_mlfq_main.bpf.o,mlfq_dispatch,K06,1,failure,compiled,,621,578,23,578,599,616,"R2 unbounded memory access, make sure to bounds check any such access"
+c18-O2,scx__scx_panda_main.bpf.o,panda_dispatch,K99,1,failure,compiled,,2283,2122,2163,2122,27847,2226,"invalid access to map value, value_size=536 off=16624 size=8 | R0 max value is outside of the allowed memory range"
+c18-O2,st__arena_atomics.bpf.o,add,K15,0,failure,compiled,,36,36,9,36,36,43,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+c18-O2,st__arena_atomics.bpf.o,and,K15,0,failure,compiled,,17,17,8,17,16,19,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+c18-O2,st__arena_atomics.bpf.o,cmpxchg,K15,0,failure,compiled,,36,36,9,36,36,42,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+c18-O2,st__arena_atomics.bpf.o,or,K15,0,failure,compiled,,17,17,8,17,16,19,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+c18-O2,st__arena_atomics.bpf.o,sub,K15,0,failure,compiled,,38,36,9,36,38,45,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+c18-O2,st__arena_atomics.bpf.o,xchg,K15,0,failure,compiled,,22,22,8,22,22,26,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+c18-O2,st__arena_atomics.bpf.o,xor,K15,0,failure,compiled,,17,17,8,17,16,19,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+c17-O2,bcc__cpufreq.bpf.o,do_sample,K19,1,failure,compiled,,67,68,78,68,141,69,math between map_value pointer and register with unbounded min value is not allowed
+c17-O2,epbt__mem2.bpf.o,prog,K19,1,failure,compiled,,56,45,22,45,135,46,math between fp pointer and register with unbounded min value is not allowed
+c17-O2,epbt__msan.bpf.o,prog,K19,1,failure,compiled,,22,21,9,21,26,21,value -9223372036854775796 makes fp pointer be out of bounds
+c17-O2,epbt__test_spill.bpf.o,prog,K19,1,failure,compiled,,37,27,19,27,28,27,value -9223372036854775800 makes fp pointer be out of bounds
+c17-O2,epbt__uninit1.bpf.o,prog,K19,1,failure,compiled,,18,17,9,17,21,17,value -9223372036854775796 makes fp pointer be out of bounds
+c17-O2,eptp__mem2.bpf.o,prog,K19,1,failure,compiled,,56,45,22,45,135,46,math between fp pointer and register with unbounded min value is not allowed
+c17-O2,scx__scx_flow_main.bpf.o,flow_dispatch,K06,1,failure,compiled,,618,573,23,573,598,598,"R2 unbounded memory access, make sure to bounds check any such access"
+c17-O2,scx__scx_mlfq_main.bpf.o,mlfq_dispatch,K06,1,failure,compiled,,628,586,23,586,599,616,"R2 unbounded memory access, make sure to bounds check any such access"
+c17-O2,scx__scx_panda_main.bpf.o,panda_dispatch,K99,1,failure,compiled,,2304,2136,2388,2136,27847,2226,"invalid access to map value, value_size=536 off=16592 size=8 | R0 max value is outside of the allowed memory range"
+c17-O2,st__arena_atomics.bpf.o,add,K15,0,failure,compiled,,37,36,9,36,36,43,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+c17-O2,st__arena_atomics.bpf.o,and,K15,0,failure,compiled,,17,17,8,17,16,19,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+c17-O2,st__arena_atomics.bpf.o,cmpxchg,K15,0,failure,compiled,,36,36,9,36,36,42,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+c17-O2,st__arena_atomics.bpf.o,or,K15,0,failure,compiled,,17,17,8,17,16,19,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+c17-O2,st__arena_atomics.bpf.o,sub,K15,0,failure,compiled,,39,36,9,36,38,45,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+c17-O2,st__arena_atomics.bpf.o,xchg,K15,0,failure,compiled,,22,22,8,22,22,26,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+c17-O2,st__arena_atomics.bpf.o,xor,K15,0,failure,compiled,,17,17,8,17,16,19,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+c20-O2,scx__scx_panda_main.bpf.o,panda_dispatch,K99,1,failure,compiled,,2226,2046,2133,2046,27847,2226,"invalid access to map value, value_size=536 off=8432 size=8 | R0 max value is outside of the allowed memory range"
+gcc-O1,bcc__cpufreq.bpf.o,do_sample,K19,1,failure,compiled,,68,70,84,70,141,69,math between map_value pointer and register with unbounded min value is not allowed
+gcc-O1,bcc__ksnoop.bpf.o,kprobe_entry,K20,1,failure,compiled,,1315,1407,6496,1407,7864,699,"invalid access to map value, value_size=16296 off=16504 size=4 | R7 min value is outside of the allowed memory range"
+gcc-O1,bcc__ksnoop.bpf.o,kprobe_return,K20,1,failure,compiled,,1315,1407,5996,1407,5945,699,"invalid access to map value, value_size=16296 off=16504 size=4 | R7 min value is outside of the allowed memory range"
+gcc-O1,epbt__loop2.bpf.o,prog,K11,1,failure,compiled,,51,63,45061,63,90018,16,The sequence of 8193 jumps is too complex.
+gcc-O1,epbt__lsm.bpf.o,prog,K03,1,failure,compiled,,9,9,4,9,8,8,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [-4095, 0]"
+gcc-O1,epbt__mem2.bpf.o,prog,K19,1,failure,compiled,,44,44,21,44,135,46,math between fp pointer and register with unbounded min value is not allowed
+gcc-O1,epbt__msan.bpf.o,prog,K19,1,failure,compiled,,22,22,9,22,26,21,math between fp pointer and register with unbounded min value is not allowed
+gcc-O1,epbt__test_spill.bpf.o,prog,K19,1,failure,compiled,,23,24,17,24,28,27,math between fp pointer and register with unbounded min value is not allowed
+gcc-O1,epbt__uninit1.bpf.o,prog,K19,1,failure,compiled,,21,21,10,21,21,17,math between fp pointer and register with unbounded min value is not allowed
+gcc-O1,eptp__libbpf_lsm.bpf.o,prog,K03,1,failure,compiled,,9,9,4,9,8,8,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [-4095, 0]"
+gcc-O1,eptp__loop2.bpf.o,prog,K11,1,failure,compiled,,51,63,45061,63,90018,16,The sequence of 8193 jumps is too complex.
+gcc-O1,eptp__mem2.bpf.o,prog,K19,1,failure,compiled,,44,44,21,44,135,46,math between fp pointer and register with unbounded min value is not allowed
+gcc-O1,eptp__tengjiang_access_control.bpf.o,lsm_access_control_file_permission,K03,1,failure,compiled,,27,26,4,26,24,23,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [-4095, 0]"
+gcc-O1,eptp__tengjiang_access_control.bpf.o,prog,K03,1,failure,compiled,,27,26,4,26,24,23,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [-4095, 0]"
+gcc-O1,eptp__test_asm.bpf.o,prog,K20,1,failure,compiled,,36,36,0,36,108,108,"invalid access to map value pointer, value_size=20 off=20"
+gcc-O1,lbb__lsm.bpf.o,lsm_bpf,K03,1,failure,compiled,,9,9,4,9,8,8,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [-4095, 0]"
+gcc-O1,st__arena_atomics.bpf.o,add,K15,0,failure,compiled,,37,36,9,36,36,43,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+gcc-O1,st__arena_atomics.bpf.o,and,K15,0,failure,compiled,,18,17,8,17,16,19,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+gcc-O1,st__arena_atomics.bpf.o,cmpxchg,K15,0,failure,compiled,,45,40,9,40,36,42,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+gcc-O1,st__arena_atomics.bpf.o,or,K15,0,failure,compiled,,18,17,8,17,16,19,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+gcc-O1,st__arena_atomics.bpf.o,sub,K15,0,failure,compiled,,37,36,9,36,38,45,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+gcc-O1,st__arena_atomics.bpf.o,xchg,K15,0,failure,compiled,,23,22,8,22,22,26,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+gcc-O1,st__arena_atomics.bpf.o,xor,K15,0,failure,compiled,,18,17,8,17,16,19,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+gcc-O1,st__arena_htab_asm.bpf.o,arena_htab_asm,K24,1,failure,compiled,,435,484,40,484,445,206,Global function htab_init() doesn't return scalar. Only those are supported. | Caller passes invalid args into func#2 ('htab_init')
+gcc-O1,st__bpf_iter_bpf_hash_map.bpf.o,dump_bpf_hash_map,K07,1,success,compiled,,119,117,122,117,107,101,"R5 min value is negative, either use unsigned or 'var &= const'"
+gcc-O1,st__bpf_iter_setsockopt_unix.bpf.o,change_sndbuf,K20,1,failure,compiled,,72,73,0,73,139,128,"invalid access to map value pointer, value_size=40 off=40"
+gcc-O1,st__bpf_iter_sockmap.bpf.o,copy,K03,1,success,compiled,,42,43,41,43,52,43,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [0, 1]"
+gcc-O1,st__bpf_iter_tcp4.bpf.o,dump_tcp4,K07,1,success,compiled,,307,321,523,321,761,430,"R5 min value is negative, either use unsigned or 'var &= const'"
+gcc-O1,st__bpf_iter_tcp6.bpf.o,dump_tcp6,K07,1,success,compiled,,374,359,573,359,884,492,"R5 min value is negative, either use unsigned or 'var &= const'"
+gcc-O1,st__bpf_iter_unix.bpf.o,dump_unix,K11,1,failure,compiled,,211,218,98307,218,9103,132,The sequence of 8193 jumps is too complex.
+gcc-O1,st__bpf_mod_race.bpf.o,fexit_module_get,K09,1,success,compiled,,10,10,13,10,12,9,math between ptr_ pointer and register with unbounded min value is not allowed
+gcc-O1,st__cgroup_tcp_skb.bpf.o,client_egress,K18,1,failure,compiled,,107,107,90,107,91,68,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O1,st__cgroup_tcp_skb.bpf.o,client_egress_srv,K18,1,failure,compiled,,115,115,100,115,121,73,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O1,st__cgroup_tcp_skb.bpf.o,client_ingress,K18,1,failure,compiled,,115,115,100,115,121,73,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O1,st__cgroup_tcp_skb.bpf.o,client_ingress_srv,K18,1,failure,compiled,,107,107,90,107,91,68,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O1,st__cgroup_tcp_skb.bpf.o,server_egress,K18,1,failure,compiled,,115,115,100,115,121,73,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O1,st__cgroup_tcp_skb.bpf.o,server_egress_srv,K18,1,failure,compiled,,107,107,90,107,91,68,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O1,st__cgroup_tcp_skb.bpf.o,server_ingress,K18,1,failure,compiled,,121,121,104,121,105,80,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O1,st__cgroup_tcp_skb.bpf.o,server_ingress_srv,K18,1,failure,compiled,,129,129,114,129,108,82,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O1,st__connect_force_port4.bpf.o,getpeername4,K18,1,failure,compiled,,42,43,3,43,35,32,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O1,st__connect_force_port4.bpf.o,getsockname4,K18,1,failure,compiled,,33,34,3,34,26,23,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O1,st__connect_force_port6.bpf.o,getpeername6,K18,1,failure,compiled,,48,49,3,49,41,38,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O1,st__connect_force_port6.bpf.o,getsockname6,K18,1,failure,compiled,,36,37,3,37,28,26,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O1,st__connect_unix_prog.bpf.o,connect_unix_prog,K03,1,success,compiled,,116,112,143,112,211,193,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [0, 1]"
+gcc-O1,st__cpumask_success.bpf.o,test_and_or_xor,K99,1,failure,compiled,,208,210,160,210,220,188,Unreleased reference id=4 alloc_insn=104 | Unreleased reference id=7 alloc_insn=112 | Unreleased reference id=9 alloc_insn=119
+gcc-O1,st__cpumask_success.bpf.o,test_copy_any_anyand,K99,1,failure,compiled,,207,209,147,209,211,198,Unreleased reference id=4 alloc_insn=103 | Unreleased reference id=7 alloc_insn=111 | Unreleased reference id=9 alloc_insn=118
+gcc-O1,st__cpumask_success.bpf.o,test_global_mask_array_l2_rcu,K99,1,failure,compiled,,100,100,30,100,116,99,off=24 doesn't point to kptr
+gcc-O1,st__cpumask_success.bpf.o,test_global_mask_array_one_rcu,K99,1,failure,compiled,,56,54,22,54,46,45,off=16 doesn't point to kptr
+gcc-O1,st__cpumask_success.bpf.o,test_global_mask_array_rcu,K99,1,failure,compiled,,100,100,30,100,116,99,off=40 doesn't point to kptr
+gcc-O1,st__cpumask_success.bpf.o,test_global_mask_nested_deep_array_rcu,K20,1,failure,compiled,,125,125,0,125,1656,261,"invalid access to map value pointer, value_size=112 off=112"
+gcc-O1,st__cpumask_success.bpf.o,test_global_mask_nested_deep_rcu,K20,1,failure,compiled,,114,118,0,118,445,122,"invalid access to map value pointer, value_size=80 off=80"
+gcc-O1,st__cpumask_success.bpf.o,test_intersects_subset,K99,1,failure,compiled,,195,197,139,197,201,186,Unreleased reference id=4 alloc_insn=91 | Unreleased reference id=7 alloc_insn=99 | Unreleased reference id=9 alloc_insn=106
+gcc-O1,st__dynptr_success.bpf.o,test_dynptr_skb_no_buff,K09,1,success,compiled,,21,21,21,21,23,21,"R0 pointer arithmetic on rdonly_mem_or_null prohibited, null-check it first"
+gcc-O1,st__dynptr_success.bpf.o,test_read_write,K10,1,failure,compiled,,115,117,461,117,959,80,invalid read from stack R0 off=0 size=1
+gcc-O1,st__ima.bpf.o,kernel_read_file,K03,1,failure,compiled,,67,76,87,76,75,61,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [-4095, 0]"
+gcc-O1,st__ip_check_defrag.bpf.o,defrag,K03,1,success,compiled,,69,72,78,72,70,63,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [0, 1]"
+gcc-O1,st__iters.bpf.o,iter_nested_iters,K04,1,failure,compiled,,204,205,409,205,813,233,math between map_value pointer and register with unbounded min value is not allowed
+gcc-O1,st__iters_css_task.bpf.o,iter_css_task_for_each,K03,1,failure,compiled,,46,46,8,46,72,49,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [-4095, 0]"
+gcc-O1,st__netif_receive_skb.bpf.o,trace_netif_receive_skb,K08,1,failure,compiled,,3456,3141,198,3141,14637,4768,R0 bitwise operator ^= on pointer prohibited
+gcc-O1,st__profiler1.bpf.o,kprobe__vfs_link,K20,1,failure,compiled,,1248,1139,2665,1139,11742,5098,"R1 min value is negative, either use unsigned index or do a if (index >=0) check."
+gcc-O1,st__profiler1.bpf.o,kprobe__vfs_symlink,K20,1,failure,compiled,,961,864,1691,864,7241,3097,"R1 min value is negative, either use unsigned index or do a if (index >=0) check."
+gcc-O1,st__profiler1.bpf.o,kprobe_ret__do_filp_open,K20,1,failure,compiled,,1072,920,1768,920,7394,3174,"R1 min value is negative, either use unsigned index or do a if (index >=0) check."
+gcc-O1,st__profiler1.bpf.o,raw_tracepoint__sched_process_exit,K20,1,failure,compiled,,364,423,705,423,1508,528,"invalid access to map value, value_size=23040 off=23224 size=4 | R7 min value is outside of the allowed memory range"
+gcc-O1,st__profiler1.bpf.o,raw_tracepoint__sched_process_fork,K21,1,success,compiled,,162,179,303,179,258,127,R6 invalid mem access 'map_value_or_null'
+gcc-O1,st__profiler2.bpf.o,kprobe__proc_sys_write,K20,1,failure,compiled,,796,663,414,663,6416,510,R3 pointer += pointer prohibited
+gcc-O1,st__profiler2.bpf.o,kprobe__vfs_link,K20,1,failure,compiled,,1025,862,2296,862,16250,650,"R1 min value is negative, either use unsigned index or do a if (index >=0) check."
+gcc-O1,st__profiler2.bpf.o,kprobe__vfs_symlink,K20,1,failure,compiled,,1012,850,1375,850,11290,600,"R1 min value is negative, either use unsigned index or do a if (index >=0) check."
+gcc-O1,st__profiler2.bpf.o,kprobe_ret__do_filp_open,K20,1,failure,compiled,,1063,919,1418,919,11085,651,"R1 min value is negative, either use unsigned index or do a if (index >=0) check."
+gcc-O1,st__profiler2.bpf.o,raw_tracepoint__sched_process_exit,K20,1,failure,compiled,,343,329,632,329,3098,141,"invalid access to map value, value_size=23040 off=23224 size=4 | R7 min value is outside of the allowed memory range"
+gcc-O1,st__profiler2.bpf.o,tracepoint__syscalls__sys_enter_kill,K20,1,failure,compiled,,915,815,474,815,51301,615,R3 pointer += pointer prohibited
+gcc-O1,st__profiler3.bpf.o,kprobe__proc_sys_write,K20,1,failure,compiled,,813,689,421,689,2950,1326,R5 pointer += pointer prohibited
+gcc-O1,st__profiler3.bpf.o,kprobe__vfs_link,K20,1,failure,compiled,,1039,881,478,881,11402,3253,"R1 min value is negative, either use unsigned index or do a if (index >=0) check."
+gcc-O1,st__profiler3.bpf.o,kprobe__vfs_symlink,K20,1,failure,compiled,,1026,869,482,869,6908,3241,"R1 min value is negative, either use unsigned index or do a if (index >=0) check."
+gcc-O1,st__profiler3.bpf.o,kprobe_ret__do_filp_open,K20,1,failure,compiled,,1083,941,527,941,7020,3294,"R1 min value is negative, either use unsigned index or do a if (index >=0) check."
+gcc-O1,st__profiler3.bpf.o,raw_tracepoint__sched_process_exit,K20,1,failure,compiled,,343,329,632,329,1679,509,"invalid access to map value, value_size=23040 off=23224 size=4 | R7 min value is outside of the allowed memory range"
+gcc-O1,st__profiler3.bpf.o,tracepoint__syscalls__sys_enter_kill,K20,1,failure,compiled,,942,832,476,832,29495,1423,R5 pointer += pointer prohibited
+gcc-O1,st__pyperf600_nounroll.bpf.o,on_event,K20,1,failure,compiled,,1349,1473,50216,1473,503293,1429,"invalid access to map value, value_size=2452 off=2452 size=4 | R8 min value is outside of the allowed memory range"
+gcc-O1,st__rbtree.bpf.o,rbtree_add_and_remove_array,K99,1,failure,compiled,,169,166,170,166,441,202,rbtree_remove node input must be non-owning ref
+gcc-O1,st__recvmsg4_prog.bpf.o,recvmsg4_prog,K18,1,failure,compiled,,39,39,10,39,35,28,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O1,st__recvmsg6_prog.bpf.o,recvmsg6_prog,K18,1,failure,compiled,,42,42,10,42,37,33,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O1,st__sendmsg4_prog.bpf.o,sendmsg_v4_prog,K18,1,failure,compiled,,45,47,5,47,51,35,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O1,st__sendmsg6_prog.bpf.o,sendmsg_v6_prog,K18,1,failure,compiled,,48,50,5,50,46,39,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O1,st__sendmsg_unix_prog.bpf.o,sendmsg_unix_prog,K03,1,success,compiled,,116,112,143,112,211,193,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [0, 1]"
+gcc-O1,st__setget_sockopt.bpf.o,skops_sockopt,K04,1,failure,compiled,,546,544,151,544,4735,734,math between map_value pointer and register with unbounded min value is not allowed
+gcc-O1,st__setget_sockopt.bpf.o,socket_post_create,K04,1,failure,compiled,,490,488,246,488,1059,491,math between map_value pointer and register with unbounded min value is not allowed
+gcc-O1,st__sockopt_sk.bpf.o,_getsockopt,K17,0,failure,none,,,,0,78,104,75,fd 4 is not pointing to valid bpf_map
+gcc-O1,st__sockopt_sk.bpf.o,_setsockopt,K17,0,failure,none,,,,0,92,109,90,fd 5 is not pointing to valid bpf_map
+gcc-O1,st__strncmp_bench.bpf.o,strncmp_no_helper,K08,1,failure,compiled,,160,182,9,182,21,32,R3 bitwise operator ^= on pointer prohibited
+gcc-O1,st__strobemeta.bpf.o,on_event,K20,1,failure,compiled,,515,523,6777,523,178993,14977,"invalid access to map value, value_size=2040 off=2040 size=8 | R6 min value is outside of the allowed memory range"
+gcc-O1,st__strobemeta_bpf_loop.bpf.o,on_event,K11,1,failure,compiled,,506,517,1000001,517,2735,825,BPF program is too large. Processed 1000001 insn
+gcc-O1,st__strobemeta_nounroll1.bpf.o,on_event,K20,1,failure,compiled,,407,415,2257,415,55831,364,"invalid access to map value, value_size=648 off=648 size=8 | R7 min value is outside of the allowed memory range"
+gcc-O1,st__strobemeta_nounroll2.bpf.o,on_event,K20,1,failure,compiled,,408,416,3209,416,104087,364,"invalid access to map value, value_size=920 off=920 size=8 | R6 min value is outside of the allowed memory range"
+gcc-O1,st__strobemeta_subprogs.bpf.o,on_event,K20,1,failure,compiled,,334,350,2680,350,53484,298,"invalid access to map value, value_size=648 off=648 size=8 | R1 min value is outside of the allowed memory range"
+gcc-O1,st__syscall.bpf.o,load_prog,K17,0,failure,none,,,,0,98,69,83,fd 8 is not pointing to valid bpf_map
+gcc-O1,st__syscall.bpf.o,update_outer_map,K17,0,failure,none,,,,0,647,161,137,fd 7 is not pointing to valid bpf_map
+gcc-O1,st__tailcall_bpf2bpf2.bpf.o,classifier_0,K12,1,failure,fallback,invalid input: read of an uninitialized register,,,7,26,26,25,R6 !read_ok
+gcc-O1,st__tailcall_bpf2bpf3.bpf.o,classifier_0,K12,1,failure,fallback,invalid input: read of an uninitialized register,,,31,51,53,50,R6 !read_ok
+gcc-O1,st__test_bpf_cookie.bpf.o,test_int_hook,K03,1,failure,compiled,,29,30,8,30,21,20,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [-4095, 0]"
+gcc-O1,st__test_cls_redirect_dynptr.bpf.o,cls_redirect,K16,1,failure,compiled,,1286,1348,872,1348,2830,1275,"R3 type=scalar expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O1,st__test_fsverity.bpf.o,test_file_open,K20,1,failure,compiled,,83,84,244,84,424,41,"invalid access to map value, value_size=84 off=84 size=1 | R9 min value is outside of the allowed memory range"
+gcc-O1,st__test_get_xattr.bpf.o,test_file_open,K07,1,success,compiled,,33,33,33,33,33,33,"R2 min value is negative, either use unsigned or 'var &= const'"
+gcc-O1,st__test_get_xattr.bpf.o,test_inode_getxattr,K07,1,success,compiled,,35,35,33,35,34,35,"R2 min value is negative, either use unsigned or 'var &= const'"
+gcc-O1,st__test_l4lb_noinline.bpf.o,balancer_ingress,K09,1,success,compiled,,824,844,1387,844,4522,594,"R0 pointer arithmetic on map_value_or_null prohibited, null-check it first"
+gcc-O1,st__test_l4lb_noinline_dynptr.bpf.o,balancer_ingress,K09,1,success,compiled,,900,920,1449,920,1126,653,"R0 pointer arithmetic on map_value_or_null prohibited, null-check it first"
+gcc-O1,st__test_log_fixup.bpf.o,use_missing_map,K09,1,success,compiled,,16,16,15,16,15,16,"R0 pointer arithmetic on map_value_or_null prohibited, null-check it first"
+gcc-O1,st__test_misc_tcp_hdr_options.bpf.o,misc_estab,K16,1,failure,compiled,,938,975,21,975,1061,523,invalid bpf_context access off=68 size=2
+gcc-O1,st__test_pkt_access.bpf.o,test_pkt_access,K10,1,failure,compiled,,246,152,242,152,327,229,invalid size of register fill
+gcc-O1,st__test_seg6_loop.bpf.o,__add_egr_x,K99,1,failure,compiled,,167,177,3038,177,12075,178,"R4 invalid zero-sized read: u64=[0,0]"
+gcc-O1,st__test_sig_in_xattr.bpf.o,test_file_open,K03,1,failure,compiled,,68,68,58,68,68,66,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [-4095, 0]"
+gcc-O1,st__test_sk_lookup.bpf.o,access_ctx_sk,K03,1,success,compiled,,71,65,65,65,103,69,"At program exit the register R0 has smin=0 smax=4294967295 should have been in [0, 1]"
+gcc-O1,st__test_sk_lookup.bpf.o,sk_assign_eexist,K03,1,success,compiled,,44,46,51,46,43,40,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [0, 1]"
+gcc-O1,st__test_sk_lookup.bpf.o,sk_assign_null,K03,1,success,compiled,,60,63,71,63,70,55,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [0, 1]"
+gcc-O1,st__test_sk_lookup.bpf.o,sk_assign_replace_flag,K03,1,success,compiled,,43,45,53,45,43,39,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [0, 1]"
+gcc-O1,st__test_sk_lookup_kern.bpf.o,sk_lookup_success,K09,1,success,compiled,,56,55,81,55,136,66,"R3 pointer arithmetic on sock_or_null prohibited, null-check it first"
+gcc-O1,st__test_skc_to_unix_sock.bpf.o,unix_listen,K08,1,failure,compiled,,93,100,27,100,1338,40,R5 bitwise operator ^= on pointer prohibited
+gcc-O1,st__test_sysctl_loop1.bpf.o,sysctl_tcp_mem,K99,1,failure,compiled,,103,108,773,108,1386,107,invalid indirect access to stack R4 off=0 size=8
+gcc-O1,st__test_sysctl_loop2.bpf.o,sysctl_tcp_mem,K99,1,failure,compiled,,99,103,451,103,1502,100,invalid indirect access to stack R4 off=0 size=8
+gcc-O1,st__test_tc_dtime.bpf.o,egress_fwdns_prio100,K04,1,failure,compiled,,152,154,62,154,400,123,math between map_value pointer and register with unbounded min value is not allowed
+gcc-O1,st__test_tc_dtime.bpf.o,egress_fwdns_prio101,K04,1,failure,compiled,,171,174,66,174,498,154,math between map_value pointer and register with unbounded min value is not allowed
+gcc-O1,st__test_tc_dtime.bpf.o,egress_host,K04,1,failure,compiled,,170,173,66,173,479,151,math between map_value pointer and register with unbounded min value is not allowed
+gcc-O1,st__test_tc_dtime.bpf.o,ingress_fwdns_prio100,K04,1,failure,compiled,,124,126,62,126,372,117,math between map_value pointer and register with unbounded min value is not allowed
+gcc-O1,st__test_tc_dtime.bpf.o,ingress_fwdns_prio101,K04,1,failure,compiled,,201,204,68,204,916,172,math between map_value pointer and register with unbounded min value is not allowed
+gcc-O1,st__test_tc_dtime.bpf.o,ingress_host,K04,1,failure,compiled,,149,153,65,153,398,125,math between map_value pointer and register with unbounded min value is not allowed
+gcc-O1,st__test_tcp_custom_syncookie.bpf.o,tcp_custom_syncookie,K04,1,failure,compiled,,1404,1374,4376,1374,13049,1394,math between pkt pointer and register with unbounded min value is not allowed
+gcc-O1,st__test_verify_pkcs7_sig.bpf.o,bpf,K03,1,failure,compiled,,83,85,72,85,107,79,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [-4095, 0]"
+gcc-O1,st__test_xdp_loop.bpf.o,_xdp_tx_iptunnel,K05,1,failure,compiled,,348,347,604,347,395,242,"invalid access to packet, off=34 size=2, R1(id=0,off=34,r=34) | R1 offset is outside of the packet"
+gcc-O1,st__timer.bpf.o,test2,K03,1,failure,compiled,,315,315,137,315,447,305,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [0, 0]"
+gcc-O1,st__verifier_sockmap_mutate.bpf.o,test_trace_iter,K16,1,failure,compiled,,28,2,1,2,21,28,invalid func unknown#195896080
+gcc-O1,st__verifier_tailcall_jit.bpf.o,main,K99,1,failure,fallback,unsupported: code unreachable from the entry (exception callback or subprogram),,,0,9,7,8,last insn is not an exit or jmp
+gcc-O1,st__xdp_synproxy_kern.bpf.o,syncookie_tc,K16,1,success,compiled,,1290,1274,13800,1274,13779,1089,"R1 type=scalar expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O1,st__xdp_synproxy_kern.bpf.o,syncookie_xdp,K10,1,failure,compiled,,1287,1260,561,1260,13852,1087,invalid size of register fill
+gcc-O2,bcc__cpufreq.bpf.o,do_sample,K19,1,failure,compiled,,75,69,26,69,141,69,math between map_value pointer and register with unbounded min value is not allowed
+gcc-O2,bcc__execsnoop.bpf.o,tracepoint__syscalls__sys_enter_execve,K21,1,success,compiled,,137,129,714,129,640,1749,R8 invalid mem access 'map_value_or_null'
+gcc-O2,bcc__execsnoop.bpf.o,tracepoint__syscalls__sys_enter_execveat,K21,1,success,compiled,,137,129,714,129,640,1749,R8 invalid mem access 'map_value_or_null'
+gcc-O2,bcc__ksnoop.bpf.o,kprobe_entry,K20,1,failure,compiled,,1307,1479,3778,1479,7864,699,"invalid access to map value, value_size=144 off=144 size=8 | R2 min value is outside of the allowed memory range"
+gcc-O2,bcc__ksnoop.bpf.o,kprobe_return,K21,1,failure,compiled,,1307,1479,4038,1479,5945,699,R0 invalid mem access 'map_value_or_null'
+gcc-O2,bcc__softirqs.bpf.o,softirq_exit,K04,1,failure,compiled,,96,105,32,105,39,106,math between map_value pointer and register with unbounded min value is not allowed
+gcc-O2,bcc__softirqs.bpf.o,softirq_exit_btf,K04,1,failure,compiled,,96,105,32,105,39,106,math between map_value pointer and register with unbounded min value is not allowed
+gcc-O2,epbt__loop2.bpf.o,prog,K11,1,failure,compiled,,51,64,46085,64,90018,16,The sequence of 8193 jumps is too complex.
+gcc-O2,epbt__lsm.bpf.o,prog,K03,1,failure,compiled,,9,9,3,9,8,8,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [-4095, 0]"
+gcc-O2,epbt__msan.bpf.o,prog,K19,1,failure,compiled,,23,23,9,23,26,21,math between fp pointer and register with unbounded min value is not allowed
+gcc-O2,epbt__test_spill.bpf.o,prog,K19,1,failure,compiled,,26,27,17,27,28,27,math between fp pointer and register with unbounded min value is not allowed
+gcc-O2,epbt__uninit1.bpf.o,prog,K19,1,failure,compiled,,22,21,10,21,21,17,math between fp pointer and register with unbounded min value is not allowed
+gcc-O2,eptp__libbpf_bootstrap.bpf.o,prog,K21,1,success,compiled,,63,60,58,60,60,62,R6 invalid mem access 'ringbuf_mem_or_null'
+gcc-O2,eptp__libbpf_lsm.bpf.o,prog,K03,1,failure,compiled,,9,9,3,9,8,8,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [-4095, 0]"
+gcc-O2,eptp__loop2.bpf.o,prog,K11,1,failure,compiled,,51,64,46085,64,90018,16,The sequence of 8193 jumps is too complex.
+gcc-O2,eptp__tengjiang_access_control.bpf.o,lsm_access_control_file_permission,K03,1,failure,compiled,,25,22,23,22,24,23,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [-4095, 0]"
+gcc-O2,eptp__tengjiang_access_control.bpf.o,prog,K03,1,failure,compiled,,25,22,23,22,24,23,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [-4095, 0]"
+gcc-O2,eptp__test_asm.bpf.o,prog,K20,1,failure,compiled,,35,36,0,36,108,108,"invalid access to map value pointer, value_size=20 off=20"
+gcc-O2,lbb__bootstrap.bpf.o,handle_exec,K21,1,success,compiled,,63,60,58,60,60,62,R6 invalid mem access 'ringbuf_mem_or_null'
+gcc-O2,lbb__lsm.bpf.o,lsm_bpf,K03,1,failure,compiled,,9,9,3,9,8,8,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [-4095, 0]"
+gcc-O2,st__arena_atomics.bpf.o,add,K15,0,failure,compiled,,38,38,11,38,36,43,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+gcc-O2,st__arena_atomics.bpf.o,and,K15,0,failure,compiled,,19,19,10,19,16,19,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+gcc-O2,st__arena_atomics.bpf.o,cmpxchg,K15,0,failure,compiled,,38,38,11,38,36,42,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+gcc-O2,st__arena_atomics.bpf.o,or,K15,0,failure,compiled,,19,19,10,19,16,19,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+gcc-O2,st__arena_atomics.bpf.o,sub,K15,0,failure,compiled,,38,38,11,38,38,45,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+gcc-O2,st__arena_atomics.bpf.o,xchg,K15,0,failure,compiled,,24,24,10,24,22,26,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+gcc-O2,st__arena_atomics.bpf.o,xor,K15,0,failure,compiled,,19,19,10,19,16,19,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+gcc-O2,st__arena_htab_asm.bpf.o,arena_htab_asm,K24,1,failure,compiled,,460,509,48,509,445,206,Global function htab_init() doesn't return scalar. Only those are supported. | Caller passes invalid args into func#2 ('htab_init')
+gcc-O2,st__bpf_iter_bpf_hash_map.bpf.o,dump_bpf_hash_map,K07,1,success,compiled,,123,124,145,124,107,101,"R5 min value is negative, either use unsigned or 'var &= const'"
+gcc-O2,st__bpf_iter_ksym.bpf.o,dump_ksym,K07,1,success,compiled,,146,158,205,158,241,141,"R5 min value is negative, either use unsigned or 'var &= const'"
+gcc-O2,st__bpf_iter_setsockopt_unix.bpf.o,change_sndbuf,K20,1,failure,compiled,,62,63,0,63,139,128,"invalid access to map value pointer, value_size=40 off=40"
+gcc-O2,st__bpf_iter_sockmap.bpf.o,copy,K03,1,success,compiled,,40,42,41,42,52,43,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [0, 1]"
+gcc-O2,st__bpf_iter_tcp4.bpf.o,dump_tcp4,K07,1,success,compiled,,384,369,488,369,761,430,"R5 min value is negative, either use unsigned or 'var &= const'"
+gcc-O2,st__bpf_iter_tcp6.bpf.o,dump_tcp6,K07,1,success,compiled,,458,408,539,408,884,492,"R5 min value is negative, either use unsigned or 'var &= const'"
+gcc-O2,st__bpf_iter_udp4.bpf.o,dump_udp4,K07,1,success,compiled,,83,81,95,81,138,94,"R5 min value is negative, either use unsigned or 'var &= const'"
+gcc-O2,st__bpf_iter_udp6.bpf.o,dump_udp6,K07,1,success,compiled,,94,95,109,95,129,113,"R5 min value is negative, either use unsigned or 'var &= const'"
+gcc-O2,st__bpf_iter_unix.bpf.o,dump_unix,K11,1,failure,compiled,,200,222,124878,222,9103,132,The sequence of 8193 jumps is too complex.
+gcc-O2,st__bpf_mod_race.bpf.o,fexit_module_get,K09,1,success,compiled,,10,10,13,10,12,9,math between ptr_ pointer and register with unbounded min value is not allowed
+gcc-O2,st__cgroup_tcp_skb.bpf.o,client_egress,K18,1,failure,compiled,,88,91,86,91,91,68,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O2,st__cgroup_tcp_skb.bpf.o,client_egress_srv,K18,1,failure,compiled,,90,92,85,92,121,73,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O2,st__cgroup_tcp_skb.bpf.o,client_ingress,K18,1,failure,compiled,,89,91,86,91,121,73,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O2,st__cgroup_tcp_skb.bpf.o,client_ingress_srv,K18,1,failure,compiled,,88,91,86,91,91,68,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O2,st__cgroup_tcp_skb.bpf.o,server_egress,K18,1,failure,compiled,,90,92,85,92,121,73,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O2,st__cgroup_tcp_skb.bpf.o,server_egress_srv,K18,1,failure,compiled,,88,91,86,91,91,68,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O2,st__cgroup_tcp_skb.bpf.o,server_ingress,K18,1,failure,compiled,,109,111,106,111,105,80,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O2,st__cgroup_tcp_skb.bpf.o,server_ingress_srv,K18,1,failure,compiled,,110,111,114,111,108,82,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O2,st__connect_force_port4.bpf.o,getpeername4,K18,1,failure,compiled,,46,44,3,44,35,32,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O2,st__connect_force_port4.bpf.o,getsockname4,K18,1,failure,compiled,,38,35,3,35,26,23,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O2,st__connect_force_port6.bpf.o,getpeername6,K18,1,failure,compiled,,52,50,3,50,41,38,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O2,st__connect_force_port6.bpf.o,getsockname6,K18,1,failure,compiled,,41,38,3,38,28,26,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O2,st__connect_unix_prog.bpf.o,connect_unix_prog,K03,1,success,compiled,,116,113,142,113,211,193,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [0, 1]"
+gcc-O2,st__cpumask_success.bpf.o,test_and_or_xor,K99,1,failure,compiled,,209,204,143,204,220,188,Unreleased reference id=2 alloc_insn=100 | Unreleased reference id=4 alloc_insn=107 | Unreleased reference id=6 alloc_insn=114
+gcc-O2,st__cpumask_success.bpf.o,test_copy_any_anyand,K99,1,failure,compiled,,204,200,147,200,211,198,Unreleased reference id=2 alloc_insn=95 | Unreleased reference id=4 alloc_insn=102 | Unreleased reference id=6 alloc_insn=109
+gcc-O2,st__cpumask_success.bpf.o,test_global_mask_array_l2_rcu,K99,1,failure,compiled,,97,95,23,95,116,99,off=24 doesn't point to kptr
+gcc-O2,st__cpumask_success.bpf.o,test_global_mask_array_one_rcu,K99,1,failure,compiled,,50,49,15,49,46,45,off=16 doesn't point to kptr
+gcc-O2,st__cpumask_success.bpf.o,test_global_mask_array_rcu,K99,1,failure,compiled,,97,95,23,95,116,99,off=40 doesn't point to kptr
+gcc-O2,st__cpumask_success.bpf.o,test_global_mask_nested_deep_array_rcu,K99,1,failure,compiled,,134,141,26,141,1656,261,R1 has no valid kptr
+gcc-O2,st__cpumask_success.bpf.o,test_global_mask_nested_deep_rcu,K11,1,failure,compiled,,111,108,164,108,445,122,The sequence of 8193 jumps is too complex.
+gcc-O2,st__cpumask_success.bpf.o,test_intersects_subset,K99,1,failure,compiled,,193,188,127,188,201,186,Unreleased reference id=2 alloc_insn=84 | Unreleased reference id=4 alloc_insn=91 | Unreleased reference id=6 alloc_insn=98
+gcc-O2,st__cpumask_success.bpf.o,test_refcount_null_tracking,K99,1,success,compiled,,25,26,29,26,31,21,Unreleased reference id=4 alloc_insn=2
+gcc-O2,st__dynptr_success.bpf.o,test_dynptr_skb_no_buff,K16,1,success,compiled,,21,21,21,21,23,21,"R3 type=scalar expected=fp | arg#2 arg#3 memory, len pair leads to invalid memory access"
+gcc-O2,st__dynptr_success.bpf.o,test_dynptr_skb_strcmp,K16,1,success,compiled,,24,25,24,25,23,23,"R3 type=scalar expected=fp | arg#2 arg#3 memory, len pair leads to invalid memory access"
+gcc-O2,st__dynptr_success.bpf.o,test_read_write,K10,1,failure,compiled,,113,115,440,115,959,80,invalid read from stack R1 off=0 size=1
+gcc-O2,st__dynptr_success.bpf.o,test_zero_size_dynptr,K07,1,success,compiled,,79,79,119,79,91,74,"R2 min value is negative, either use unsigned or 'var &= const'"
+gcc-O2,st__ip_check_defrag.bpf.o,defrag,K03,1,success,compiled,,64,60,71,60,70,63,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [0, 1]"
+gcc-O2,st__iters.bpf.o,iter_nested_iters,K04,1,failure,compiled,,208,214,410,214,813,233,math between map_value pointer and register with unbounded min value is not allowed
+gcc-O2,st__iters.bpf.o,iter_subprog_iters,K04,1,failure,compiled,,213,213,288,213,934,245,math between map_value pointer and register with unbounded min value is not allowed
+gcc-O2,st__profiler1.bpf.o,raw_tracepoint__sched_process_exit,K20,1,failure,compiled,,371,435,138,435,1508,528,"invalid access to map value, value_size=23040 off=23224 size=4 | R7 min value is outside of the allowed memory range"
+gcc-O2,st__profiler1.bpf.o,raw_tracepoint__sched_process_fork,K21,1,success,compiled,,162,160,330,160,258,127,"R3 pointer arithmetic on map_value_or_null prohibited, null-check it first"
+gcc-O2,st__profiler2.bpf.o,kprobe__proc_sys_write,K20,1,failure,compiled,,823,700,778,700,6416,510,R3 pointer += pointer prohibited
+gcc-O2,st__profiler2.bpf.o,kprobe__vfs_symlink,K21,1,success,compiled,,992,851,11622,851,11290,600,R8 invalid mem access 'map_value_or_null'
+gcc-O2,st__profiler2.bpf.o,raw_tracepoint__sched_process_exit,K20,1,failure,compiled,,371,435,138,435,3098,141,"invalid access to map value, value_size=23040 off=23224 size=4 | R7 min value is outside of the allowed memory range"
+gcc-O2,st__profiler2.bpf.o,raw_tracepoint__sched_process_fork,K21,1,success,compiled,,181,171,257,171,258,127,R6 invalid mem access 'map_value_or_null'
+gcc-O2,st__profiler2.bpf.o,tracepoint__syscalls__sys_enter_kill,K20,1,failure,compiled,,907,806,837,806,51301,615,R3 pointer += pointer prohibited
+gcc-O2,st__profiler3.bpf.o,kprobe__proc_sys_write,K20,1,failure,compiled,,825,698,796,698,2950,1326,R5 pointer += pointer prohibited
+gcc-O2,st__profiler3.bpf.o,kprobe_ret__do_filp_open,K21,1,success,compiled,,1071,959,11553,959,7020,3294,R6 invalid mem access 'map_value_or_null'
+gcc-O2,st__profiler3.bpf.o,raw_tracepoint__sched_process_exit,K20,1,failure,compiled,,352,354,138,354,1679,509,"invalid access to map value, value_size=23040 off=23224 size=4 | R7 min value is outside of the allowed memory range"
+gcc-O2,st__profiler3.bpf.o,tracepoint__syscalls__sys_enter_kill,K20,1,failure,compiled,,935,825,869,825,29495,1423,R5 pointer += pointer prohibited
+gcc-O2,st__pyperf100.bpf.o,on_event,K11,1,success,compiled,,41871,50693,59591,50693,66346,43238,insn 8623 cannot be patched due to 16-bit range
+gcc-O2,st__pyperf180.bpf.o,on_event,K11,1,success,compiled,,77528,90017,103551,90017,125518,79684,insn 38057 cannot be patched due to 16-bit range
+gcc-O2,st__pyperf600_nounroll.bpf.o,on_event,K20,1,failure,compiled,,1634,1778,50080,1778,503293,1429,"invalid access to map value, value_size=2452 off=2452 size=4 | R8 min value is outside of the allowed memory range"
+gcc-O2,st__rbtree.bpf.o,rbtree_add_and_remove_array,K10,1,failure,compiled,,174,179,69,179,441,202,invalid read from stack R7 off=0 size=8
+gcc-O2,st__recursion.bpf.o,on_delete,K16,1,failure,compiled,,27,27,15,27,23,26,R1 type=ptr_ expected=map_ptr
+gcc-O2,st__recvmsg4_prog.bpf.o,recvmsg4_prog,K18,1,failure,compiled,,43,40,10,40,35,28,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O2,st__recvmsg6_prog.bpf.o,recvmsg6_prog,K18,1,failure,compiled,,48,45,10,45,37,33,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O2,st__sendmsg4_prog.bpf.o,sendmsg_v4_prog,K18,1,failure,compiled,,48,45,5,45,51,35,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O2,st__sendmsg6_prog.bpf.o,sendmsg_v6_prog,K18,1,failure,compiled,,50,47,5,47,46,39,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-O2,st__sendmsg_unix_prog.bpf.o,sendmsg_unix_prog,K03,1,success,compiled,,116,113,142,113,211,193,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [0, 1]"
+gcc-O2,st__setget_sockopt.bpf.o,skops_sockopt,K04,1,failure,compiled,,520,510,147,510,4735,734,math between map_value pointer and register with unbounded min value is not allowed
+gcc-O2,st__setget_sockopt.bpf.o,socket_post_create,K04,1,failure,compiled,,449,447,192,447,1059,491,math between map_value pointer and register with unbounded min value is not allowed
+gcc-O2,st__sockopt_sk.bpf.o,_getsockopt,K17,0,failure,none,,,,0,77,104,75,fd 5 is not pointing to valid bpf_map
+gcc-O2,st__sockopt_sk.bpf.o,_setsockopt,K17,0,failure,none,,,,0,86,109,90,fd 5 is not pointing to valid bpf_map
+gcc-O2,st__strncmp_bench.bpf.o,strncmp_no_helper,K11,1,failure,compiled,,156,183,28929,183,21,32,The sequence of 8193 jumps is too complex.
+gcc-O2,st__strobemeta.bpf.o,on_event,K11,1,failure,compiled,,602,652,1000001,652,178993,14977,BPF program is too large. Processed 1000001 insn
+gcc-O2,st__strobemeta_nounroll1.bpf.o,on_event,K11,1,failure,compiled,,407,421,58627,421,55831,364,BPF program is too large. Processed 1000001 insn
+gcc-O2,st__strobemeta_nounroll2.bpf.o,on_event,K11,1,failure,compiled,,405,418,136063,418,104087,364,BPF program is too large. Processed 1000001 insn
+gcc-O2,st__strobemeta_subprogs.bpf.o,on_event,K09,1,failure,compiled,,341,360,1506,360,53484,298,math between map_value pointer and register with unbounded min value is not allowed
+gcc-O2,st__syscall.bpf.o,load_prog,K17,0,failure,none,,,,0,95,69,83,fd 8 is not pointing to valid bpf_map
+gcc-O2,st__syscall.bpf.o,update_outer_map,K17,0,failure,none,,,,0,646,161,137,fd 7 is not pointing to valid bpf_map
+gcc-O2,st__tailcall_bpf2bpf2.bpf.o,classifier_0,K16,1,failure,compiled,,23,23,8,23,26,25,at the time of BPF_LD_ABS|IND R6 != pointer to skb
+gcc-O2,st__tailcall_bpf2bpf3.bpf.o,classifier_0,K16,1,failure,compiled,,52,30,10,30,53,50,at the time of BPF_LD_ABS|IND R6 != pointer to skb
+gcc-O2,st__test_cls_redirect_dynptr.bpf.o,cls_redirect,K16,1,failure,compiled,,1202,1237,534,1237,2830,1275,"R3 type=scalar expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-O2,st__test_fsverity.bpf.o,test_file_open,K20,1,failure,compiled,,81,82,256,82,424,41,"invalid access to map value, value_size=96 off=96 size=1 | R5 min value is outside of the allowed memory range"
+gcc-O2,st__test_get_xattr.bpf.o,test_file_open,K07,1,success,compiled,,35,35,33,35,33,33,"R2 min value is negative, either use unsigned or 'var &= const'"
+gcc-O2,st__test_get_xattr.bpf.o,test_inode_getxattr,K07,1,success,compiled,,35,35,33,35,34,35,"R2 min value is negative, either use unsigned or 'var &= const'"
+gcc-O2,st__test_l4lb_noinline.bpf.o,balancer_ingress,K09,1,success,compiled,,723,730,2107,730,4522,594,"R0 pointer arithmetic on map_value_or_null prohibited, null-check it first"
+gcc-O2,st__test_l4lb_noinline_dynptr.bpf.o,balancer_ingress,K09,1,success,compiled,,792,798,1794,798,1126,653,"R0 pointer arithmetic on map_value_or_null prohibited, null-check it first"
+gcc-O2,st__test_log_fixup.bpf.o,use_missing_map,K09,1,success,compiled,,16,16,15,16,15,16,"R0 pointer arithmetic on map_value_or_null prohibited, null-check it first"
+gcc-O2,st__test_misc_tcp_hdr_options.bpf.o,misc_estab,K16,1,failure,compiled,,536,552,21,552,1061,523,invalid bpf_context access off=68 size=2
+gcc-O2,st__test_pkt_access.bpf.o,test_pkt_access,K10,1,failure,compiled,,242,148,237,148,327,229,invalid size of register fill
+gcc-O2,st__test_seg6_loop.bpf.o,__add_egr_x,K99,1,failure,compiled,,164,177,3138,177,12075,178,"R4 invalid zero-sized read: u64=[0,0]"
+gcc-O2,st__test_sig_in_xattr.bpf.o,test_file_open,K03,1,failure,compiled,,68,68,58,68,68,66,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [-4095, 0]"
+gcc-O2,st__test_sk_lookup.bpf.o,access_ctx_sk,K03,1,failure,compiled,,102,82,34,82,103,69,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [0, 1]"
+gcc-O2,st__test_sk_lookup.bpf.o,sk_assign_eexist,K03,1,success,compiled,,45,48,49,48,43,40,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [0, 1]"
+gcc-O2,st__test_sk_lookup.bpf.o,sk_assign_null,K03,1,success,compiled,,64,63,72,63,70,55,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [0, 1]"
+gcc-O2,st__test_sk_lookup.bpf.o,sk_assign_replace_flag,K03,1,success,compiled,,44,47,50,47,43,39,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [0, 1]"
+gcc-O2,st__test_sk_lookup_kern.bpf.o,sk_lookup_success,K09,1,success,compiled,,56,57,80,57,136,66,"R3 pointer arithmetic on sock_or_null prohibited, null-check it first"
+gcc-O2,st__test_skc_to_unix_sock.bpf.o,unix_listen,K20,1,failure,compiled,,89,95,724,95,1338,40,"invalid access to map value, value_size=256 off=256 size=1 | R5 min value is outside of the allowed memory range"
+gcc-O2,st__test_sock_fields.bpf.o,ingress_read_sock_fields,K99,1,failure,compiled,,135,150,85,150,156,136,R0 invalid tcp_sock access off=32 size=8
+gcc-O2,st__test_sysctl_loop1.bpf.o,sysctl_tcp_mem,K99,1,failure,compiled,,105,108,800,108,1386,107,invalid indirect access to stack R4 off=0 size=8
+gcc-O2,st__test_sysctl_loop2.bpf.o,sysctl_tcp_mem,K10,1,failure,compiled,,101,102,859,102,1502,100,invalid read from stack R0 off=0 size=1
+gcc-O2,st__test_tc_dtime.bpf.o,egress_fwdns_prio100,K04,1,failure,compiled,,123,124,64,124,400,123,math between map_value pointer and register with unbounded min value is not allowed
+gcc-O2,st__test_tc_dtime.bpf.o,egress_fwdns_prio101,K04,1,failure,compiled,,156,153,64,153,498,154,math between map_value pointer and register with unbounded min value is not allowed
+gcc-O2,st__test_tc_dtime.bpf.o,egress_host,K04,1,failure,compiled,,142,143,61,143,479,151,math between map_value pointer and register with unbounded min value is not allowed
+gcc-O2,st__test_tc_dtime.bpf.o,ingress_fwdns_prio100,K04,1,failure,compiled,,106,108,65,108,372,117,math between map_value pointer and register with unbounded min value is not allowed
+gcc-O2,st__test_tc_dtime.bpf.o,ingress_fwdns_prio101,K04,1,failure,compiled,,178,180,67,180,916,172,math between map_value pointer and register with unbounded min value is not allowed
+gcc-O2,st__test_tc_dtime.bpf.o,ingress_host,K04,1,failure,compiled,,123,124,66,124,398,125,math between map_value pointer and register with unbounded min value is not allowed
+gcc-O2,st__test_tcp_custom_syncookie.bpf.o,tcp_custom_syncookie,K05,1,failure,compiled,,1379,1405,176,1405,13049,1394,"invalid access to packet, off=0 size=1, R5(id=8,off=0,r=0) | R5 offset is outside of the packet"
+gcc-O2,st__test_verify_pkcs7_sig.bpf.o,bpf,K03,1,failure,compiled,,84,87,72,87,107,79,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [-4095, 0]"
+gcc-O2,st__test_xdp_loop.bpf.o,_xdp_tx_iptunnel,K05,1,failure,compiled,,319,306,471,306,395,242,"invalid access to packet, off=34 size=2, R1(id=0,off=34,r=34) | R1 offset is outside of the packet"
+gcc-O2,st__verifier_global_subprogs.bpf.o,arg_tag_dynptr,K99,1,success,compiled,,29,31,32,31,33,29,arg#0 expected pointer to stack or const struct bpf_dynptr
+gcc-O2,st__verifier_iterating_callbacks.bpf.o,test1,K20,1,failure,compiled,,33,34,5877,34,7004,10,"invalid access to map value, value_size=8000 off=8000 size=8 | R1 min value is outside of the allowed memory range"
+gcc-O2,st__verifier_sockmap_mutate.bpf.o,test_trace_iter,K16,1,failure,compiled,,28,2,1,2,21,28,invalid func unknown#195896080
+gcc-O2,st__verifier_tailcall_jit.bpf.o,main,K99,1,failure,fallback,unsupported: code unreachable from the entry (exception callback or subprogram),,,0,9,7,8,last insn is not an exit or jmp
+gcc-O2,st__xdp_synproxy_kern.bpf.o,syncookie_tc,K05,1,failure,compiled,,1266,1266,933,1266,13779,1089,"invalid access to packet, off=0 size=1, R0(id=66,off=0,r=0) | R0 offset is outside of the packet"
+gcc-O2,st__xdp_synproxy_kern.bpf.o,syncookie_xdp,K10,1,failure,compiled,,1282,1285,661,1285,13852,1087,invalid size of register fill
+gcc-Os,bcc__cpufreq.bpf.o,do_sample,K19,1,failure,compiled,,67,67,25,67,141,69,math between map_value pointer and register with unbounded min value is not allowed
+gcc-Os,bcc__execsnoop.bpf.o,tracepoint__syscalls__sys_enter_execve,K21,1,success,compiled,,135,128,697,128,640,1749,R0 invalid mem access 'map_value_or_null'
+gcc-Os,bcc__execsnoop.bpf.o,tracepoint__syscalls__sys_enter_execveat,K21,1,success,compiled,,135,128,697,128,640,1749,R0 invalid mem access 'map_value_or_null'
+gcc-Os,bcc__ksnoop.bpf.o,kprobe_entry,K20,1,failure,compiled,,889,1117,6166,1117,7864,699,"invalid access to map value, value_size=16296 off=16504 size=4 | R7 min value is outside of the allowed memory range"
+gcc-Os,bcc__ksnoop.bpf.o,kprobe_return,K20,1,failure,compiled,,889,1117,1326,1117,5945,699,"invalid access to map value, value_size=144 off=-8 size=8 | R8 min value is outside of the allowed memory range"
+gcc-Os,epbt__loop2.bpf.o,prog,K11,1,failure,compiled,,15,16,57349,16,90018,16,The sequence of 8193 jumps is too complex.
+gcc-Os,epbt__lsm.bpf.o,prog,K03,1,failure,compiled,,8,9,9,9,8,8,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [-4095, 0]"
+gcc-Os,epbt__msan.bpf.o,prog,K19,1,failure,compiled,,21,21,9,21,26,21,math between fp pointer and register with unbounded min value is not allowed
+gcc-Os,epbt__product.bpf.o,prog,K10,1,failure,compiled,,113,111,1833,111,627,224,invalid read from stack R0 off=0 size=4
+gcc-Os,epbt__simple_product.bpf.o,prog,K10,1,failure,compiled,,93,94,717,94,178,179,invalid read from stack R0 off=0 size=4
+gcc-Os,epbt__test_spill.bpf.o,prog,K19,1,failure,compiled,,30,32,87,32,28,27,math between fp pointer and register with unbounded min value is not allowed
+gcc-Os,epbt__uninit1.bpf.o,prog,K19,1,failure,compiled,,21,21,10,21,21,17,math between fp pointer and register with unbounded min value is not allowed
+gcc-Os,eptp__libbpf_bootstrap.bpf.o,prog,K21,1,success,compiled,,63,60,58,60,60,62,R6 invalid mem access 'ringbuf_mem_or_null'
+gcc-Os,eptp__libbpf_lsm.bpf.o,prog,K03,1,failure,compiled,,8,9,9,9,8,8,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [-4095, 0]"
+gcc-Os,eptp__loop2.bpf.o,prog,K11,1,failure,compiled,,15,16,57349,16,90018,16,The sequence of 8193 jumps is too complex.
+gcc-Os,lbb__bootstrap.bpf.o,handle_exec,K21,1,success,compiled,,63,60,58,60,60,62,R6 invalid mem access 'ringbuf_mem_or_null'
+gcc-Os,lbb__lsm.bpf.o,lsm_bpf,K03,1,failure,compiled,,8,9,9,9,8,8,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [-4095, 0]"
+gcc-Os,st__arena_atomics.bpf.o,add,K15,0,failure,compiled,,36,36,9,36,36,43,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+gcc-Os,st__arena_atomics.bpf.o,and,K15,0,failure,compiled,,17,17,8,17,16,19,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+gcc-Os,st__arena_atomics.bpf.o,cmpxchg,K15,0,failure,compiled,,36,36,9,36,36,42,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+gcc-Os,st__arena_atomics.bpf.o,or,K15,0,failure,compiled,,17,17,8,17,16,19,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+gcc-Os,st__arena_atomics.bpf.o,sub,K15,0,failure,compiled,,36,36,9,36,38,45,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+gcc-Os,st__arena_atomics.bpf.o,xchg,K15,0,failure,compiled,,22,22,8,22,22,26,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+gcc-Os,st__arena_atomics.bpf.o,xor,K15,0,failure,compiled,,17,17,8,17,16,19,misaligned access off (0x0; 0xffffffffffffffff)+0+0 size 8
+gcc-Os,st__arena_htab_asm.bpf.o,arena_htab_asm,K24,1,failure,compiled,,198,198,37,198,445,206,Global function htab_init() doesn't return scalar. Only those are supported. | Caller passes invalid args into func#2 ('htab_init')
+gcc-Os,st__bind6_prog.bpf.o,bind_v6_prog,K99,1,failure,compiled,,235,239,24,239,421,298,dereference of modified ctx ptr R7 off=8 disallowed
+gcc-Os,st__bpf_iter_bpf_hash_map.bpf.o,dump_bpf_hash_map,K07,1,success,compiled,,115,115,121,115,107,101,"R5 min value is negative, either use unsigned or 'var &= const'"
+gcc-Os,st__bpf_iter_ksym.bpf.o,dump_ksym,K07,1,success,compiled,,123,126,243,126,241,141,"R5 min value is negative, either use unsigned or 'var &= const'"
+gcc-Os,st__bpf_iter_setsockopt_unix.bpf.o,change_sndbuf,K20,1,failure,compiled,,43,45,206,45,139,128,"invalid access to map value, value_size=28 off=28 size=1 | R9 min value is outside of the allowed memory range"
+gcc-Os,st__bpf_iter_sockmap.bpf.o,copy,K03,1,success,compiled,,39,42,43,42,52,43,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [0, 1]"
+gcc-Os,st__bpf_iter_tcp4.bpf.o,dump_tcp4,K21,1,success,compiled,,297,308,713,308,761,430,R0 invalid mem access 'ptr_or_null_'
+gcc-Os,st__bpf_iter_tcp6.bpf.o,dump_tcp6,K21,1,success,compiled,,366,342,759,342,884,492,R0 invalid mem access 'ptr_or_null_'
+gcc-Os,st__bpf_iter_udp4.bpf.o,dump_udp4,K07,1,success,compiled,,82,81,95,81,138,94,"R5 min value is negative, either use unsigned or 'var &= const'"
+gcc-Os,st__bpf_iter_udp6.bpf.o,dump_udp6,K07,1,success,compiled,,95,96,110,96,129,113,"R5 min value is negative, either use unsigned or 'var &= const'"
+gcc-Os,st__bpf_iter_unix.bpf.o,dump_unix,K07,1,failure,compiled,,109,109,69666,109,9103,132,"R5 min value is negative, either use unsigned or 'var &= const'"
+gcc-Os,st__bpf_mod_race.bpf.o,fexit_module_get,K09,1,success,compiled,,10,10,13,10,12,9,math between ptr_ pointer and register with unbounded min value is not allowed
+gcc-Os,st__cgroup_tcp_skb.bpf.o,client_egress,K18,1,failure,compiled,,98,98,87,98,91,68,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-Os,st__cgroup_tcp_skb.bpf.o,client_egress_srv,K18,1,failure,compiled,,100,100,92,100,121,73,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-Os,st__cgroup_tcp_skb.bpf.o,client_ingress,K18,1,failure,compiled,,101,101,90,101,121,73,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-Os,st__cgroup_tcp_skb.bpf.o,client_ingress_srv,K18,1,failure,compiled,,99,99,87,99,91,68,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-Os,st__cgroup_tcp_skb.bpf.o,server_egress,K18,1,failure,compiled,,101,101,90,101,121,73,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-Os,st__cgroup_tcp_skb.bpf.o,server_egress_srv,K18,1,failure,compiled,,99,99,87,99,91,68,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-Os,st__cgroup_tcp_skb.bpf.o,server_ingress,K18,1,failure,compiled,,106,107,100,107,105,80,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-Os,st__cgroup_tcp_skb.bpf.o,server_ingress_srv,K18,1,failure,compiled,,108,109,113,109,108,82,"R3 type=mem_or_null expected=fp, pkt, pkt_meta, map_key, map_value, mem, ringbuf_mem, buf, trusted_ptr_"
+gcc-Os,st__cgrp_kfunc_success.bpf.o,test_cgrp_acquire_leave_in_map,K21,1,success,compiled,,76,79,108,79,75,60,"R1 type=map_value_or_null expected=map_value, ptr_"
+gcc-Os,st__cgrp_kfunc_success.bpf.o,test_cgrp_get_release,K21,1,success,compiled,,106,109,156,109,124,87,"R1 type=map_value_or_null expected=map_value, ptr_"
+gcc-Os,st__cgrp_kfunc_success.bpf.o,test_cgrp_xchg_release,K21,1,success,compiled,,120,123,179,123,140,101,"R1 type=map_value_or_null expected=map_value, ptr_"
+gcc-Os,st__connect_force_port4.bpf.o,getpeername4,K18,1,failure,compiled,,42,44,3,44,35,32,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-Os,st__connect_force_port4.bpf.o,getsockname4,K18,1,failure,compiled,,34,35,3,35,26,23,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-Os,st__connect_force_port6.bpf.o,getpeername6,K18,1,failure,compiled,,48,50,3,50,41,38,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-Os,st__connect_force_port6.bpf.o,getsockname6,K18,1,failure,compiled,,37,38,3,38,28,26,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-Os,st__connect_unix_prog.bpf.o,connect_unix_prog,K03,1,success,compiled,,115,111,142,111,211,193,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [0, 1]"
+gcc-Os,st__cpumask_success.bpf.o,test_global_mask_array_l2_rcu,K99,1,failure,compiled,,94,101,56,101,116,99,off=24 doesn't point to kptr
+gcc-Os,st__cpumask_success.bpf.o,test_global_mask_array_one_rcu,K99,1,failure,compiled,,58,59,44,59,46,45,off=16 doesn't point to kptr
+gcc-Os,st__cpumask_success.bpf.o,test_global_mask_array_rcu,K99,1,failure,compiled,,94,101,56,101,116,99,off=40 doesn't point to kptr
+gcc-Os,st__cpumask_success.bpf.o,test_global_mask_nested_deep_array_rcu,K11,1,failure,compiled,,119,126,159705,126,1656,261,The sequence of 8193 jumps is too complex.
+gcc-Os,st__cpumask_success.bpf.o,test_insert_leave,K21,1,success,compiled,,79,81,100,81,67,58,"R1 type=map_value_or_null expected=map_value, ptr_"
+gcc-Os,st__cpumask_success.bpf.o,test_insert_remove_release,K16,1,success,compiled,,102,103,129,103,96,80,"R2 type=scalar expected=ptr_, trusted_ptr_, rcu_ptr_"
+gcc-Os,st__dynptr_success.bpf.o,test_dynptr_skb_no_buff,K16,1,success,compiled,,21,21,21,21,23,21,"R3 type=scalar expected=fp | arg#2 arg#3 memory, len pair leads to invalid memory access"
+gcc-Os,st__dynptr_success.bpf.o,test_dynptr_skb_strcmp,K16,1,success,compiled,,23,23,23,23,23,23,"R3 type=scalar expected=fp | arg#2 arg#3 memory, len pair leads to invalid memory access"
+gcc-Os,st__dynptr_success.bpf.o,test_zero_size_dynptr,K07,1,success,compiled,,78,79,119,79,91,74,"R2 min value is negative, either use unsigned or 'var &= const'"
+gcc-Os,st__ip_check_defrag.bpf.o,defrag,K03,1,success,compiled,,58,60,76,60,70,63,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [0, 1]"
+gcc-Os,st__iters.bpf.o,iter_nested_iters,K04,1,failure,compiled,,204,202,407,202,813,233,math between map_value pointer and register with unbounded min value is not allowed
+gcc-Os,st__iters.bpf.o,iter_subprog_iters,K04,1,failure,compiled,,211,211,286,211,934,245,math between map_value pointer and register with unbounded min value is not allowed
+gcc-Os,st__iters_task.bpf.o,iter_task_for_each_sleep,K99,1,failure,compiled,,115,116,165,116,286,142,R2 must be referenced or trusted
+gcc-Os,st__local_kptr_stash.bpf.o,stash_rb_nodes,K21,1,success,compiled,,66,65,148,65,145,59,Possibly NULL pointer passed to trusted arg0
+gcc-Os,st__profiler1.bpf.o,raw_tracepoint__sched_process_exit,K20,1,failure,compiled,,147,160,732,160,1508,528,"invalid access to map value, value_size=23040 off=23224 size=4 | R0 min value is outside of the allowed memory range"
+gcc-Os,st__profiler2.bpf.o,kprobe__proc_sys_write,K20,1,failure,compiled,,612,494,641,494,6416,510,R0 pointer += pointer prohibited
+gcc-Os,st__profiler2.bpf.o,raw_tracepoint__sched_process_exit,K20,1,failure,compiled,,168,160,673,160,3098,141,"invalid access to map value, value_size=23040 off=23224 size=4 | R8 min value is outside of the allowed memory range"
+gcc-Os,st__profiler2.bpf.o,tracepoint__syscalls__sys_enter_kill,K20,1,failure,compiled,,665,574,667,574,51301,615,R0 pointer += pointer prohibited
+gcc-Os,st__profiler3.bpf.o,kprobe__proc_sys_write,K20,1,failure,compiled,,628,523,670,523,2950,1326,R2 pointer += pointer prohibited
+gcc-Os,st__profiler3.bpf.o,kprobe_ret__do_filp_open,K21,1,success,compiled,,766,655,8756,655,7020,3294,R7 invalid mem access 'map_value_or_null'
+gcc-Os,st__profiler3.bpf.o,raw_tracepoint__sched_process_exit,K20,1,failure,compiled,,168,160,673,160,1679,509,"invalid access to map value, value_size=23040 off=23224 size=4 | R8 min value is outside of the allowed memory range"
+gcc-Os,st__profiler3.bpf.o,tracepoint__syscalls__sys_enter_kill,K20,1,failure,compiled,,693,601,696,601,29495,1423,R2 pointer += pointer prohibited
+gcc-Os,st__pyperf600_nounroll.bpf.o,on_event,K11,1,success,compiled,,1307,1453,780643,1453,503293,1429,The sequence of 8193 jumps is too complex.
+gcc-Os,st__rbtree.bpf.o,rbtree_add_and_remove_array,K10,1,failure,compiled,,159,162,53,162,441,202,invalid read from stack R6 off=0 size=8
+gcc-Os,st__recursion.bpf.o,on_delete,K16,1,failure,compiled,,24,24,20,24,23,26,R1 type=ptr_ expected=map_ptr
+gcc-Os,st__recvmsg4_prog.bpf.o,recvmsg4_prog,K18,1,failure,compiled,,38,40,10,40,35,28,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-Os,st__recvmsg6_prog.bpf.o,recvmsg6_prog,K18,1,failure,compiled,,43,45,10,45,37,33,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-Os,st__sendmsg4_prog.bpf.o,sendmsg_v4_prog,K18,1,failure,compiled,,45,47,5,47,51,35,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-Os,st__sendmsg6_prog.bpf.o,sendmsg_v6_prog,K18,1,failure,compiled,,47,49,5,49,46,39,arg#0 reference type('UNKNOWN ') size cannot be determined: -22 | Caller passes invalid args into func#1 ('get_set_sk_priority')
+gcc-Os,st__sendmsg_unix_prog.bpf.o,sendmsg_unix_prog,K03,1,success,compiled,,115,111,142,111,211,193,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [0, 1]"
+gcc-Os,st__setget_sockopt.bpf.o,skops_sockopt,K04,1,failure,compiled,,489,485,123,485,4735,734,math between map_value pointer and register with unbounded min value is not allowed
+gcc-Os,st__setget_sockopt.bpf.o,socket_post_create,K04,1,failure,compiled,,438,434,246,434,1059,491,math between map_value pointer and register with unbounded min value is not allowed
+gcc-Os,st__sockopt_sk.bpf.o,_getsockopt,K17,0,failure,none,,,,0,78,104,75,fd 5 is not pointing to valid bpf_map
+gcc-Os,st__sockopt_sk.bpf.o,_setsockopt,K17,0,failure,none,,,,0,86,109,90,fd 5 is not pointing to valid bpf_map
+gcc-Os,st__strobemeta.bpf.o,on_event,K09,1,failure,compiled,,356,368,92451,368,178993,14977,math between map_value pointer and register with unbounded min value is not allowed
+gcc-Os,st__strobemeta_bpf_loop.bpf.o,on_event,K09,1,success,compiled,,455,464,6760,464,2735,825,math between map_value pointer and register with unbounded min value is not allowed
+gcc-Os,st__strobemeta_nounroll1.bpf.o,on_event,K09,1,failure,compiled,,394,403,50778,403,55831,364,math between map_value pointer and register with unbounded min value is not allowed
+gcc-Os,st__strobemeta_nounroll2.bpf.o,on_event,K09,1,failure,compiled,,394,403,125792,403,104087,364,math between map_value pointer and register with unbounded min value is not allowed
+gcc-Os,st__strobemeta_subprogs.bpf.o,on_event,K09,1,failure,compiled,,308,329,46173,329,53484,298,math between map_value pointer and register with unbounded min value is not allowed
+gcc-Os,st__syscall.bpf.o,load_prog,K17,0,failure,none,,,,0,93,69,83,fd 8 is not pointing to valid bpf_map
+gcc-Os,st__syscall.bpf.o,update_outer_map,K17,0,failure,none,,,,0,626,161,137,fd 7 is not pointing to valid bpf_map
+gcc-Os,st__tailcall_bpf2bpf2.bpf.o,classifier_0,K16,1,failure,compiled,,23,23,8,23,26,25,at the time of BPF_LD_ABS|IND R6 != pointer to skb
+gcc-Os,st__tailcall_bpf2bpf3.bpf.o,classifier_0,K16,1,failure,compiled,,49,27,10,27,53,50,at the time of BPF_LD_ABS|IND R6 != pointer to skb
+gcc-Os,st__task_kfunc_success.bpf.o,test_task_acquire_leave_in_map,K21,1,success,compiled,,70,74,97,74,69,55,"R1 type=map_value_or_null expected=map_value, ptr_"
+gcc-Os,st__task_kfunc_success.bpf.o,test_task_map_acquire_release,K21,1,success,compiled,,109,113,162,113,122,91,"R1 type=map_value_or_null expected=map_value, ptr_"
+gcc-Os,st__task_kfunc_success.bpf.o,test_task_xchg_release,K16,1,success,compiled,,187,190,240,190,199,165,"R2 type=scalar expected=ptr_, trusted_ptr_, rcu_ptr_"
+gcc-Os,st__test_cls_redirect_dynptr.bpf.o,cls_redirect,K21,1,failure,compiled,,1087,1116,573,1116,2830,1275,R0 invalid mem access 'mem_or_null'
+gcc-Os,st__test_get_xattr.bpf.o,test_file_open,K07,1,success,compiled,,33,33,33,33,33,33,"R2 min value is negative, either use unsigned or 'var &= const'"
+gcc-Os,st__test_get_xattr.bpf.o,test_inode_getxattr,K07,1,success,compiled,,35,35,33,35,34,35,"R2 min value is negative, either use unsigned or 'var &= const'"
+gcc-Os,st__test_global_func_ctx_args.bpf.o,arg_tag_ctx_perf,K16,1,failure,compiled,,44,42,12,42,37,38,R1 type=ctx expected=fp | Caller passes invalid args into func#2 ('kprobe_typedef_ctx_subprog')
+gcc-Os,st__test_global_func_ctx_args.bpf.o,arg_tag_ctx_raw_tp,K16,1,failure,compiled,,44,42,12,42,37,38,invalid bpf_context access off=167 size=1 | Caller passes invalid args into func#2 ('kprobe_typedef_ctx_subprog')
+gcc-Os,st__test_global_func_ctx_args.bpf.o,perf_event_ctx,K16,1,failure,compiled,,12,12,4,12,7,8,R1 type=ctx expected=fp | Caller passes invalid args into func#2 ('kprobe_typedef_ctx_subprog')
+gcc-Os,st__test_global_func_ctx_args.bpf.o,raw_tp_ctx,K16,1,failure,compiled,,12,12,4,12,7,8,invalid bpf_context access off=167 size=1 | Caller passes invalid args into func#2 ('kprobe_typedef_ctx_subprog')
+gcc-Os,st__test_global_func_ctx_args.bpf.o,raw_tp_writable_ctx,K16,1,failure,compiled,,12,12,4,12,7,8,invalid bpf_context access off=167 size=1 | Caller passes invalid args into func#2 ('kprobe_typedef_ctx_subprog')
+gcc-Os,st__test_l4lb_noinline.bpf.o,balancer_ingress,K09,1,success,compiled,,694,698,4290,698,4522,594,"R0 pointer arithmetic on map_value_or_null prohibited, null-check it first"
+gcc-Os,st__test_l4lb_noinline_dynptr.bpf.o,balancer_ingress,K21,1,success,compiled,,768,774,1529,774,1126,653,R0 invalid mem access 'rdonly_mem_or_null'
+gcc-Os,st__test_log_fixup.bpf.o,use_missing_map,K09,1,success,compiled,,16,16,15,16,15,16,"R0 pointer arithmetic on map_value_or_null prohibited, null-check it first"
+gcc-Os,st__test_map_lock.bpf.o,bpf_map_lock_test,K20,1,failure,compiled,,43,45,148,45,62,61,"invalid access to map value, value_size=68 off=68 size=4 | R3 min value is outside of the allowed memory range"
+gcc-Os,st__test_misc_tcp_hdr_options.bpf.o,misc_estab,K16,1,failure,compiled,,508,519,22,519,1061,523,invalid bpf_context access off=68 size=2
+gcc-Os,st__test_pkt_access.bpf.o,test_pkt_access,K04,1,failure,compiled,,241,150,245,150,327,229,math between pkt pointer and register with unbounded min value is not allowed
+gcc-Os,st__test_sig_in_xattr.bpf.o,test_file_open,K03,1,failure,compiled,,68,68,58,68,68,66,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [-4095, 0]"
+gcc-Os,st__test_sk_lookup.bpf.o,access_ctx_sk,K03,1,success,compiled,,81,82,71,82,103,69,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [0, 1]"
+gcc-Os,st__test_sk_lookup.bpf.o,sk_assign_eexist,K03,1,success,compiled,,44,47,51,47,43,40,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [0, 1]"
+gcc-Os,st__test_sk_lookup.bpf.o,sk_assign_null,K03,1,success,compiled,,58,63,71,63,70,55,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [0, 1]"
+gcc-Os,st__test_sk_lookup.bpf.o,sk_assign_replace_flag,K03,1,success,compiled,,43,46,50,46,43,39,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [0, 1]"
+gcc-Os,st__test_sk_lookup_kern.bpf.o,sk_lookup_success,K09,1,success,compiled,,59,59,87,59,136,66,"R3 pointer arithmetic on sock_or_null prohibited, null-check it first"
+gcc-Os,st__test_skc_to_unix_sock.bpf.o,unix_listen,K20,1,failure,compiled,,31,31,2580,31,1338,40,"invalid access to map value, value_size=256 off=256 size=1 | R5 min value is outside of the allowed memory range"
+gcc-Os,st__test_sockhash_kern.bpf.o,bpf_prog3,K05,1,success,compiled,,72,73,114,73,83,70,value -2147483643 makes pkt pointer be out of bounds
+gcc-Os,st__test_sockmap_kern.bpf.o,bpf_prog3,K05,1,success,compiled,,65,68,99,68,93,68,value -2147483643 makes pkt pointer be out of bounds
+gcc-Os,st__test_sysctl_loop1.bpf.o,sysctl_tcp_mem,K99,1,failure,compiled,,103,108,1467,108,1386,107,invalid indirect access to stack R4 off=0 size=8
+gcc-Os,st__test_sysctl_loop2.bpf.o,sysctl_tcp_mem,K99,1,failure,compiled,,101,105,1408,105,1502,100,invalid indirect access to stack R4 off=0 size=8
+gcc-Os,st__test_tc_dtime.bpf.o,egress_fwdns_prio100,K04,1,failure,compiled,,129,131,60,131,400,123,math between map_value pointer and register with unbounded min value is not allowed
+gcc-Os,st__test_tc_dtime.bpf.o,egress_fwdns_prio101,K04,1,failure,compiled,,142,148,65,148,498,154,math between map_value pointer and register with unbounded min value is not allowed
+gcc-Os,st__test_tc_dtime.bpf.o,egress_host,K04,1,failure,compiled,,131,133,65,133,479,151,math between map_value pointer and register with unbounded min value is not allowed
+gcc-Os,st__test_tc_dtime.bpf.o,ingress_fwdns_prio100,K04,1,failure,compiled,,106,108,60,108,372,117,math between map_value pointer and register with unbounded min value is not allowed
+gcc-Os,st__test_tc_dtime.bpf.o,ingress_fwdns_prio101,K04,1,failure,compiled,,163,167,68,167,916,172,math between map_value pointer and register with unbounded min value is not allowed
+gcc-Os,st__test_tc_dtime.bpf.o,ingress_host,K04,1,failure,compiled,,128,131,62,131,398,125,math between map_value pointer and register with unbounded min value is not allowed
+gcc-Os,st__test_tcp_custom_syncookie.bpf.o,tcp_custom_syncookie,K05,1,failure,compiled,,1324,1322,174,1322,13049,1394,"invalid access to packet, off=0 size=1, R0(id=9,off=0,r=0) | R0 offset is outside of the packet"
+gcc-Os,st__test_tcp_hdr_options.bpf.o,estab,K99,1,failure,none,,,,0,524,2381,1057,call to invalid destination
+gcc-Os,st__test_verif_scale3.bpf.o,balancer_ingress,K05,1,failure,compiled,,1309,1697,14295,1697,837487,1089,"invalid access to packet, off=121 size=4, R3(id=0,off=121,r=121) | R3 offset is outside of the packet"
+gcc-Os,st__test_verify_pkcs7_sig.bpf.o,bpf,K03,1,failure,compiled,,81,89,74,89,107,79,"At program exit the register R0 has smin=-2147483648 smax=2147483647 should have been in [-4095, 0]"
+gcc-Os,st__test_xdp_dynptr.bpf.o,_xdp_tx_iptunnel,K99,1,failure,compiled,,410,412,389,412,571,352,"invalid access to memory, mem_size=48 off=48 size=2 | R5 min value is outside of the allowed memory range"
+gcc-Os,st__test_xdp_loop.bpf.o,_xdp_tx_iptunnel,K05,1,failure,compiled,,300,301,244,301,395,242,"invalid access to packet, off=34 size=2, R4(id=0,off=34,r=34) | R4 offset is outside of the packet"
+gcc-Os,st__verifier_global_subprogs.bpf.o,arg_tag_dynptr,K99,1,success,compiled,,29,31,32,31,33,29,arg#0 expected pointer to stack or const struct bpf_dynptr
+gcc-Os,st__verifier_sockmap_mutate.bpf.o,test_trace_iter,K16,1,failure,compiled,,28,2,1,2,21,28,invalid func unknown#195896080
+gcc-Os,st__verifier_tailcall_jit.bpf.o,main,K99,1,failure,fallback,unsupported: code unreachable from the entry (exception callback or subprogram),,,0,9,7,8,last insn is not an exit or jmp
+gcc-Os,st__xdp_synproxy_kern.bpf.o,syncookie_tc,K05,1,failure,compiled,,1053,1057,789,1057,13779,1089,"invalid access to packet, off=0 size=1, R1(id=58,off=0,r=0) | R1 offset is outside of the packet"
+gcc-Os,st__xdp_synproxy_kern.bpf.o,syncookie_xdp,K05,1,failure,compiled,,1044,1045,774,1045,13852,1087,"invalid access to packet, off=0 size=1, R1(id=57,off=0,r=0) | R1 offset is outside of the packet"
+gcc-Os,xdptools__xdp-forward_xdp_forward.bpf.o,xdp_fwd_fib_direct,K11,1,failure,compiled,,179,177,27339,177,39022,231,The sequence of 8193 jumps is too complex.
+gcc-Os,xdptools__xdp-forward_xdp_forward.bpf.o,xdp_fwd_fib_full,K11,1,failure,compiled,,179,177,27339,177,39022,231,The sequence of 8193 jumps is too complex.
+gcc-Os,xdptut__packet03-redirecting_xdp_prog_kern.bpf.o,xdp_router_func,K12,1,success,compiled,,76,70,162,70,107,81,R5 !read_ok

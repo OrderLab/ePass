@@ -1,0 +1,16 @@
+RESULT prog=l6a_256 verdict=OK err=0 insns=277 total_states=20 peak_states=21 max_states_per_insn=16 vtime_us=94 wall_us=454
+RESULT prog=l6a_1024 verdict=OK err=0 insns=1045 total_states=68 peak_states=69 max_states_per_insn=64 vtime_us=223 wall_us=460
+RESULT prog=l6a_4096 verdict=OK err=0 insns=4117 total_states=260 peak_states=261 max_states_per_insn=65 vtime_us=925 wall_us=1171
+RESULT prog=l6a_16384 verdict=OK err=0 insns=16405 total_states=1028 peak_states=1029 max_states_per_insn=65 vtime_us=3724 wall_us=3954
+RESULT prog=l6a_65535 verdict=OK err=0 insns=65558 total_states=4100 peak_states=4101 max_states_per_insn=65 vtime_us=15238 wall_us=15507
+RESULT prog=l6b_4096_100 verdict=OK err=0 insns=1605 total_states=103 peak_states=103 max_states_per_insn=65 vtime_us=369 wall_us=770
+RESULT prog=l6b_4096_1000 verdict=OK err=0 insns=18749 total_states=1004 peak_states=1004 max_states_per_insn=65 vtime_us=4735 wall_us=4995
+RESULT prog=l6b_4096_10000 verdict=FAIL err=-7 insns=71812 total_states=4228 peak_states=4228 max_states_per_insn=65 vtime_us=19568 wall_us=19844 msg="The sequence of 8193 jumps is too complex."
+RESULT prog=l6c_4096_100 verdict=OK err=0 insns=1204 total_states=19 peak_states=19 max_states_per_insn=4 vtime_us=268 wall_us=590
+RESULT prog=l6c_4096_1000 verdict=OK err=0 insns=14748 total_states=154 peak_states=154 max_states_per_insn=4 vtime_us=3214 wall_us=3523
+RESULT prog=l6c_4096_10000 verdict=FAIL err=-7 insns=54920 total_states=637 peak_states=637 max_states_per_insn=4 vtime_us=12765 wall_us=13043 msg="The sequence of 8193 jumps is too complex."
+RESULT prog=l6a_131072 verdict=FAIL err=-7 insns=122883 total_states=8195 peak_states=8195 max_states_per_insn=65 vtime_us=26216 wall_us=26467 msg="The sequence of 8193 jumps is too complex."
+RESULT prog=l6a_262144 verdict=FAIL err=-7 insns=122883 total_states=8195 peak_states=8195 max_states_per_insn=65 vtime_us=26560 wall_us=26847 msg="The sequence of 8193 jumps is too complex."
+RESULT prog=l6d_4096 verdict=OK err=0 insns=44 total_states=5 peak_states=6 max_states_per_insn=1 vtime_us=63 wall_us=343
+RESULT prog=l6d_65535 verdict=OK err=0 insns=44 total_states=5 peak_states=6 max_states_per_insn=1 vtime_us=64 wall_us=301
+RESULT prog=l6d_262144 verdict=OK err=0 insns=44 total_states=5 peak_states=6 max_states_per_insn=1 vtime_us=59 wall_us=301

@@ -1,0 +1,8 @@
+# EXPECT n_prec_stack2 nohint: REJECT
+-l 4 neg.o n_prec_stack2
+# EXPECT n_prec_stack2 nohint with a checkpoint at every prune point: REJECT
+-l 4 --state-freq neg.o n_prec_stack2
+# EXPECT n_prec_stack2 hint [0,10] on fp-8 at insn 9: REJECT (safe path first; unsafe path must not be pruned)
+-l 4 -H hints/neg-prec-stack2.hint neg.o n_prec_stack2
+# EXPECT same with --state-freq: REJECT
+-l 4 --state-freq -H hints/neg-prec-stack2.hint neg.o n_prec_stack2

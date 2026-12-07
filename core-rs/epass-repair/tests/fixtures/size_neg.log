@@ -1,0 +1,14 @@
+0: R1=ctx() R10=fp0
+; count++; @ counter.c:9
+0: (18) r1 = 0xffff9886c0953728       ; R1=map_value(map=progs__c.bss,ks=4,vs=8)
+2: (79) r2 = *(u64 *)(r1 +0)          ; R1=map_value(map=progs__c.bss,ks=4,vs=8) R2=scalar()
+3: (07) r2 += 1                       ; R2=scalar()
+4: (7b) *(u64 *)(r1 +0) = r2          ; R1=map_value(map=progs__c.bss,ks=4,vs=8) R2=scalar()
+; bpf_trace_printk("Packet count: %llu\n", count); // Print packet count @ counter.c:10
+5: (18) r1 = 0xffff9886fecc6528       ; R1=map_value(map=.rodata.str1.1,ks=4,vs=20)
+7: (85) call bpf_trace_printk#6
+R2 min value is negative, either use unsigned or 'var &= const'
+verification time 25 usec
+stack depth 0 max 0
+insns processed 6
+processed 6 insns (limit 1000000) max_states_per_insn 0 total_states 0 peak_states 0 mark_read 0

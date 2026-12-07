@@ -1,0 +1,52 @@
+# EXPECT n_prec_a nohint: REJECT
+-l 4  neg.o n_prec_a
+# EXPECT n_prec_a prec: REJECT (safe path first; hint applied there; unsafe path must NOT be pruned)
+-l 4 -H hints/neg-prec.hint neg.o n_prec_a
+# EXPECT n_prec_b nohint: REJECT
+-l 4  neg.o n_prec_b
+# EXPECT n_prec_b prec: REJECT (unsafe path first)
+-l 4 -H hints/neg-prec.hint neg.o n_prec_b
+# EXPECT n_prec_a prec-const5: REJECT (hint [5,5] only fits the safe path)
+-l 4 -H hints/neg-prec-const5.hint neg.o n_prec_a
+# EXPECT n_prec_ok nohint: ACCEPT
+-l 4  neg.o n_prec_ok
+# EXPECT n_prec_ok prec: ACCEPT (hint applies to both paths)
+-l 4 -H hints/neg-prec.hint neg.o n_prec_ok
+# EXPECT n_prec_ok prec-const5: ACCEPT (hint [5,5] fits one path only)
+-l 4 -H hints/neg-prec-const5.hint neg.o n_prec_ok
+# EXPECT n_prec_stack nohint: REJECT
+-l 4  neg.o n_prec_stack
+# EXPECT n_prec_stack prec-stack: REJECT (stack slot hint)
+-l 4 -H hints/neg-prec-stack.hint neg.o n_prec_stack
+# EXPECT n_spill_ok nohint: ACCEPT
+-l 4  neg.o n_spill_ok
+# EXPECT n_spill_ok prec-stack: ACCEPT (stack slot hint applied)
+-l 4 -H hints/neg-prec-stack.hint neg.o n_spill_ok
+# EXPECT n_spill_ok prec-stack-wide: ACCEPT, hint too wide for the later access? [0,1000] must REJECT
+-l 4 -H hints/neg-prec-stack-wide.hint neg.o n_spill_ok
+# EXPECT n_prec_a nohint: REJECT
+-l 4 --state-freq neg.o n_prec_a
+# EXPECT n_prec_a prec: REJECT (safe path first; hint applied there; unsafe path must NOT be pruned)
+-l 4 --state-freq -H hints/neg-prec.hint neg.o n_prec_a
+# EXPECT n_prec_b nohint: REJECT
+-l 4 --state-freq neg.o n_prec_b
+# EXPECT n_prec_b prec: REJECT (unsafe path first)
+-l 4 --state-freq -H hints/neg-prec.hint neg.o n_prec_b
+# EXPECT n_prec_a prec-const5: REJECT (hint [5,5] only fits the safe path)
+-l 4 --state-freq -H hints/neg-prec-const5.hint neg.o n_prec_a
+# EXPECT n_prec_ok nohint: ACCEPT
+-l 4 --state-freq neg.o n_prec_ok
+# EXPECT n_prec_ok prec: ACCEPT (hint applies to both paths)
+-l 4 --state-freq -H hints/neg-prec.hint neg.o n_prec_ok
+# EXPECT n_prec_ok prec-const5: ACCEPT (hint [5,5] fits one path only)
+-l 4 --state-freq -H hints/neg-prec-const5.hint neg.o n_prec_ok
+# EXPECT n_prec_stack nohint: REJECT
+-l 4 --state-freq neg.o n_prec_stack
+# EXPECT n_prec_stack prec-stack: REJECT (stack slot hint)
+-l 4 --state-freq -H hints/neg-prec-stack.hint neg.o n_prec_stack
+# EXPECT n_spill_ok nohint: ACCEPT
+-l 4 --state-freq neg.o n_spill_ok
+# EXPECT n_spill_ok prec-stack: ACCEPT (stack slot hint applied)
+-l 4 --state-freq -H hints/neg-prec-stack.hint neg.o n_spill_ok
+# EXPECT n_spill_ok prec-stack-wide: ACCEPT, hint too wide for the later access? [0,1000] must REJECT
+-l 4 --state-freq -H hints/neg-prec-stack-wide.hint neg.o n_spill_ok
