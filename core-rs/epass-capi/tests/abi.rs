@@ -261,7 +261,7 @@ fn failures_open_or_closed() {
     let r = compile(&c, &Call { prog: &p, policy: Some("+dump_ir"), ..Call::default() });
     assert_eq!(r.rc, -95);
     // Without unknown-call permission, an unknown helper is unsupported.
-    let facts = epass_facts { ctx: std::ptr::null_mut(), prog_type: 0, isa: 4, flags: 0, helper: None, kfunc: None, kfunc_role: None, expected_attach_type: 0, reserved: 0 };
+    let facts = epass_facts { ctx: std::ptr::null_mut(), prog_type: 0, isa: 4, flags: 0, helper: None, kfunc: None, kfunc_role: None, expected_attach_type: 0, reserved: 0, map: None };
     let p = prog![mov64_imm(R1, 1), call(250), exit()];
     let r = compile(&c, &Call { prog: &p, facts: Some(&facts), ..Call::default() });
     assert_eq!((r.rc, r.error), (1, -95));
@@ -280,7 +280,7 @@ unsafe extern "C" fn only_lookup(_ctx: *mut c_void, id: i32, sig: *mut epass_sig
 #[test]
 fn helper_facts_come_from_the_host() {
     let c = Counting::default();
-    let facts = epass_facts { ctx: std::ptr::null_mut(), prog_type: 0, isa: 4, flags: 0, helper: Some(only_lookup), kfunc: None, kfunc_role: None, expected_attach_type: 0, reserved: 0 };
+    let facts = epass_facts { ctx: std::ptr::null_mut(), prog_type: 0, isa: 4, flags: 0, helper: Some(only_lookup), kfunc: None, kfunc_role: None, expected_attach_type: 0, reserved: 0, map: None };
     let ok = prog![ld_map_fd(R1, 1), mov64_reg(R2, R10), alu64_imm(Alu::Add, R2, -8), st(Size::DW, R10, -8, 0), call(1), mov64_imm(R0, 0), exit()];
     let r = compile(&c, &Call { prog: &ok, facts: Some(&facts), ..Call::default() });
     assert_eq!(r.rc, 0, "log: {}", r.log);
@@ -288,6 +288,40 @@ fn helper_facts_come_from_the_host() {
     let bad = prog![mov64_imm(R1, 0), mov64_imm(R2, 0), call(2), exit()];
     let r = compile(&c, &Call { prog: &bad, facts: Some(&facts), ..Call::default() });
     assert_eq!((r.rc, r.error), (1, -95));
+}
+
+unsafe extern "C" fn map0_is_64(_ctx: *mut c_void, imm: u32, vs: *mut u32) -> c_int {
+    if imm != 0 {
+        return -1;
+    }
+    unsafe { *vs = 64 };
+    0
+}
+
+#[test]
+fn map_value_sizes_come_from_the_host() {
+    let c = Counting::default();
+    // p = lookup(map 0, &key); if p: return p[ctx.u32[0]]
+    let p = prog![
+        mov64_reg(R6, R1),
+        st(Size::W, R10, -4, 0),
+        mov64_reg(R2, R10),
+        alu64_imm(Alu::Add, R2, -4),
+        ld_map_fd(R1, 0),
+        call(1),
+        jmp_imm(Jmp::Jeq, R0, 0, 3),
+        ldx(Size::W, R3, R6, 0),
+        alu64_reg(Alu::Add, R0, R3),
+        ldx(Size::B, R0, R0, 0),
+        exit()
+    ];
+    let mut facts = epass_facts { ctx: std::ptr::null_mut(), prog_type: 0, isa: 4, flags: EPASS_FACTS_UNKNOWN_CALLS, helper: None, kfunc: None, kfunc_role: None, expected_attach_type: 0, reserved: 0, map: Some(map0_is_64) };
+    let r = compile(&c, &Call { prog: &p, gopt: "verbose=2", popt: "pointer_check(map)", facts: Some(&facts), ..Call::default() });
+    assert_eq!(r.rc, 0, "log: {}", r.log);
+    assert!(r.log.contains("1 bounds checks inserted"), "log: {}", r.log);
+    facts.map = None;
+    let r = compile(&c, &Call { prog: &p, gopt: "verbose=2", popt: "pointer_check(map)", facts: Some(&facts), ..Call::default() });
+    assert!(r.log.contains("1 map accesses of unknown value size"), "log: {}", r.log);
 }
 
 /// A kernel host: the verifier's prototype of bpf_trace_printk checks only
@@ -303,7 +337,7 @@ unsafe extern "C" fn printk_checks_two(_ctx: *mut c_void, id: i32, sig: *mut epa
 #[test]
 fn a_helper_keeps_the_arguments_its_prototype_does_not_check() {
     let c = Counting::default();
-    let facts = epass_facts { ctx: std::ptr::null_mut(), prog_type: 0, isa: 4, flags: 0, helper: Some(printk_checks_two), kfunc: None, kfunc_role: None, expected_attach_type: 0, reserved: 0 };
+    let facts = epass_facts { ctx: std::ptr::null_mut(), prog_type: 0, isa: 4, flags: 0, helper: Some(printk_checks_two), kfunc: None, kfunc_role: None, expected_attach_type: 0, reserved: 0, map: None };
     // bpf_trace_printk("%d", 3, 42): the helper reads r3, the verifier does not check it.
     let p = prog![
         st(Size::W, R10, -8, 0x6425),
@@ -486,6 +520,7 @@ fn a_kfunc_the_host_declares_void_leaves_r0_undefined() {
         kfunc_role: None,
         expected_attach_type: 0,
         reserved: 0,
+        map: None,
     };
     // the instruction after the kfunc call must not be a copy of r0
     let reads_r0_after_call = |insns: &[u64]| {
@@ -571,6 +606,7 @@ fn a_host_that_names_the_iterator_kfuncs_gets_the_iterator_destroyed_on_a_throw_
         kfunc_role: Some(iter_role),
         expected_attach_type: 0,
         reserved: 0,
+        map: None,
     };
     let c = Counting::default();
     let r = compile(&c, &Call { prog: &p, popt: "loop_counter(8)", facts: Some(&facts), ..Call::default() });
@@ -664,6 +700,7 @@ fn ret_range_takes_the_program_type_and_attach_type_from_the_host() {
         kfunc_role: None,
         expected_attach_type: 0,
         reserved: 0,
+        map: None,
     };
     // attach type not given: the union [0, 3]
     assert_eq!(run_with(&facts, 3), Some(3));

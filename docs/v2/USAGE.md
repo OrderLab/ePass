@@ -95,6 +95,7 @@ You never specify the order: it's fixed by each pass's phase and its after/befor
 |---|---|---|---|
 | `dump_ir` | canonicalize | off | prints the IR into the log at the info level (use `verbose=2`) |
 | `frame_align` | canonicalize | on | gcc's over-aligned frame address `(r10 + c) & -2^k` becomes `r10 + (c & -2^k)` |
+| `msan[(args;indep=0\|1)]` | canonicalize | off | a read of a stack byte the function has not written throws; static where it can, a shadow in an ePass frame slot otherwise ([MEMCHECK.md](MEMCHECK.md)) |
 | `stack_promote` | canonicalize | on | values the program parks in frame slots stay in SSA values (clang `-O0`, gcc partial fills); if ePass then needs spill slots that do not fit, the program is compiled again without it |
 | `const_prop` | optimize | on | exact constant folding (RFC 9669 semantics), branch folding |
 | `phi` | optimize | on | removes trivial phis |
@@ -114,6 +115,7 @@ You never specify the order: it's fixed by each pass's phase and its after/befor
 | `helper_check(...)` | instrument | off | run-time checks of helper arguments (not NULL, size range) and return values (errno or length range) against the helper's prototype; cooperative, or independent with `indep` ([VALIDATION.md](VALIDATION.md)) |
 | `ret_range(...)` | instrument | off | the program's return value lies in the range of its program type and attach type; cooperative, or independent with `indep` ([VALIDATION.md](VALIDATION.md)) |
 | `assert(at=..,reg=..,umin=..,...)` | instrument | off | user-given value constraints at an instruction; cooperative, or independent with `indep` ([VALIDATION.md](VALIDATION.md)) |
+| `pointer_check[(null;stack;map;map=IMM:SIZE;indep=0\|1;form=mask)]` | instrument | off | NULL checks of nullable pointers before arithmetic and dereference; stack accesses within the frame and map value accesses within `value_size`; cooperative guards (default), independent guards (`indep=1`) or masks ([MEMCHECK.md](MEMCHECK.md)) |
 | `divmod_range` | instrument | off | a guard that cannot fire after an unsigned division or remainder by a constant, for verifiers without range tracking for them |
 | `loop_counter(N)` | instrument | off | bounds every loop by a counter (narrowing) |
 | `forget(...)`, `flip(...)` | instrument | off | verification-cost directives of the search driver `epass-tune` |

@@ -131,7 +131,7 @@ impl Forgetter {
                 let slot = self.slot(f)?;
                 let t = f.insert(at, Op::Bin { op: BinOp::Add, w: Width::W64 }, &[v, Value::Const(1)])?;
                 f.set_origin(t, origin)?;
-                let x = idiom(f, slot, At::After(t), Value::Insn(t), Kind::Stack, tag)?;
+                let x = idiom(f, slot, At::After(t), Value::Insn(t), Kind::Stack, Some(tag))?;
                 let xi = x.as_insn().ok_or(crate::error::Error::internal("forget copy"))?;
                 let r = f.insert(At::After(xi), Op::Bin { op: BinOp::Sub, w: Width::W64 }, &[x, Value::Const(1)])?;
                 f.set_origin(r, origin)?;
@@ -139,9 +139,9 @@ impl Forgetter {
             }
             Indep::Auto | Indep::Xor => {
                 let slot = self.slot(f)?;
-                idiom(f, slot, at, v, Kind::XorSlot, tag)
+                idiom(f, slot, at, v, Kind::XorSlot, Some(tag))
             }
-            Indep::Rand => idiom(f, None, at, v, Kind::XorRand, tag),
+            Indep::Rand => idiom(f, None, at, v, Kind::XorRand, Some(tag)),
         }
     }
 
@@ -152,7 +152,7 @@ impl Forgetter {
     /// `CAP_PERFMON` may do it (and compare the result): measured on 6.12.120.
     pub fn ptr_copy<'h>(&mut self, f: &mut Function<'h>, at: At, p: Value, origin: Option<u32>) -> Result<Value> {
         let slot = self.slot(f)?;
-        let one = idiom(f, slot, at, Value::Const(1), Kind::Stack, origin.unwrap_or(0))?;
+        let one = idiom(f, slot, at, Value::Const(1), Kind::Stack, Some(origin.unwrap_or(0)))?;
         let one_i = one.as_insn().ok_or(crate::error::Error::internal("ptr_copy"))?;
         let z = f.insert(At::After(one_i), Op::Bin { op: BinOp::Sub, w: Width::W64 }, &[one, Value::Const(1)])?;
         f.set_origin(z, origin)?;

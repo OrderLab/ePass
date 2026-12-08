@@ -69,6 +69,7 @@ A compilation is deterministic and keeps no state between calls: the same input,
   - `EPASS_KFUNC_PLAIN` for none of these.
   - Without the callback (or for an unknown kfunc) ePass does not know what the call opens: a throw inside an iterator loop then leaves the iterator open, the log says so, and the verifier rejects the program ("Unreleased reference") if the throw can be reached. The kernel host knows the roles from the kfunc flags (`btf_kfunc_id_set_contains`); the libbpf hook and the repair drivers from the names in BTF (the kernel enforces `bpf_iter_<type>_{new,next,destroy}` with a `struct bpf_iter_<type> *` first argument for iterator kfuncs; `KF_ACQUIRE`/`KF_RELEASE` are not in BTF, so those kfuncs are plain there).
 - `expected_attach_type` (`enum bpf_attach_type`), read only with the flag `EPASS_FACTS_ATTACH_TYPE`; `prog_type` 0 means unknown. Used by `ret_range` ([VALIDATION.md](VALIDATION.md)); `reserved` must be 0.
+- `map(ctx, imm, value_size)` (optional; NULL = unknown) returns 0 and fills the value size of the map that an `ld_imm64` names with immediate `imm` (fd or index), only for a map whose lookup returns a pointer to the value; used by `pointer_check(map)` ([MEMCHECK.md](MEMCHECK.md)). The libbpf hook and `epass-load` give it from the object's maps.
 
 **`epass_policy`** (NULL = permissive userspace policy and userspace limits)
 

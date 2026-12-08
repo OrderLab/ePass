@@ -362,6 +362,24 @@ fn open_skipping(cfg: &Config, skip: &[String]) -> Result<Obj, String> {
         let raw = bpf::bpf_program__insns(target).cast::<u64>();
         let insns: Vec<BpfInsn> = (0..cnt as usize).map(|k| BpfInsn::from_u64(raw.add(k).read_unaligned())).collect();
         let mut facts = if KernelFacts::calls_vmlinux_kfunc(&insns) { KernelFacts::of_program(&insns, Btf::vmlinux().as_ref()) } else { KernelFacts::default() };
+        let mut m = bpf::bpf_object__next_map(obj, std::ptr::null());
+        while !m.is_null() {
+            // only maps whose lookup returns a pointer to the value (not sockmaps, map-in-map, ...)
+            let value_lookup = matches!(
+                bpf::bpf_map__type(m),
+                bpf::BPF_MAP_TYPE_HASH
+                    | bpf::BPF_MAP_TYPE_ARRAY
+                    | bpf::BPF_MAP_TYPE_PERCPU_HASH
+                    | bpf::BPF_MAP_TYPE_PERCPU_ARRAY
+                    | bpf::BPF_MAP_TYPE_LRU_HASH
+                    | bpf::BPF_MAP_TYPE_LRU_PERCPU_HASH
+                    | bpf::BPF_MAP_TYPE_LPM_TRIE
+            );
+            if let (true, Ok(fd)) = (value_lookup, u32::try_from(bpf::bpf_map__fd(m))) {
+                facts.add_map(fd, bpf::bpf_map__value_size(m));
+            }
+            m = bpf::bpf_object__next_map(obj, m);
+        }
         let sec = CStr::from_ptr(bpf::bpf_program__section_name(target)).to_string_lossy().into_owned();
         let first = sec.split('/').next().unwrap_or("");
         // What libbpf's prepare-load hook would add to the load attributes.

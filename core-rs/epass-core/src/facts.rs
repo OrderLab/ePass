@@ -126,6 +126,13 @@ pub trait Facts {
     fn attach_type(&self) -> Option<u32> {
         None
     }
+    /// `value_size` of the map that an `ld_imm64` names with immediate `imm`
+    /// (a map fd or index), or `None` if unknown. Only for a map whose lookup
+    /// returns a pointer to the value (a sockmap lookup returns a socket, a
+    /// map-in-map lookup a map).
+    fn map_value_size(&self, _imm: u32) -> Option<u32> {
+        None
+    }
 }
 
 /// Default facts: the built-in helper table, a configurable ISA level and

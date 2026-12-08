@@ -161,6 +161,7 @@ pub fn no_args(arg: Option<&str>) -> Result<()> {
 pub static REGISTRY: &[PassInfo] = &[
     crate::passes::dump_ir::INFO,
     crate::passes::gcc_idioms::ALIGN,
+    crate::passes::msan::INFO,
     crate::passes::stack_promote::INFO,
     crate::passes::const_prop::INFO,
     crate::passes::phi::INFO,
@@ -179,6 +180,7 @@ pub static REGISTRY: &[PassInfo] = &[
     crate::passes::helper_check::INFO,
     crate::passes::ret_range::INFO,
     crate::passes::assert::INFO,
+    crate::passes::pointer_check::INFO,
     crate::passes::divmod_range::INFO,
     crate::passes::loop_counter::INFO,
     crate::passes::forget::INFO,

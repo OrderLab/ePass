@@ -114,7 +114,7 @@ use crate::pm::{PassCx, PassInfo, Phase};
 
 /// The Instrument passes that may add a `throw` run first, so that the
 /// main function's reset covers their throws too.
-const AFTER: &[&str] = &["clamp", "helper_check", "ret_range", "assert", "divmod_range", "loop_counter", "forget", "flip", "div_by_zero", "heap_asan"];
+const AFTER: &[&str] = &["clamp", "helper_check", "ret_range", "assert", "pointer_check", "divmod_range", "loop_counter", "forget", "flip", "div_by_zero", "heap_asan"];
 
 pub const INFO: PassInfo = PassInfo {
     name: "insn_budget",
@@ -606,7 +606,7 @@ fn instrument<'h>(f: &mut Function<'h>, sites: &FVec<'h, (BlockId, u64, bool)>, 
                         u
                     }
                 };
-                crate::passes::forget::idiom(f, Some(u), At::Before(at), c, crate::passes::forget::Kind::XorSlot, origin.unwrap_or(u32::MAX))?
+                crate::passes::forget::idiom(f, Some(u), At::Before(at), c, crate::passes::forget::Kind::XorSlot, Some(origin.unwrap_or(u32::MAX)))?
             }
         };
         traps.push(check(f, at, v, limit, p)?)?;

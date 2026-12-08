@@ -313,9 +313,10 @@ const HELPER_PRANDOM: i32 = 7;
 /// below 2^32 other than the constant 0; `Stack` and `XorSlot` need `slot` (the xor identity holds
 /// whatever the slot holds; the verifier reads it as unknown, uninitialised stack for privileged loaders).
 /// Also used by `insn_budget` for its independent checks.
-pub fn idiom<'h>(f: &mut Function<'h>, slot: Option<SlotId>, at: At, v: Value, kind: Kind, tag: u32) -> Result<Value> {
+/// The emitted instructions carry `origin`.
+pub fn idiom<'h>(f: &mut Function<'h>, slot: Option<SlotId>, at: At, v: Value, kind: Kind, origin: Option<u32>) -> Result<Value> {
     let mut b = Builder::new(f, at);
-    b.set_origin(Some(tag));
+    b.set_origin(origin);
     let need = || Error::internal("forget: slot");
     if kind == Kind::XorRand {
         let u = b.call(Callee::Helper(HELPER_PRANDOM), &[])?;
@@ -331,6 +332,27 @@ pub fn idiom<'h>(f: &mut Function<'h>, slot: Option<SlotId>, at: At, v: Value, k
         let a = b.slot_addr(slot, 4)?;
         b.store(Size::B4, a, 0, v)?;
         b.load(Size::B4, false, a, 0)
+    }
+}
+
+/// For enforcement passes: a copy of the scalar `v` that the verifier knows
+/// nothing about, equal to `v` at run time (the check is then made on the
+/// copy, and the verifier cannot remove it). The stack idiom when `v` is
+/// known to be below 2^32 (`small`), with the 8-byte slot `slot` created on
+/// first use; otherwise the xor idiom with `bpf_get_prandom_u32`.
+pub(crate) fn forget_scalar<'h>(f: &mut Function<'h>, slot: &mut Option<SlotId>, at: At, v: Value, small: bool, origin: Option<u32>) -> Result<Value> {
+    if small && v != Value::Const(0) {
+        let s = match *slot {
+            Some(s) => s,
+            None => {
+                let s = f.add_slot(FrameSlot { size: 8, align: 8, may_hold_ptr: false })?;
+                *slot = Some(s);
+                s
+            }
+        };
+        idiom(f, Some(s), at, v, Kind::Stack, origin)
+    } else {
+        idiom(f, None, at, v, Kind::XorRand, origin)
     }
 }
 
@@ -419,7 +441,7 @@ fn run<'h>(f: &mut Function<'h>, cx: &PassCx<'_, 'h>, arg: Option<&str>) -> Resu
                     users.push(f.locate_opnd(o)?)?;
                 }
                 let sl = need_slot(f, kind)?;
-                let r = idiom(f, sl, At::AfterPhis(blk), v, kind, tag)?;
+                let r = idiom(f, sl, At::AfterPhis(blk), v, kind, Some(tag))?;
                 for &(u, i) in users.iter() {
                     f.set_operand(u, i, r)?;
                 }
@@ -440,7 +462,7 @@ fn run<'h>(f: &mut Function<'h>, cx: &PassCx<'_, 'h>, arg: Option<&str>) -> Resu
                     let p = f.phi_inputs(phi).nth(i).map_or(p, |(_, b)| b);
                     let target = if f.successors(p)?.len() > 1 { f.split_edge(p, blk)? } else { p };
                     let sl = need_slot(f, kind)?;
-                    let r = idiom(f, sl, At::BeforeTerminator(target), v, kind, tag)?;
+                    let r = idiom(f, sl, At::BeforeTerminator(target), v, kind, Some(tag))?;
                     f.set_operand(phi, i, r)?;
                 }
             }

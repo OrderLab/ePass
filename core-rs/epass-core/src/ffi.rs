@@ -98,6 +98,7 @@ pub struct epass_facts {
     /// Read only when `flags` has `EPASS_FACTS_ATTACH_TYPE`.
     pub expected_attach_type: u32,
     pub reserved: u32,
+    pub map: Option<unsafe extern "C" fn(*mut c_void, u32, *mut u32) -> c_int>,
 }
 
 #[repr(C)]
@@ -300,6 +301,17 @@ impl Facts for CFacts<'_> {
             EPASS_KFUNC_SECTION_END => KfuncRole::SectionEnd,
             _ => return None,
         }))
+    }
+
+    fn map_value_size(&self, imm: u32) -> Option<u32> {
+        let f = self.f?;
+        let cb = f.map?;
+        let mut v = 0u32;
+        // SAFETY: as above.
+        if unsafe { cb(f.ctx, imm, &mut v) } != 0 || v == 0 {
+            return None;
+        }
+        Some(v)
     }
 
     fn allow_unknown_calls(&self) -> bool {

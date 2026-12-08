@@ -156,6 +156,8 @@ fn transfer(f: &Function<'_>, t: &IdxVec<'_, InsnId, Fp>, cells: &Cells<'_>, i: 
                     Some(c) => (c as i64).checked_add(x).map_or(Fp::Unknown, Fp::Exact),
                     None => Fp::Unknown,
                 },
+                // a difference of two frame addresses is a scalar (as in `analysis::Provenance`)
+                (x, y) if bop == BinOp::Sub && is_fp(x) && is_fp(y) => Fp::Plain,
                 _ => Fp::Unknown,
             }
         }

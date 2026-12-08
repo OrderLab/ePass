@@ -148,6 +148,12 @@ struct epass_facts {
 	int (*kfunc_role)(void *ctx, epass_s32 btf_id, epass_s16 fd_idx, struct epass_kfunc_role *role);
 	epass_u32 expected_attach_type; /* enum bpf_attach_type, with EPASS_FACTS_ATTACH_TYPE */
 	epass_u32 reserved;
+	/* Optional (NULL = unknown): the value size of the map that an ld_imm64
+	 * names with immediate imm (fd or index), only for a map whose lookup
+	 * returns a pointer to the value (not a sockmap or a map-in-map);
+	 * returns 0 and fills *value_size, or nonzero if unknown. Used by
+	 * pointer_check(map). */
+	int (*map)(void *ctx, epass_u32 imm, epass_u32 *value_size);
 };
 
 enum {
