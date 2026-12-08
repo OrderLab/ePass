@@ -2,15 +2,16 @@
 //!
 //! ```text
 //! epass-tune [-p PROG] [-t TYPE] [-b BUDGET] [-s MAXSECS] [--places edge,merge] [--no-loops] [--no-min]
-//!            [--gain PCT] [-P BASE_POPT] [-g GOPT] [--dump DIR/PREFIX] [--diff] [--list] [--popt POPT] [-v] obj.o
+//!            [--gain PCT] [-P BASE_POPT] [-g GOPT] [--dump DIR/PREFIX] [--diff] [--list] [--popt POPT] [--timing] [-v] obj.o
 //! epass-tune --records [-p PROG] [-b BUDGET] [-s MAXSECS] [--no-loops] [--no-min] [--gain PCT] [-P BASE_POPT]
-//!            [--all-candidates] [--write-hints OUT.o] [--hints-blob FILE] [-v] obj.o
+//!            [--all-candidates] [--write-hints OUT.o] [--hints-blob FILE] [--timing] [-v] obj.o
 //! epass-tune --show-hints obj.o
 //! epass-tune --run-hints [-p PROG] [--diff] obj.o
 //! epass-tune --set-hints RECORDS.txt [--write-hints OUT.o] [--hints-blob FILE] obj.o
 //! ```
 //! Output lines on stdout: `SUMMARY`, `TRIAL` (one per compile+load), `CAND` (with `--list`), `DIFF`, `HINT` (one
-//! per record kept by `--records`, and the lines of `--show-hints`).
+//! per record kept by `--records`, and the lines of `--show-hints`), and with `--timing` one `TIMING` line right
+//! after `SUMMARY` (`epass_repair::timing`): every `BPF_PROG_LOAD` call of the search with its wall clock.
 //!
 //! `--records` searches over verifier hint records on the unmodified program (see `epass_repair::rtune`); it needs
 //! a kernel with the hint channel and exits with status 3 (and says why) on one without, and with status 4 when the
@@ -26,11 +27,12 @@ use epass_repair::difftest;
 use epass_repair::drive::{open, Config};
 use epass_repair::hints;
 use epass_repair::rtune::{all_records, place_records, tune_records, RecError};
+use epass_repair::timing::{self, Run};
 use epass_repair::tune::{list_candidates, tune, Place, Trial, TuneConfig};
 
 fn usage() -> ! {
-    eprintln!("usage: epass-tune [-p PROG] [-t TYPE] [-b BUDGET] [-s MAXSECS] [--places edge,merge] [--no-loops] [--no-min] [--gain PCT] [-P BASE_POPT] [-g GOPT] [--dump PREFIX] [--diff] [--list] [--popt POPT] [-v] obj.o");
-    eprintln!("       epass-tune --records [-p PROG] [-b BUDGET] [-s MAXSECS] [--no-loops] [--no-min] [--gain PCT] [-P BASE_POPT] [--all-candidates] [--write-hints OUT.o] [--hints-blob FILE] [-v] obj.o");
+    eprintln!("usage: epass-tune [-p PROG] [-t TYPE] [-b BUDGET] [-s MAXSECS] [--places edge,merge] [--no-loops] [--no-min] [--gain PCT] [-P BASE_POPT] [-g GOPT] [--dump PREFIX] [--diff] [--list] [--popt POPT] [--timing] [-v] obj.o");
+    eprintln!("       epass-tune --records [-p PROG] [-b BUDGET] [-s MAXSECS] [--no-loops] [--no-min] [--gain PCT] [-P BASE_POPT] [--all-candidates] [--write-hints OUT.o] [--hints-blob FILE] [--timing] [-v] obj.o");
     eprintln!("       epass-tune --show-hints obj.o | --run-hints [-p PROG] [--diff] obj.o | --set-hints RECORDS.txt [--write-hints OUT.o] [--hints-blob FILE] obj.o");
     std::process::exit(2);
 }
@@ -55,6 +57,7 @@ fn main() {
     let mut write_hints: Option<String> = None;
     let mut hints_blob: Option<String> = None;
     let mut set_hints: Option<String> = None;
+    let mut want_timing = false;
     let mut a = std::env::args().skip(1);
     while let Some(x) = a.next() {
         match x.as_str() {
@@ -101,6 +104,7 @@ fn main() {
             "--show-hints" => show_hints = true,
             "--run-hints" => run_hints = true,
             "--set-hints" => set_hints = Some(a.next().unwrap_or_else(|| usage())),
+            "--timing" => want_timing = true,
             "-v" => cfg.verbose = true,
             s if s.starts_with('-') => usage(),
             s => cfg.obj = s.to_string(),
@@ -153,7 +157,7 @@ fn main() {
         return;
     }
     if records {
-        run_records(&cfg, &name, write_hints.as_deref(), hints_blob.as_deref(), all_cands);
+        run_records(&cfg, &name, write_hints.as_deref(), hints_blob.as_deref(), all_cands, want_timing);
         return;
     }
     let dcfg = Config {
@@ -314,6 +318,19 @@ fn main() {
         rep.baseline_error.clone().unwrap_or_default().replace('\t', " "),
         b.msg.replace('\t', " ")
     );
+    if want_timing {
+        let run = Run {
+            obj: &name,
+            prog: cfg.prog.as_deref().unwrap_or("-"),
+            status: if rep.orig.accepted { "LOADED" } else { "REJECTED" },
+            rounds: None,
+            compile_us: timing::take_compile_us(),
+            total_us: rep.wall_us.saturating_sub(rep.open_us),
+            orig_insns: rep.orig_insns,
+            out_insns: Some(if rep.best.place.is_some() { rep.best.insns.len() } else { rep.baseline_insns.len() }),
+        };
+        println!("{}", timing::line(&run, &timing::take_load_log()));
+    }
     for &k in &rep.best.set {
         let c = &rep.cands[k];
         println!("KEPT\t{k}\tfunc={}\tat={}\tr{}\tloop={}\tfits32={}\tinputs={}\tconst={}", c.func, c.at, c.reg, u8::from(c.loop_header), u8::from(c.fits32), c.inputs, c.const_inputs);
@@ -395,7 +412,7 @@ fn run_diff(dcfg: &Config, rep: &epass_repair::tune::TuneReport, refprog: Option
     println!("TIME\torig_ns_total={}\tbase_ns_total={}\tbest_ns_total={}", f(t0), f(t1), f(t2));
 }
 
-fn run_records(cfg: &TuneConfig, name: &str, write: Option<&str>, blob: Option<&str>, all: bool) {
+fn run_records(cfg: &TuneConfig, name: &str, write: Option<&str>, blob: Option<&str>, all: bool, want_timing: bool) {
     let res = if all { all_records(cfg).map_err(RecError::Other) } else { tune_records(cfg) };
     let rep = match res {
         Ok(r) => r,
@@ -444,6 +461,19 @@ fn run_records(cfg: &TuneConfig, name: &str, write: Option<&str>, blob: Option<&
         rep.cand_error.clone().unwrap_or_default().replace('\t', " "),
         rep.orig.msg.replace('\t', " ")
     );
+    if want_timing {
+        let run = Run {
+            obj: name,
+            prog: &rep.prog,
+            status: if rep.orig.accepted { "LOADED" } else { "REJECTED" },
+            rounds: None,
+            compile_us: timing::take_compile_us(),
+            total_us: rep.wall_us.saturating_sub(rep.open_us),
+            orig_insns: rep.orig_insns,
+            out_insns: Some(rep.orig_insns),
+        };
+        println!("{}", timing::line(&run, &timing::take_load_log()));
+    }
     for &(k, v) in &rep.set {
         let c = &rep.cands[k];
         println!("KEPT\t{k}\tfunc={}\tat={}\tr{}\tvariant={}\tloop={}\tfits32={}\tscalar={}", c.func, c.at, c.reg, v.name(), u8::from(c.loop_header), u8::from(c.fits32), u8::from(c.scalar));

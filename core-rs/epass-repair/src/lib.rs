@@ -8,6 +8,7 @@
 //! * [`tune`]: the search driver (verifier work as the cost oracle for `forget`/`flip`).
 //! * [`rtune`]: the same search over verifier hint records on the unmodified program.
 //! * [`hints`]: the `.epass.hints` section that carries those records in the object.
+//! * [`timing`]: what each `BPF_PROG_LOAD` call cost, and the `--timing` line of the drivers.
 
 pub mod difftest;
 pub mod drive;
@@ -15,5 +16,6 @@ pub mod hints;
 pub mod kfunc;
 pub mod plan;
 pub mod rtune;
+pub mod timing;
 pub mod tune;
 pub mod vlog;

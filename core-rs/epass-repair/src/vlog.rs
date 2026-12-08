@@ -628,7 +628,7 @@ pub fn classify(msgs: &[String]) -> ErrClass {
     ErrClass::Other
 }
 
-fn parse_stats(l: &str, st: &mut Stats) {
+pub(crate) fn parse_stats(l: &str, st: &mut Stats) {
     if let Some(r) = l.strip_prefix("verification time ") {
         st.verification_time_us = first_int(r).map(|v| v as u64);
     } else if let Some(r) = l.strip_prefix("stack depth ") {

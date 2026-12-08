@@ -2,14 +2,19 @@
 //! from the verifier log only (no kernel changes).
 //!
 //! ```text
-//! epass-load [-p PROG] [-r ROUNDS] [-g GOPT] [-P POPT] [-o OUT.bin] [-t TYPE] [-v] [--tsv] obj.o
+//! epass-load [-p PROG] [-r ROUNDS] [-g GOPT] [-P POPT] [-o OUT.bin] [-t TYPE] [-v] [--tsv] [--timing] obj.o
 //! ```
 //! Exit status: 0 loaded (possibly repaired), 1 not loaded, 2 usage/other error.
 
 use epass_repair::drive::{repair, Config};
+use epass_repair::timing::{self, Run};
+
+fn base_name(path: &str) -> String {
+    std::path::Path::new(path).file_name().map_or(String::new(), |s| s.to_string_lossy().into_owned())
+}
 
 fn usage() -> ! {
-    eprintln!("usage: epass-load [-p PROG] [-r ROUNDS] [-g GOPT] [-P BASE_POPT] [-o OUT.bin] [-t TYPE] [-v] [--tsv] [--run HEX,..] [--apply POPT [--poison] [--tighten K] | --raw] [--level 1|2] [--full-log F] [--ranges FILE] obj.o");
+    eprintln!("usage: epass-load [-p PROG] [-r ROUNDS] [-g GOPT] [-P BASE_POPT] [-o OUT.bin] [-t TYPE] [-v] [--tsv] [--run HEX,..] [--apply POPT [--poison] [--tighten K] | --raw] [--level 1|2] [--full-log F] [--ranges FILE] [--timing] obj.o");
     std::process::exit(2);
 }
 
@@ -19,6 +24,7 @@ fn main() {
     let mut poison = false;
     let mut full_log: Option<String> = None;
     let mut tsv = false;
+    let mut want_timing = false;
     let mut log_path: Option<String> = None;
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
@@ -38,6 +44,7 @@ fn main() {
             "--ranges" => cfg.ranges = args.next(),
             "--full-log" => full_log = args.next(),
             "--tsv" => tsv = true,
+            "--timing" => want_timing = true,
             "--log" => log_path = args.next(),
             "--run" => {
                 // comma-separated hex packets: an entry may be DATAHEX/CTXHEX (ctx_in for BPF_PROG_TEST_RUN)
@@ -85,6 +92,19 @@ fn main() {
             a.ptype, u8::from(a.loaded), a.errno, a.orig_insns, a.out_insns, u8::from(a.identical_to_original), a.fp_exact, a.fp_struct,
             a.processed.map_or("-".into(), |v| v.to_string()), u8::from(poison), cfg.gopt, a.popt
         );
+        if want_timing {
+            let run = Run {
+                obj: &base_name(&cfg.obj),
+                prog: cfg.prog.as_deref().unwrap_or("-"),
+                status: if a.loaded { "LOADED" } else { "REJECTED" },
+                rounds: None,
+                compile_us: timing::take_compile_us(),
+                total_us: a.total_us,
+                orig_insns: a.orig_insns,
+                out_insns: Some(a.out_insns),
+            };
+            println!("{}", timing::line(&run, &timing::take_load_log()));
+        }
         if !a.loaded {
             println!("FAIL\tinsn={}\torigin={}\ttext={}\tmsg={}", a.fail_insn.map_or("-".into(), |v| v.to_string()), a.origin_insn.map_or("-".into(), |v| v.to_string()), a.fail_text.clone().unwrap_or_default(), a.msg);
         }
@@ -108,7 +128,20 @@ fn main() {
     if let Some(e) = &rep.baseline_error {
         eprintln!("epass-load: the default pipeline did not compile the program: {e}");
     }
-    let name = std::path::Path::new(&cfg.obj).file_name().map_or(String::new(), |s| s.to_string_lossy().into_owned());
+    let name = base_name(&cfg.obj);
+    if want_timing {
+        let run = Run {
+            obj: &name,
+            prog: cfg.prog.as_deref().unwrap_or("-"),
+            status: if rep.loaded { "LOADED" } else { "REJECTED" },
+            rounds: Some(rep.rounds.len()),
+            compile_us: timing::take_compile_us(),
+            total_us: rep.total_us,
+            orig_insns: rep.orig_insns,
+            out_insns: rep.loaded.then_some(rep.final_insns.len()),
+        };
+        println!("{}", timing::line(&run, &timing::take_load_log()));
+    }
     if tsv {
         // one line: obj loaded rounds orig_insns final_insns verifier_us compile_us narrowed popt gave_up
         // obj status repair_rounds orig_insns baseline_insns final_insns first_verifier_us final_verifier_us compile_us narrowed popt gave_up

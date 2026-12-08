@@ -306,6 +306,7 @@ sudo LIBBPF_ENABLE_EPASS=1 \
 - `LIBBPF_EPASS_DUMP_DIR=<dir>` writes `<object>__<program>.in.bin`, `.out.bin` and `.offsets` for each program ePass compiles.
 - With `LIBBPF_ENABLE_AUTORELOAD=1`, a verifier rejection of ePass's output retries with the original instructions and records.
 - An object with an arena map: `LIBBPF_EPASS_ARENA` and `LIBBPF_EPASS_ASAN` run `arena_lower` and `heap_asan` ([arena support](#arena-support-arena_lower-heap_asan)).
+- `LIBBPF_EPASS_TIMING=1` prints one line on stderr per program load (with ePass on or off, so the same loader gives the baseline): the cost of the load, see [Timing](#timing).
 
 **Kernel mode** (only on a kernel with the in-kernel integration, branch `linux-6.12-epass` of ePass-kernel; the default, unmodified Linux 6.12.120 rejects `BPF_F_EPASS`). Add `LIBBPF_EPASS_KERNEL=1` and libbpf doesn't run ePass itself. It loads with `BPF_F_EPASS` and passes `LIBBPF_EPASS_GOPT`/`LIBBPF_EPASS_POPT` in the new `BPF_PROG_LOAD` fields. The kernel then runs ePass on the bytecode under its policy and remaps func_info and line_info itself; see [kernel/README.md](../../kernel/README.md).
 
@@ -416,6 +417,8 @@ sudo core-rs/target/release/epass-load -p PROG --tsv obj.o
   main function only.
 - `--raw` loads the original without ePass; `--run` test-runs the loaded
   program on given inputs.
+- `--timing` adds a `TIMING` line with the cost of every load of the run
+  ([Timing](#timing)).
 
 **`epass-tune`** treats the verifier's processed-instruction count as a cost
 and searches for `forget` and `flip` directives that lower it. It compiles,
@@ -430,6 +433,8 @@ sudo core-rs/target/release/epass-tune -p PROG -b 400 -s 240 --diff obj.o
   the best result), `BESTPOPT` (the directives to pass as popt), and with
   `--diff` a test-run comparison of the result against the original.
 - The base pipeline of the search is `!phi` (`-P` changes it).
+- `--timing` adds a `TIMING` line after `SUMMARY` with the cost of every load of
+  the search ([Timing](#timing)).
 - A result is tied to one kernel version: the same directives can cost more on
   another verifier.
 
@@ -480,6 +485,35 @@ core-rs/target/release/epass-tune --show-hints obj.hinted.o
   verifier or another build they can stop helping; libbpf then drops or the
   verifier ignores them, and a load that fails with them is repeated without.
 
+## Timing
+
+What a load costs, per program, in one machine-readable line. Nothing is printed unless asked for, and the default output of every tool is unchanged.
+
+**Loader hook.** `LIBBPF_EPASS_TIMING=1` makes `bpf_object_load_prog` print on stderr, once per program, when it returns:
+
+```
+epass-timing: obj=O prog=P epass=1 compile_us=562 insns_in=60 insns_out=59 loads=1 ok=1 err=0 final=e load_us=56 verified_insns=65 verifier_us=37 total_us=639 att=e:56:0:37:65
+```
+
+| Field | Meaning |
+|---|---|
+| `obj`, `prog` | object file name and program name |
+| `epass` | `0` hook off, `1` user-space hook, `k` in-kernel ePass (the compile is inside the syscall) |
+| `compile_us` | wall clock of the ePass compile; `-1` when ePass did not run in this process |
+| `insns_in`, `insns_out` | instructions given to ePass and returned by it (equal when it is off or failed open) |
+| `loads` | number of `BPF_PROG_LOAD` calls for the program, whatever caused them: dropped verifier hints, the original reloaded after a rejection (`LIBBPF_ENABLE_AUTORELOAD=1`), a log requested after a failure, a larger log buffer |
+| `ok`, `err` | whether the program loaded, and the errno if not |
+| `final` | the form that loaded: `e` ePass's output, `o` the original, `k` in-kernel ePass, `-` none |
+| `load_us` | sum of the wall clock around each `BPF_PROG_LOAD` call |
+| `verified_insns` | `bpf_prog_info.verified_insns` of the loaded program, `-1` if none |
+| `verifier_us` | sum of the kernel's `verification time` over the attempts, `-1` if none reported it |
+| `total_us` | wall clock from entering the function to leaving it: compile, every load, hint and log handling, and the query of `verified_insns` (one more syscall, a few microseconds) |
+| `att` | one `KIND:WALL_US:ERR:VERIFIER_US:PROCESSED` per attempt, comma separated, in order; `KIND` as `final`; the first 16 are listed |
+
+The verification time and the processed-instruction count come from the verifier's statistics lines, so with this variable set the loads request log level bit 4 (statistics only; a program that has no log gets a private 8 KiB buffer). That is the only change to the loads.
+
+**Drivers.** `epass-load --timing` and `epass-tune --timing` print one `TIMING` line of tab-separated `key=value` fields: `obj`, `prog`, `status` (`LOADED` or `REJECTED`), `rounds` (the loads the repair loop counted, `-` for the search), `loads` (every `BPF_PROG_LOAD` call of the process, including the loop's extra loads for a log of level 2 and the retries after `ENOSPC`), `compile_us` (time in every ePass compile call of the run: the default pipeline's compile before round 0 and compiles whose output was discarded included, the candidate listing of the search not), `load_us` and `verifier_us` (sums over the loads), `total_us` (wall clock of the whole loop or search, not counting the opening of the object), `processed` (the kernel's count for the last accepted load), `orig_insns`, `out_insns` and `attempts` (`WALL_US:LEVEL:ERRNO:VERIFIER_US:PROCESSED` per load). `epass-load` prints it before the round lines, `epass-tune` right after `SUMMARY`; `epass-load --raw --timing` is the same loader with ePass off. `epass-load` accepts the original at round 0 when the kernel does, so for such a program `total_us` is one load plus the unused compile of the default pipeline.
+
 ## Tests
 
 | Where | What |
@@ -493,5 +527,6 @@ core-rs/target/release/epass-tune --show-hints obj.hinted.o
 | `epass-capi/tests/abi.rs` | the C ABI: dispositions, policy, IR input, facts callbacks, OOM sweep, leaks |
 | `epass-capi/tests/c/smoke.c` | `epass.h` + `libepass.a` from C (run by `check.sh`) |
 | `epasstool/tests/cli.rs` | every command and input kind, the Falco corpus, every `bpftests/*.c` built with clang |
+| `epass-repair/tests/timing.rs` | the statistics lines of a verifier log (long logs, none, a cut inside a character), the load records, and the `TIMING` line of the drivers |
 | `epass-repair/tests/hints.rs` | the `.epass.hints` format (round trip, layout, malformed input), the ELF writer (libbpf opens the result), function names through `.BTF.ext`, record placement under different subprogram layouts, candidates of a program code generation refuses |
 | `third-party/ePass-libbpf/tests/epass-hints/run.sh` | libbpf's side without a kernel (light-skeleton load): every record of every called function placed on its instruction in three programs with different layouts, the `llvm-objcopy` route, malformed and switched-off sections, `bpf_program__set_insns` |

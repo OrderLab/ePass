@@ -175,6 +175,8 @@ pub struct RecReport {
     pub loads: u32,
     pub load_us: u64,
     pub wall_us: u64,
+    /// The part of `wall_us` that went into opening the object (maps, BTF, relocation).
+    pub open_us: u64,
     pub stopped: String,
 }
 
@@ -343,7 +345,7 @@ pub fn tune_records(cfg: &TuneConfig) -> Result<RecReport, RecError> {
     let o = open(&dcfg).map_err(RecError::Other)?;
     let prog = o.name.to_string_lossy().into_owned();
     let layout = Layout::new(o.funcs.clone(), o.insns.len() as u32);
-    let mut rep = RecReport { orig_insns: o.insns.len(), sec: o.sec.clone(), prog: prog.clone(), layout, insns: o.insns.clone(), ..Default::default() };
+    let mut rep = RecReport { orig_insns: o.insns.len(), sec: o.sec.clone(), prog: prog.clone(), layout, insns: o.insns.clone(), open_us: t0.elapsed().as_micros() as u64, ..Default::default() };
     let mut rt = RT { cfg, o, cands: Vec::new(), cache: HashMap::new(), trials: Vec::new(), probed: Vec::new(), loads: 0, load_us: 0, t0, stop: String::new() };
     // The original, without records.
     let mut ot = rt.load(&[]);

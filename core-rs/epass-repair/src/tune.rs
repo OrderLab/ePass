@@ -222,6 +222,8 @@ pub struct TuneReport {
     /// Loads of distinct bytecode used by the search (not counting orig/baseline).
     pub loads: u32,
     pub wall_us: u64,
+    /// The part of `wall_us` that went into opening the object (maps, BTF, relocation).
+    pub open_us: u64,
     pub compile_us: u64,
     pub load_us: u64,
     pub stopped: String,
@@ -779,7 +781,7 @@ pub fn tune(cfg: &TuneConfig) -> Result<TuneReport, String> {
         ranges: None,
     };
     let o = open(&dcfg)?;
-    let mut rep = TuneReport { orig_insns: o.insns.len(), sec: o.sec.clone(), ..Default::default() };
+    let mut rep = TuneReport { orig_insns: o.insns.len(), sec: o.sec.clone(), open_us: t0.elapsed().as_micros() as u64, ..Default::default() };
     let mut tu = Tuner {
         cfg,
         cands: Vec::new(),

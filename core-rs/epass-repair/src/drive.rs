@@ -106,6 +106,8 @@ pub struct Report {
     pub gave_up: Option<String>,
     pub total_verifier_us: u64,
     pub total_compile_us: u64,
+    /// Wall clock of the whole loop: the compile of the default pipeline before round 0, every round's planning, compile and load.
+    pub total_us: u64,
     /// The last accepted program contains at least one narrowing repair.
     pub narrowed: bool,
     pub popt: String,
@@ -494,6 +496,7 @@ impl Obj {
         let wall_us = t0.elapsed().as_micros() as u64;
         let end = buf.iter().position(|&b| b == 0).unwrap_or(buf.len());
         let log = String::from_utf8_lossy(buf.get(..end).unwrap_or(&[])).into_owned();
+        crate::timing::note_load(level, if fd >= 0 { 0 } else { -fd }, wall_us, &log);
         if fd >= 0 {
             // SAFETY: a fresh descriptor returned by the kernel.
             LoadResult { fd: Some(unsafe { OwnedFd::from_raw_fd(fd) }), errno: 0, log, wall_us }
@@ -562,6 +565,7 @@ impl Obj {
         let wall_us = t0.elapsed().as_micros() as u64;
         let end = buf.iter().position(|&b| b == 0).unwrap_or(buf.len());
         let log = String::from_utf8_lossy(buf.get(..end).unwrap_or(&[])).into_owned();
+        crate::timing::note_load(level, errno, wall_us, &log);
         if fd >= 0 {
             // SAFETY: a fresh descriptor returned by the kernel.
             LoadResult { fd: Some(unsafe { OwnedFd::from_raw_fd(fd as i32) }), errno: 0, log, wall_us }
@@ -697,6 +701,13 @@ pub fn func_types_of(types: &[u32], orig: &[BpfInsn], out: &[BpfInsn]) -> Vec<u3
 /// [`Obj::facts`]).
 pub fn compile(insns: &[BpfInsn], facts: &dyn Facts, gopt: &str, popt: &str) -> Result<Compiled, String> {
     let t0 = Instant::now();
+    let r = compile_inner(insns, facts, gopt, popt);
+    crate::timing::note_compile(t0.elapsed().as_micros() as u64);
+    r
+}
+
+fn compile_inner(insns: &[BpfInsn], facts: &dyn Facts, gopt: &str, popt: &str) -> Result<Compiled, String> {
+    let t0 = Instant::now();
     let host = StdHost::new();
     let heap = Heap::new(&host, Limits::USERSPACE.max_bytes);
     let g = Gopt::parse(gopt).map_err(|e| format!("gopt: {e}"))?;
@@ -806,6 +817,7 @@ pub fn repair(cfg: &Config) -> Result<Report, String> {
         Some(p) => Some(Ranges::load(p)?),
         None => None,
     };
+    let t_loop = Instant::now();
     let mut rep = Report { orig_insns: o.insns.len(), ptype: o.ptype as u32, ..Default::default() };
     let mut dirs = Directives::default();
     let mut ps = PlanState::default();
@@ -967,6 +979,7 @@ pub fn repair(cfg: &Config) -> Result<Report, String> {
         }
         n += 1;
     }
+    rep.total_us = t_loop.elapsed().as_micros() as u64;
     if let (Some(path), true) = (&cfg.out, rep.loaded) {
         let bytes: Vec<u8> = rep.final_insns.iter().flat_map(|i| i.to_u64().to_le_bytes()).collect();
         std::fs::write(path, bytes).map_err(|e| format!("{path}: {e}"))?;
@@ -1032,6 +1045,10 @@ pub struct ApplyReport {
     pub fp_struct: u64,
     pub popt: String,
     pub processed: Option<u64>,
+    /// Time of the ePass compile of the single-shot mode, microseconds (0 for `raw`).
+    pub compile_us: u64,
+    /// Wall clock of compile and load together (the object is already open).
+    pub total_us: u64,
     pub log: String,
     pub out: Vec<BpfInsn>,
     pub runs: Vec<(String, i64)>,
@@ -1042,6 +1059,7 @@ pub struct ApplyReport {
 /// Compile the original with `cfg.apply` (or load it unchanged when `raw`), load once at `cfg.level`.
 pub fn apply(cfg: &Config, raw: bool) -> Result<ApplyReport, String> {
     let o = open(cfg)?;
+    let t_apply = Instant::now();
     let mut rep = ApplyReport { orig_insns: o.insns.len(), ptype: o.ptype as u32, ..Default::default() };
     let (fa, fb) = fingerprints(&o.insns);
     rep.fp_exact = fa;
@@ -1057,12 +1075,14 @@ pub fn apply(cfg: &Config, raw: bool) -> Result<ApplyReport, String> {
         let full = [cfg.base_popt.as_str(), popt.as_str()].iter().filter(|s| !s.is_empty()).cloned().collect::<Vec<_>>().join(",");
         rep.popt = full.clone();
         let c = compile(&o.insns, &o.facts, &cfg.gopt, &full)?;
+        rep.compile_us = c.us;
         origins = Some(c.origins);
         c.insns
     };
     rep.identical_to_original = cur == o.insns;
     rep.out_insns = cur.len();
     let lr = o.load(&cur, cfg.level);
+    rep.total_us = t_apply.elapsed().as_micros() as u64;
     let parsed = vlog::parse(&lr.log);
     rep.errno = lr.errno;
     rep.processed = parsed.stats.processed;
