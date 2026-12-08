@@ -13,4 +13,4 @@
 [submodule "third-party/ePass-kernel"]
 	path = third-party/ePass-kernel
 	url = git@github.com:OrderLab/ePass-kernel.git
-	branch = linux-6.12
+	branch = linux-6.12-epass

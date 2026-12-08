@@ -103,7 +103,8 @@ Usage: epass-dev COMMAND [arguments]
 
 Two kinds of kernel tree, told apart by the tree itself:
   stock       Unmodified Linux, the default: the submodule third-party/ePass-kernel
-              (branch linux-6.12, Linux 6.12.120). ePass runs in user space, in
+              (Linux 6.12.120, the first commit of the ePass-kernel branch
+              linux-6.12-epass). ePass runs in user space, in
               ePass-libbpf (LIBBPF_ENABLE_EPASS=1). configure merges qemu.config
               and bpf.config (scripts/dev); no Rust is needed for the kernel.
               tests (after build) builds libepass, a static loader on

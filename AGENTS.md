@@ -8,11 +8,14 @@ integration code. Check the current Git branch: the implementations differ.
 - `dev`: v2, shared `no_std` Rust in `core-rs/epass-core`, userspace host in
   `epass-std`, C ABI in `epass-capi`, and integration scripts in `kernel/`. CI
   runs on pushes to `dev` and `main`.
-- `OrderLab/ePass-kernel`, branch `linux-6.12`: unmodified Linux 6.12.120, the
-  default kernel (submodule `third-party/ePass-kernel`). ePass runs in user
-  space: the hook in `third-party/ePass-libbpf` (`LIBBPF_ENABLE_EPASS=1`) and
-  the static library `libepass` from `core-rs/epass-capi`.
-- `OrderLab/ePass-kernel`, branch `linux-6.12-epass`: the same Linux 6.12.120
+- `OrderLab/ePass-kernel` has one branch, `linux-6.12-epass`. Its first
+  commit, `836136f` (`Linux 6.12.120 (vanilla)`), is unmodified Linux 6.12.120,
+  the default kernel: the submodule `third-party/ePass-kernel` is pinned to
+  that commit, not to the head of the branch (do not run
+  `git submodule update --remote` on it). ePass runs in user space there: the
+  hook in `third-party/ePass-libbpf` (`LIBBPF_ENABLE_EPASS=1`) and the static
+  library `libepass` from `core-rs/epass-capi`.
+- The head of `linux-6.12-epass`: the same Linux 6.12.120
   with the in-kernel integration (Rust ePass object generated from the current
   core, C glue in `kernel/bpf/epass.c`); select it with `EPASS_KERNEL_TREE`.
   The kernel takes bytecode only; the IR is a user-space format.

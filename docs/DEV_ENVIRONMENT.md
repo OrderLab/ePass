@@ -1,9 +1,10 @@
 # Kernel development environment
 
-V2 lives on ePass **`dev`**, where CI runs. The default kernel is ePass-kernel
-**`linux-6.12`**: unmodified Linux 6.12.120, and ePass runs in user space (the
-libbpf hook and `libepass`). The in-kernel integration is the ePass-kernel
-branch **`linux-6.12-epass`**: the same Linux 6.12.120 with ePass inside
+V2 lives on ePass **`dev`**, where CI runs. ePass-kernel has one branch,
+**`linux-6.12-epass`**. The default kernel is its first commit, `836136f`:
+unmodified Linux 6.12.120, and ePass runs in user space (the
+libbpf hook and `libepass`). The in-kernel integration is the head of
+the branch: the same Linux 6.12.120 with ePass inside
 `BPF_PROG_LOAD`, synced with the current core, and with verifier hints
 (`CONFIG_BPF_HINTS`, a research prototype of checked advice in `BPF_PROG_LOAD`);
 it is not the default and is selected with `EPASS_KERNEL_TREE`
@@ -14,7 +15,7 @@ Use this checkout directly; no additional worktrees are needed:
 
 ```text
 ~/ePass/                            ePass dev (v2); helpers and these notes
-~/ePass/third-party/ePass-kernel/   ePass-kernel linux-6.12 (Linux 6.12.120, unmodified)
+~/ePass/third-party/ePass-kernel/   ePass-kernel at 836136f (Linux 6.12.120, unmodified)
 ~/.local/share/epass-dev/           kernel build, VM disks, SSH key, test tools and logs
 ```
 
@@ -24,12 +25,15 @@ including its kernel submodule, which is the kernel tree the helpers use.
 `linux-6.12-epass`: the helpers tell the two kinds of tree apart by the file
 `kernel/bpf/epass/epass_core.rs` (see "In-kernel ePass" below).
 
-Each submodule is pinned at the head of its own branch. Commit submodule
+Each submodule is pinned at the head of its own branch, except the kernel,
+which is pinned at the first commit of its branch (the unmodified kernel;
+`git submodule update --remote` would move it to the in-kernel integration,
+so do not use it there). Commit submodule
 changes on that branch and push it before committing the new pointer here:
 
 | Submodule | Branch |
 |---|---|
-| `third-party/ePass-kernel` | `linux-6.12` (the in-kernel integration is the branch `linux-6.12-epass`) |
+| `third-party/ePass-kernel` | `linux-6.12-epass` (pinned at its first commit `836136f`, unmodified Linux 6.12.120; the head is the in-kernel integration) |
 | `third-party/ePass-libbpf` | `refactor/kernel` |
 | `third-party/ePass-bpftool` | `rs` |
 | `third-party/ePass-falcolib` | `master` |

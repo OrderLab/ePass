@@ -33,7 +33,8 @@ bytecode or IR blob ─▶ lift / decode + validate ─▶ SSA IR ─▶ passes 
   against it.
 - `third-party/ePass-libbpf` (branch `refactor/kernel`): libbpf that runs ePass
   before loading, and remaps `func_info`/`line_info`.
-- `third-party/ePass-kernel` (branch `linux-6.12` of OrderLab/ePass-kernel): unmodified
+- `third-party/ePass-kernel` (OrderLab/ePass-kernel at `836136f`, the first commit of its
+  branch `linux-6.12-epass`): unmodified
   Linux 6.12.120, the kernel the development workflow builds and boots. ePass runs in userspace:
   the libbpf hook (`LIBBPF_ENABLE_EPASS=1`) and `libepass`. [`kernel/userspace/`](kernel/userspace/)
   has the loader and test build for this kernel.

@@ -1,7 +1,7 @@
 # ePass in the kernel (Linux 6.12.120)
 
 **This is the in-kernel integration. It is not the default.** The default kernel is still
-unmodified Linux 6.12.120, the submodule `third-party/ePass-kernel` (branch `linux-6.12` of
+unmodified Linux 6.12.120, the submodule `third-party/ePass-kernel` (commit `836136f` of
 [OrderLab/ePass-kernel](https://github.com/OrderLab/ePass-kernel)), and ePass runs in user space
 there: the hook in `third-party/ePass-libbpf` (`LIBBPF_ENABLE_EPASS=1`) and the static library
 `libepass` ([`docs/DEV_ENVIRONMENT.md`](../docs/DEV_ENVIRONMENT.md)). The integration described
@@ -23,13 +23,14 @@ invariant records for a program and stores them in its object; ePass-libbpf send
   into the kernel as a Rust object. The kernel side (`kernel/bpf/epass.c`) is plain C on top of the
   C ABI in `epass-core/include/epass.h`.
 
-Check the branch out separately (the submodule is on `linux-6.12`) and point `EPASS_KERNEL_TREE`,
+Check the branch out separately (the submodule stays at the branch's first commit, the unmodified
+kernel) and point `EPASS_KERNEL_TREE`,
 or the arguments of `sync-core.sh` and `tests/build.sh`, at it. `scripts/dev/epass-dev` treats any
 tree that has `kernel/bpf/epass/epass_core.rs` as an in-kernel tree. Its commits are:
 
 | Commit | Contents |
 |---|---|
-| `Linux 6.12.120 (vanilla)` | the kernel.org 6.12.120 release (the branch `linux-6.12`) |
+| `Linux 6.12.120 (vanilla)` | the kernel.org 6.12.120 release (`836136f`, the commit the submodule is pinned to) |
 | `bpf: uapi: ePass fields for BPF_PROG_LOAD` | `BPF_F_EPASS`, `epass_gopt`/`epass_popt` and their lengths (kernel and `tools/` copies) |
 | `bpf: run ePass in BPF_PROG_LOAD` | the `bpf_prog_load()` hook, the attribute checks, `func_info`/`line_info` hooks in the verifier, the verifier log, `bpf_epass_func_proto()`, `kernel/bpf/epass.c` (host, facts, policy sysctl, load glue), `include/linux/bpf_epass.h`, Kconfig/Makefile, `kernel/configs/epass.config` |
 | `bpf: epass: sync core from ePass <rev>` | generated: the compiler crate `kernel/bpf/epass/epass_core.rs` and its modules, and `epass.h` |

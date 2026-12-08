@@ -4,8 +4,8 @@
 # The kernel side (glue, hooks, Kconfig, kernel/bpf/epass/Makefile) lives
 # in the branch linux-6.12-epass of the ePass-kernel repository (Linux
 # 6.12.120). The default kernel, the submodule third-party/ePass-kernel
-# (branch linux-6.12), is unmodified Linux 6.12.120 and has no such tree,
-# so it is refused: pass a linux-6.12-epass checkout.
+# (the first commit of that branch), is unmodified Linux 6.12.120 and has
+# no such tree, so it is refused: pass a checkout of the branch's head.
 #
 #   kernel/sync-core.sh [kernel tree]     (default: third-party/ePass-kernel)
 #
