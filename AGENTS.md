@@ -17,7 +17,7 @@ integration code. Check the current Git branch: the implementations differ.
   core, C glue in `kernel/bpf/epass.c`); select it with `EPASS_KERNEL_TREE`.
   The kernel takes bytecode only; the IR is a user-space format.
   `kernel/sync-core.sh` and `kernel/tests` belong to it. The earlier Linux 7.2.8
-  integration (ePass-kernel `refactor/kernel`) is superseded. The branch also
+  integration (ePass-kernel tag `linux-7.2.8-epass`) is superseded. The branch also
   carries verifier hints (`CONFIG_BPF_HINTS`, `hint_info` in `BPF_PROG_LOAD`):
   checked advice, a research prototype measured in `eval/hints/`; no compiler
   pass produces it yet.

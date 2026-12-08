@@ -7,7 +7,7 @@ there: the hook in `third-party/ePass-libbpf` (`LIBBPF_ENABLE_EPASS=1`) and the 
 `libepass` ([`docs/DEV_ENVIRONMENT.md`](../docs/DEV_ENVIRONMENT.md)). The integration described
 below is the branch **`linux-6.12-epass`** of OrderLab/ePass-kernel: the same kernel version, plus
 ePass inside `BPF_PROG_LOAD`. Select it with `EPASS_KERNEL_TREE`. It supersedes the earlier Linux
-7.2.8 integration (ePass-kernel `refactor/kernel`). `sync-core.sh` and `tests/` in this directory
+7.2.8 integration (ePass-kernel tag `linux-7.2.8-epass`). `sync-core.sh` and `tests/` in this directory
 belong to it; `userspace/` is the test build for the default kernel.
 
 With this integration the kernel runs ePass inside `BPF_PROG_LOAD`, before the verifier. The

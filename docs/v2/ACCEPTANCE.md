@@ -101,7 +101,7 @@ The full-corpus repetition (the BCF set and the compiler matrix) is not part of 
 
 ## Linux 7.2.8, the earlier base (2026-09-30)
 
-Kernel: Linux 7.2.8 with ePass (OrderLab/ePass-kernel `refactor/kernel`, `7.2.8-epass+`, `CONFIG_BPF_EPASS=y`, clang 21 / `LLVM=1`), in an incus VM (Ubuntu noble, 16 vCPUs, 16 GiB). This integration is superseded by the Linux 6.12.120 branch above. The raw results are in [acceptance-results.csv](acceptance-results.csv).
+Kernel: Linux 7.2.8 with ePass (OrderLab/ePass-kernel `refactor/kernel`, now the tag `linux-7.2.8-epass`; `7.2.8-epass+`, `CONFIG_BPF_EPASS=y`, clang 21 / `LLVM=1`), in an incus VM (Ubuntu noble, 16 vCPUs, 16 GiB). This integration is superseded by the Linux 6.12.120 branch above. The raw results are in [acceptance-results.csv](acceptance-results.csv).
 
 ### Procedure
 
@@ -112,7 +112,7 @@ Kernel: Linux 7.2.8 with ePass (OrderLab/ePass-kernel `refactor/kernel`, `7.2.8-
    - `epass_logs`.
 
    ```bash
-   kernel/tests/build.sh /tmp/tb <refactor/kernel checkout>   # its uapi headers
+   kernel/tests/build.sh /tmp/tb <linux-7.2.8-epass checkout>   # its uapi headers
    ```
 
 3. Build the test objects. `vmlinux.h` must come from the VM's kernel.

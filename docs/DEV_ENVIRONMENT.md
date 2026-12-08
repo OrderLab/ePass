@@ -8,8 +8,8 @@ branch **`linux-6.12-epass`**: the same Linux 6.12.120 with ePass inside
 (`CONFIG_BPF_HINTS`, a research prototype of checked advice in `BPF_PROG_LOAD`);
 it is not the default and is selected with `EPASS_KERNEL_TREE`
 ([`kernel/README.md`](../kernel/README.md)).
-It supersedes the earlier Linux 7.2.8 integration on ePass-kernel
-`refactor/kernel`. The v1 userspace Rust implementation is on ePass `main`.
+It supersedes the earlier Linux 7.2.8 integration, kept as the ePass-kernel
+tag `linux-7.2.8-epass`. The v1 userspace Rust implementation is on ePass `main`.
 Use this checkout directly; no additional worktrees are needed:
 
 ```text
@@ -264,7 +264,7 @@ Agent onboarding and checkout rules are in [`../AGENTS.md`](../AGENTS.md).
 
 - ePass `dev`, Rust 1.93.1 only: the release workspace build and every
   `check.sh` gate pass (87 tests, one intentionally ignored by the suite).
-- ePass-kernel `refactor/kernel` (`7df08f17c`): builds without warnings and
+- ePass-kernel `refactor/kernel` (`7df08f17c`, now the tag `linux-7.2.8-epass`): builds without warnings and
   boots as `7.2.8-epass+`, with Rust/ePass/BTF enabled.
 - The smoke and Ubuntu guests both pass the kernel selftest: **56 passed,
   0 failed**.

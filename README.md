@@ -43,7 +43,7 @@ bytecode or IR blob ─▶ lift / decode + validate ─▶ SSA IR ─▶ passes 
   `/proc/sys/kernel/bpf_epass_policy`, and loaders pass options in new `BPF_PROG_LOAD` fields. The
   kernel takes bytecode only; the IR is a user-space format. `kernel/sync-core.sh` and
   `kernel/tests` belong to it. It supersedes the earlier Linux 7.2.8 integration (ePass-kernel
-  `refactor/kernel`). The same branch carries verifier hints (`CONFIG_BPF_HINTS`): records a
+  tag `linux-7.2.8-epass`). The same branch carries verifier hints (`CONFIG_BPF_HINTS`): records a
   loader attaches to `BPF_PROG_LOAD` as checked advice, invariants (a value's range at an
   instruction, applied only if the verifier's own value already lies inside it) and contracts (the
   ranges of a global function's arguments and return value, checked at every call and exit). They
@@ -105,7 +105,7 @@ sudo LIBBPF_ENABLE_EPASS=1 LIBBPF_EPASS_GOPT=verbose=2 ./my_loader prog.o
     the current core; [report](docs/v2/ACCEPTANCE.md)): the selftest passes with kernel output
     byte-identical to user space, programs with subprograms and callbacks are compiled in the
     kernel, and on the 6.12.120 known-good set no program that loads without ePass is rejected with
-    it. The earlier Linux 7.2.8 integration (ePass-kernel `refactor/kernel`) is superseded.
+    it. The earlier Linux 7.2.8 integration (ePass-kernel tag `linux-7.2.8-epass`) is superseded.
 - Programs with subprograms (bpf-to-bpf calls, callbacks taken with
   `ld_imm64` `BPF_PSEUDO_FUNC`, exception callbacks) and `may_goto` are
   compiled one function at a time, in userspace (epasstool, libbpf) and in
