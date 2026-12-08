@@ -17,12 +17,18 @@
  * out, calls that return nothing, the attribute layout (raw and through
  * libbpf), fields of later kernels, the refusal of ePass IR (the kernel
  * takes bytecode only), option errors, fail-open, the administrator policy
- * (kernel.bpf_epass_policy) and an unprivileged loader.
+ * (kernel.bpf_epass_policy), an unprivileged loader, verifier hints
+ * (hint_info, CONFIG_BPF_HINTS) on programs ePass rewrites or keeps, and a
+ * forced pass failing closed on records ePass cannot use.
  *
  *   epass_selftest <dir with p1.blob>     all checks
  *   epass_selftest foreign                errno of each field of later kernels
  *                                         (also runs on a kernel without ePass)
  *   epass_selftest interrupt              a long compile stops on SIGKILL
+ *   epass_selftest race [N]               N loads (default 20000) under a forced
+ *                                         policy while a thread flips func_info
+ *                                         between malformed and well-formed: none
+ *                                         may load the original program
  *   epass_selftest stress <dump files>    ePass on real programs
  */
 #define _GNU_SOURCE
@@ -30,6 +36,7 @@
 #include <fcntl.h>
 #include <grp.h>
 #include <linux/bpf.h>
+#include <pthread.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -58,7 +65,10 @@ _Static_assert(offsetof(union bpf_attr, epass_gopt) == 168, "epass_gopt");
 _Static_assert(offsetof(union bpf_attr, epass_popt) == 176, "epass_popt");
 _Static_assert(offsetof(union bpf_attr, epass_gopt_len) == 184, "epass_gopt_len");
 _Static_assert(offsetof(union bpf_attr, epass_popt_len) == 188, "epass_popt_len");
-_Static_assert(sizeof(union bpf_attr) == 192, "union bpf_attr");
+_Static_assert(offsetof(union bpf_attr, hint_info) == 192, "hint_info");
+_Static_assert(offsetof(union bpf_attr, hint_info_cnt) == 200, "hint_info_cnt");
+_Static_assert(offsetof(union bpf_attr, hint_info_rec_size) == 204, "hint_info_rec_size");
+_Static_assert(sizeof(union bpf_attr) == 208, "union bpf_attr");
 
 static int failures, passes;
 
@@ -191,6 +201,64 @@ static const struct bpf_insn p8[] = {
 	I(0x95, 0, 0, 0, 0),       /* 3: exit */
 };
 
+/*
+ * Verifier hints. ph: main computes 3 + 4 (ePass folds it, so the global
+ * function gsub moves) and passes it to gsub, which indexes a 64-byte map
+ * value with its argument. The verifier verifies gsub on its own with an
+ * unknown argument: the load needs CONTRACT_PRE r1 in [0, 63], checked at
+ * the call. ph[1].imm = 70 makes the call violate it (73).
+ */
+static struct bpf_insn ph[] = {
+	I(0xb7, 6, 0, 0, 3),       /* 0: r6 = 3 */
+	I(0xb7, 7, 0, 0, 4),       /* 1: r7 = 4 */
+	I(0x0f, 6, 7, 0, 0),       /* 2: r6 += r7 */
+	I(0xbf, 1, 6, 0, 0),       /* 3: r1 = r6 */
+	I(0x85, 0, 1, 0, 1),       /* 4: call gsub (6) */
+	I(0x95, 0, 0, 0, 0),       /* 5: exit */
+	I(0x18, 2, 2, 0, 0),       /* 6: gsub: r2 = map value (fd), BPF_PSEUDO_MAP_VALUE */
+	I(0x00, 0, 0, 0, 0),       /* 7: offset 0 */
+	I(0x0f, 2, 1, 0, 0),       /* 8: r2 += r1 */
+	I(0x71, 0, 2, 0, 0),       /* 9: r0 = *(u8 *)(r2 + 0) */
+	I(0x95, 0, 0, 0, 0),       /* 10: exit */
+};
+
+/*
+ * pq: main indexes the map value with what the global function gret
+ * returns (5 + 3); dead code in front of the call (ePass removes it, so
+ * gret moves). The load needs CONTRACT_POST r0 in [0, 63], checked at
+ * gret's exit. pq[9].imm = 100 makes gret violate it (103).
+ */
+static struct bpf_insn pq[] = {
+	I(0xb7, 6, 0, 0, 3),       /* 0: r6 = 3 */
+	I(0xb7, 7, 0, 0, 4),       /* 1: r7 = 4 */
+	I(0x0f, 6, 7, 0, 0),       /* 2: r6 += r7 (unused) */
+	I(0x85, 0, 1, 0, 5),       /* 3: call gret (9) */
+	I(0x18, 2, 2, 0, 0),       /* 4: r2 = map value (fd) */
+	I(0x00, 0, 0, 0, 0),       /* 5 */
+	I(0x0f, 2, 0, 0, 0),       /* 6: r2 += r0 */
+	I(0x71, 0, 2, 0, 0),       /* 7: r0 = *(u8 *)(r2 + 0) */
+	I(0x95, 0, 0, 0, 0),       /* 8: exit */
+	I(0xb7, 0, 0, 0, 5),       /* 9: gret: r0 = 5 */
+	I(0xb7, 1, 0, 0, 3),       /* 10: r1 = 3 */
+	I(0x0f, 0, 1, 0, 0),       /* 11: r0 += r1 */
+	I(0x95, 0, 0, 0, 0),       /* 12: exit */
+};
+
+/*
+ * pd: the only call of the global function gdead is behind a branch ePass
+ * folds: ePass leaves gdead out, and a contract on it goes with it.
+ */
+static const struct bpf_insn pd[] = {
+	I(0xb7, 6, 0, 0, 0),       /* 0: r6 = 0 */
+	I(0x15, 6, 0, 2, 0),       /* 1: if r6 == 0 goto 4 */
+	I(0xb7, 1, 0, 0, 7),       /* 2: r1 = 7 */
+	I(0x85, 0, 1, 0, 2),       /* 3: call gdead (6) */
+	I(0xb7, 0, 0, 0, 0),       /* 4: r0 = 0 */
+	I(0x95, 0, 0, 0, 0),       /* 5: exit */
+	I(0xbf, 0, 1, 0, 0),       /* 6: gdead: r0 = r1 */
+	I(0x95, 0, 0, 0, 0),       /* 7: exit */
+};
+
 struct prog {
 	const char *name;
 	const struct bpf_insn *insns;
@@ -210,6 +278,8 @@ struct load {
 	unsigned int flags;
 	char *log;
 	unsigned int log_size;
+	const struct bpf_hint_info *hints;
+	unsigned int nhints;
 };
 
 /* What the kernel kept of a loaded program. */
@@ -256,6 +326,9 @@ static void fill(union bpf_attr *a, const struct load *l)
 	a->epass_gopt_len = l->gopt ? strlen(l->gopt) : 0;
 	a->epass_popt = (uintptr_t)l->popt;
 	a->epass_popt_len = l->popt ? strlen(l->popt) : 0;
+	a->hint_info = (uintptr_t)l->hints;
+	a->hint_info_cnt = l->nhints;
+	a->hint_info_rec_size = l->nhints ? sizeof(*l->hints) : 0;
 	if (l->log) {
 		l->log[0] = 0;
 		a->log_buf = (uintptr_t)l->log;
@@ -510,11 +583,11 @@ static void *read_blob(const char *path, unsigned int *len)
 /* BTF for p4..p6: an int, int f(int), and the functions and line strings. */
 static struct btf *btf;
 static int btf_fd = -1, s_file, s_line;
-static int t_main, t_sub, t_cb, t_live, t_dead;
+static int t_main, t_sub, t_cb, t_live, t_dead, t_gsub, t_gret, t_gdead;
 
 static int make_btf(void)
 {
-	int t_int, t_proto;
+	int t_int, t_proto, t_proto0;
 
 	btf = btf__new_empty();
 	if (!btf)
@@ -522,14 +595,18 @@ static int make_btf(void)
 	t_int = btf__add_int(btf, "int", 4, BTF_INT_SIGNED);
 	t_proto = btf__add_func_proto(btf, t_int);
 	btf__add_func_param(btf, "x", t_int);
+	t_proto0 = btf__add_func_proto(btf, t_int);
 	t_main = btf__add_func(btf, "main", BTF_FUNC_GLOBAL, t_proto);
 	t_sub = btf__add_func(btf, "sub", BTF_FUNC_STATIC, t_proto);
 	t_cb = btf__add_func(btf, "cb", BTF_FUNC_STATIC, t_proto);
 	t_live = btf__add_func(btf, "live", BTF_FUNC_STATIC, t_proto);
 	t_dead = btf__add_func(btf, "dead", BTF_FUNC_STATIC, t_proto);
+	t_gsub = btf__add_func(btf, "gsub", BTF_FUNC_GLOBAL, t_proto);
+	t_gret = btf__add_func(btf, "gret", BTF_FUNC_GLOBAL, t_proto0);
+	t_gdead = btf__add_func(btf, "gdead", BTF_FUNC_GLOBAL, t_proto);
 	s_file = btf__add_str(btf, "epass_selftest.c");
 	s_line = btf__add_str(btf, "a line");
-	if (t_dead < 0 || s_line < 0 || btf__load_into_kernel(btf))
+	if (t_gdead < 0 || s_line < 0 || btf__load_into_kernel(btf))
 		return -EINVAL;
 	btf_fd = btf__fd(btf);
 	return 0;
@@ -546,12 +623,12 @@ static const struct {
 	const char *name;
 	unsigned int off, len, size;
 } foreign_cases[] = {
-	{ "none", 0, 0, 192 },
-	{ "fd_array_cnt", 148, 4, 192 },
-	{ "signature", 152, 8, 192 },
-	{ "signature_size", 160, 4, 192 },
-	{ "keyring_id", 164, 4, 192 },
-	{ "past_epass_fields", 192, 8, 200 },
+	{ "none", 0, 0, 208 },
+	{ "fd_array_cnt", 148, 4, 208 },
+	{ "signature", 152, 8, 208 },
+	{ "signature_size", 160, 4, 208 },
+	{ "keyring_id", 164, 4, 208 },
+	{ "past_hint_fields", 208, 8, 216 },
 };
 
 static int foreign_one(unsigned int k, unsigned int flags)
@@ -597,6 +674,440 @@ static int epass_count(const char *log)
 	return -1;
 }
 
+#define FORCED "mode=optin,+const_prop"	/* a policy with a forced pass */
+#define BPF_MAX_HINTS_SELFTEST (1U << 16)	/* the kernel's limit of hint_info records */
+
+/*
+ * errno of loading p with these hint_info fields (0 if it loads), as root or,
+ * with a uid, as that user (a child without capabilities).
+ */
+static int load_hint_raw(const struct prog *p, uint64_t ptr, unsigned int cnt, unsigned int rs, unsigned int uid)
+{
+	int pfd[2], r = -ECHILD, st;
+	union bpf_attr a;
+	pid_t pid;
+
+	fill(&a, &(struct load){ p });
+	a.hint_info = ptr;
+	a.hint_info_cnt = cnt;
+	a.hint_info_rec_size = rs;
+	if (!uid) {
+		r = sys_bpf(BPF_PROG_LOAD, &a, sizeof(a));
+		if (r >= 0)
+			close(r);
+		return r < 0 ? r : 0;
+	}
+	if (pipe(pfd))
+		return -errno;
+	pid = fork();
+	if (pid == 0) {
+		close(pfd[0]);
+		r = -EPERM - 1000;
+		if (!setgroups(0, NULL) && !setresgid(uid, uid, uid) && !setresuid(uid, uid, uid)) {
+			r = sys_bpf(BPF_PROG_LOAD, &a, sizeof(a));
+			if (r >= 0)
+				r = 0;
+		}
+		_exit(write(pfd[1], &r, sizeof(r)) == sizeof(r) ? 0 : 2);
+	}
+	close(pfd[1]);
+	if (pid < 0 || read(pfd[0], &r, sizeof(r)) != sizeof(r))
+		r = -ECHILD;
+	close(pfd[0]);
+	if (pid > 0)
+		waitpid(pid, &st, 0);
+	return r;
+}
+
+#define HINT(k, off, reg, lo, hi)                                                          \
+	((struct bpf_hint_info){ .insn_off = (off), .kind = (k), .loc_kind = BPF_HINT_LOC_REG, \
+				 .loc = (reg), .umin = (lo), .umax = (hi), .smin = (lo), .smax = (hi) })
+/* GENERALIZE to the full range: applies to any scalar (and changes nothing) */
+#define GEN_ALL(off, reg)                                                                       \
+	((struct bpf_hint_info){ .insn_off = (off), .kind = BPF_HINT_GENERALIZE,                \
+				 .loc_kind = BPF_HINT_LOC_REG, .loc = (reg), .umax = UINT64_MAX,  \
+				 .smin = INT64_MIN, .smax = INT64_MAX })
+
+/* "hints: N records, A applied, I ignored" of a verifier log: N, or -1. */
+static int hint_stats(const char *log, int *applied)
+{
+	const char *p = strstr(log, "hints: ");
+	int n, a, i;
+
+	if (!p || sscanf(p, "hints: %d records, %d applied, %d ignored", &n, &a, &i) != 3)
+		return -1;
+	if (applied)
+		*applied = a;
+	return n;
+}
+
+/* The ePass line about the hint_info records of a rewritten program. */
+static int hint_fate(const char *log, int *gen, int *moved, int *dropped)
+{
+	const char *p = strstr(log, "epass: hint_info: ");
+	int n;
+
+	*gen = *moved = *dropped = -1;
+	if (!p || sscanf(p, "epass: hint_info: %d records, %d GENERALIZE dropped, %d contracts moved "
+			 "to the new function starts, %d dropped with their function",
+			 &n, gen, moved, dropped) != 4)
+		return -1;
+	return n;
+}
+
+/* The first "hint_info[" message of a verifier log, or "". */
+static const char *hint_msg(const char *log, char *buf, size_t n)
+{
+	const char *p = strstr(log, "hint_info[");
+
+	snprintf(buf, n, "%.*s", p ? (int)strcspn(p, "\n") : 0, p ? p : "");
+	return buf;
+}
+
+/*
+ * Verifier hints (CONFIG_BPF_HINTS) and ePass. Records describe the program
+ * as loaded: when ePass rewrites it, GENERALIZE records are dropped and a
+ * contract moves to the new start of its function (and is dropped with a
+ * function ePass leaves out); the verifier still checks every contract at
+ * every call and exit. When ePass keeps the program, the records apply
+ * unchanged. Records the verifier rejects are rejected as without ePass.
+ */
+static void hints(int map)
+{
+	static char log[1 << 16], log2[1 << 16], m1[256], m2[256];
+	static struct pinfo x, y;
+	struct bpf_hint_info gen9 = GEN_ALL(9, 0), gen3 = HINT(BPF_HINT_GENERALIZE, 3, 6, 0, 63);
+	struct bpf_hint_info pre[] = { HINT(BPF_HINT_CONTRACT_PRE, 6, 1, 0, 63), gen3 };
+	struct bpf_hint_info post[] = { HINT(BPF_HINT_CONTRACT_POST, 9, 0, 0, 63) };
+	struct bpf_hint_info dead[] = { HINT(BPF_HINT_CONTRACT_PRE, 6, 1, 0, 63) };
+	struct bpf_hint_info bad_ld[] = { HINT(BPF_HINT_CONTRACT_PRE, 6, 1, 0, 63), GEN_ALL(7, 2) };
+	struct bpf_hint_info bad_off[] = { GEN_ALL(99, 0) };
+	struct bpf_hint_info p8gen[] = { HINT(BPF_HINT_GENERALIZE, 3, 0, 0, 0) };
+	struct bpf_func_info fh[] = { { 0, t_main }, { 6, t_gsub } };
+	struct bpf_func_info fs[] = { { 0, t_main }, { 6, t_sub } };
+	struct bpf_func_info fq[] = { { 0, t_main }, { 9, t_gret } };
+	struct bpf_func_info fd[] = { { 0, t_main }, { 6, t_gdead } };
+	struct prog P1 = { "p1", p1, N(p1) }, P8 = { "p8", p8, N(p8) };
+	struct prog PH = { "ph", ph, N(ph), 0, 0, 0, btf_fd, fh, N(fh) };
+	struct prog PS = { "ph static", ph, N(ph), 0, 0, 0, btf_fd, fs, N(fs) };
+	struct prog PQ = { "pq", pq, N(pq), 0, 0, 0, btf_fd, fq, N(fq) };
+	struct prog PD = { "pd", pd, N(pd), 0, 0, 0, btf_fd, fd, N(fd) };
+	int r, n, a, g, mv, dr, k;
+
+	/* The kernel takes hint_info. */
+	r = load(&(struct load){ &P1, .log = log, .log_size = sizeof(log), .hints = &gen9, .nhints = 1 });
+	CHECK(r >= 0 && hint_stats(log, NULL) == 1, "hint_info not taken (a kernel without CONFIG_BPF_HINTS?): %d\n%s",
+	      r, log);
+	if (r < 0)
+		return;
+	close(r);
+	CHECK(map >= 0, "array map: %d", map);
+	ph[6].imm = map;
+	pq[4].imm = map;
+
+	/* A GENERALIZE record of a rewritten program is dropped; nothing else
+	 * changes (same instructions as ePass without the record). */
+	r = load(&(struct load){ &P1, .flags = BPF_F_EPASS, .log = log, .log_size = sizeof(log), .hints = &gen9,
+				 .nhints = 1 });
+	n = hint_fate(log, &g, &mv, &dr);
+	CHECK(r >= 0 && n == 1 && g == 1 && mv == 0 && dr == 0 && hint_stats(log, NULL) == -1,
+	      "GENERALIZE with ePass: %d, fate %d %d %d %d\n%s", r, n, g, mv, dr, log);
+	if (r >= 0) {
+		n = get_info(r, &x);
+		close(r);
+		r = load_x(&(struct load){ &P1, .flags = BPF_F_EPASS }, &y);
+		CHECK(same(&x, n, &y, r), "dropping the GENERALIZE record changed the program: %d and %d insns", n, r);
+	}
+
+	/* CONTRACT_PRE: needed, checked at the call, moved with its function.
+	 * Without it gsub adds an unknown scalar to a map value pointer. */
+	for (k = 0; k < 2; k++) {
+		r = load(&(struct load){ &PH, .flags = k ? BPF_F_EPASS : 0, .log = log, .log_size = sizeof(log) });
+		CHECK(r == -EINVAL && strstr(log, "unbounded min value"), "ph without a contract (ePass %d): %d\n%s",
+		      k, r, log);
+		if (r >= 0)
+			close(r);
+	}
+	r = load(&(struct load){ &PH, .log = log, .log_size = sizeof(log), .hints = pre, .nhints = N(pre) });
+	CHECK(r >= 0 && hint_stats(log, &a) == 2 && a == 2, "ph with CONTRACT_PRE: %d\n%s", r, log);
+	if (r >= 0)
+		close(r);
+	r = load_x(&(struct load){ &PH, .flags = BPF_F_EPASS, .log = log, .log_size = sizeof(log), .hints = pre,
+				   .nhints = N(pre) }, &x);
+	n = hint_fate(log, &g, &mv, &dr);
+	CHECK(r > 0 && n == 2 && g == 1 && mv == 1 && dr == 0 && hint_stats(log, &a) == 1 && a == 1,
+	      "ph with CONTRACT_PRE and ePass: %d, fate %d %d %d %d\n%s", r, n, g, mv, dr, log);
+	CHECK(r > 0 && x.nf == 2 && x.f[1].insn_off < 6 && x.f[1].type_id == (unsigned int)t_gsub,
+	      "ph with ePass: gsub at %u (was 6), %u func_info", x.nf == 2 ? x.f[1].insn_off : 0, x.nf);
+	printf("%-28s %3zu -> %3d insns, contract moved from 6 to %u\n", "ph CONTRACT_PRE", N(ph), r,
+	       x.nf == 2 ? x.f[1].insn_off : 0);
+	ph[1].imm = 70;		/* the call passes 73 */
+	for (k = 0; k < 2; k++) {
+		r = load(&(struct load){ &PH, .flags = k ? BPF_F_EPASS : 0, .log = log, .log_size = sizeof(log),
+					 .hints = pre, .nhints = N(pre) });
+		CHECK(r == -EACCES && strstr(log, "violates the contract"),
+		      "ph violating CONTRACT_PRE (ePass %d): %d\n%s", k, r, log);
+		if (r >= 0)
+			close(r);
+	}
+	ph[1].imm = 4;
+
+	/* CONTRACT_POST: checked at the exit, moved with its function. */
+	for (k = 0; k < 2; k++) {
+		r = load(&(struct load){ &PQ, .flags = k ? BPF_F_EPASS : 0, .log = log, .log_size = sizeof(log) });
+		CHECK(r == -EINVAL && strstr(log, "unbounded min value"), "pq without a contract (ePass %d): %d\n%s",
+		      k, r, log);
+		if (r >= 0)
+			close(r);
+		r = load_x(&(struct load){ &PQ, .flags = k ? BPF_F_EPASS : 0, .log = log, .log_size = sizeof(log),
+					   .hints = post, .nhints = N(post) }, &x);
+		n = hint_fate(log, &g, &mv, &dr);
+		CHECK(r > 0 && hint_stats(log, &a) == 1 && a == 1 &&
+		      (k ? n == 1 && mv == 1 && x.f[1].insn_off < 9 : n == -1 && x.f[1].insn_off == 9),
+		      "pq with CONTRACT_POST (ePass %d): %d, fate %d %d %d %d, gret at %u\n%s", k, r, n, g, mv, dr,
+		      x.nf == 2 ? x.f[1].insn_off : 0, log);
+	}
+	pq[9].imm = 100;	/* gret returns 103 */
+	for (k = 0; k < 2; k++) {
+		r = load(&(struct load){ &PQ, .flags = k ? BPF_F_EPASS : 0, .log = log, .log_size = sizeof(log),
+					 .hints = post, .nhints = N(post) });
+		CHECK(r == -EACCES && strstr(log, "outside its contract"),
+		      "pq violating CONTRACT_POST (ePass %d): %d\n%s", k, r, log);
+		if (r >= 0)
+			close(r);
+	}
+	pq[9].imm = 5;
+
+	/* A contract on a function ePass leaves out goes with it. (The
+	 * verifier also removes gdead, which it never reaches.) */
+	r = load_x(&(struct load){ &PD, .log = log, .log_size = sizeof(log), .hints = dead, .nhints = N(dead) }, &x);
+	CHECK(r > 0 && hint_stats(log, &a) == 1 && a == 0, "pd with a contract: %d\n%s", r, log);
+	r = load_x(&(struct load){ &PD, .flags = BPF_F_EPASS, .log = log, .log_size = sizeof(log), .hints = dead,
+				   .nhints = N(dead) }, &x);
+	n = hint_fate(log, &g, &mv, &dr);
+	CHECK(r > 0 && n == 1 && dr == 1 && mv == 0 && hint_stats(log, NULL) == -1 && x.nf == 1,
+	      "pd with a contract and ePass: %d, fate %d %d %d %d, %u func_info\n%s", r, n, g, mv, dr, x.nf, log);
+
+	/* Records the verifier rejects: rejected as without ePass, the
+	 * original program kept. */
+	{
+		const struct {
+			const char *what;
+			const struct prog *p;
+			const struct bpf_hint_info *h;
+			unsigned int n, rs;
+		} bad[] = {
+			{ "contract on a static function", &PS, pre, 1, sizeof(struct bpf_hint_info) },
+			{ "record inside an ld_imm64", &PH, bad_ld, N(bad_ld), sizeof(struct bpf_hint_info) },
+			{ "insn_off past the program", &P1, bad_off, 1, sizeof(struct bpf_hint_info) },
+		};
+
+		for (k = 0; k < (int)N(bad); k++) {
+			r = load(&(struct load){ bad[k].p, .log = log, .log_size = sizeof(log), .hints = bad[k].h,
+						 .nhints = bad[k].n });
+			n = load(&(struct load){ bad[k].p, .flags = BPF_F_EPASS, .log = log2, .log_size = sizeof(log2),
+						 .hints = bad[k].h, .nhints = bad[k].n });
+			hint_msg(log, m1, sizeof(m1));
+			hint_msg(log2, m2, sizeof(m2));
+			CHECK(r == -EINVAL && n == r && m1[0] && !strcmp(m1, m2) &&
+			      strstr(log2, "epass: hint_info: records the verifier rejects"),
+			      "%s: %d \"%s\" without ePass, %d \"%s\" with", bad[k].what, r, m1, n, m2);
+			if (r >= 0)
+				close(r);
+			if (n >= 0)
+				close(n);
+		}
+	}
+
+	/* ePass keeps the original (fail-open): the records apply unchanged. */
+	r = load(&(struct load){ &P8, .log = log, .log_size = sizeof(log), .hints = p8gen, .nhints = 1 });
+	n = load(&(struct load){ &P8, "verbose=1", .log = log2, .log_size = sizeof(log2), .hints = p8gen,
+				 .nhints = 1 });
+	CHECK(r >= 0 && n >= 0 && hint_stats(log, &a) == 1 && a == 1 && hint_stats(log2, &g) == 1 && g == 1 &&
+	      strstr(log2, "loading the original"), "fail-open with a GENERALIZE record: %d %d\n%s\n%s", r, n, log,
+	      log2);
+	if (r >= 0)
+		close(r);
+	if (n >= 0)
+		close(n);
+
+	/* The attribute layout: libbpf's bpf_prog_load() and raw attributes. */
+	{
+		LIBBPF_OPTS(bpf_prog_load_opts, o, .log_buf = log, .log_size = sizeof(log), .log_level = 4,
+			    .hint_info = &gen9, .hint_info_cnt = 1, .hint_info_rec_size = sizeof(gen9));
+		int fd = bpf_prog_load(BPF_PROG_TYPE_SOCKET_FILTER, NULL, "GPL", p1, N(p1), &o);
+
+		CHECK(fd >= 0 && hint_stats(log, &a) == 1 && a >= 1, "libbpf hint_info: %d\n%s", fd, log);
+		if (fd >= 0)
+			close(fd);
+		o.hint_info_rec_size = 8;
+		fd = bpf_prog_load(BPF_PROG_TYPE_SOCKET_FILTER, NULL, "GPL", p1, N(p1), &o);
+		CHECK(fd == -EINVAL, "libbpf hint_info_rec_size 8: %d", fd);
+	}
+	{
+		union bpf_attr at;
+
+		fill(&at, &(struct load){ &P1 });
+		at.hint_info = (uintptr_t)&gen9;	/* no records: ignored */
+		r = sys_bpf(BPF_PROG_LOAD, &at, sizeof(at));
+		CHECK(r >= 0, "hint_info without hint_info_cnt: %d", r);
+		if (r >= 0)
+			close(r);
+	}
+
+	/* Under a policy with forced passes, records ePass cannot use reject
+	 * the load before the verifier (no way past the forced passes), with
+	 * the errno the verifier gives them without ePass. */
+	{
+		static unsigned char tail[48];
+		const struct {
+			const char *what;
+			uint64_t ptr;
+			unsigned int cnt, rs, uid;
+		} g6[] = {
+			{ "a fault", 0xdead0000ULL, 1, sizeof(gen9) },
+			{ "a nonzero byte past the record", (uintptr_t)tail, 1, sizeof(tail) },
+			{ "a malformed record", (uintptr_t)bad_off, 1, sizeof(gen9) },
+			{ "no CAP_BPF", (uintptr_t)&gen9, 1, sizeof(gen9), 65534 },
+			{ "too many records", (uintptr_t)&gen9, BPF_MAX_HINTS_SELFTEST + 1, sizeof(gen9) },
+			{ "a bad record size", (uintptr_t)&gen9, 1, 8 },
+		};
+
+		char saved[16];
+
+		memcpy(tail, &gen9, sizeof(gen9));
+		tail[sizeof(gen9) + 3] = 1;
+		/* the unprivileged case must reach the verifier and ePass */
+		read_file_str(UNPRIV, saved, sizeof(saved));
+		CHECK(write_file(UNPRIV, "0") == 0, "cannot allow unprivileged BPF (was %s)", saved);
+		for (k = 0; k < (int)N(g6); k++) {
+			r = load_hint_raw(&P1, g6[k].ptr, g6[k].cnt, g6[k].rs, g6[k].uid);
+			CHECK(set_policy(FORCED) == 0, "set forced");
+			n = load_hint_raw(&P1, g6[k].ptr, g6[k].cnt, g6[k].rs, g6[k].uid);
+			set_policy("mode=optin");
+			CHECK(r < 0 && n == r, "hint_info with %s: %d without ePass, %d under a forced policy", g6[k].what,
+			      r, n);
+		}
+		saved[strcspn(saved, "\n")] = 0;
+		write_file(UNPRIV, saved[0] ? saved : "2");
+	}
+	CHECK(set_policy(FORCED) == 0, "set forced");
+	n = load(&(struct load){ &P1, .hints = &gen9, .nhints = 1, .log = log, .log_size = sizeof(log) });
+	hint_fate(log, &g, &mv, &dr);
+	CHECK(n >= 0 && g == 1, "forced policy, a GENERALIZE record: %d (dropped %d)", n, g);
+	if (n >= 0)
+		close(n);
+	set_policy("mode=optin");
+}
+
+/*
+ * func_info and line_info that ePass cannot use, under a policy with forced
+ * passes: rejected before the verifier, with the verifier's errno (and, for
+ * a nonzero byte past the kernel's record, the record size written back as
+ * the verifier does), instead of loading the original program, which a
+ * loader that changes the records between ePass's read and the verifier's
+ * would get past the forced passes.
+ */
+static void forced_records(void)
+{
+	struct bpf_func_info f4[] = { { 0, t_main }, { 4, t_sub } }, fdup[] = { { 0, t_main }, { 0, t_sub } };
+	struct bpf_line_info bad[] = { LI(0, 1), LI(4, 2), LI(3, 3) };
+	struct prog P4 = { "p4", p4, N(p4), 0, 0, 0, btf_fd, f4, N(f4) };
+	struct prog Pdup = { "p4 dup", p4, N(p4), 0, 0, 0, btf_fd, fdup, N(fdup) };
+	struct prog Pbad = { "p4 bad", p4, N(p4), 0, 0, 0, btf_fd, f4, N(f4), bad, N(bad) };
+	static uint32_t wide[2][3];
+	int k, r[2], rs[2];
+
+	wide[0][0] = 0, wide[0][1] = t_main, wide[0][2] = 7;	/* a nonzero byte past the record */
+	wide[1][0] = 4, wide[1][1] = t_sub;
+	for (k = 0; k < 2; k++) {
+		union bpf_attr a;
+
+		CHECK(set_policy(k ? FORCED : "mode=optin") == 0, "policy");
+		fill(&a, &(struct load){ &P4 });
+		a.func_info = (uintptr_t)wide;
+		a.func_info_rec_size = sizeof(wide[0]);
+		r[k] = sys_bpf(BPF_PROG_LOAD, &a, sizeof(a));
+		rs[k] = a.func_info_rec_size;
+		if (r[k] >= 0)
+			close(r[k]);
+	}
+	CHECK(r[0] == -E2BIG && r[1] == r[0] && rs[0] == 8 && rs[1] == rs[0],
+	      "func_info with a nonzero tail: %d (rec size %d) without ePass, %d (%d) under a forced policy", r[0], rs[0],
+	      r[1], rs[1]);
+	for (k = 0; k < 2; k++) {
+		CHECK(set_policy(k ? FORCED : "mode=optin") == 0, "policy");
+		r[k] = load(&(struct load){ &Pdup });
+		rs[k] = load(&(struct load){ &Pbad });
+	}
+	CHECK(r[0] == -EINVAL && r[1] == r[0], "unsorted func_info: %d without ePass, %d under a forced policy", r[0], r[1]);
+	CHECK(rs[0] == -EINVAL && rs[1] == rs[0], "unsorted line_info: %d without ePass, %d under a forced policy", rs[0],
+	      rs[1]);
+	set_policy("mode=optin");
+}
+
+/* func_info a second thread keeps flipping between well-formed and malformed */
+static struct bpf_func_info race_f[2];
+static volatile int race_stop;
+
+static void *race_flip(void *arg)
+{
+	volatile __u32 *off = &race_f[1].insn_off;
+
+	while (!race_stop) {
+		*off = 0;	/* not after the first record: malformed */
+		*off = 4;	/* sub */
+	}
+	return NULL;
+}
+
+/*
+ * Under a policy with forced passes, load p4 n times while another thread
+ * flips its func_info between well-formed and malformed. A load that
+ * succeeds must carry ePass's output; one with the original program got past
+ * the forced passes. Returns how many did.
+ */
+static int race(int n)
+{
+	static struct pinfo orig, comp, x;
+	struct prog P = { "p4 race", p4, N(p4), 0, 0, 0, btf_fd, race_f, 2 };
+	int ne = 0, no = 0, nrej = 0, nother = 0, i, r, ro, rc;
+	pthread_t t;
+
+	race_f[0] = (struct bpf_func_info){ 0, t_main };
+	race_f[1] = (struct bpf_func_info){ 4, t_sub };
+	set_policy("mode=optin");
+	ro = load_x(&(struct load){ &P }, &orig);
+	CHECK(set_policy(FORCED) == 0, "set forced");
+	rc = load_x(&(struct load){ &P }, &comp);
+	CHECK(ro > 0 && rc > 0 && !same(&orig, ro, &comp, rc), "race: original %d, forced ePass %d instructions", ro, rc);
+	race_stop = 0;
+	if (pthread_create(&t, NULL, race_flip, NULL)) {
+		CHECK(0, "race: no thread");
+		set_policy("mode=optin");
+		return -1;
+	}
+	for (i = 0; i < n; i++) {
+		r = load_x(&(struct load){ &P }, &x);
+		if (r > 0 && same(&x, r, &comp, rc))
+			ne++;
+		else if (r > 0 && same(&x, r, &orig, ro))
+			no++;
+		else if (r == -EINVAL)
+			nrej++;
+		else
+			nother++;
+	}
+	race_stop = 1;
+	pthread_join(t, NULL);
+	set_policy("mode=optin");
+	printf("race: %d loads under a forced policy: %d with ePass's output, %d with the original program, "
+	       "%d rejected (-EINVAL), %d other\n", n, ne, no, nrej, nother);
+	CHECK(no == 0 && nother == 0, "race: %d of %d loads got the original program past the forced pass (%d other)", no,
+	      n, nother);
+	return no;
+}
+
 /* As an unprivileged user: global options yes, pass options no. */
 static void unprivileged(int user_cnt)
 {
@@ -627,6 +1138,13 @@ static void unprivileged(int user_cnt)
 			CHECK(r == -EPERM, "unprivileged pass options: %d", r);
 			r = load(&(struct load){ &p, "frobnicate" });
 			CHECK(r == -EINVAL, "unprivileged bad gopt: %d", r);
+			/* verifier hints need CAP_BPF, with or without ePass */
+			struct bpf_hint_info h = GEN_ALL(9, 0);
+
+			r = load(&(struct load){ &p, .hints = &h, .nhints = 1 });
+			CHECK(r == -EPERM, "unprivileged hint_info: %d", r);
+			r = load(&(struct load){ &p, .flags = BPF_F_EPASS, .hints = &h, .nhints = 1 });
+			CHECK(r == -EPERM, "unprivileged hint_info with ePass: %d", r);
 		}
 		counts[0] = passes;
 		counts[1] = failures;
@@ -803,6 +1321,12 @@ int main(int argc, char **argv)
 		return foreign();
 	if (argc > 1 && !strcmp(argv[1], "interrupt"))
 		return interrupt();
+	if (argc > 1 && !strcmp(argv[1], "race")) {
+		CHECK(make_btf() == 0, "cannot load the test BTF");
+		race(argc > 2 ? atoi(argv[2]) : 20000);
+		printf("%d passed, %d failed\n", passes, failures);
+		return failures ? 1 : 0;
+	}
 	snprintf(path, sizeof(path), "%s/p1.blob", argc > 1 ? argv[1] : ".");
 	blob = read_blob(path, &blob_len);
 	read_file_str(POLICY, saved, sizeof(saved));
@@ -879,6 +1403,18 @@ int main(int argc, char **argv)
 			close(map);
 	}
 
+	/* Verifier hints on programs ePass rewrites or keeps. */
+	if (btf_fd > 0) {
+		int map = bpf_map_create(BPF_MAP_TYPE_ARRAY, NULL, 4, 64, 1, NULL);
+
+		hints(map);
+		if (map >= 0)
+			close(map);
+		/* A forced pass fails closed on records ePass cannot use. */
+		forced_records();
+		race(2000);
+	}
+
 	/* The attribute layout of the loader is the kernel's. */
 	{
 		LIBBPF_OPTS(bpf_prog_load_opts, o, .log_buf = log, .log_size = sizeof(log), .log_level = 1,
@@ -915,7 +1451,8 @@ int main(int argc, char **argv)
 	n = load(&(struct load){ &(struct prog){ "empty", p1, 0 }, "verbose=2", .flags = BPF_F_EPASS });
 	CHECK(r == -E2BIG && n == -E2BIG, "no instructions: %d, with ePass %d", r, n);
 	if (blob) {
-		/* the earlier layout: IR blob at 184, its length at 200 */
+		/* the earlier layout: IR blob at 184, its length at 200 (now
+		 * epass_gopt_len/epass_popt_len and hint_info_cnt) */
 		unsigned char buf[256];
 		union bpf_attr a;
 		uint64_t ptr = (uintptr_t)blob;

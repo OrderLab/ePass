@@ -10,7 +10,11 @@ ePass inside `BPF_PROG_LOAD`. Select it with `EPASS_KERNEL_TREE`. It supersedes 
 7.2.8 integration (ePass-kernel `refactor/kernel`). `sync-core.sh` and `tests/` in this directory
 belong to it; `userspace/` is the test build for the default kernel.
 
-With this integration the kernel runs ePass inside `BPF_PROG_LOAD`, before the verifier.
+With this integration the kernel runs ePass inside `BPF_PROG_LOAD`, before the verifier. The
+same branch also carries **verifier hints** (`CONFIG_BPF_HINTS`, see "Verifier hints" below):
+advice records a loader may attach to `BPF_PROG_LOAD`, which the verifier checks before it uses
+them. They are a research prototype with stated soundness conditions, and no ePass pass produces
+them yet.
 
 - **Input.** Loaders submit bytecode, with global and pass options. The kernel takes bytecode
   only: the ePass IR is a user-space format (`epasstool`, `libepass`).
@@ -29,9 +33,14 @@ tree that has `kernel/bpf/epass/epass_core.rs` as an in-kernel tree. Its commits
 | `bpf: uapi: ePass fields for BPF_PROG_LOAD` | `BPF_F_EPASS`, `epass_gopt`/`epass_popt` and their lengths (kernel and `tools/` copies) |
 | `bpf: run ePass in BPF_PROG_LOAD` | the `bpf_prog_load()` hook, the attribute checks, `func_info`/`line_info` hooks in the verifier, the verifier log, `bpf_epass_func_proto()`, `kernel/bpf/epass.c` (host, facts, policy sysctl, load glue), `include/linux/bpf_epass.h`, Kconfig/Makefile, `kernel/configs/epass.config` |
 | `bpf: epass: sync core from ePass <rev>` | generated: the compiler crate `kernel/bpf/epass/epass_core.rs` and its modules, and `epass.h` |
+| `bpf: uapi: verifier hint records for BPF_PROG_LOAD` | `hint_info`, `hint_info_cnt`, `hint_info_rec_size` and `struct bpf_hint_info` (kernel and `tools/` copies), the offset asserts |
+| `bpf: verifier hints in BPF_PROG_LOAD (CONFIG_BPF_HINTS)` | the hint code in `verifier.c`, the attribute size and checks in `syscall.c`, Kconfig, `epass.config` |
+| `bpf: epass: verifier hints of a program ePass rewrites` | what happens to the records when ePass runs (`kernel/bpf/epass.c`, `bpf_epass_hint_info()`) |
+| `bpf: epass: fail closed under a forced pass` | with a forced pass, malformed `func_info`/`line_info` and a fail-open result reject the load |
 
-Edit the kernel side directly in that checkout and commit there. The compiler itself is never
-edited in the kernel tree: change `core-rs/epass-core`, then sync it, as a commit of its own.
+The generated core is the third commit; the later commits follow it. Edit the kernel side directly
+in that checkout and commit there. The compiler itself is never edited in the kernel tree: change
+`core-rs/epass-core`, then sync it, as a commit of its own.
 
 ```bash
 K=/path/to/ePass-kernel                   # a checkout of linux-6.12-epass
@@ -55,13 +64,19 @@ The sync makes these changes to the core:
 | `epass_reserved[5]` | 148 | the fields of later kernels this kernel does not implement (`fd_array_cnt`, `signature`, `signature_size`, `keyring_id`); must be zero |
 | `epass_gopt`, `epass_gopt_len` | 168, 184 | global options, e.g. `verbose=2,isa=v4` (no NUL needed) |
 | `epass_popt`, `epass_popt_len` | 176, 188 | pass options, e.g. `!zext_elim`. Requires CAP_BPF |
+| `hint_info`, `hint_info_cnt`, `hint_info_rec_size` | 192, 200, 204 | verifier hints (`CONFIG_BPF_HINTS`): `hint_info_cnt` records of `hint_info_rec_size` bytes (`struct bpf_hint_info`). Requires CAP_BPF |
 
 ePass loaders (ePass-libbpf, and bpftool on it) put the ePass fields after the `BPF_PROG_LOAD`
-fields of later kernels, so one loader works on every kernel; the offsets are asserted at compile
-time on both sides. A load that sets one of the fields 6.12 does not implement is rejected as by
-unmodified 6.12.120: `fd_array_cnt` with `-EINVAL`, `signature`, `signature_size` and `keyring_id`
-with `-E2BIG` (they lie past the end of 6.12's `union bpf_attr`). Every other command, and
-`BPF_PROG_LOAD` without `CONFIG_BPF_EPASS`, keeps 6.12's attribute size (152 bytes).
+fields of later kernels, so one loader works on every kernel, and the hint fields after the ePass
+fields; ePass-libbpf's `bpf_prog_load()` sends all 208 bytes and takes the hint fields from
+`bpf_prog_load_opts` (`hint_info`, `hint_info_cnt`, `hint_info_rec_size`). The offsets are asserted
+at compile time on both sides. A load that sets one of the fields 6.12 does not implement is
+rejected as by unmodified 6.12.120: `fd_array_cnt` with `-EINVAL`, `signature`, `signature_size`
+and `keyring_id` with `-E2BIG` (they lie past the end of 6.12's `union bpf_attr`). `BPF_PROG_LOAD`
+takes 208 bytes with `CONFIG_BPF_HINTS`, 192 with only `CONFIG_BPF_EPASS`, 152 with neither; a
+field past that size is rejected with `-E2BIG`, as by 6.12.120. With `CONFIG_BPF_HINTS` but not
+`CONFIG_BPF_EPASS`, the ePass fields are rejected with `-E2BIG` and `BPF_F_EPASS` with `-EINVAL`, as
+by 6.12.120. Every other command keeps 6.12's attribute size (152 bytes).
 
 **Policy:** `/proc/sys/kernel/bpf_epass_policy`. Writing it requires CAP_SYS_ADMIN, and an invalid
 policy is refused. The default is `mode=optin`. The kernel takes no IR, so its policy has no IR
@@ -84,11 +99,22 @@ The syntax and the precedence table are in [docs/v2/USAGE.md](../docs/v2/USAGE.m
 - If ePass rewrites the program, `func_info` and `line_info` are remapped to the new instructions
   (sorted, one record per offset; the records of a function ePass left out are dropped), and every
   reader of those records in the verifier reads the remapped copy. Malformed records are left to
-  the verifier: the original program is loaded, so it reports them as without ePass. The ePass log
-  is appended to the verifier log.
+  the verifier: without a forced pass the original program is loaded, so it reports them as without
+  ePass; with a forced pass the load is rejected (below). The ePass log is appended to the verifier
+  log.
 - On a fail-open error (optional passes only), the original program is loaded, and the log says why.
 - Forced passes, option errors and policy conflicts reject the load. Rejections before the verifier
   still copy the ePass log into `log_buf`.
+- **A forced pass fails closed.** With a forced pass in the policy, a load carries ePass's output or
+  fails; nothing loads the original program instead. Rejected: programs with CO-RE relocations in
+  the attributes or longer than the kernel preset, output the verifier cannot take, a failure of
+  the kernel to take ePass's output, hint records ePass cannot use (with the verifier's errno), and
+  malformed `func_info` or `line_info`, with the verifier's errno: `-E2BIG` for a nonzero byte past
+  the kernel's record (the kernel's record size is written back to `func_info_rec_size` or
+  `line_info_rec_size`, as the verifier does, so that a loader can retry with smaller records),
+  `-EINVAL` otherwise. The verifier reads those records again, so a loader that changed them after
+  ePass looked at them could otherwise get its program past the forced passes. `mode=off` runs no
+  pass at all, forced or not.
 - Programs with CO-RE relocations in the load attributes (`core_relo_cnt`, light skeletons: normal
   libbpf applies CO-RE in user space) keep their original instructions: the verifier applies the
   relocations to the original instructions. So do programs longer than the kernel preset's 65,536
@@ -105,6 +131,57 @@ The syntax and the precedence table are in [docs/v2/USAGE.md](../docs/v2/USAGE.m
   `epass_selftest interrupt` kills loaders in the middle of a long compilation.
 - **No panics in the Rust object.** It is built with `-Coverflow-checks=off`. Every index is
   checked, and errors are values.
+
+## Verifier hints
+
+`CONFIG_BPF_HINTS` (enabled by `kernel/configs/epass.config`; it does not need ePass or Rust) lets
+`BPF_PROG_LOAD` carry `struct bpf_hint_info` records: checked advice for the verifier, a research
+prototype with stated soundness conditions. Two kinds:
+
+- **Invariant** (`BPF_HINT_GENERALIZE`): at instruction `insn_off`, a register or an 8-byte spilled
+  scalar of the current frame lies in a range. The verifier applies it only if its own value is
+  already inside the range, and then replaces the value by the whole range (so states that differ
+  only there are pruned); otherwise it ignores the record. The state can only become more abstract.
+- **Contract** (`BPF_HINT_CONTRACT_PRE`, `BPF_HINT_CONTRACT_POST`): a range for an argument or the
+  return value of a global function (`insn_off` is its first instruction). The verifier checks it
+  at every call and every exit, a violation rejects the program, and it is assumed only where it
+  was checked. A function with a return contract cannot be replaced (freplace), and no tail call
+  may be reached below it.
+
+A wrong hint can make a load fail or take longer, but cannot make the verifier accept a program it
+would otherwise reject as unsafe; the record format and checks are in
+`include/uapi/linux/bpf.h` and the comment above `check_hint_info()` in `kernel/bpf/verifier.c`.
+Malformed records reject the load (`-EINVAL` and a message), more than 65,536 records with
+`-E2BIG`, a loader without CAP_BPF with `-EPERM`; log level 4 counts the records applied and
+ignored. Known limits: the checks were tested with negative, mutation and fuzz tests that found
+and closed four unsound acceptances during development (`eval/hints/results/soundness.md`), and
+nothing guarantees that none is left. With CAP_BPF but neither CAP_PERFMON nor CAP_SYS_ADMIN (the
+verifier then checks speculation) the negative, contract, holes and core fuzz sets accept no
+unsafe program; that the speculation masks stay correct under hints is argued (a hinted range
+still covers the value), not tested at run time.
+No ePass pass produces hints yet: loaders write them (`eval/hints/harness/hload.c`).
+
+**Hints and ePass.** The records describe the program as loaded. When ePass rewrites the program in
+the kernel:
+
+- `GENERALIZE` records are dropped (ePass reallocates registers and stack slots). Dropping never
+  fails a load by itself, and the ePass log says how many were dropped; but a program that needed
+  its records to stay within the verifier's limits is verified without them.
+- Contracts are kept, moved through ePass's offset map to the new start of their function (as the
+  function's `func_info` record), and dropped with a function ePass leaves out. The verifier checks
+  them at every call and exit as before.
+- When ePass keeps the original program (not requested, policy, fallback), the records apply
+  unchanged.
+
+ePass copies the records once, before it compiles, and checks the copy on the original program as
+the verifier will; the verifier then reads that copy instead of the loader's records and checks it
+again against the program it verifies. Records the verifier rejects keep the original program, so
+they are rejected exactly as without ePass; so do records that cannot be copied as given. Under a
+policy with forced passes such records reject the load before the verifier, with the verifier's
+errno, so that a loader cannot get past the forced passes with them. This cannot make the
+verifier accept an unsafe program: a dropped record takes its checks with it, a moved contract
+names a function start that the verifier checks it at, and every record is still checked before it
+is used.
 
 ## Build, boot and test
 
@@ -135,15 +212,29 @@ The selftest checks:
 - **Programs:** straight-line code, a loop, bpf-to-bpf calls with and without BTF, a `bpf_loop`
   callback, a function ePass leaves out (its records are dropped), and a void LSM hook with a `void`
   helper and `void` kfuncs before a shared exit.
-- **The attribute layout:** raw attributes and libbpf's `bpf_prog_load()` reach the same fields;
-  the fields of later kernels are rejected as by 6.12.120 (`epass_selftest foreign` prints the
-  errnos, also on a kernel without ePass).
+- **The attribute layout:** raw attributes and libbpf's `bpf_prog_load()` reach the same fields,
+  the hint fields included; the fields of later kernels are rejected as by 6.12.120
+  (`epass_selftest foreign` prints the errnos, also on a kernel without ePass).
+- **Verifier hints and ePass:** a `GENERALIZE` record of a program ePass rewrites is dropped and
+  the program is otherwise unchanged; a `CONTRACT_PRE` and a `CONTRACT_POST` that the program needs
+  move with their global function (checked: the function's `func_info` record moved), are applied,
+  and a call or an exit that violates them is still rejected; a contract on a function ePass leaves
+  out is dropped with it; malformed records (a contract on a static function, a record inside an
+  `ld_imm64`, an offset past the program) get the same errno and message with and without ePass;
+  when ePass keeps the original (fail-open) the records apply unchanged; an unprivileged loader
+  gets `-EPERM` for hints with and without ePass.
 - **No IR:** a load without instructions fails as without ePass, the earlier IR layout is rejected,
   and a policy that names `ir` is refused.
 - **The verifier log** carries the ePass log; malformed `line_info` gets the verifier's verdict and
   message as without ePass.
 - **Failures:** option errors reject; an unknown helper in code that never runs fails open (the
   original loads, the log says why).
+- **A forced pass fails closed:** malformed `func_info` and `line_info` and every kind of unusable
+  hint record (a fault, a nonzero byte past the record, a malformed record, no CAP_BPF, too many
+  records, a bad record size) get the same errno under a forced policy as from the verifier without
+  ePass, and the record size written back for a nonzero tail; a second thread that keeps flipping a
+  `func_info` record between malformed and well-formed never gets the original program loaded
+  (2,000 loads; `epass_selftest race N` runs N).
 - **Every policy form:** off, always, forced, denied, `user_popt=0`, and invalid policy strings.
 - **An unprivileged loader** gets ePass with global options, and `-EPERM` for pass options.
 
