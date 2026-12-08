@@ -266,6 +266,37 @@ fn helper_facts_come_from_the_host() {
     assert_eq!((r.rc, r.error), (1, -95));
 }
 
+/// A kernel host: the verifier's prototype of bpf_trace_printk checks only
+/// its first two arguments (the format arguments are `ARG_DONTCARE`).
+unsafe extern "C" fn printk_checks_two(_ctx: *mut c_void, id: i32, sig: *mut epass_sig) -> c_int {
+    if id != 6 {
+        return -1;
+    }
+    unsafe { *sig = epass_sig { nargs: 2, optional_from: 2, ret: 0, reserved: 0 } };
+    0
+}
+
+#[test]
+fn a_helper_keeps_the_arguments_its_prototype_does_not_check() {
+    let c = Counting::default();
+    let facts = epass_facts { ctx: std::ptr::null_mut(), prog_type: 0, isa: 4, flags: 0, helper: Some(printk_checks_two), kfunc: None };
+    // bpf_trace_printk("%d", 3, 42): the helper reads r3, the verifier does not check it.
+    let p = prog![
+        st(Size::W, R10, -8, 0x6425),
+        mov64_reg(R1, R10),
+        alu64_imm(Alu::Add, R1, -8),
+        mov64_imm(R2, 3),
+        mov64_imm(R3, 42),
+        call(6),
+        mov64_imm(R0, 0),
+        exit()
+    ];
+    let r = compile(&c, &Call { prog: &p, facts: Some(&facts), ..Call::default() });
+    assert_eq!(r.rc, 0, "log: {}", r.log);
+    let call = r.insns.iter().position(|&i| i == call(6)).expect("the call");
+    assert!(r.insns[..call].contains(&mov64_imm(R3, 42)), "r3 = 42 is gone: {:x?}", r.insns);
+}
+
 #[test]
 fn ir_blob_input() {
     let c = Counting::default();

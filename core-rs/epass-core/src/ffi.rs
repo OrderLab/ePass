@@ -232,7 +232,14 @@ impl Facts for CFacts<'_> {
         if unsafe { cb(f.ctx, id, &mut s) } != 0 {
             return None;
         }
-        sig_of(s)
+        let s = sig_of(s)?;
+        // A verifier prototype leaves arguments unchecked that the helper
+        // still reads (bpf_trace_printk's format arguments): up to the
+        // built-in arity, the arguments the host leaves out are optional.
+        Some(match default_helper(id) {
+            Some(d) if d.nargs > s.nargs => Sig { nargs: d.nargs, ..s },
+            _ => s,
+        })
     }
 
     fn kfunc(&self, btf_id: i32, fd_idx: i16) -> Option<Sig> {

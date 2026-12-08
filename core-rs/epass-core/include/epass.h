@@ -99,6 +99,9 @@ struct epass_sig {
  * ePass's built-in helper table, unknown calls accepted.
  * helper/kfunc return 0 and fill *sig, or nonzero if unknown. A NULL helper
  * callback uses the built-in table; a NULL kfunc callback knows no kfuncs.
+ * A helper signature with fewer arguments than the built-in table's gets
+ * the missing ones as optional arguments: a helper may read an argument
+ * that the verifier does not check (ARG_DONTCARE).
  */
 struct epass_facts {
 	void *ctx;
