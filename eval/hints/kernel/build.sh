@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
-# build.sh prepare | build | variants NAME... | all
+# build.sh prepare | build | variants NAME... | all | uapi-epass TREE
 #   prepare        copy the vanilla 6.12 source to $HINTS_WORK/linux, apply kernel/hints.patch, and install the patched
 #                  uapi header ($HINTS_WORK/uapi-hints/linux/bpf.h) that the loader (harness/hload.c) is compiled against
+#   uapi-epass TREE  install the uapi header of a checkout of the ePass kernel branch linux-6.12-epass, where the hint
+#                  channel now lives (CONFIG_BPF_HINTS; fields at offset 192), as $HINTS_WORK/uapi-epass/linux/bpf.h
+#                  for `make -C eval/hints hload-epass`; that branch is built and booted with scripts/dev/epass-dev
 #   build          out-of-tree build of the patched tree (same .config as the vanilla 6.12 kernel of kernels/, clang, LLVM=1);
 #                  the image is saved as $HINTS_WORK/kernels/bzImage-v2  ("v2" = hints.patch as shipped)
 #   variants NAME  for each variant in kernel/variants/ (v1 holes-v1 m1-backtrack m2-s1-prec m3-liveness m4-narrow):
@@ -67,6 +70,10 @@ case "${1:-}" in
     prepare)  do_prepare ;;
     build)    do_build v2 ;;
     variants) shift; [ $# -gt 0 ] || die "usage: $0 variants NAME..."; for n in "$@"; do do_variant "$n"; done ;;
+    uapi-epass) [ -f "${2:-}/include/uapi/linux/bpf.h" ] && grep -q hint_info "$2/include/uapi/linux/bpf.h" ||
+                  die "usage: $0 uapi-epass <linux-6.12-epass checkout>"
+              mkdir -p "$HINTS_WORK/uapi-epass/linux"
+              cp "$2/include/uapi/linux/bpf.h" "$HINTS_WORK/uapi-epass/linux/bpf.h" ;;
     all)      do_prepare; do_build v2
               for n in v1 holes-v1 m1-backtrack m2-s1-prec m3-liveness m4-narrow; do do_variant "$n"; done ;;
     *)        sed -n '2,15p' "$0"; exit 2 ;;

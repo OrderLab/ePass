@@ -1,6 +1,8 @@
 # Build the loader and the BPF test objects of the hint experiments.
 #   . eval/env.sh && make -C eval/hints            (all = loader + objects + disassembly)
-#   make -C eval/hints hload | objs | dumps | clean
+#   make -C eval/hints hload | hload-epass | objs | dumps | clean
+# hload-epass: the same loader for the ePass kernel branch linux-6.12-epass, where the hint fields
+# follow the ePass fields (offset 192); needs `kernel/build.sh uapi-epass TREE` first.
 # Needs: eval/env.sh sourced, the 6.12.120 source ($EVAL_KSRC), libbpf built by corpus/matrix/build-tools.sh ($EVAL_LIBBPF_STOCK),
 # and the patched uapi header from `kernel/build.sh prepare`. Nothing is loaded into a kernel here.
 HERE     := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
@@ -24,6 +26,7 @@ DUMPS := $(OBJS:.o=.dis)
 all: hload objs dumps
 
 hload: $(BIN)/hload
+hload-epass: $(BIN)/hload-epass
 objs: $(OBJS)
 dumps: $(DUMPS)
 
@@ -32,6 +35,12 @@ dumps: $(DUMPS)
 $(BIN)/hload: $(HERE)harness/hload.c $(HINTS_WORK)/uapi-hints/linux/bpf.h
 	mkdir -p $(BIN)
 	$(EVAL_HOST_CC) -O2 -Wall -static -I$(HINTS_WORK)/uapi-hints -I$(LIBBPF)/include-pub -o $@ $< \
+	    $(LIBBPF)/libbpf.a -lelf -lz -lzstd -Wl,--wrap=syscall
+
+# The same source against the uapi header of linux-6.12-epass (hint fields at 192, BPF_F_EPASS for --epass).
+$(BIN)/hload-epass: $(HERE)harness/hload.c $(HINTS_WORK)/uapi-epass/linux/bpf.h
+	mkdir -p $(BIN)
+	$(EVAL_HOST_CC) -O2 -Wall -static -I$(HINTS_WORK)/uapi-epass -I$(LIBBPF)/include-pub -o $@ $< \
 	    $(LIBBPF)/libbpf.a -lelf -lz -lzstd -Wl,--wrap=syscall
 
 # can_loop / cond_break come from the kernel selftests; extracted at build time, not redistributed.
@@ -47,6 +56,6 @@ $(OUT)/%.dis: $(OUT)/%.o
 	$(OBJDUMP) -d --no-show-raw-insn $< > $@
 
 clean:
-	rm -f $(BIN)/hload $(OUT)/* $(INC)/may_goto.h
+	rm -f $(BIN)/hload $(BIN)/hload-epass $(OUT)/* $(INC)/may_goto.h
 
-.PHONY: all hload objs dumps clean
+.PHONY: all hload hload-epass objs dumps clean

@@ -6,11 +6,28 @@
  * BPF_PROG_TEST_RUN the loaded program.
  *
  *   hload [-l LEVEL] [-s LOG_MB] [-o LOGDIR] [-H HINTFILE] [-t REPEAT]
- *         [--rec-size N] [--cnt N] [--bad-ptr] [--state-freq] [-v] OBJ [PROG...]
+ *         [--rec-size N] [--cnt N] [--bad-ptr] [--state-freq] [--epass] [--cap-bpf] [-v] OBJ [PROG...]
  *
  * Hints are injected by wrapping syscall() (link with -Wl,--wrap=syscall):
  * libbpf's BPF_PROG_LOAD for the selected program gets the hint fields
- * appended; every other bpf() call is passed through unchanged.
+ * appended; every other bpf() call is passed through unchanged. The offsets
+ * of the hint fields come from the uapi header hload is compiled against:
+ * the patched header for kernel/hints.patch (offset 148), or the header of
+ * the ePass kernel branch linux-6.12-epass (offset 192, after the ePass
+ * fields).
+ *
+ * --epass (linux-6.12-epass only) requests in-kernel ePass (BPF_F_EPASS,
+ * verbose=1) for the selected program: if ePass rewrites it, the kernel drops
+ * the GENERALIZE records and moves the contracts to the new function starts;
+ * RESULT then also reports what ePass did ("epass_insns", "epass_hints").
+ *
+ * --vinsns adds the kernel's count of verified instructions (bpf_prog_info
+ * verified_insns) to RESULT, also when no log is requested (-l 0).
+ *
+ * --cap-bpf keeps only CAP_BPF and CAP_NET_ADMIN before loading (printed as
+ * CAPS lines): the verifier then runs without pointer leaks and with its
+ * speculation checks, and program types that need CAP_PERFMON (freplace,
+ * tracing) cannot be loaded.
  *
  * HINTFILE lines ('#' comments):
  *   <insn> r<N>      <umin> <umax> [<smin> <smax>]   GENERALIZE register
@@ -35,6 +52,7 @@
 #include <time.h>
 #include <unistd.h>
 #include <linux/bpf.h>
+#include <linux/capability.h>
 #include <bpf/bpf.h>
 #include <bpf/libbpf.h>
 
@@ -53,8 +71,42 @@ static bool g_verbose;
 static const char *g_also, *g_tcmap, *g_ext;	/* --also PROG, --tcmap MAP, --ext OBJ:PROG:FUNC */
 static bool g_quiet;		/* fuzz mode: do not print per-load lines */
 static bool g_drop_priv;	/* setuid(nobody) before loading */
+static bool g_cap_bpf;		/* --cap-bpf: only CAP_BPF and CAP_NET_ADMIN */
+static bool g_vinsns;		/* --vinsns: also the kernel's verified_insns (any log level) */
+
+#ifndef CAP_BPF
+#define CAP_BPF 39
+#endif
+
+/*
+ * --cap-bpf: keep only CAP_BPF and CAP_NET_ADMIN (XDP programs need it), as
+ * effective and permitted capabilities: no CAP_SYS_ADMIN, no CAP_PERFMON, so
+ * the verifier runs without pointer leaks and with its Spectre checks.
+ */
+static int keep_cap_bpf(void)
+{
+	struct __user_cap_header_struct h = { .version = _LINUX_CAPABILITY_VERSION_3 };
+	struct __user_cap_data_struct d[_LINUX_CAPABILITY_U32S_3] = {};
+	char line[256];
+	FILE *f;
+
+	d[CAP_TO_INDEX(CAP_BPF)].effective |= CAP_TO_MASK(CAP_BPF);
+	d[CAP_TO_INDEX(CAP_NET_ADMIN)].effective |= CAP_TO_MASK(CAP_NET_ADMIN);
+	d[CAP_TO_INDEX(CAP_BPF)].permitted |= CAP_TO_MASK(CAP_BPF);
+	d[CAP_TO_INDEX(CAP_NET_ADMIN)].permitted |= CAP_TO_MASK(CAP_NET_ADMIN);
+	if (syscall(SYS_capset, &h, d))
+		return -errno;
+	f = fopen("/proc/self/status", "r");
+	while (f && fgets(line, sizeof(line), f))
+		if (!strncmp(line, "CapEff:", 7) || !strncmp(line, "CapPrm:", 7))
+			printf("CAPS %s", line);
+	if (f)
+		fclose(f);
+	return 0;
+}
 static long g_last_applied, g_last_ignored, g_last_hints = -1;
 static bool g_state_freq;	/* BPF_F_TEST_STATE_FREQ: checkpoint at every prune point */
+static bool g_epass;		/* --epass: in-kernel ePass for the selected program */
 
 long __real_syscall(long number, ...);
 
@@ -69,7 +121,7 @@ long __wrap_syscall(long number, ...)
 		a[i] = va_arg(ap, long);
 	va_end(ap);
 
-	if (number == __NR_bpf && a[0] == BPF_PROG_LOAD && g_hint_cnt && g_target) {
+	if (number == __NR_bpf && a[0] == BPF_PROG_LOAD && (g_hint_cnt || g_epass) && g_target) {
 		union bpf_attr *in = (union bpf_attr *)a[1];
 		unsigned size = (unsigned)a[2];
 		static union bpf_attr ext;
@@ -91,9 +143,20 @@ long __wrap_syscall(long number, ...)
 			for (n = 0; n < g_hint_cnt && rs > sizeof(g_hints[0]); n++)
 				memset(recbuf + n * rs + sizeof(g_hints[0]), 0xa5,
 				       rs - sizeof(g_hints[0]));
-			ext.hint_info = g_bad_ptr ? 0xdead0000ULL : (uint64_t)(uintptr_t)recbuf;
-			ext.hint_info_cnt = g_cnt_override >= 0 ? (uint32_t)g_cnt_override : g_hint_cnt;
-			ext.hint_info_rec_size = (uint32_t)rs;
+			if (g_hint_cnt) {
+				ext.hint_info = g_bad_ptr ? 0xdead0000ULL : (uint64_t)(uintptr_t)recbuf;
+				ext.hint_info_cnt = g_cnt_override >= 0 ? (uint32_t)g_cnt_override : g_hint_cnt;
+				ext.hint_info_rec_size = (uint32_t)rs;
+			}
+#ifdef BPF_F_EPASS
+			if (g_epass) {
+				static const char gopt[] = "verbose=1";
+
+				ext.prog_flags |= BPF_F_EPASS;
+				ext.epass_gopt = (uint64_t)(uintptr_t)gopt;
+				ext.epass_gopt_len = sizeof(gopt) - 1;
+			}
+#endif
 			g_hint_loads++;
 			return __real_syscall(number, a[0], (long)&ext,
 					      (long)offsetofend(union bpf_attr, hint_info_rec_size),
@@ -340,6 +403,27 @@ static int load_one(const char *objpath, const char *name, int level, size_t log
 	if (g_hint_cnt)
 		printf(" hint_loads=%d hints=%ld applied=%ld ignored=%ld", g_hint_loads, h_cnt,
 		       h_app, h_ign);
+	if (g_epass) {
+		long e_in = -1, e_out = -1, e_n = -1, e_gen = -1, e_mv = -1, e_dr = -1;
+
+		if ((p = strstr(log, "epass: ")))
+			for (; p; p = strstr(p + 1, "epass: "))
+				if (sscanf(p, "epass: %ld -> %ld instructions", &e_in, &e_out) == 2)
+					break;
+		if ((p = strstr(log, "epass: hint_info: ")))
+			sscanf(p, "epass: hint_info: %ld records, %ld GENERALIZE dropped, %ld contracts moved "
+			       "to the new function starts, %ld dropped with their function",
+			       &e_n, &e_gen, &e_mv, &e_dr);
+		printf(" epass_insns=%ld epass_hints=%ld/%ld/%ld/%ld%s", e_out, e_n, e_gen, e_mv, e_dr,
+		       strstr(log, "loading the original") ? " epass_original=1" : "");
+	}
+	if (g_vinsns) {
+		struct bpf_prog_info info = {};
+		__u32 len = sizeof(info);
+
+		printf(" vinsns=%ld", !err && !bpf_prog_get_info_by_fd(bpf_program__fd(target), &info, &len) ?
+					(long)info.verified_insns : -1L);
+	}
 	if (err)
 		printf(" msg=\"%s\"", err_line);
 	printf("\n");
@@ -579,6 +663,9 @@ int main(int argc, char **argv)
 		{ "also", required_argument, NULL, 8 },
 		{ "tcmap", required_argument, NULL, 9 },
 		{ "ext", required_argument, NULL, 10 },
+		{ "epass", no_argument, NULL, 11 },
+		{ "cap-bpf", no_argument, NULL, 12 },
+		{ "vinsns", no_argument, NULL, 13 },
 		{}
 	};
 	const char *logdir = NULL, *hintfile = NULL;
@@ -605,9 +692,13 @@ int main(int argc, char **argv)
 		case 8: g_also = optarg; break;
 		case 9: g_tcmap = optarg; break;
 		case 10: g_ext = optarg; break;
+		case 11: g_epass = true; break;
+		case 12: g_cap_bpf = true; break;
+		case 13: g_vinsns = true; break;
 		default:
 			fprintf(stderr, "usage: %s [-l LEVEL] [-s LOG_MB] [-o LOGDIR] [-H HINTS] "
-				"[-t REPEAT] [--rec-size N] [--cnt N] [--bad-ptr] [--state-freq] [-v] OBJ [PROG...]\n",
+				"[-t REPEAT] [--rec-size N] [--cnt N] [--bad-ptr] [--state-freq] [--epass] [--cap-bpf] [-v] "
+				"OBJ [PROG...]\n",
 				argv[0]);
 			return 2;
 		}
@@ -619,6 +710,10 @@ int main(int argc, char **argv)
 		return 2;
 	if (getenv("HFUZZ_SEED"))
 		rng ^= strtoull(getenv("HFUZZ_SEED"), NULL, 0) * 0x9e3779b97f4a7c15ULL;
+	if (g_cap_bpf && keep_cap_bpf()) {
+		perror("capset");
+		return 2;
+	}
 	if (g_drop_priv && (setgid(65534) || setuid(65534))) {
 		perror("setuid");
 		return 2;
