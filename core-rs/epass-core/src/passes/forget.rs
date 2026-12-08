@@ -298,8 +298,8 @@ fn find_phi(f: &Function<'_>, at: u32, reg: u8) -> Result<Option<InsnId>> {
 }
 
 /// How the unknown `u` of the xor idiom is obtained.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Kind {
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
     Stack,
     XorSlot,
     XorRand,
@@ -308,8 +308,10 @@ enum Kind {
 /// `bpf_get_prandom_u32`.
 const HELPER_PRANDOM: i32 = 7;
 
-/// Emit the idiom for `v` at `at`; returns the forgotten value.
-fn idiom<'h>(f: &mut Function<'h>, slot: Option<SlotId>, at: At, v: Value, kind: Kind, tag: u32) -> Result<Value> {
+/// Emit the idiom for `v` at `at`; returns the forgotten value (also used by
+/// `insn_budget` for its independent checks). `Stack` and `XorSlot` need
+/// `slot`, an 8-byte slot (`XorSlot`: one that is never written).
+pub fn idiom<'h>(f: &mut Function<'h>, slot: Option<SlotId>, at: At, v: Value, kind: Kind, tag: u32) -> Result<Value> {
     let mut b = Builder::new(f, at);
     b.set_origin(Some(tag));
     let need = || Error::internal("forget: slot");

@@ -108,10 +108,15 @@ You never specify the order: it's fixed by each pass's phase and its after/befor
 | `sdiv_lower` | optimize | on | signed division/remainder for targets below ISA v4 |
 | `dce` | optimize | on | mark-and-sweep, including dead phi cycles and unreachable blocks |
 | `xadd_dead` | optimize | on | a fetching atomic add whose result is unused becomes a plain atomic add (kernels before 5.12) |
+| `optimize_compaction` | optimize | off | `(x << 32) >> 32` (64-bit, logical) becomes `w = w` |
+| `dead_loads` | optimize | off | after `dce`, deletes loads whose value nothing uses (and the address arithmetic left unused) |
 | `clamp(...)` | instrument | off | runtime guards before accesses the verifier cannot prove (repair driver) |
 | `divmod_range` | instrument | off | a guard that cannot fire after an unsigned division or remainder by a constant, for verifiers without range tracking for them |
 | `loop_counter(N)` | instrument | off | bounds every loop by a counter (narrowing) |
 | `forget(...)`, `flip(...)` | instrument | off | verification-cost directives of the search driver `epass-tune` |
+| `div_by_zero[(mod=1)]` | instrument | off | a division (and with `mod=1` a modulo) by zero stops the program (see [Execution budget and division checks](#execution-budget-and-division-checks)) |
+| `insn_budget(limit=N,fd=F,at=S,indep=0\|1)` | instrument | off | stops an execution after `N` counted instructions; with `fd` the count spans a tail-call chain (see below) |
+| `jmp_complexity(limit=N,fd=F,at=S,indep=0\|1)` | instrument | off | the same, counting executed branch instructions (default `N` = 100) |
 | `heap_asan(...)` | instrument | off | address sanitizer for BPF arena memory, shadow in the arena itself (enforcement; see [below](#arena-sanitizer-heap_asan)) |
 | `arena_lower(...)` | finalize | off, loader-only | an arena program on one array map that the loader substitutes for the arena (below) |
 | `lower_throw` | finalize | mandatory | `throw` → release what the function holds there (ringbuf reservations, open-coded iterators, ringbuf dynptrs, the spin lock, RCU and no-preemption sections), then `ret throw_ret`; a throw that holds a reference ePass cannot release (socket lookup, `bpf_kptr_xchg`, `KF_ACQUIRE` kfunc) is refused |
@@ -256,6 +261,88 @@ the first 1 KiB of a chunk at a free (the rest of a larger freed object stays ad
 casts before every arena access). NULL plus a variable index is caught only when `ulo != 0` (`lim` traps it); with
 `ulo == 0` the base of each access is compared with 0. In a subprogram, an error returns `throw_ret` from that
 subprogram and its caller continues (the error is recorded). The counter is not atomic.
+
+## Execution budget and division checks
+
+These passes stop a program (`throw`, lowered to `ret throw_ret`) when a
+property fails at run time. The stopped program returns the gopt `throw_ret`
+(default 0); some program types allow only other values (cgroup `sock_addr`
+hooks and `lsm_cgroup` return 1), so pick `throw_ret` for the type.
+
+**`insn_budget(limit=N,fd=F,at=loops|joins|blocks,indep=0|1)`**, all optional
+(`limit` 1 to 2^40, default 1,000,000; `at` default `loops`; `indep` default 1
+with `fd`, 0 without).
+
+* *Property.* A run is stopped at the first check at which its count exceeds
+  `N`. The count is of IR instructions (non-phi instructions, a call counts 1),
+  charged when a region is entered with the weight of the region's heaviest
+  path, so a run is charged at least what it executes. Checks sit at the
+  entry and at every loop header (`loops`: the target of every retreating
+  edge, also in an irreducible graph), also at every join (`joins`), or at
+  every block (`blocks`, an exact count).
+* *Storage.* Without `fd` the counter is a frame slot of each function: the
+  budget holds per activation of a function (a callee, a callback and each
+  tail-called program have their own). With `fd`, a `BPF_MAP_TYPE_PERCPU_ARRAY`
+  (key 4 bytes, value at least 8, 1 entry) carries the count of the current
+  execution from one program of a tail-call chain to the next: the main
+  function starts its counter from element 0, stores it back before
+  `bpf_tail_call`, and stores 0 before every exit, which is where a new
+  execution starts. Subprograms and callbacks keep a frame counter (they may
+  run under the caller's spin lock, where the lookup helper may not be
+  called). Every program that shares the map must be instrumented with it.
+  The map has to come from the loader: ePass-libbpf creates one per process
+  when `LIBBPF_EPASS_BUDGET=<N>` is set (reused from, or pinned at,
+  `LIBBPF_EPASS_BUDGET_PIN=<path>`), appends `insn_budget(limit=N,fd=..)` to
+  every program's popt, and skips `struct_ops` programs (some lack
+  `bpf_map_lookup_elem`). Without loader help, create the map yourself
+  (`bpftool map create /sys/fs/bpf/b type percpu_array key 4 value 8 entries 1 name b`)
+  and pass its fd. In the kernel host only the frame-slot mode is useful (an
+  administrator cannot name a loader's fd).
+* *Form of the checks.* *Cooperative* (`indep=0`, default without `fd`): the
+  counter itself is compared. Where the verifier knows the count (a loop it
+  unrolls) it decides the compare and deletes a check it proves never fires:
+  free at run time, and only as good as the verifier's model (defence against
+  runaway programs, not against verifier errors). *Independent* (`indep=1`,
+  always with `fd`): the compare is made on a copy passed through `forget`'s
+  xor idiom with a never-written slot (needs a privileged load), or on the
+  count from map memory; the verifier cannot decide it, so it always
+  executes. A function with a `may_goto` or kfunc call (loops the verifier
+  proves by convergence, where it does not count iterations) always gets
+  independent checks.
+* *Static discharge.* Without `fd`, a loop-free function whose heaviest path is
+  within `N` gets no instrumentation.
+* *Callees.* A `throw` in a bpf-to-bpf callee or a callback returns
+  `throw_ret` from that callee only; the callee's counter is its own, so the
+  caller continues with `throw_ret` as the call's result and stops only on
+  its own count (a subprogram that may return a non-scalar gets no check).
+* *Not covered.* Time inside helpers and kfuncs; the pass's own instructions,
+  phi copies and spill code; a loop that runs entirely where a reference or a
+  lock may be held (spin-lock, RCU or preemption sections, after a kfunc call
+  other than the iterator and dynptr kfuncs, after a socket lookup, ringbuf
+  reservation or `bpf_kptr_xchg`): a `throw` there would be rejected, so those
+  heads are charged but not checked, and the next check outside stops the
+  run. A check in an open-coded iterator loop (`bpf_for`) is placed, and the
+  verifier rejects the program (unreleased iterator) until `lower_throw`
+  destroys live iterators; in a subprogram that may return a non-scalar, no check (the caller
+  would go on with `throw_ret` as a pointer); with `fd`, a program that leaves
+  through `bpf_throw` or through a `throw` inserted by a later pass does not
+  reset the count, and a program that interrupts another on the same CPU
+  shares and resets it.
+* *Bound.* The administrator's (or loader's) `N`; the region weights are
+  static facts of the code.
+
+**`jmp_complexity(...)`** takes the same options (default `limit=100`) and
+counts executed basic blocks, i.e. branch instructions (a jump to the next
+block counts although code generation drops it).
+
+**`div_by_zero`** / **`div_by_zero(mod=1)`**: before every unsigned or signed
+division (and with `mod=1` modulo) whose divisor can be 0, `if divisor == 0
+throw`, compared at the width of the operation (a 32-bit division by a value
+whose low half is 0 is a division by zero). BPF defines `x / 0 = 0` and
+`x % 0 = x`, so this narrows the program to the behaviour its author most
+likely expected. *Discharged:* a constant non-zero divisor, and a divisor that
+a dominating branch compared with 0 (at the same or a narrower width) when the
+division lies on the non-zero edge. The bound is a fixed fact (0).
 
 ## Administrator policy
 
