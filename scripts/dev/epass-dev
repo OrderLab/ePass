@@ -57,7 +57,7 @@ require_kernel() {
         die "no Linux kernel tree at $kernel_tree; run 'git submodule update --init third-party/ePass-kernel' or set EPASS_KERNEL_TREE"
     if [[ -f "$kernel_tree/kernel/bpf/epass/epass_core.rs" ]]; then
         [[ -f "$kernel_tree/kernel/configs/epass.config" ]] ||
-            die "no kernel/configs/epass.config in the ePass kernel at $kernel_tree; set EPASS_KERNEL_TREE to the ePass-kernel refactor/kernel branch"
+            die "no kernel/configs/epass.config in the ePass kernel at $kernel_tree; set EPASS_KERNEL_TREE to a checkout of the ePass-kernel branch linux-6.12-epass"
         kernel_flavor=inkernel
     else
         kernel_flavor=stock
@@ -112,10 +112,12 @@ Two kinds of kernel tree, told apart by the tree itself:
               passes when nothing accepted without ePass is rejected with it
               and ePass compiled one; it prints the counts.
   in-kernel   A tree with kernel/bpf/epass/epass_core.rs (ePass-kernel branch
-              refactor/kernel, Linux 7.2.8; select it with EPASS_KERNEL_TREE):
-              ePass runs inside BPF_PROG_LOAD. configure adds epass.config and
-              epass-kernel.config, needs Rust and bindgen, and checks RUST and
-              BPF_EPASS; tests builds the in-kernel selftest, smoke runs it.
+              linux-6.12-epass, Linux 6.12.120 with ePass in BPF_PROG_LOAD;
+              select it with EPASS_KERNEL_TREE). configure merges the tree's
+              epass.config, qemu.config, bpf.config and epass-kernel.config,
+              needs Rust and bindgen, and checks RUST and BPF_EPASS; tests
+              builds the in-kernel selftest and tools (kernel/tests/build.sh),
+              smoke runs the selftest.
 
 Paths: EPASS_SOURCE (this checkout), EPASS_KERNEL_TREE
 (default $EPASS_SOURCE/third-party/ePass-kernel), EPASS_DEV_DIR
@@ -148,8 +150,9 @@ doctor() {
         rustc cargo rustup pahole flex bison pkg-config
         qemu-system-x86_64 qemu-img cloud-localds curl sha256sum ssh ssh-keygen
         busybox cpio gzip timeout python3 file)
-    # The in-kernel build needs bindgen; Linux 6.12 needs bc to build.
-    if [[ "$kernel_flavor" == stock ]]; then tools+=(bc perl); else tools+=(bindgen); fi
+    # Linux 6.12 needs bc to build; the in-kernel build also needs bindgen.
+    tools+=(bc perl)
+    [[ "$kernel_flavor" == stock ]] || tools+=(bindgen)
     for tool in "${tools[@]}"; do
         if ! command -v "$tool" >/dev/null; then
             printf 'MISSING %s\n' "$tool"
@@ -159,7 +162,7 @@ doctor() {
     if [[ "$kernel_flavor" == stock ]]; then
         [[ "$missing" == 0 ]] || die "install the missing tools, including clang/LLVM, dwarves (pahole), bc, libelf-dev, libssl-dev, zlib1g-dev, libzstd-dev, cloud-image-utils, busybox-static, and rustup for libepass"
     else
-        [[ "$missing" == 0 ]] || die "install the missing tools, including LLVM/libclang, Rust rust-src, libelf-dev, libssl-dev, zlib1g-dev, libzstd-dev, cloud-image-utils, busybox-static"
+        [[ "$missing" == 0 ]] || die "install the missing tools, including LLVM/libclang, Rust rust-src, bc, libelf-dev, libssl-dev, zlib1g-dev, libzstd-dev, cloud-image-utils, busybox-static"
     fi
     clang --version | head -n 1
     rustc --version
@@ -168,17 +171,14 @@ doctor() {
     require_kvm
     printf 'KVM: accessible\n'
     mkdir -p "$build_dir"
-    if [[ "$kernel_flavor" == stock ]]; then
-        # The test loader is linked statically against libelf, zlib and zstd.
-        probe="$(mktemp -d)"
-        echo 'int main(void) { return 0; }' |
-            cc -static -x c - -lelf -lz -lzstd -o "$probe/probe" ||
-            { rm -rf -- "$probe"; die 'static libelf, zlib and zstd are missing (libelf-dev zlib1g-dev libzstd-dev); they link the test loader'; }
-        rm -rf -- "$probe"
-        printf 'Static libelf, zlib, zstd: found\n'
-    else
-        kernel_make rustavailable
-    fi
+    # The test loaders are linked statically against libelf, zlib and zstd.
+    probe="$(mktemp -d)"
+    echo 'int main(void) { return 0; }' |
+        cc -static -x c - -lelf -lz -lzstd -o "$probe/probe" ||
+        { rm -rf -- "$probe"; die 'static libelf, zlib and zstd are missing (libelf-dev zlib1g-dev libzstd-dev); they link the test loaders'; }
+    rm -rf -- "$probe"
+    printf 'Static libelf, zlib, zstd: found\n'
+    [[ "$kernel_flavor" == stock ]] || kernel_make rustavailable
 }
 
 configure() {
@@ -194,7 +194,10 @@ configure() {
     if [[ "$kernel_flavor" == stock ]]; then
         fragments=("$script_dir/qemu.config" "$script_dir/bpf.config")
     else
-        fragments=("$kernel_tree/kernel/configs/epass.config" "$script_dir/qemu.config" "$script_dir/epass-kernel.config")
+        # bpf.config gives the in-kernel tree the same BPF features as a
+        # stock one; epass-kernel.config, merged last, turns Rust and ePass on.
+        fragments=("$kernel_tree/kernel/configs/epass.config" "$script_dir/qemu.config"
+            "$script_dir/bpf.config" "$script_dir/epass-kernel.config")
     fi
     # merge_config writes temporary files in its cwd; keep them with outputs.
     (
@@ -212,14 +215,15 @@ configure() {
             die "CONFIG_${symbol} did not stay enabled; check $build_dir/.config and the toolchain (doctor)"
     done
     grep -qx '# CONFIG_MODVERSIONS is not set' "$build_dir/.config" || die 'MODVERSIONS must be disabled for this build'
-    if [[ "$kernel_flavor" == stock ]]; then
-        # Everything bpf.config asks for must survive Kconfig dependency resolution.
-        local line
-        while IFS= read -r line; do
-            grep -qxF -- "$line" "$build_dir/.config" ||
-                die "bpf.config asks for $line but it is not in $build_dir/.config (an unmet dependency?)"
-        done < <(grep '^CONFIG_' "$script_dir/bpf.config")
-    fi
+    # Everything bpf.config asks for must survive Kconfig dependency
+    # resolution, except what epass-kernel.config overrides in an in-kernel tree.
+    local line overrides='^$'
+    [[ "$kernel_flavor" == stock ]] ||
+        overrides="^($(sed -n 's/^\(# \)\{0,1\}\(CONFIG_[A-Za-z0-9_]*\)[= ].*/\2/p' "$script_dir/epass-kernel.config" | paste -sd '|'))="
+    while IFS= read -r line; do
+        grep -qxF -- "$line" "$build_dir/.config" ||
+            die "bpf.config asks for $line but it is not in $build_dir/.config (an unmet dependency?)"
+    done < <(grep '^CONFIG_' "$script_dir/bpf.config" | grep -Ev -- "$overrides")
     printf 'Configured %s\n' "$build_dir/.config"
 }
 
