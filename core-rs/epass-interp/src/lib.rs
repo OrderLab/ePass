@@ -15,6 +15,12 @@
 //! kfuncs; and on `bpf_throw` for the exception callback. Kfuncs have no
 //! fixed ids, so a test names the ones it uses in [`Input::kfuncs`].
 //!
+//! An arena (`BPF_MAP_TYPE_ARENA`, [`Input::arena`]) is modelled as the
+//! kernel implements it: `addr_space_cast`, arena globals (`ld_imm64` of a
+//! map value of the arena map), accesses through kernel-form pointers (the
+//! low 32 bits of the user address) and the page allocator kfuncs. Every
+//! arena page is accessible (no fault on a page that was never allocated).
+//!
 //! A run returns r0 (or a fault), the final ctx and stack bytes, which stack
 //! bytes were written, and a trace of observable helper effects (arguments of
 //! known helpers, perf/ringbuf output, map updates). Two programs are
@@ -90,6 +96,35 @@ impl Default for MapDef {
     }
 }
 
+/// An arena map for one run.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ArenaDef {
+    /// The map's fd (or index) in `ld_imm64`: a map value of it is an arena
+    /// global, `user_base + off`.
+    pub fd: u32,
+    /// Bytes, a multiple of 4096; `user_base`'s low half plus `size` must
+    /// not cross 2^32.
+    pub size: u64,
+    /// User address of the arena (`user_vm_start`). A kernel-form pointer
+    /// (`addr_space_cast(p, 0, 1)`) is its low 32 bits, and memory at those
+    /// 32-bit addresses is the arena.
+    pub user_base: u64,
+    /// Initial bytes from offset 0 (the globals); the rest is zero.
+    pub init: Vec<u8>,
+    /// First offset the page allocator hands out (after the globals' pages).
+    pub first_page: u64,
+}
+
+impl Default for ArenaDef {
+    fn default() -> Self {
+        ArenaDef { fd: 0, size: 1 << 20, user_base: ARENA_USER_BASE, init: Vec::new(), first_page: 4096 }
+    }
+}
+
+/// Default user address of an arena: its kernel-form addresses
+/// `0x8000_0000..` lie above every other region of the machine.
+pub const ARENA_USER_BASE: u64 = 0x7f00_8000_0000;
+
 /// Inputs to one run.
 #[derive(Clone, Debug)]
 pub struct Input {
@@ -115,6 +150,11 @@ pub struct Input {
     pub exception_cb: Option<usize>,
     /// Samples that `bpf_user_ringbuf_drain` hands to its callback.
     pub user_ringbuf: Vec<Vec<u8>>,
+    /// The program's arena, if it has one.
+    pub arena: Option<ArenaDef>,
+    /// Initial bytes of a map's direct value (`ld_imm64 map_value`), by fd
+    /// or index; the rest is zero.
+    pub map_init: BTreeMap<u32, Vec<u8>>,
 }
 
 /// What a kfunc does, for the kfuncs the interpreter models.
@@ -140,6 +180,14 @@ pub enum Kfunc {
     /// A plain kfunc of `n` arguments: records them as an event and returns
     /// a deterministic function of them.
     Args { n: u8 },
+    /// `bpf_arena_alloc_pages(map, addr, cnt, node, flags)` on
+    /// [`Input::arena`]: NULL for a fixed address (not modelled), flags,
+    /// `cnt == 0` or too many pages; one page comes from the run freed last
+    /// first (its lowest page first), else pages are handed out in order.
+    ArenaAlloc,
+    /// `bpf_arena_free_pages(map, ptr, cnt)`: the pages (up to the arena's
+    /// end) are zeroed and become free.
+    ArenaFree,
 }
 
 impl Default for Input {
@@ -158,6 +206,8 @@ impl Default for Input {
                 (0..16u8).map(|b| b.wrapping_mul(7).wrapping_add(3)).collect(),
                 vec![0x5a; 16],
             ],
+            arena: None,
+            map_init: BTreeMap::new(),
         }
     }
 }
@@ -203,6 +253,11 @@ pub struct RunResult {
     pub steps: u64,
     /// Callback invocations (synchronous, asynchronous and exception).
     pub callbacks: u64,
+    /// Final bytes of the arena (empty without one).
+    pub arena: Vec<u8>,
+    /// Final direct-value bytes of every map the program addressed with
+    /// `ld_imm64 map_value`, by fd or index.
+    pub direct: BTreeMap<u32, Vec<u8>>,
 }
 
 impl RunResult {
@@ -307,6 +362,10 @@ struct Machine<'a> {
     rb_roots: BTreeMap<u64, u64>,
     /// Node -> (left, right) children (0 = none).
     rb_nodes: BTreeMap<u64, (u64, u64)>,
+    /// Arena bytes, the allocator's next page and its free pages.
+    arena: Vec<u8>,
+    arena_bump: u64,
+    arena_free: Vec<u64>,
 }
 
 fn sx(v: u64, bits: u32) -> u64 {
@@ -385,7 +444,20 @@ impl<'a> Machine<'a> {
             dynptrs: BTreeMap::new(),
             rb_roots: BTreeMap::new(),
             rb_nodes: BTreeMap::new(),
+            arena: input.arena.as_ref().map_or(Vec::new(), |a| {
+                let mut v = vec![0u8; a.size as usize];
+                let n = a.init.len().min(v.len());
+                v[..n].copy_from_slice(&a.init[..n]);
+                v
+            }),
+            arena_bump: input.arena.as_ref().map_or(0, |a| a.first_page),
+            arena_free: Vec::new(),
         }
+    }
+
+    /// Kernel-form address of arena offset 0.
+    fn arena_kbase(&self) -> Option<u64> {
+        self.input.arena.as_ref().map(|a| a.user_base & 0xffff_ffff)
     }
 
     fn map_def(&self, handle: u64) -> MapDef {
@@ -405,6 +477,11 @@ impl<'a> Machine<'a> {
         }
         if addr >= self.stack_base() && end <= STACK_TOP {
             return Some(Loc::Stack((addr - self.stack_base()) as usize));
+        }
+        if let Some(kb) = self.arena_kbase() {
+            if addr >= kb && end <= kb + self.arena.len() as u64 {
+                return Some(Loc::Arena((addr - kb) as usize));
+            }
         }
         for base in [
             self.regions.range(..=addr).next_back().map(|(&b, _)| b),
@@ -460,6 +537,7 @@ impl<'a> Machine<'a> {
         match self.locate(addr, size).ok_or(fault.clone())? {
             Loc::Ctx(o) => out.copy_from_slice(&self.ctx[o..o + out.len()]),
             Loc::Stack(o) => out.copy_from_slice(&self.stack[o..o + out.len()]),
+            Loc::Arena(o) => out.copy_from_slice(&self.arena[o..o + out.len()]),
             Loc::Region(base, o) => {
                 let bytes = self.region_bytes_mut(base).ok_or(fault)?;
                 out.copy_from_slice(&bytes[o..o + out.len()]);
@@ -476,6 +554,7 @@ impl<'a> Machine<'a> {
         }
         match self.locate(addr, size).ok_or(fault.clone())? {
             Loc::Ctx(o) => self.ctx[o..o + data.len()].copy_from_slice(data),
+            Loc::Arena(o) => self.arena[o..o + data.len()].copy_from_slice(data),
             Loc::Stack(o) => {
                 self.stack[o..o + data.len()].copy_from_slice(data);
                 for w in &mut self.stack_written[o..o + data.len()] {
@@ -531,7 +610,13 @@ impl<'a> Machine<'a> {
         }
         let base = self.new_region(def.value_size as u64);
         self.regions.insert(base, (map, None));
-        self.maps.entry(map).or_default().direct = Some((base, vec![0; def.value_size as usize]));
+        let mut v = vec![0; def.value_size as usize];
+        let key = map.wrapping_sub(MAP_HANDLE_BASE) as u32;
+        if let Some(init) = self.input.map_init.get(&key) {
+            let n = init.len().min(v.len());
+            v[..n].copy_from_slice(&init[..n]);
+        }
+        self.maps.entry(map).or_default().direct = Some((base, v));
         base + off as u64
     }
 
@@ -586,6 +671,13 @@ impl<'a> Machine<'a> {
                     .is_some();
                 self.events.push(Event::MapDelete { map: a[0], key });
                 if existed { 0 } else { (-2i64) as u64 }
+            }
+            // A read of the first page (NULL) fails and clears the
+            // destination, as the kernel's probe_read helpers do.
+            4 | 112 | 113 | 45 | 114 | 115 if a[2] < 4096 => {
+                let len = ((a[1] as u32) as usize).min(1 << 16);
+                self.write_bytes(pc, a[0], &vec![0u8; len])?;
+                (-14i64) as u64
             }
             4 | 112 | 113 | 45 | 114 | 115 => {
                 let len = (a[1] as u32) as usize;
@@ -923,6 +1015,45 @@ impl<'a> Machine<'a> {
         self.invoke(pc, pc + 1, cb, &[d, ctx], Driver::Drain { items, idx: 0, cb, ctx })
     }
 
+    fn arena_alloc(&mut self, addr: u64, cnt: u64, flags: u64) -> u64 {
+        let Some(a) = self.input.arena.as_ref() else { return 0 };
+        let (size, user) = (a.size, a.user_base);
+        if addr != 0 || flags != 0 || cnt == 0 || cnt > size / 4096 {
+            return 0;
+        }
+        if cnt == 1 {
+            if let Some(off) = self.arena_free.pop() {
+                return user + off;
+            }
+        }
+        let n = cnt * 4096;
+        if self.arena_bump + n > size {
+            return 0;
+        }
+        let off = self.arena_bump;
+        self.arena_bump += n;
+        user + off
+    }
+
+    fn arena_free_pages(&mut self, ptr: u64, cnt: u64) {
+        let Some(kb) = self.arena_kbase() else { return };
+        if ptr == 0 {
+            return;
+        }
+        let mut off = (ptr as u32).wrapping_sub(kb as u32) as u64 & !4095;
+        let mut pages = Vec::new();
+        for _ in 0..cnt {
+            if off + 4096 > self.arena.len() as u64 {
+                break;
+            }
+            self.arena[off as usize..off as usize + 4096].fill(0);
+            pages.push(off);
+            off += 4096;
+        }
+        // The first page of the run is the next one handed out.
+        self.arena_free.extend(pages.iter().rev());
+    }
+
     /// A kfunc call (`call` with `BPF_PSEUDO_KFUNC_CALL`), by its model.
     fn kfunc(&mut self, pc: usize, btf_id: i32) -> Result<Step, Fault> {
         let a = [self.regs[1], self.regs[2], self.regs[3], self.regs[4], self.regs[5]];
@@ -985,6 +1116,11 @@ impl<'a> Machine<'a> {
                 let r = args.iter().fold(0x9e37_79b9u64, |h, &x| h.rotate_left(13) ^ x);
                 self.events.push(Event::Call { id: btf_id, args });
                 r
+            }
+            Kfunc::ArenaAlloc => self.arena_alloc(a[1], a[2] as u32 as u64, a[4]),
+            Kfunc::ArenaFree => {
+                self.arena_free_pages(a[1], a[2] as u32 as u64);
+                0
             }
             Kfunc::WqStart => match self.asyncs.get(&a[0]).and_then(|w| w.cb) {
                 Some(cb) => {
@@ -1082,7 +1218,10 @@ impl<'a> Machine<'a> {
                         self.regs[dst] = match i.src {
                             0 => lo | (hi32 << 32),
                             1 | 5 => MAP_HANDLE_BASE + lo,
-                            2 | 6 => self.map_direct(MAP_HANDLE_BASE + lo, hi32 as u32),
+                            2 | 6 => match self.input.arena.as_ref() {
+                                Some(a) if a.fd as u64 == lo => a.user_base.wrapping_add(hi32),
+                                _ => self.map_direct(MAP_HANDLE_BASE + lo, hi32 as u32),
+                            },
                             3 => SYM_BASE | lo,
                             4 => FUNC_TAG | ((pc as i64 + i.imm as i64 + 1) as u64 & 0xffff_ffff),
                             _ => return Err(Fault::BadInsn { pc, code: i.code }),
@@ -1241,6 +1380,15 @@ impl<'a> Machine<'a> {
             0x70 => a.wrapping_shr((b & (bits as u64 - 1)) as u32),
             0xc0 => (sa.wrapping_shr((b & (bits as u64 - 1)) as u32)) as u64,
             0x80 => (sa.wrapping_neg()) as u64,
+            0xb0 if is64 && use_reg && i.off == 1 && (i.imm == 1 || i.imm == 1 << 16) => {
+                // addr_space_cast: to the kernel form (as 1 -> 0) keeps the
+                // low 32 bits; to the user form (as 0 -> 1) puts the arena's
+                // upper half back on a non-NULL pointer.
+                let lo = zx(self.regs[i.src as usize], 32);
+                let hi = self.input.arena.as_ref().map_or(0, |a| a.user_base & !0xffff_ffff);
+                self.regs[dst] = if i.imm == 1 || lo == 0 { lo } else { hi | lo };
+                return Ok(());
+            }
             0xb0 => {
                 if use_reg && i.off != 0 {
                     let from = i.off as u32;
@@ -1371,6 +1519,7 @@ impl<'a> Machine<'a> {
 enum Loc {
     Ctx(usize),
     Stack(usize),
+    Arena(usize),
     Region(u64, usize),
 }
 
@@ -1390,6 +1539,11 @@ pub fn run(prog: &[u64], input: &Input) -> RunResult {
     let mut m = Machine::new(&insns, input);
     let outcome = m.run();
     let main_lo = (STACK_SIZE * (MAX_FRAMES - 1)) as usize;
+    let direct = m
+        .maps
+        .iter()
+        .filter_map(|(&h, st)| st.direct.as_ref().map(|(_, v)| (h.wrapping_sub(MAP_HANDLE_BASE) as u32, v.clone())))
+        .collect();
     RunResult {
         outcome,
         ctx: m.ctx,
@@ -1398,6 +1552,8 @@ pub fn run(prog: &[u64], input: &Input) -> RunResult {
         events: m.events,
         steps: m.steps,
         callbacks: m.callbacks,
+        arena: m.arena,
+        direct,
     }
 }
 

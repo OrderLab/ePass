@@ -27,9 +27,12 @@ use crate::mem::{FVec, Heap};
 pub enum Phase {
     Canonicalize,
     Optimize,
-    /// Enforcement passes; nothing loader-controllable runs after them.
+    /// Enforcement passes; nothing loader-controllable runs after them,
+    /// except a loader-only lowering (`arena_lower`), which the kernel host
+    /// refuses.
     Instrument,
-    /// Mandatory lowering before codegen; never loader-controllable.
+    /// Lowering before codegen: mandatory passes (never loader-controllable)
+    /// and loader-requested lowerings such as `arena_lower`.
     Finalize,
 }
 
@@ -173,8 +176,20 @@ pub static REGISTRY: &[PassInfo] = &[
     crate::passes::loop_counter::INFO,
     crate::passes::forget::INFO,
     crate::passes::flip::INFO,
+    crate::passes::arena_lower::INFO,
     crate::passes::lower_throw::INFO,
 ];
+
+/// Passes that only a loader can use: they depend on what the loader does
+/// besides compiling (`arena_lower`: the loader replaces the arena map
+/// before the program is loaded). The kernel host refuses them
+/// ([`Policy::set_kernel_host`]).
+pub const LOADER_ONLY: &[&str] = &["arena_lower"];
+
+/// Whether `name` is a loader-only pass.
+pub fn is_loader_only(name: &str) -> bool {
+    LOADER_ONLY.contains(&name)
+}
 
 pub fn find(name: &str) -> Option<&'static PassInfo> {
     REGISTRY.iter().find(|p| p.name == name)
@@ -345,6 +360,8 @@ pub struct Policy<'a> {
     pub allow_user_popt: bool,
     pub allow_ir: bool,
     pub allow_ecall: bool,
+    /// The host is the kernel: loader-only passes are refused.
+    pub kernel_host: bool,
     rules: FVec<'a, (&'static str, Rule<'a>)>,
 }
 
@@ -356,8 +373,20 @@ impl<'a> Policy<'a> {
             allow_user_popt: true,
             allow_ir: true,
             allow_ecall: false,
+            kernel_host: false,
             rules: FVec::new(heap),
         }
+    }
+
+    /// Mark the policy as the kernel's: a loader that names a loader-only
+    /// pass is refused (`Denied`), and a policy that forces one, or gives it
+    /// arguments, is invalid.
+    pub fn set_kernel_host(&mut self) -> Result<()> {
+        if self.rules.iter().any(|(n, r)| is_loader_only(n) && !matches!(r, Rule::Denied | Rule::Allowed(None))) {
+            return Err(Error::invalid_input("a loader-only pass cannot be forced or configured by the kernel policy"));
+        }
+        self.kernel_host = true;
+        Ok(())
     }
 
     /// Parse a policy string, e.g.
@@ -489,6 +518,9 @@ impl<'a> Pipeline<'a> {
             }
             if !info.user_controllable || info.mandatory {
                 return Err(Error::new(ErrorKind::Denied, "pass is not loader-controllable"));
+            }
+            if enable && policy.kernel_host && is_loader_only(info.name) {
+                return Err(Error::new(ErrorKind::Denied, "pass is loader-only and cannot run in the kernel"));
             }
             if req.iter().any(|(n, _, _)| *n == info.name) {
                 return Err(Error::invalid_input("pass named twice in popt"));

@@ -35,6 +35,9 @@ Register it in two places:
 - add `pub mod mul_to_shl;` to `passes/mod.rs`;
 - add `crate::passes::mul_to_shl::INFO` to `pm::REGISTRY`.
 
+A pass that only works together with something the loader does besides compiling (`arena_lower` needs the loader to
+replace a map before the load) is also listed in `pm::LOADER_ONLY`: the kernel host refuses it.
+
 The order is one topological sort of the registry: by phase first, then the constraints, then registration order. It never depends on the program or the options, and `registry_order` rejects cycles.
 
 ## Body

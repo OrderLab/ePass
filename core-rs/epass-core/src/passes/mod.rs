@@ -1,6 +1,7 @@
 //! Built-in passes. Each module exports an `INFO` descriptor for the
 //! registry in [`crate::pm`].
 
+pub mod arena_lower;
 pub mod clamp;
 pub mod const_prop;
 pub mod dce;

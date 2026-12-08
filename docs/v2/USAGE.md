@@ -112,7 +112,68 @@ You never specify the order: it's fixed by each pass's phase and its after/befor
 | `divmod_range` | instrument | off | a guard that cannot fire after an unsigned division or remainder by a constant, for verifiers without range tracking for them |
 | `loop_counter(N)` | instrument | off | bounds every loop by a counter (narrowing) |
 | `forget(...)`, `flip(...)` | instrument | off | verification-cost directives of the search driver `epass-tune` |
+| `arena_lower(...)` | finalize | off, loader-only | an arena program on one array map that the loader substitutes for the arena (below) |
 | `lower_throw` | finalize | mandatory | `throw` → release outstanding ringbuf reservations, then `ret throw_ret` |
+
+### `arena_lower`: arena programs without an arena
+
+`arena_lower` runs a program that uses a `BPF_MAP_TYPE_ARENA` on a kernel without arena (before 6.9), or in a program
+type that cannot call the arena's page kfuncs (they are sleepable before 7.x, so XDP and tc programs cannot allocate).
+The loader replaces the arena map by a `BPF_MAP_TYPE_ARRAY` with one entry, `BPF_F_MMAPABLE` and a value of
+`size + pad + 4096` bytes, and passes:
+
+```
+arena_lower(fd=<map fd>,size=<arena bytes>,pad=4096,hdr=<header offset>[,pages=<arena pages>],alloc=<kfunc id>,free=<kfunc id>)
+```
+
+| Option | Meaning |
+|---|---|
+| `fd` | the map fd that the program's `ld_imm64` instructions of the arena carry (required) |
+| `size` | arena bytes: a power of 2 from 4096 to 2^29 (the verifier's limit for a variable map-value offset) (required) |
+| `pad` | slack after the arena for constant offsets, 8 to 2^20 (default 4096) |
+| `hdr` | offset of the allocator header, 8-aligned, in `[size + pad, size + pad + 4056]` (default `size + pad`) |
+| `pages` | pages the allocator may hand out, 1 to `size / 4096` (default `size / 4096`): the arena map's own size when the loader rounded `size` up to a power of 2 |
+| `alloc`, `free` | BTF ids of the calls to lower as `bpf_arena_alloc_pages` / `bpf_arena_free_pages` (decimal or `0x`); a loader on a kernel without these kfuncs relocates the calls to `0x7ffffff1` / `0x7ffffff2`. Without them the calls stay. |
+
+Value layout: `[0, size)` the arena (globals at their arena offsets), `[size, size + pad)` slack, at `hdr` the header
+`u64 bump, u64 freelist (gen << 32 | page offset), u64 n_alloc, u64 n_free, u64 n_fail`. The loader copies the arena's
+globals to their arena offsets and sets `bump` to the first free page after them. Page 0 is never handed out: `bump` is
+at least 4096, an empty free list is offset 0, and a free of a pointer into page 0 is ignored.
+
+What the pass does:
+- every arena value becomes a 32-bit offset from the arena start: `addr_space_cast` (either direction) becomes `w = w`,
+  an arena global's `ld_imm64` its offset, NULL stays 0;
+- a dereference `[b + k]` of `s` bytes becomes `[heap + (b & (size - 1)) + k]` when `0 <= k <= pad - s`, else
+  `[heap + ((b + k) & (size - 1))]`, with `heap = ld_imm64 map_value(fd, 0)`; atomics mask to a multiple of their size;
+- the two kfunc calls become inline code on the header: one page from the free list (`cmpxchg`, 4 tries), else
+  `fetch_add` on `bump`; a free zeroes each page with `bpf_probe_read_kernel(page, 4096, NULL)` (a failed read
+  clears its destination: one helper call for the verifier, where a loop of 512 stores per page cost too much
+  verification work), links the pages and pushes the run (4 tries). A program that frees pages therefore needs
+  CAP_PERFMON for the helper, and lockdown of kernel reads refuses it;
+- the allocator's arguments go through a stack slot that an atomic add of 0 makes unknown to the verifier, so that the
+  inline code does not make the program's own values precise (a kfunc call does not either).
+
+Limitations:
+- pointers the program stores are offsets: user space reads them as offsets into the map value, not as addresses;
+- an access out of bounds wraps around inside the arena instead of faulting; a page that was never allocated (or was
+  freed) is ordinary map memory: a store to it is kept and a later load reads it back (natively the store is dropped
+  and the load reads 0); a freed page is zeroed when it is freed, so it reads 0 until something writes it;
+- a page kfunc call must pass the arena map itself (`&arena`, an `ld_imm64` of the map, also through a phi) as its
+  first argument, as the verifier requires natively; any other value (another map, a map pointer read from memory)
+  makes the pass fail, and the loader fails the load;
+- fixed-address allocation (`addr != 0`) returns NULL; a free releases at most 16 pages (the rest leak and count in
+  `n_fail`) and ignores a pointer into page 0; the first word of a page on the free list holds the list link (native
+  arena: a freed page reads 0);
+- verification cost: the verifier follows the inline allocator at every call; a constant-bound loop around allocation
+  calls costs about 600 processed instructions and 14 pending states per iteration, so it is refused after a few
+  hundred iterations (`The sequence of 8193 jumps is too complex`) where the native program loads;
+- a misaligned atomic on arena memory is rounded down to its size;
+- arena kfuncs other than these two are not lowered; a value that may be an arena pointer or another pointer on
+  different paths, an arena pointer reloaded from a stack slot without a new cast, or one that a subprogram receives
+  in kernel form and dereferences without casting it (functions are compiled one at a time) is left alone (the
+  verifier rejects the dereference); clang casts `__arena` pointers in the function that dereferences them;
+- **loader-only**: the kernel host refuses it (`-EPERM` for a loader that asks for it; a policy that forces it is
+  invalid), because only the loader can replace the map before `BPF_PROG_LOAD`.
 
 ## Administrator policy
 
@@ -127,6 +188,9 @@ Comma-separated items:
 | `+name[(args)]` | force a pass |
 | `-name` | deny a pass |
 | `name(args)` | admin default arguments |
+
+Loader-only passes (`arena_lower`) cannot be forced or given arguments by the kernel's policy, and a loader that asks the
+kernel for one gets `-EPERM`.
 
 How the policy and the loader's popt combine:
 

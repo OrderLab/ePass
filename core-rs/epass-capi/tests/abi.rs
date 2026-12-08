@@ -80,11 +80,13 @@ struct Call<'a> {
     policy: Option<&'a str>,
     facts: Option<&'a epass_facts>,
     requested: bool,
+    /// The kernel's preset (`EPASS_PRESET_KERNEL`) instead of user space's.
+    kernel: bool,
 }
 
 impl Default for Call<'_> {
     fn default() -> Self {
-        Call { prog: &[], ir: &[], gopt: "", popt: "", policy: None, facts: None, requested: true }
+        Call { prog: &[], ir: &[], gopt: "", popt: "", policy: None, facts: None, requested: true, kernel: false }
     }
 }
 
@@ -117,7 +119,7 @@ fn compile(c: &Counting, call: &Call<'_>) -> Res {
     let pol = call.policy.map(|s| epass_policy {
         str: s.as_ptr().cast(),
         len: s.len() as u32,
-        preset: EPASS_PRESET_USER,
+        preset: if call.kernel { EPASS_PRESET_KERNEL } else { EPASS_PRESET_USER },
         max_insns: 0,
         log_bytes: 0,
         max_bytes: 0,
@@ -222,6 +224,28 @@ fn policy_dispositions() {
     assert!(r.log.contains("gopt"), "log: {}", r.log);
     let r = compile(&c, &Call { prog: &p, popt: "nosuchpass", ..Call::default() });
     assert_eq!(r.rc, -22);
+}
+
+/// A loader-only pass (`arena_lower`: the loader replaces the arena map)
+/// runs for a user-space host and is refused by the kernel's preset, which
+/// also refuses a policy that forces it.
+#[test]
+fn the_kernel_refuses_a_loader_only_pass() {
+    let c = Counting::default();
+    let p = sample();
+    let popt = "arena_lower(fd=3,size=4096)";
+    let r = compile(&c, &Call { prog: &p, policy: Some("mode=optin"), popt, ..Call::default() });
+    assert_eq!(r.rc, 0, "log: {}", r.log);
+    let r = compile(&c, &Call { prog: &p, policy: Some("mode=optin"), popt, kernel: true, ..Call::default() });
+    assert_eq!(r.rc, -1, "log: {}", r.log);
+    assert!(r.log.contains("loader-only"), "log: {}", r.log);
+    let r = compile(&c, &Call { prog: &p, policy: Some("mode=optin"), popt: "!arena_lower", kernel: true, ..Call::default() });
+    assert_eq!(r.rc, 0, "log: {}", r.log);
+    let r = compile(&c, &Call { prog: &p, policy: Some("+arena_lower"), kernel: true, ..Call::default() });
+    assert_eq!(r.rc, -22, "log: {}", r.log);
+    let check = |s: &str| unsafe { epass_policy_check(epass_default_host(), s.as_ptr().cast(), s.len() as u32) };
+    assert_eq!(check("+arena_lower"), -22);
+    assert_eq!(check("-arena_lower"), 1 | EPASS_POLICY_IR | EPASS_POLICY_USER_POPT);
 }
 
 #[test]

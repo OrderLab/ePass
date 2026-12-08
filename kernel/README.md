@@ -83,7 +83,9 @@ by 6.12.120. Every other command keeps 6.12's attribute size (152 bytes).
 
 **Policy:** `/proc/sys/kernel/bpf_epass_policy`. Writing it requires CAP_SYS_ADMIN, and an invalid
 policy is refused. The default is `mode=optin`. The kernel takes no IR, so its policy has no IR
-switch: a policy that names `ir` is refused with `-EINVAL`. Examples:
+switch: a policy that names `ir` is refused with `-EINVAL`. The loader-only pass `arena_lower` (it needs
+the loader to replace the arena map) never runs in the kernel: a load that asks for it fails with `-EPERM`, and a
+policy that forces or configures it is refused with `-EINVAL`. Examples:
 
 ```bash
 echo 'mode=optin' > /proc/sys/kernel/bpf_epass_policy        # only requested programs

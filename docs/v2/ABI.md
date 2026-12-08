@@ -15,7 +15,7 @@ void epass_output_free(struct epass_output *out);
 int epass_policy_check(const struct epass_host *host, const char *str, u32 len);
 ```
 
-`epass_policy_check` validates a policy string and summarizes it. It returns the mode (`EPASS_MODE_OFF`, `_OPTIN` or `_ALWAYS`, masked by `EPASS_POLICY_MODE_MASK`) together with the flags `EPASS_POLICY_FORCED`, `EPASS_POLICY_IR` and `EPASS_POLICY_USER_POPT`, or a negative errno. The kernel calls it when the sysctl is written, and uses the mode and `EPASS_POLICY_FORCED` to skip `epass_compile` for programs ePass would not touch. The kernel takes bytecode only, so it also refuses a policy that names `ir`.
+`epass_policy_check` validates a policy string and summarizes it. It returns the mode (`EPASS_MODE_OFF`, `_OPTIN` or `_ALWAYS`, masked by `EPASS_POLICY_MODE_MASK`) together with the flags `EPASS_POLICY_FORCED`, `EPASS_POLICY_IR` and `EPASS_POLICY_USER_POPT`, or a negative errno. The kernel calls it when the sysctl is written, and uses the mode and `EPASS_POLICY_FORCED` to skip `epass_compile` for programs ePass would not touch. The kernel takes bytecode only, so it also refuses a policy that names `ir`; and it refuses a policy that forces or configures a loader-only pass (`arena_lower`).
 
 ## Return value
 
@@ -66,7 +66,7 @@ A compilation is deterministic and keeps no state between calls: the same input,
 **`epass_policy`** (NULL = permissive userspace policy and userspace limits)
 
 - `str`/`len`: the policy string (see [USAGE.md](USAGE.md#administrator-policy)).
-- `preset`: `EPASS_PRESET_USER` or `EPASS_PRESET_KERNEL`.
+- `preset`: `EPASS_PRESET_USER` or `EPASS_PRESET_KERNEL`. Under the kernel preset a popt that names a loader-only pass (`arena_lower`) is refused (`-EPERM`).
 
 | Limit | Kernel preset | User preset |
 |---|---|---|

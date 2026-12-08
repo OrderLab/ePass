@@ -38,7 +38,7 @@ fn registry_order_is_valid_and_deterministic() {
     let got: Vec<_> = order.iter().map(|&i| REGISTRY[i].name).collect();
     assert_eq!(
         got,
-        ["dump_ir", "frame_align", "stack_promote", "const_prop", "phi", "zext_elim", "zext_args", "ptr_bool", "ctx_cse", "ext_cse", "edge_eq", "undef_init", "remat", "sdiv_lower", "dce", "xadd_dead", "clamp", "divmod_range", "loop_counter", "forget", "flip", "lower_throw"]
+        ["dump_ir", "frame_align", "stack_promote", "const_prop", "phi", "zext_elim", "zext_args", "ptr_bool", "ctx_cse", "ext_cse", "edge_eq", "undef_init", "remat", "sdiv_lower", "dce", "xadd_dead", "clamp", "divmod_range", "loop_counter", "forget", "flip", "arena_lower", "lower_throw"]
     );
 }
 

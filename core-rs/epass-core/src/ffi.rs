@@ -421,11 +421,14 @@ unsafe fn run_request<'h>(
     gopt: Gopt,
 ) -> Result<Outcome<'h>> {
     let heap = ctx.heap;
-    let policy = match pol {
+    let mut policy = match pol {
         // SAFETY: the policy string is valid for its length (contract).
         Some(p) if p.len > 0 => Policy::parse(unsafe { text(p.str, p.len) }?, heap)?,
         _ => Policy::permissive(heap),
     };
+    if pol.is_some_and(|p| p.preset == EPASS_PRESET_KERNEL) {
+        policy.set_kernel_host()?;
+    }
     // SAFETY: as above.
     let popt: &str = unsafe { text(inp.popt, inp.popt_len) }?;
     let mut prog: FVec<'h, BpfInsn> = FVec::new(heap);
@@ -543,7 +546,8 @@ pub unsafe extern "C" fn epass_policy_check(host: *const epass_host, s: *const c
         Ok(t) => t,
         Err(e) => return e.errno(),
     };
-    let summary = match Policy::parse(text, &heap) {
+    // The administrator policy of the kernel host (its sysctl).
+    let summary = match Policy::parse(text, &heap).and_then(|mut p| p.set_kernel_host().map(|()| p)) {
         Ok(p) => {
             let mode = match p.mode {
                 crate::pm::Mode::Off => 0,
