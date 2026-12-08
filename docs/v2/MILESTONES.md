@@ -1,6 +1,6 @@
 # ePass v2 milestones
 
-This is the implementation plan for the agreed design in [`design.md`](../design.md). Each milestone is one commit (or a short series of commits) on the `refactor/kernel` branch, pushed when its exit criteria pass. The tree builds and `cargo test --release --workspace` passes at the end of every milestone.
+This is the implementation plan for the agreed design in [`design.md`](../design.md). Each milestone is one commit (or a short series of commits), pushed when its exit criteria pass. The tree builds and `cargo test --release --workspace` passes at the end of every milestone.
 
 ## Decisions taken at plan time (2026-09-30)
 
@@ -114,3 +114,13 @@ Recorded as each milestone lands. The M6 docs fold these in.
   - In-kernel ePass compiles all 121 programs of the accepted objects. The xlated total is 54,136 → 53,440 bytes.
   - The policy and IR cases pass in the selftest (56/56), and dmesg is clean.
 - **Code size.** ePass sometimes grows programs (19 of 81 objects, worst +29%). The cause is a repeated constant phi input that gets materialized on every incoming edge. Hoisting such constants is the next codegen item.
+
+### Linux 6.12 port of M7/M8 (2026-12-08)
+
+- **Kernel base: Linux 6.12.120**, the project's one kernel. The in-kernel integration is the branch `linux-6.12-epass` of OrderLab/ePass-kernel on top of the unmodified `linux-6.12`: the uapi fields, the hooks and glue, and the generated copy of the current core as a commit of its own. The default kernel (submodule on `linux-6.12`) stays unmodified; the 7.2.8 branch (`refactor/kernel`) is superseded. The decisions of M7 that differ:
+  - **No IR input.** The kernel takes bytecode and option strings only; the ePass IR is a user-space format. The uapi has `epass_gopt`, `epass_popt` and their lengths, no IR fields; a policy that names `ir` is refused.
+  - **Attribute layout.** The ePass fields keep the offsets ePass-libbpf uses on every kernel (168 to 192), after the 20 bytes of `fd_array_cnt`, `signature`, `signature_size` and `keyring_id`, which 6.12 does not implement (`epass_reserved`). Loads that set them are rejected as by 6.12.120 (`-EINVAL` for `fd_array_cnt`, `-E2BIG` for the others); every other command keeps 6.12's attribute size. Both sides assert the offsets at compile time. `bpf_prog_load_opts` lost `epass_ir`/`epass_ir_len`.
+  - **Subprograms.** Programs with bpf-to-bpf calls and callbacks are compiled in the kernel too. The glue passes the function starts of `func_info`, remaps `func_info` and `line_info` (records of a function ePass leaves out are dropped) and gives the remapped copy to every reader in the verifier (`check_btf_func_early`, `check_btf_func`, `check_btf_line`); malformed records are left to the verifier with the original program.
+  - **Facts.** `void` helpers and kfuncs are `EPASS_RET_VOID`; struct_ops programs get the struct_ops' own helper prototypes, freplace programs their target's. An argument the verifier does not check (`ARG_DONTCARE`) but the helper reads stays optional (the core extends a host signature to the built-in arity).
+  - **Kernel stack.** The core ran up to 12 KB deep on the 16 KB kernel stack (13.1 KB with the syscall path). A summary built on the stack, a recursive sort and analysis frames stacked under the compile driver were the cause; after the fix the deepest compilation measured is 9.8 KB (core 8.8 KB) on the 6.12.120 known-good set.
+- **Acceptance** (docs/v2/ACCEPTANCE.md): 2,645 programs of the 6.12.120 known-good set. Not requested under `mode=optin`: verdict and verified instructions as on the unmodified kernel for all. Requested through libbpf's kernel mode, and under `mode=always`: no program that loads without ePass is rejected; the kernel's output equals the libbpf hook's for every program both compile (one arena program differs only in its per-load arena address).

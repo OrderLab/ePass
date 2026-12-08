@@ -122,7 +122,7 @@ Comma-separated items:
 |---|---|
 | `mode=off\|optin\|always` | ePass never runs / runs when the loader asks or a pass is forced / runs on every program |
 | `user_popt=0\|1` | loaders may pass popt |
-| `ir=0\|1` | loaders may submit IR instead of bytecode |
+| `ir=0\|1` | loaders may submit IR instead of bytecode (user space only: the kernel takes bytecode only and refuses a policy that names `ir`) |
 | `ecall=0\|1` | allow ePass-internal calls in IR |
 | `+name[(args)]` | force a pass |
 | `-name` | deny a pass |
@@ -139,7 +139,7 @@ How the policy and the loader's popt combine:
 **Failure:**
 
 - Bytecode input where every pass is optional fails open: the original program is loaded and the error is logged.
-- IR input, or any forced pass, fails closed: the load is rejected.
+- IR input (user space), or any forced pass, fails closed: the load is rejected.
 - An interrupt (a fatal signal in the kernel) always rejects.
 
 ## libbpf (userspace and kernel mode)
@@ -160,9 +160,9 @@ sudo LIBBPF_ENABLE_EPASS=1 \
 - `LIBBPF_EPASS_DUMP_DIR=<dir>` writes `<object>__<program>.in.bin`, `.out.bin` and `.offsets` for each program ePass compiles.
 - With `LIBBPF_ENABLE_AUTORELOAD=1`, a verifier rejection of ePass's output retries with the original instructions and records.
 
-**Kernel mode** (only on a kernel with the in-kernel integration, branch `refactor/kernel` of ePass-kernel; the default Linux 6.12 kernel rejects `BPF_F_EPASS`). Add `LIBBPF_EPASS_KERNEL=1` and libbpf doesn't run ePass itself. It loads with `BPF_F_EPASS` and passes `LIBBPF_EPASS_GOPT`/`LIBBPF_EPASS_POPT` in the new `BPF_PROG_LOAD` fields. The kernel then runs ePass under its policy and remaps line_info itself; see [kernel/README.md](../../kernel/README.md).
+**Kernel mode** (only on a kernel with the in-kernel integration, branch `linux-6.12-epass` of ePass-kernel; the default, unmodified Linux 6.12.120 rejects `BPF_F_EPASS`). Add `LIBBPF_EPASS_KERNEL=1` and libbpf doesn't run ePass itself. It loads with `BPF_F_EPASS` and passes `LIBBPF_EPASS_GOPT`/`LIBBPF_EPASS_POPT` in the new `BPF_PROG_LOAD` fields. The kernel then runs ePass on the bytecode under its policy and remaps func_info and line_info itself; see [kernel/README.md](../../kernel/README.md).
 
-- Programs can also set the options directly: `bpf_prog_load_opts` has `epass_gopt`, `epass_popt`, `epass_ir` and `epass_ir_len`.
+- Programs can also set the options directly: `bpf_prog_load_opts` has `epass_gopt` and `epass_popt`. The kernel takes bytecode only; the ePass IR is a user-space format: compile an IR blob to bytecode in user space first (`epass_compile()` of `libepass`, or `epasstool read`).
 - ePass-bpftool works in both modes through the same variables, e.g. `LIBBPF_ENABLE_EPASS=1 LIBBPF_EPASS_KERNEL=1 bpftool prog loadall prog.o /sys/fs/bpf/p`.
 
 ## Repair and search drivers (`epass-repair`)

@@ -1,13 +1,14 @@
 # Kernel development environment
 
-V2 lives on ePass **`dev`**, where CI runs; ePass `refactor/kernel` is kept at
-the same commit. The kernel is ePass-kernel **`linux-6.12`**: unmodified Linux
-6.12.120, and ePass runs in user space (the libbpf hook and `libepass`). The
-in-kernel integration is kept on ePass-kernel `refactor/kernel` (Linux 7.2.8);
-it is not re-synced with the current core and is not the default
-([`kernel/README.md`](../kernel/README.md)). The v1 userspace Rust
-implementation is on ePass `main`. Use this checkout directly; no additional
-worktrees are needed:
+V2 lives on ePass **`dev`**, where CI runs. The default kernel is ePass-kernel
+**`linux-6.12`**: unmodified Linux 6.12.120, and ePass runs in user space (the
+libbpf hook and `libepass`). The in-kernel integration is the ePass-kernel
+branch **`linux-6.12-epass`**: the same Linux 6.12.120 with ePass inside
+`BPF_PROG_LOAD`, synced with the current core; it is not the default and is
+selected with `EPASS_KERNEL_TREE` ([`kernel/README.md`](../kernel/README.md)).
+It supersedes the earlier Linux 7.2.8 integration on ePass-kernel
+`refactor/kernel`. The v1 userspace Rust implementation is on ePass `main`.
+Use this checkout directly; no additional worktrees are needed:
 
 ```text
 ~/ePass/                            ePass dev (v2); helpers and these notes
@@ -18,7 +19,7 @@ worktrees are needed:
 This checkout's submodules are initialized at their recorded revisions,
 including its kernel submodule, which is the kernel tree the helpers use.
 `EPASS_KERNEL_TREE` selects another tree, for example a checkout of
-`refactor/kernel`: the helpers tell the two kinds of tree apart by the file
+`linux-6.12-epass`: the helpers tell the two kinds of tree apart by the file
 `kernel/bpf/epass/epass_core.rs` (see "In-kernel ePass" below).
 
 Each submodule is pinned at the head of its own branch. Commit submodule
@@ -26,7 +27,7 @@ changes on that branch and push it before committing the new pointer here:
 
 | Submodule | Branch |
 |---|---|
-| `third-party/ePass-kernel` | `linux-6.12` (the in-kernel integration is on `refactor/kernel`) |
+| `third-party/ePass-kernel` | `linux-6.12` (the in-kernel integration is the branch `linux-6.12-epass`) |
 | `third-party/ePass-libbpf` | `refactor/kernel` |
 | `third-party/ePass-bpftool` | `rs` |
 | `third-party/ePass-falcolib` | `master` |
@@ -35,25 +36,23 @@ changes on that branch and push it before committing the new pointer here:
 ## Rust migration
 
 The default kernel is built without Rust. The in-kernel integration (kernel
-branch `refactor/kernel`) requires it: `CONFIG_BPF_EPASS` depends on
+branch `linux-6.12-epass`) requires it: `CONFIG_BPF_EPASS` depends on
 `BPF_SYSCALL && RUST`. The shared compiler has been migrated in v2:
 
 - `core-rs/epass-core` is `#![no_std]`, dependency-free, uses fallible allocation
   through a host interface, and exports `epass_compile`.
 - `epass-std` provides userspace allocation, time and logging; `epass-capi`
   supplies the userspace C library.
-- On `refactor/kernel`, kernel C glue supplies the kernel host callbacks and
+- On `linux-6.12-epass`, kernel C glue supplies the kernel host callbacks and
   calls the same Rust core. `kernel/sync-core.sh <kernel-tree>` copies the
-  shared source into `kernel/bpf/epass/`; the text parser is omitted from the
-  kernel build.
-- That generated copy is at core revision `4b4100a` and has not been
-  re-synced with the current core.
+  shared source into `kernel/bpf/epass/` (a commit of its own); the text parser
+  is omitted from the kernel build. The kernel takes bytecode only.
 
 This migration is absent from v1 (`main`); its `epass-ir` crate uses `std`. Historical
 MSan, counter and masking passes are not in the v2 pass registry. bpf-to-bpf
-calls/callbacks are unsupported in that kernel copy (the current core compiles
-them in userspace); optional processing can fall back to the original bytecode.
-See the v2 `kernel/README.md` for policy and CO-RE limits.
+calls and callbacks are compiled in user space and in the kernel; optional
+processing can fall back to the original bytecode. See the v2
+`kernel/README.md` for policy, CO-RE and resource limits.
 
 The v1 core shifts direct r10-relative loads/stores when adding stack
 space, while arithmetic-derived pointers keep their old offsets (D9 in
@@ -69,7 +68,7 @@ ePass targets one Rust toolchain, **1.93.1**, pinned in
 [`rust-toolchain.toml`](../rust-toolchain.toml) with `rust-src`, rustfmt,
 Clippy, rust-analyzer, and `x86_64-unknown-none`. `core-rs` and CI use it, and
 so does the kernel build of an in-kernel tree; no other version is tested,
-including Linux 7.2's minimum rustc. The default kernel build uses no Rust (it
+including the kernel's minimum rustc. The default kernel build uses no Rust (it
 needs Clang/LLD, pahole for BTF and `bc`); only `libepass` is built by cargo.
 Rust 1.93.1 uses LLVM 21.1.8, matching the Clang/LLVM/libclang 21 packages.
 Bindgen 0.72.1 supplies the in-kernel tree's generated bindings.
@@ -88,7 +87,7 @@ sudo apt-get install -y build-essential bc bison flex clang llvm lld \
   libelf-dev libssl-dev libbpf-dev zlib1g-dev libzstd-dev libcap-dev \
   libncurses-dev pkg-config cmake ninja-build cpio rsync dwarves gdb \
   qemu-system-x86 qemu-utils cloud-image-utils busybox-static python3 shellcheck
-# only to build an in-kernel (refactor/kernel) tree:
+# only to build an in-kernel (linux-6.12-epass) tree:
 sudo apt-get install -y libclang-dev llvm-21-dev bindgen
 ```
 
@@ -193,17 +192,19 @@ build) is refused: move it away or use another `EPASS_DEV_DIR`.
 ### In-kernel ePass
 
 A kernel tree that contains `kernel/bpf/epass/epass_core.rs` (the
-`refactor/kernel` branch of ePass-kernel, Linux 7.2.8) is built as before: select
-it with `EPASS_KERNEL_TREE`. `configure` merges the kernel's `epass.config`,
-`qemu.config` and `scripts/dev/epass-kernel.config` (Rust, `BPF_EPASS`, the
+`linux-6.12-epass` branch of ePass-kernel, Linux 6.12.120) is built with ePass:
+select it with `EPASS_KERNEL_TREE`. `configure` merges the kernel's
+`epass.config`, `qemu.config`, `scripts/dev/bpf.config` (the same BPF features as
+a stock tree) and `scripts/dev/epass-kernel.config` (Rust, `BPF_EPASS`, the
 `-epass` suffix), needs Rust and bindgen, and checks that `RUST=y`,
-`BPF_EPASS=y` and BTF stayed enabled; `doctor` also runs `make rustavailable`.
-`tests` builds `epass_selftest` and the other tools of `kernel/tests/build.sh`,
-and `smoke` runs the kernel selftest in the initramfs: it compares kernel and
-userspace output and exercises bytecode/IR input, verifier logs, errors and
-administrator policies. In the cloud guest, use
-`scripts/dev/epass-dev ssh 'sudo /artifacts/epass_selftest /artifacts'`. That
-integration is not re-synced with the current core.
+`BPF_EPASS=y`, BTF and the options of `bpf.config` stayed enabled; `doctor` also
+runs `make rustavailable`. `tests` builds `epass_selftest` and the other tools of
+`kernel/tests/build.sh`, and `smoke` runs the kernel selftest in the initramfs:
+it compares kernel and user-space output (programs with subprograms and
+callbacks included) and exercises the attribute layout, the refusal of IR,
+verifier logs, errors, administrator policies and an unprivileged loader. In
+the cloud guest, use
+`scripts/dev/epass-dev ssh 'sudo /artifacts/epass_selftest /artifacts'`.
 
 For the complete v2 compiler gates:
 
@@ -232,7 +233,19 @@ Agent onboarding and checkout rules are in [`../AGENTS.md`](../AGENTS.md).
   errors. With `LIBBPF_EPASS_KERNEL=1` the load fails with `EINVAL`, because
   the stock kernel has no `BPF_F_EPASS`.
 
-## Verified on a fresh Ubuntu 26.04 host: in-kernel ePass (2026-11-30)
+## Verified on an Ubuntu 26.04 host: in-kernel ePass on Linux 6.12.120 (2026-12-08)
+
+- ePass `dev` with this change, Rust 1.93.1 only: the release workspace build and
+  every `check.sh` gate pass.
+- ePass-kernel `linux-6.12-epass`: `epass-dev doctor`, `configure`, `build`,
+  `tests`, `smoke`, `image`, `vm` and `ssh` pass with `JOBS=8`; the build has no
+  warnings (the Rust core included) and boots as `6.12.120-epass+`, with
+  Rust/ePass/BTF enabled.
+- The smoke and Ubuntu guests both pass the kernel selftest with no failure.
+  `dmesg` reports no ePass or BPF errors; the only warning is the kernel's
+  Spectre notice when the selftest enables unprivileged BPF.
+
+## Verified on a fresh Ubuntu 26.04 host: in-kernel ePass on Linux 7.2.8, the earlier base (2026-11-30)
 
 - ePass `dev`, Rust 1.93.1 only: the release workspace build and every
   `check.sh` gate pass (87 tests, one intentionally ignored by the suite).

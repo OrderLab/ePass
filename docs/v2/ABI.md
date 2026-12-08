@@ -15,7 +15,7 @@ void epass_output_free(struct epass_output *out);
 int epass_policy_check(const struct epass_host *host, const char *str, u32 len);
 ```
 
-`epass_policy_check` validates a policy string and summarizes it. It returns the mode (`EPASS_MODE_OFF`, `_OPTIN` or `_ALWAYS`, masked by `EPASS_POLICY_MODE_MASK`) together with the flags `EPASS_POLICY_FORCED`, `EPASS_POLICY_IR` and `EPASS_POLICY_USER_POPT`, or a negative errno. The kernel calls it when the sysctl is written, and uses the summary to skip `epass_compile` for programs ePass would not touch.
+`epass_policy_check` validates a policy string and summarizes it. It returns the mode (`EPASS_MODE_OFF`, `_OPTIN` or `_ALWAYS`, masked by `EPASS_POLICY_MODE_MASK`) together with the flags `EPASS_POLICY_FORCED`, `EPASS_POLICY_IR` and `EPASS_POLICY_USER_POPT`, or a negative errno. The kernel calls it when the sysctl is written, and uses the mode and `EPASS_POLICY_FORCED` to skip `epass_compile` for programs ePass would not touch. The kernel takes bytecode only, so it also refuses a policy that names `ir`.
 
 ## Return value
 
@@ -57,6 +57,7 @@ Output buffers are allocated through the same host. `out->host` remembers it, so
 - `flags`: `EPASS_FACTS_UNKNOWN_CALLS` accepts calls of unknown signature, assuming r1..r5 are live. This is userspace only; the kernel always knows its helpers.
 - `helper(ctx, id, sig)` and `kfunc(ctx, btf_id, fd_idx, sig)` return 0 and fill `struct epass_sig { nargs, optional_from, ret }`, or nonzero for unknown.
   - A NULL `helper` callback uses ePass's built-in table (ids 1..211).
+  - A helper signature with fewer arguments than the built-in table's gets the missing ones as optional arguments: a helper may read an argument the verifier does not check (`ARG_DONTCARE` in the kernel's prototype, e.g. `bpf_trace_printk`'s format arguments).
   - A NULL `kfunc` callback knows no kfuncs.
   - `ret` is one of `EPASS_RET_SCALAR`, `_MAP_VALUE_OR_NULL`, `_MEM_OR_NULL`, `_PTR`, `_VOID` (r0 is not initialised after the call).
 
@@ -76,7 +77,7 @@ A zero field takes the preset's value.
 
 **`epass_input`**
 
-- `insns`/`insn_cnt` (bytecode, bit-compatible with `struct bpf_insn`) or `ir`/`ir_len` (a binary IR blob), never both.
+- `insns`/`insn_cnt` (bytecode, bit-compatible with `struct bpf_insn`) or `ir`/`ir_len` (a binary IR blob, a user-space format: the kernel glue passes bytecode only), never both.
 - `gopt`/`gopt_len` and `popt`/`popt_len`: option strings. They don't need to be NUL-terminated and may be NULL with length 0.
 - `flags`: `EPASS_IN_REQUESTED` says the loader asked for ePass (this matters under `mode=optin`).
 - `func_starts`/`func_cnt` (optional, zero when unused): slots where a function starts that only BTF `func_info` knows, such as an exception callback; calls and function references identify every other function.
@@ -87,7 +88,7 @@ A zero field takes the preset's value.
 - `offsets`, `offsets_cnt`: `offsets_cnt == insn_cnt_in + 1`. `offsets[i]` is the output index of original instruction slot `i`.
   - Removed instructions map to the next surviving one.
   - `offsets[0] == 0` and `offsets[insn_cnt_in] == insn_cnt`.
-  - The map is **not monotonic** in general, because block layout may reorder code. A loader remapping `line_info` (which must be strictly increasing) sorts by the new offset and keeps one record per offset; see `epass_remap_recs` in ePass-libbpf.
+  - The map is **not monotonic** in general, because block layout may reorder code. A loader remapping `func_info` and `line_info` (which must be strictly increasing) sorts by the new offset, keeps one record per offset and drops the records of a function that was left out (new offset not below `insn_cnt`); see `epass_remap_recs` in ePass-libbpf and `epass_remap_recs()` in the kernel's `kernel/bpf/epass.c`.
   - `core_relos` targets must not be rewritten by passes. Kernel glue that sees `core_relos` keeps the original program.
 - `log`, `log_len`, `error`.
 

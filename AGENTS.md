@@ -7,16 +7,17 @@ integration code. Check the current Git branch: the implementations differ.
   `deprecated/core/`.
 - `dev`: v2, shared `no_std` Rust in `core-rs/epass-core`, userspace host in
   `epass-std`, C ABI in `epass-capi`, and integration scripts in `kernel/`. CI
-  runs on pushes to `dev` and `main`. `refactor/kernel` points at the same
-  commit; keep it in step when pushing `dev`.
+  runs on pushes to `dev` and `main`.
 - `OrderLab/ePass-kernel`, branch `linux-6.12`: unmodified Linux 6.12.120, the
   default kernel (submodule `third-party/ePass-kernel`). ePass runs in user
   space: the hook in `third-party/ePass-libbpf` (`LIBBPF_ENABLE_EPASS=1`) and
   the static library `libepass` from `core-rs/epass-capi`.
-- `OrderLab/ePass-kernel`, branch `refactor/kernel`: Linux 7.2.8 with the
-  in-kernel integration (Rust ePass object, C glue in `kernel/bpf/epass.c`).
-  It is kept, but it is not re-synced with the current core. `kernel/sync-core.sh`
-  and `kernel/tests` belong to it.
+- `OrderLab/ePass-kernel`, branch `linux-6.12-epass`: the same Linux 6.12.120
+  with the in-kernel integration (Rust ePass object generated from the current
+  core, C glue in `kernel/bpf/epass.c`); select it with `EPASS_KERNEL_TREE`.
+  The kernel takes bytecode only; the IR is a user-space format.
+  `kernel/sync-core.sh` and `kernel/tests` belong to it. The earlier Linux 7.2.8
+  integration (ePass-kernel `refactor/kernel`) is superseded.
 
 Use this checkout on `dev`; do not create additional worktrees.
 The kernel checkout is the submodule `third-party/ePass-kernel`; there is no
@@ -30,10 +31,11 @@ version or an MSRV gate. The default kernel is built without Rust.
 Commit submodule changes on that submodule's own branch (table in
 `docs/DEV_ENVIRONMENT.md`) and push it before committing the new pointer here.
 
-Edit compiler sources in v2 `core-rs/epass-core`. Only the `refactor/kernel`
+Edit compiler sources in v2 `core-rs/epass-core`. Only the `linux-6.12-epass`
 kernel branch has a generated copy of the core; there, `kernel/sync-core.sh
-<kernel-tree>` updates it and generated `kernel/bpf/epass/*.rs` must not be
-edited directly. The deprecated C `gen_kernel.sh` is unrelated to the v2
+<kernel-tree>` updates it (commit it on its own) and generated
+`kernel/bpf/epass/*.rs` must not be edited directly. The core runs on the
+kernel stack there: keep its frames small. The deprecated C `gen_kernel.sh` is unrelated to the v2
 integration and overwrites kernel files.
 
 For v2 compiler changes, build the release workspace and run
@@ -43,10 +45,11 @@ user-space path, use `scripts/dev/epass-dev configure`, `build`, `tests`, and
 static loader on `third-party/ePass-libbpf` and the `core-rs/bpftests`
 programs, and `smoke` loads each program in a disposable guest with ePass off
 and on. The script detects an in-kernel tree (it has
-`kernel/bpf/epass/epass_core.rs`) and then behaves as for Linux 7.2.8: check
-that final `.config` retains `RUST=y`, `BPF_EPASS=y`, and BTF; the script does.
-For the default kernel it checks BTF and the BPF options in
-`scripts/dev/bpf.config`.
+`kernel/bpf/epass/epass_core.rs`) and then also merges the tree's
+`epass.config` and `scripts/dev/epass-kernel.config`, builds with Rust, and
+checks that the final `.config` retains `RUST=y`, `BPF_EPASS=y`, and BTF; for
+such a tree `tests` builds `kernel/tests` and `smoke` runs the kernel selftest.
+For every tree it checks BTF and the BPF options in `scripts/dev/bpf.config`.
 Artifacts live outside the repositories in `~/.local/share/epass-dev`.
 
 Run BPF load tests and policy changes in the QEMU guests. Kernel installation

@@ -1,8 +1,88 @@
 # ePass v2 acceptance (M8)
 
-Date: 2026-09-30. Kernel: Linux 7.2.8 with ePass (OrderLab/ePass-kernel `refactor/kernel`, `7.2.8-epass+`, `CONFIG_BPF_EPASS=y`, clang 21 / `LLVM=1`), in an incus VM (Ubuntu noble, 16 vCPUs, 16 GiB). The raw results are in [acceptance-results.csv](acceptance-results.csv).
+## Linux 6.12.120 (2026-12-08)
 
-## Procedure
+Kernel: Linux 6.12.120 with ePass (OrderLab/ePass-kernel `linux-6.12-epass`, `6.12.120-epass+`,
+`CONFIG_BPF_EPASS=y`, clang 21 / `LLVM=1`, Rust 1.93.1), built from the configuration of the
+unmodified 6.12.120 evaluation guests plus `kernel/configs/epass.config` (the two configurations
+differ only in Rust, ePass and the release suffix). Guests: QEMU/KVM, Ubuntu 24.04 minimal cloud
+image, 4 vCPUs, 6 GiB; the reference is an unmodified 6.12.120 guest with the same base
+configuration.
+
+### Procedure
+
+1. `scripts/dev/epass-dev` with `EPASS_KERNEL_TREE` on the branch: `configure`, `build`, `tests`,
+   `smoke` (the kernel selftest), `image`, `vm`, `ssh` (in the cloud guest the selftest again).
+2. The programs: the 6.12.120 known-good set of the evaluation, 2,645 programs (690 objects) that
+   the unmodified kernel accepts with veristat. `epass_accept` (`kernel/tests/build.sh`) loads each
+   program on its own with ePass-libbpf and records the verdict, the errno, the verified
+   instruction count and hashes of what the kernel kept (xlated instructions, `func_info`,
+   `line_info`; map ids and kernel addresses that differ between two loads are normalised). It
+   loads 2,430 of them on the unmodified kernel; the others need what veristat sets up (attach
+   targets, struct_ops maps), and fail identically in every run below.
+3. Runs, each on a clean bpffs:
+   - **vanilla**: unmodified 6.12.120, no ePass;
+   - **optin**: the ePass kernel, policy `mode=optin`, no ePass in the loader;
+   - **kernel**: `mode=optin`, `LIBBPF_ENABLE_EPASS=1 LIBBPF_EPASS_KERNEL=1 LIBBPF_EPASS_GOPT=verbose=2`
+     (in-kernel ePass, requested);
+   - **user**: `mode=optin`, `LIBBPF_ENABLE_EPASS=1 LIBBPF_EPASS_GOPT=verbose=2` (the libbpf hook on
+     the same kernel: the reference output);
+   - **always**: `mode=always`, no ePass in the loader.
+
+### Results
+
+| Check | Result |
+|---|---|
+| optin, nothing requested, vs vanilla | 2,645 of 2,645: same verdict and errno; 2,430 accepted, all with the same verified instruction count |
+| kernel mode: accepted without ePass, rejected with it | 0 of 2,430 (none gained) |
+| kernel mode: ePass outcome | 2,496 compiled, 11 loaded unchanged after an ePass failure, 138 without an ePass outcome (the load fails before the verifier or ePass is skipped) |
+| always: accepted without ePass, rejected with it | 0 of 2,430; output equal to kernel mode for 2,429 |
+| kernel output vs the libbpf hook's | identical for 2,417 programs (instructions and records) |
+
+The differences between the kernel's output and the hook's, by cause:
+
+| Programs | Kernel | Hook | Cause |
+|---|---|---|---|
+| 10 | original | compiled | the kernel preset's 64 MB compiler heap (programs of 2,400 to 43,000 instructions; the hook has 4 GB) |
+| 1 | original | compiled | a helper call in code that never runs, unknown to the program type: the kernel knows its helpers, the hook accepts unknown calls |
+| 1 | original | compiled | 79,684 instructions, over the kernel preset's 65,536: loaded unchanged |
+| 1 | compiled | compiled | the same instructions; the program's arena globals sit at a different user address in each load |
+
+The kernel's helper facts are the verifier's prototypes, the hook's are ePass's built-in table.
+They differ for 32 of the 211 helpers: return classes for 29 (the built-in table has wrong
+pointer/scalar classes for a few ids and lacks the socket, storage and per-cpu pointer returns),
+and `bpf_get_cgroup_classid` takes no argument in some program types. A verifier prototype that
+leaves an argument unchecked (`bpf_trace_printk`'s format arguments, the flags of
+`bpf_get_branch_snapshot`) gets it as an optional argument, so it stays live. None of these
+differences changed the output of a program of this set.
+
+**Selftest** (`epass_selftest`): 94 of 94 checks pass in the initramfs, in the cloud guest and on
+the acceptance kernel (kernel output byte-identical to user space for straight-line code, a loop,
+bpf-to-bpf calls with and without BTF, a callback, a function ePass leaves out, `void` calls before
+a shared exit; the attribute layout and the fields of later kernels; the refusal of IR; policies;
+an unprivileged loader).
+
+**Fields of later kernels** (`epass_selftest foreign`, the same on the unmodified kernel and on the
+ePass kernel, with and without `BPF_F_EPASS`): `fd_array_cnt` `-EINVAL`, `signature`,
+`signature_size`, `keyring_id` and anything past the ePass fields `-E2BIG`.
+
+**Kernel context.** The deepest kernel stack use of a compilation over the set is 9,832 bytes of
+16,384 (8,752 below the glue), measured by clearing the unused stack before each compilation and
+finding the deepest written word afterwards; a compilation takes at most 64 ms (12,231
+instructions). A long compilation yields and stops on a fatal signal (`epass_selftest interrupt`,
+65,000 instructions, 37 ms of compilation and 6 ms of verification): of 10 loaders killed in the
+middle of such loads, 8 were inside the compiler (it returned `-EINTR`), and each died at most
+5.3 ms after `SIGKILL` (119 ms of a 310 ms compilation on the KASAN kernel). A kernel with KASAN, lock proving and atomic-sleep debugging runs the selftest and
+the kernel, user and always runs of the set with a `dmesg` free of reports; the only warning in
+any run is the Spectre notice when the selftest enables unprivileged BPF.
+
+The full-corpus repetition (the BCF set and the compiler matrix) is not part of this report.
+
+## Linux 7.2.8, the earlier base (2026-09-30)
+
+Kernel: Linux 7.2.8 with ePass (OrderLab/ePass-kernel `refactor/kernel`, `7.2.8-epass+`, `CONFIG_BPF_EPASS=y`, clang 21 / `LLVM=1`), in an incus VM (Ubuntu noble, 16 vCPUs, 16 GiB). This integration is superseded by the Linux 6.12.120 branch above. The raw results are in [acceptance-results.csv](acceptance-results.csv).
+
+### Procedure
 
 1. Build and boot the kernel in the VM ([kernel/README.md](../../kernel/README.md)).
 2. Build the test tools on the host (all static). This produces:
@@ -42,7 +122,7 @@ Date: 2026-09-30. Kernel: Linux 7.2.8 with ePass (OrderLab/ePass-kernel `refacto
 | kernel | ePass in the kernel, requested by libbpf (`LIBBPF_EPASS_KERNEL=1`, which sets `BPF_F_EPASS`) |
 | always | ePass in the kernel for an unmodified load (policy `mode=always`) |
 
-## Results
+### Results
 
 **Accepted sets are unchanged** (the exit criterion):
 
@@ -81,7 +161,7 @@ Date: 2026-09-30. Kernel: Linux 7.2.8 with ePass (OrderLab/ePass-kernel `refacto
 
 **dmesg:** clean after every run. No BUG, Oops, WARNING or call trace.
 
-## Measurements
+### Measurements
 
 Sizes are summed over the 81 objects accepted in all modes (121 programs), as reported by `bpftool prog show`:
 
@@ -101,7 +181,7 @@ Per object, kernel ePass versus base (xlated):
 
 **Where ePass grows code.** The inputs are clang `-O2` output. The largest growth is a return value that is the same constant on many paths, e.g. `w0 = 2` set once at entry, then several early `goto exit`. SSA turns it into `phi(2, 2, 2, 2, 1)`, and SSA-out materializes the constant on every incoming edge. Hoisting repeated constant phi inputs into a dominator would remove this. That's the next codegen item; correctness is unaffected.
 
-## Not covered
+### Not covered
 
 - **Unsupported programs fail open** and load unchanged:
   - bpf-to-bpf calls and callbacks (`BPF_PSEUDO_FUNC`);
