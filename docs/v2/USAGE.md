@@ -236,6 +236,16 @@ interposed). The allocator must honour its size argument, return the chunk (or 0
 clang drops the size argument of a `static` function whose callers all pass the same constant, so declare it global
 (BPF global functions take and return scalars: pass pointers as `u64`).
 
+**Report mode and verification.** In a loop the verifier iterates to a fixed point (one with a `may_goto` or a kfunc
+call, such as `bpf_for`), report-mode checks are branch-free (flags, the record of a violation that is not the first goes
+to scratch words at `hdr + 40`): a violation path that rejoined the program would leave different values in registers and
+spill slots, which the verifier compares at every pruning point there, and the loop would not converge. Elsewhere report
+mode branches like throw mode. Under lowering, a branch-free check compares the 32-bit offset with `lim`, as native arena
+arithmetic does, so report mode inside such a loop misses a non-constant offset of 4 GiB or more that throw mode catches
+(a constant one is kind 3 in both modes). `skip` must name every function that walks the allocator's own structures
+through freed objects (a heap reset that follows the free lists, for instance): such a read of a quarantined or freed
+chunk is reported.
+
 **Assumptions and limits.** Objects are rounded up to 8 bytes and accesses are assumed naturally aligned (one shadow
 byte per access, no check of the access's last byte; E2 takes each base as 8-aligned). Shadow ranges are written with
 8-byte stores; a range whose length is known only at run time (the free of an object, a page count that is not a

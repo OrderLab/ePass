@@ -42,6 +42,19 @@
 //! which clang computes on the kernel form and native arena arithmetic
 //! truncates to 32 bits) is an upper-bits violation of every non-NULL base.
 //!
+//! **Report mode in loops the verifier iterates to a fixed point** (a loop
+//! with a `may_goto` or a kfunc call, such as an open-coded iterator): the
+//! checks are computed as flags without a branch and the record goes to the
+//! header fields or, after the first violation, to scratch words at
+//! `hdr + 40`. A violation path that branched off and rejoined would leave
+//! its values in registers and spill slots, and the verifier compares whole
+//! states (liveness does not count) at every pruning point of such a loop,
+//! so each check of the body would double the states of an iteration. In
+//! other code report mode branches as throw mode does. The branch-free `lim`
+//! test takes the 32-bit offset (what native arena arithmetic computes), so
+//! under lowering it misses a non-constant offset of 4 GiB or more that the
+//! branching check catches.
+//!
 //! **Header** at `hdr`: `u64 count, first_kind, first_pc, first_addr`; per-CPU
 //! quarantine cursors `u64` at `hdr + 64 + 8*j`; the quarantine rings
 //! (`q` slots of 8 bytes per CPU) at `hdr + 4096`. Kinds: 1 NULL, 2 out of
@@ -86,7 +99,7 @@
 //! taken for NULL, but a pointer to it that the program reloads from memory
 //! is.
 
-use crate::analysis::Cfg;
+use crate::analysis::{Cfg, DomTree};
 use crate::error::{Error, Result};
 use crate::ir::func::At;
 use crate::ir::verify::opaque_signature;
@@ -319,9 +332,9 @@ fn is_cast_k(raw: u64) -> bool {
 #[derive(Clone, Copy, Debug)]
 enum Site {
     /// A load, store or atomic through an arena base.
-    Access { insn: InsnId, base: usize, off: i64, write: bool, root: Value, alias: bool, global: bool },
+    Access { insn: InsnId, base: usize, off: i64, write: bool, root: Value, alias: bool, global: bool, flat: bool },
     /// `addr_space_cast(.,0,1)` (upper-bits check).
-    Cast { insn: InsnId },
+    Cast { insn: InsnId, flat: bool },
     Alloc { insn: InsnId },
     Free { insn: InsnId },
     PageAlloc { insn: InsnId },
@@ -364,10 +377,10 @@ fn run<'h>(f: &mut Function<'h>, cx: &PassCx<'_, 'h>, arg: Option<&str>) -> Resu
     for &s in sites.iter() {
         cx.ctx.tick()?;
         match s {
-            Site::Access { insn, base, off, write, root, alias, global } => {
-                check_access(f, &c, start, insn, base, off, write, root, alias, global)?
+            Site::Access { insn, base, off, write, root, alias, global, flat } => {
+                check_access(f, &c, start, insn, base, off, write, root, alias, global, flat)?
             }
-            Site::Cast { insn } => check_cast(f, &c, start, insn)?,
+            Site::Cast { insn, flat } => check_cast(f, &c, start, insn, flat)?,
             Site::Alloc { insn } => interpose_alloc(f, &c, insn)?,
             Site::Free { insn } => interpose_free(f, &c, start, insn)?,
             Site::PageAlloc { insn } => page_alloc(f, &c, insn)?,
@@ -437,6 +450,61 @@ fn arena_values<'h>(f: &Function<'h>, cx: &PassCx<'_, 'h>, cfg: &Cfg<'h>) -> Res
     }
 }
 
+/// Blocks of loops the verifier iterates to a fixed point (a `may_goto`, or a
+/// kfunc call such as an open-coded iterator's `next`, in the loop): there it
+/// compares whole states, dead registers and spill slots included, at every
+/// pruning point, so a report path that rejoins with different values in
+/// them keeps the loop from converging. Report-mode checks there are
+/// branch-free. In other loops (bounded, explored iteration by iteration)
+/// the branching form is cheaper.
+#[inline(never)]
+fn converging_loops<'h>(f: &Function<'h>, cx: &PassCx<'_, 'h>, cfg: &Cfg<'h>) -> Result<BitSet<'h>> {
+    let heap = f.heap();
+    let nb = f.block_id_bound();
+    let mut out = BitSet::new(heap, nb)?;
+    let dom = DomTree::compute(f, cfg, cx.ctx)?;
+    let mut body = BitSet::new(heap, nb)?;
+    let mut work: FVec<'h, BlockId> = FVec::new(heap);
+    for &b in cfg.rpo() {
+        for &h in f.successors(b)?.as_slice() {
+            cx.ctx.tick()?;
+            if !dom.dominates(h, b) {
+                continue;
+            }
+            // The natural loop of the back edge b -> h.
+            body.clear();
+            body.insert(h.0 as usize)?;
+            work.clear();
+            if body.insert(b.0 as usize)? {
+                work.push(b)?;
+            }
+            while let Some(x) = work.pop() {
+                for &p in f.preds(x)? {
+                    cx.ctx.tick()?;
+                    if cfg.is_reachable(p) && body.insert(p.0 as usize)? {
+                        work.push(p)?;
+                    }
+                }
+            }
+            let mut converging = false;
+            for x in body.iter() {
+                let blk = BlockId(x as u32);
+                for i in f.iter_block(blk) {
+                    if matches!(f.op(i)?, Op::MayGoto { .. } | Op::Call { callee: Callee::Kfunc { .. }, .. }) {
+                        converging = true;
+                    }
+                }
+            }
+            if converging {
+                for x in body.iter() {
+                    out.insert(x)?;
+                }
+            }
+        }
+    }
+    Ok(out)
+}
+
 /// `v = root + k` through 64-bit adds and subtracts of constants.
 fn decompose(f: &Function<'_>, v: Value) -> Result<(Value, i64)> {
     let (mut cur, mut k) = (v, 0i64);
@@ -504,6 +572,7 @@ fn collect<'h>(f: &Function<'h>, cx: &PassCx<'_, 'h>, c: &Conf, st: &mut Stats) 
     let heap = f.heap();
     let cfg = Cfg::compute(f, cx.ctx)?;
     let (arena, glob) = arena_values(f, cx, &cfg)?;
+    let flat = if c.report { converging_loops(f, cx, &cfg)? } else { BitSet::new(heap, 0)? };
     let is_arena = |v: Value| matches!(v, Value::Insn(i) if arena.contains(i.0 as usize));
     let mut sites: FVec<'h, Site> = FVec::new(heap);
     // Elision state at the end of every processed block (pool ranges).
@@ -554,7 +623,7 @@ fn collect<'h>(f: &Function<'h>, cx: &PassCx<'_, 'h>, c: &Conf, st: &mut Stats) 
                         let known = matches!(r, Value::Const(_)) || global_offset(f, x)?.is_some();
                         if !known {
                             st.casts += 1;
-                            sites.push(Site::Cast { insn: i })?;
+                            sites.push(Site::Cast { insn: i, flat: c.report && flat.contains(b.0 as usize) })?;
                         }
                     }
                 }
@@ -562,14 +631,16 @@ fn collect<'h>(f: &Function<'h>, cx: &PassCx<'_, 'h>, c: &Conf, st: &mut Stats) 
                     let base = f.operand(i, 0)?;
                     if is_arena(base) {
                         let write = matches!(op, Op::Store { .. });
-                        access(f, c, st, &mut cur, &mut sites, &glob, i, 0, base, i64::from(off), size.bytes(), write)?;
+                        let fl = c.report && flat.contains(b.0 as usize);
+                        access(f, c, st, &mut cur, &mut sites, &glob, fl, i, 0, base, i64::from(off), size.bytes(), write)?;
                     }
                 }
                 Op::Opaque(o) => {
                     if let Some((k, off, size, write)) = atomic_access(&o) {
                         let base = f.operand(i, k)?;
                         if is_arena(base) {
-                            access(f, c, st, &mut cur, &mut sites, &glob, i, k, base, off, size, write)?;
+                            let fl = c.report && flat.contains(b.0 as usize);
+                            access(f, c, st, &mut cur, &mut sites, &glob, fl, i, k, base, off, size, write)?;
                         }
                     }
                 }
@@ -664,6 +735,7 @@ fn access<'h>(
     cur: &mut FVec<'h, Known>,
     sites: &mut FVec<'h, Site>,
     glob: &BitSet<'h>,
+    flat: bool,
     i: InsnId,
     opnd: usize,
     base: Value,
@@ -721,7 +793,7 @@ fn access<'h>(
         remember(cur, root, g)?;
     }
     st.checks += 1;
-    sites.push(Site::Access { insn: i, base: opnd, off, write, root, alias, global })
+    sites.push(Site::Access { insn: i, base: opnd, off, write, root, alias, global, flat })
 }
 
 fn remember<'h>(cur: &mut FVec<'h, Known>, root: Value, g: i64) -> Result<()> {
@@ -831,6 +903,50 @@ impl<'f, 'h> Em<'f, 'h> {
         self.store(first, Size::B8, h, 24, addr)?;
         self.br(first, done)?;
         Ok(done)
+    }
+
+    /// `k` where `flag` (0 or 1) is 0, `kk` where it is 1, without a branch.
+    fn select(&mut self, b: BlockId, k: Value, kk: u64, flag: Value) -> Result<Value> {
+        let m = self.bin(b, BinOp::Sub, Value::Const(0), flag)?;
+        let x = self.bin(b, BinOp::Xor, k, Value::Const(kk))?;
+        let y = self.bin(b, BinOp::And, x, m)?;
+        self.bin(b, BinOp::Xor, k, y)
+    }
+
+    /// 1 where the scalar `x` is 0, else 0 (`x < 2^63`).
+    fn is_zero(&mut self, b: BlockId, x: Value) -> Result<Value> {
+        let d = self.bin(b, BinOp::Sub, x, Value::Const(1))?;
+        self.bin(b, BinOp::LShr, d, Value::Const(63))
+    }
+
+    /// The low 32 bits of an arena value as a scalar (`w = w`).
+    fn scalar32(&mut self, b: BlockId, x: Value) -> Result<Value> {
+        self.val(b, Op::Ext { from: 32, signed: false, w: Width::W64 }, &[x])
+    }
+
+    /// Report mode: count `v` (0 or 1) and, if it is the first violation,
+    /// record `kind`, `pc`, `addr`, all without a branch: the fields of a
+    /// violation that is not the first go to scratch words at `hdr + 40`.
+    /// A report that branched to a block of its own and rejoined would leave
+    /// what it computed in registers and spill slots, which the verifier
+    /// compares at every pruning point of a loop it is still iterating
+    /// (liveness does not count there), so every check in a loop body would
+    /// double the states of each iteration.
+    #[allow(clippy::too_many_arguments)]
+    fn record_flat(&mut self, b: BlockId, c: &Conf, v: Value, kind: Value, pc: u64, addr: Value, anchor: Value) -> Result<()> {
+        let z = self.bin(b, BinOp::And, anchor, Value::Const(0))?;
+        let h = self.bin(b, BinOp::Add, z, Value::Const(c.ulo + c.hdr))?;
+        let n = self.load(b, Size::B8, h, 0)?;
+        let n1 = self.bin(b, BinOp::Add, n, v)?;
+        self.store(b, Size::B8, h, 0, n1)?;
+        let nz = self.is_zero(b, n)?;
+        let first = self.bin(b, BinOp::And, v, nz)?;
+        let other = self.bin(b, BinOp::Xor, first, Value::Const(1))?;
+        let o = self.bin(b, BinOp::Shl, other, Value::Const(5))?;
+        let d = self.bin(b, BinOp::Add, h, o)?;
+        self.store(b, Size::B8, d, 8, kind)?;
+        self.store(b, Size::B8, d, 16, Value::Const(pc))?;
+        self.store(b, Size::B8, d, 24, addr)
     }
 
     /// End a violation path: abort, or go on at `cont`.
@@ -990,6 +1106,7 @@ fn check_access(
     root: Value,
     alias: bool,
     global: bool,
+    flat: bool,
 ) -> Result<()> {
     let origin = f.insn(i)?.origin;
     let base = f.operand(i, opnd)?;
@@ -997,6 +1114,44 @@ fn check_access(
     let mut em = Em { f, origin };
     let w = if write { KIND_WRITE } else { 0 };
     let t = em.add(head, base, off.wrapping_sub(c.ulo as i64))?;
+    if flat {
+        // The checks of throw mode, as flags, in priority order (a later one
+        // overrides the kind of an earlier one).
+        // An address past `lim` reads a shadow byte outside the shadow: a
+        // faulting arena load (0) natively, a masked one when lowered; the
+        // flag of the `lim` test decides.
+        let s = em.shadow(head, t, c)?;
+        let sb = em.load(head, Size::B1, s, 0)?;
+        let s255 = em.bin(head, BinOp::Add, sb, Value::Const(255))?;
+        let mut v = em.bin(head, BinOp::LShr, s255, Value::Const(8))?;
+        let mut kind = sb;
+        if let Some(lim) = c.lim {
+            let ts = em.scalar32(head, t)?;
+            let d = em.bin(head, BinOp::Sub, Value::Const(lim.wrapping_sub(1)), ts)?;
+            let vo = em.bin(head, BinOp::LShr, d, Value::Const(63))?;
+            kind = em.select(head, kind, KIND_OUT, vo)?;
+            v = em.bin(head, BinOp::Or, v, vo)?;
+        }
+        if !global {
+            let rs = em.scalar32(head, root)?;
+            let vn = em.is_zero(head, rs)?;
+            kind = em.select(head, kind, KIND_NULL, vn)?;
+            v = em.bin(head, BinOp::Or, v, vn)?;
+            if alias {
+                let va = em.bin(head, BinOp::Xor, vn, Value::Const(1))?;
+                kind = em.select(head, kind, KIND_UPPER, va)?;
+                v = em.bin(head, BinOp::Or, v, va)?;
+            }
+        } else if alias {
+            kind = Value::Const(KIND_UPPER);
+            v = Value::Const(1);
+        }
+        if w != 0 {
+            kind = em.bin(head, BinOp::Or, kind, Value::Const(w))?;
+        }
+        em.record_flat(head, c, v, kind, pc_of(origin, start), t, t)?;
+        return em.br(head, tail);
+    }
     let cold = em.block()?;
     let mut inputs: [(Value, BlockId); 4] = [(Value::Undef, head); 4];
     let mut n = 0usize;
@@ -1044,10 +1199,27 @@ fn check_access(
 
 /// The upper-bits check in front of `addr_space_cast(x, 0, 1)`.
 #[inline(never)]
-fn check_cast(f: &mut Function<'_>, c: &Conf, start: u32, i: InsnId) -> Result<()> {
+fn check_cast(f: &mut Function<'_>, c: &Conf, start: u32, i: InsnId, flat: bool) -> Result<()> {
     let Some(uhi) = c.uhi else { return Ok(()) };
     let origin = f.insn(i)?.origin;
     let x = f.operand(i, 0)?;
+    if flat {
+        // Without a branch (see `record_flat`), after the cast, whose
+        // result gives the header address.
+        let nxt = next_of(f, i)?;
+        let (head, tail) = split_before(f, nxt)?;
+        let mut em = Em { f, origin };
+        let neg = em.bin(head, BinOp::Sub, Value::Const(0), x)?;
+        let or = em.bin(head, BinOp::Or, x, neg)?;
+        let nz = em.bin(head, BinOp::LShr, or, Value::Const(63))?;
+        let hi = em.bin(head, BinOp::LShr, x, Value::Const(32))?;
+        let d = em.bin(head, BinOp::Xor, hi, Value::Const(uhi))?;
+        let dz = em.is_zero(head, d)?;
+        let dn = em.bin(head, BinOp::Xor, dz, Value::Const(1))?;
+        let v = em.bin(head, BinOp::And, nz, dn)?;
+        em.record_flat(head, c, v, Value::Const(KIND_UPPER), pc_of(origin, start), x, Value::Insn(i))?;
+        return em.br(head, tail);
+    }
     let (head, tail) = split_before(f, i)?;
     let mut em = Em { f, origin };
     let hi = em.bin(head, BinOp::LShr, x, Value::Const(32))?;

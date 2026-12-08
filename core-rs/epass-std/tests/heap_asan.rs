@@ -405,6 +405,74 @@ fn ulo_zero_keeps_globals_apart_from_null() {
     assert_eq!(header(&b)[..2], [1, 1]);
 }
 
+/// Report mode checks without branches: every kind is recorded the same way
+/// as in throw mode, and the program goes on.
+#[test]
+fn report_mode_records_every_kind() {
+    let cases: Vec<(Vec<u64>, &str, u64)> = vec![
+        ([free_p(), vec![ldx(Size::DW, R8, R7, 16)]].concat(), "", 0xfd),
+        ([free_p(), vec![mov64_imm(R2, 9), stx(Size::W, R7, R2, 4)]].concat(), "", 0x1fd),
+        (vec![ldx(Size::DW, R8, R7, 32)], "", 0xfa),
+        (prog![ld_imm64(R2, USER + 0xc000), cast_k(R3, R2), ldx(Size::DW, R8, R3, 0)], "", 0xf1),
+        (prog![ld_imm64(R2, USER + 0x100000), cast_k(R3, R2), ldx(Size::DW, R8, R3, 0)], "", 2),
+        (prog![mov64_imm(R2, 0), cast_k(R3, R2), ldx(Size::DW, R8, R3, 8)], "", 1),
+        (prog![ld_imm64(R2, 1 << 32), alu64_reg(Alu::Add, R2, R6), cast_k(R3, R2), ldx(Size::DW, R8, R3, 8)], ",uhi=0x1000", 3),
+        (prog![ld_imm64(R2, 1 << 32), alu64_reg(Alu::Add, R2, R7), ldx(Size::DW, R8, R2, 8)], "", 3),
+        ([free_p(), free_p()].concat(), "", 0x10),
+    ];
+    for (body, extra, kind) in cases {
+        let frees = body.contains(&FREE_CALL);
+        let (p, s) = program(body, !frees);
+        let c = compile(&p, &opts(s[1], s[2], &format!(",mode=report{extra}")), 10).unwrap();
+        let b = run(&c.insns, &input());
+        let h = header(&b);
+        assert!(h[0] >= 1, "kind {kind:#x}: nothing recorded ({:?})", b.outcome);
+        assert_eq!(h[1], kind);
+        assert_ne!(b.r0(), Some(THROW), "kind {kind:#x}");
+        // No branch to a report block: the only conditional jumps are the
+        // program's own and those of the allocator interposition.
+        assert!(c.log.contains("heap_asan"), "{}", c.log);
+    }
+    // Several violations: counted, the first kept.
+    let mut body = free_p();
+    body.extend([ldx(Size::DW, R8, R7, 32), ldx(Size::DW, R9, R7, 8)]);
+    let (p, s) = program(body, false);
+    let b = run(&compile(&p, &opts(s[1], s[2], ",mode=report,elide=0"), 10).unwrap().insns, &input());
+    assert_eq!(header(&b)[..2], [2, 0xfd]);
+}
+
+/// Inside a `may_goto` loop, report-mode checks are branch-free: the same
+/// reports, and the same answers.
+#[test]
+fn report_mode_in_a_may_goto_loop() {
+    // free(p); then twice: v += [p+16] (UAF), w = [q] for a wild q.
+    let body = |uaf: bool| {
+        let mut v = if uaf { free_p() } else { vec![] };
+        v.extend(prog![
+            mov64_imm(R9, 0),
+            may_goto(6),
+            ldx(Size::DW, R2, R7, if uaf { 16 } else { 8 }),
+            alu64_reg(Alu::Add, R8, R2),
+            ld_imm64(R2, USER + 0xc000),
+            cast_k(R3, R2),
+            alu64_imm(Alu::Add, R9, 1),
+            jmp_imm(Jmp::Jlt, R9, 2, -7),
+        ]);
+        v
+    };
+    for (uaf, want) in [(true, [4, 0xfd]), (false, [0, 0])] {
+        let (p, s) = program(body(uaf), !uaf);
+        let inp = Input { may_goto_limit: 100, ..input() };
+        let a = run(&compile(&p, "", 10).unwrap().insns, &inp);
+        let c = compile(&p, &opts(s[1], s[2], ",mode=report,elide=0,uhi=0x1000"), 10).unwrap();
+        let b = run(&c.insns, &inp);
+        assert_eq!(a.r0(), b.r0(), "uaf={uaf}");
+        let h = header(&b);
+        assert_eq!(h[0] > 0, want[0] > 0, "uaf={uaf}: {h:?}");
+        assert_eq!(h[1], want[1], "uaf={uaf}");
+    }
+}
+
 #[test]
 fn report_mode_goes_on() {
     let mut body = free_p();

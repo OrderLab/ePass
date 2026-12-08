@@ -212,6 +212,12 @@ fn injected_errors_lowered() {
         let low = run(&compile(&p, &format!("{},{}", asan(a, fr, 0), lower())), &lowered());
         assert_eq!(low.r0(), Some(THROW), "{name}");
         assert_eq!(hdr_lowered(&low), [1, kind], "{name}");
+        // Report mode (branch-free checks): the same first kind, and on.
+        let rep = asan(a, fr, 0).replace(")", ",mode=report)");
+        let low = run(&compile(&p, &format!("{rep},{}", lower())), &lowered());
+        assert_ne!(low.r0(), Some(THROW), "{name} report");
+        let h = hdr_lowered(&low);
+        assert!(h[0] >= 1 && h[1] == kind, "{name} report: {h:?}");
     }
     // Wild pointers, as offsets: never allocated, past the arena.
     for (off, kind) in [(0xc000u64, 0xf1), (0x30000, 2)] {
