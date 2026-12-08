@@ -408,7 +408,8 @@ impl<'a> Policy<'a> {
         let mut p = Policy::permissive(heap);
         for item in split_items(heap, s)?.iter() {
             let item = *item;
-            if let Some((k, v)) = item.split_once('=') {
+            // `key=value`, unless the `=` is inside a pass's arguments (`+insn_budget(limit=100)`)
+            if let Some((k, v)) = item.split_once('=').filter(|(k, _)| !k.contains('(')) {
                 let flag = || match v.trim() {
                     "0" => Ok(false),
                     "1" => Ok(true),

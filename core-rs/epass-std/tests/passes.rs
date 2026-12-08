@@ -42,6 +42,27 @@ fn registry_order_is_valid_and_deterministic() {
     );
 }
 
+/// A policy item whose pass arguments contain `=` is a pass rule, not a
+/// `key=value` setting: an administrator can force or configure such a pass.
+#[test]
+fn an_administrator_can_force_a_pass_with_key_value_arguments() {
+    let host = StdHost::new();
+    let heap = Heap::new(&host, 1 << 20);
+    let p = Policy::parse("mode=always,+insn_budget(limit=100,at=joins),user_popt=0", &heap).unwrap();
+    assert!(matches!(p.mode, Mode::Always) && !p.allow_user_popt);
+    let pl = Pipeline::build(&p, "", &heap).unwrap();
+    assert!(names(&pl).contains(&"insn_budget") && pl.enforced);
+    // admin default arguments with `=`
+    let p = Policy::parse("insn_budget(limit=100)", &heap).unwrap();
+    assert!(!names(&Pipeline::build(&p, "", &heap).unwrap()).contains(&"insn_budget"));
+    assert!(names(&Pipeline::build(&p, "insn_budget", &heap).unwrap()).contains(&"insn_budget"));
+    // a bad setting is still refused
+    assert!(Policy::parse("mode=(x)", &heap).is_err());
+    // the kernel host still refuses a configured loader-only pass
+    let mut k = Policy::parse("arena_lower(fd=3,size=4096)", &heap).unwrap();
+    assert_eq!(k.set_kernel_host().unwrap_err().kind, ErrorKind::InvalidInput);
+}
+
 #[test]
 fn policy_precedence_table() {
     let host = StdHost::new();
