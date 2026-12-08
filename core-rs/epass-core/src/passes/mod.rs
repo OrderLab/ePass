@@ -19,6 +19,7 @@ pub mod phi;
 pub mod remat;
 pub mod sdiv_lower;
 pub mod stack_promote;
+pub mod throw_held;
 pub mod undef_init;
 pub mod util;
 pub mod xadd_dead;

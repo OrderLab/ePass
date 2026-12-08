@@ -15,7 +15,7 @@ use crate::bpf::BpfInsn;
 use crate::ctx::{Ctx, Limits};
 use crate::driver::{self, Gopt, Input, Outcome, Request};
 use crate::error::{Error, Result};
-use crate::facts::{default_helper, Facts, Isa, RetClass, Sig};
+use crate::facts::{default_helper, Facts, Isa, KfuncId, KfuncRole, RetClass, Sig};
 use crate::log::Level;
 use crate::mem::{FVec, Heap, Host, Interrupted};
 use crate::pm::Policy;
@@ -92,7 +92,26 @@ pub struct epass_facts {
     pub flags: u32,
     pub helper: Option<unsafe extern "C" fn(*mut c_void, i32, *mut epass_sig) -> c_int>,
     pub kfunc: Option<unsafe extern "C" fn(*mut c_void, i32, i16, *mut epass_sig) -> c_int>,
+    pub kfunc_role: Option<unsafe extern "C" fn(*mut c_void, i32, i16, *mut epass_kfunc_role) -> c_int>,
 }
+
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default)]
+pub struct epass_kfunc_role {
+    pub role: u8,
+    pub reserved: u8,
+    pub partner_fd_idx: i16,
+    pub partner_btf_id: i32,
+}
+
+pub const EPASS_KFUNC_PLAIN: u8 = 0;
+pub const EPASS_KFUNC_ITER_NEW: u8 = 1;
+pub const EPASS_KFUNC_ITER_NEXT: u8 = 2;
+pub const EPASS_KFUNC_ITER_DESTROY: u8 = 3;
+pub const EPASS_KFUNC_ACQUIRE: u8 = 4;
+pub const EPASS_KFUNC_RELEASE: u8 = 5;
+pub const EPASS_KFUNC_SECTION_BEGIN: u8 = 6;
+pub const EPASS_KFUNC_SECTION_END: u8 = 7;
 
 pub const EPASS_PRESET_USER: u32 = 0;
 pub const EPASS_PRESET_KERNEL: u32 = 1;
@@ -251,6 +270,31 @@ impl Facts for CFacts<'_> {
             return None;
         }
         sig_of(s)
+    }
+
+    fn kfunc_role(&self, btf_id: i32, fd_idx: i16) -> Option<Option<KfuncRole>> {
+        let f = self.f?;
+        let cb = f.kfunc_role?;
+        let mut r = epass_kfunc_role::default();
+        // SAFETY: as above.
+        if unsafe { cb(f.ctx, btf_id, fd_idx, &mut r) } != 0 {
+            return None;
+        }
+        let partner = KfuncId {
+            btf_id: r.partner_btf_id,
+            fd_idx: r.partner_fd_idx,
+        };
+        Some(Some(match r.role {
+            EPASS_KFUNC_PLAIN => return Some(None),
+            EPASS_KFUNC_ITER_NEW if partner.btf_id > 0 => KfuncRole::IterNew { destroy: partner },
+            EPASS_KFUNC_ITER_NEXT => KfuncRole::IterNext,
+            EPASS_KFUNC_ITER_DESTROY => KfuncRole::IterDestroy,
+            EPASS_KFUNC_ACQUIRE => KfuncRole::Acquire,
+            EPASS_KFUNC_RELEASE => KfuncRole::Release,
+            EPASS_KFUNC_SECTION_BEGIN if partner.btf_id > 0 => KfuncRole::SectionBegin { end: partner },
+            EPASS_KFUNC_SECTION_END => KfuncRole::SectionEnd,
+            _ => return None,
+        }))
     }
 
     fn allow_unknown_calls(&self) -> bool {

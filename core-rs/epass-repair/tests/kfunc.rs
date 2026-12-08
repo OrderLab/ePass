@@ -348,3 +348,51 @@ fn r0_after_a_void_kfunc_is_not_read_at_a_shared_exit() {
         c.insns
     );
 }
+
+#[test]
+fn iterator_and_section_kfuncs_get_the_roles_the_hook_gives() {
+    use epass_core::facts::{KfuncId, KfuncRole};
+    use epass_repair::kfunc::kfunc_role;
+    // SAFETY: as in `kernel_btf`.
+    let (b, f) = unsafe {
+        let b = Btf::from_raw(sys::btf__new_empty()).expect("btf");
+        let p = b.as_ptr();
+        let s = |x: &str| CString::new(x).unwrap();
+        let int = check(sys::btf__add_int(p, s("int").as_ptr(), 4, sys::BTF_INT_SIGNED as i32));
+        let it = check(sys::btf__add_struct(p, s("bpf_iter_num").as_ptr(), 8));
+        let it_ptr = check(sys::btf__add_ptr(p, it as i32));
+        let other = check(sys::btf__add_struct(p, s("bpf_iter_task").as_ptr(), 8));
+        let other_ptr = check(sys::btf__add_ptr(p, other as i32));
+        let int_ptr = check(sys::btf__add_ptr(p, int as i32));
+        let func = |name: &str, ret: u32, params: &[u32]| -> u32 {
+            let proto = check(sys::btf__add_func_proto(p, ret as i32));
+            for (k, &t) in params.iter().enumerate() {
+                check_zero(sys::btf__add_func_param(p, s(&format!("a{k}")).as_ptr(), t as i32));
+            }
+            check(sys::btf__add_func(p, s(name).as_ptr(), sys::BTF_FUNC_GLOBAL, proto as i32))
+        };
+        let ids = [
+            func("bpf_iter_num_new", int, &[it_ptr, int, int]),
+            func("bpf_iter_num_next", int_ptr, &[it_ptr]),
+            func("bpf_iter_num_destroy", 0, &[it_ptr]),
+            func("bpf_iter_task_new", int, &[other_ptr]),
+            func("bpf_iter_num_wrong_new", int, &[it_ptr]),
+            func("bpf_rcu_read_lock", 0, &[]),
+            func("bpf_rcu_read_unlock", 0, &[]),
+            func("bpf_task_acquire", int_ptr, &[int_ptr]),
+        ];
+        (b, ids)
+    };
+    let id = |btf_id: u32| KfuncId { btf_id: btf_id as i32, fd_idx: 0 };
+    assert_eq!(kfunc_role(&b, f[0], 0), Some(Some(KfuncRole::IterNew { destroy: id(f[2]) })));
+    assert_eq!(kfunc_role(&b, f[1], 0), Some(Some(KfuncRole::IterNext)));
+    assert_eq!(kfunc_role(&b, f[2], 0), Some(Some(KfuncRole::IterDestroy)));
+    // a `_new` without a `_destroy` of its type: unknown
+    assert_eq!(kfunc_role(&b, f[3], 0), None);
+    // the first parameter is not `struct bpf_iter_num_wrong *`: not an iterator kfunc
+    assert_eq!(kfunc_role(&b, f[4], 0), Some(None));
+    assert_eq!(kfunc_role(&b, f[5], 0), Some(Some(KfuncRole::SectionBegin { end: id(f[6]) })));
+    assert_eq!(kfunc_role(&b, f[6], 0), Some(Some(KfuncRole::SectionEnd)));
+    // KF_ACQUIRE is not in BTF
+    assert_eq!(kfunc_role(&b, f[7], 0), Some(None));
+}

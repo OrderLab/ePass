@@ -1,7 +1,11 @@
 //! `lower_throw` (mandatory, Finalize): a `throw` becomes `ret <code>`
 //! (gopt `throw_ret`, default 0) after discarding every ringbuf reservation
-//! that is still outstanding on all paths to it. The verifier rejects
-//! programs that exit holding a reference, so the release is required.
+//! that is still outstanding on all paths to it, and after releasing the
+//! open-coded iterators, ringbuf dynptrs, spin lock and RCU/no-preemption
+//! sections the function holds there ([`super::throw_held`], which also
+//! refuses a throw that holds a reference ePass cannot release). The
+//! verifier rejects programs that exit holding a reference, so the release
+//! is required.
 //!
 //! The reservation analysis is the must-analysis of the C core's
 //! `translate_throw_df`: IN(b) = ∩ OUT(preds), OUT(b) = (IN(b) ∪ GEN(b)) −
@@ -67,6 +71,10 @@ fn run<'h>(f: &mut Function<'h>, cx: &PassCx<'_, 'h>, _args: Option<&str>) -> Re
             f.insert(At::Before(t), Op::Load { size: Size::B8, signed: false, off: 0 }, &[Value::Const(0)])?;
         }
     }
+    // Iterators, dynptrs, the spin lock and sections held at a throw are
+    // released in front of it (or on its incoming edges); a reference ePass
+    // cannot release is refused.
+    crate::passes::throw_held::release_at_throws(f, cx, &mut throws)?;
     if reserves.is_empty() {
         for &t in throws.iter() {
             f.set_terminator_with(t, Op::Ret, &[ret])?;

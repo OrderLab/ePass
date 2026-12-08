@@ -95,6 +95,31 @@ struct epass_sig {
 #define EPASS_FACTS_UNKNOWN_CALLS (1u << 0)
 
 /*
+ * The part a kfunc plays in a resource the verifier tracks, i.e. something a
+ * program must give back before it returns. ePass releases what is held where
+ * a check it inserted ends the program (a lowered throw), or refuses to
+ * compile when it cannot.
+ */
+enum {
+	EPASS_KFUNC_PLAIN = 0,         /* none of the roles below */
+	EPASS_KFUNC_ITER_NEW = 1,      /* KF_ITER_NEW; partner: the KF_ITER_DESTROY kfunc of its iterator type */
+	EPASS_KFUNC_ITER_NEXT = 2,     /* KF_ITER_NEXT */
+	EPASS_KFUNC_ITER_DESTROY = 3,  /* KF_ITER_DESTROY */
+	EPASS_KFUNC_ACQUIRE = 4,       /* KF_ACQUIRE */
+	EPASS_KFUNC_RELEASE = 5,       /* KF_RELEASE */
+	EPASS_KFUNC_SECTION_BEGIN = 6, /* bpf_rcu_read_lock, bpf_preempt_disable; partner: the kfunc that ends it */
+	EPASS_KFUNC_SECTION_END = 7,   /* bpf_rcu_read_unlock, bpf_preempt_enable */
+};
+
+/* The role of a kfunc; partner_* name a kfunc as a call does (imm, off). */
+struct epass_kfunc_role {
+	epass_u8 role;
+	epass_u8 reserved; /* 0 */
+	epass_s16 partner_fd_idx;
+	epass_s32 partner_btf_id;
+};
+
+/*
  * What the platform knows about the program. NULL facts mean: ISA v4,
  * ePass's built-in helper table, unknown calls accepted.
  * helper/kfunc return 0 and fill *sig, or nonzero if unknown. A NULL helper
@@ -110,6 +135,15 @@ struct epass_facts {
 	epass_u32 flags;
 	int (*helper)(void *ctx, epass_s32 id, struct epass_sig *sig);
 	int (*kfunc)(void *ctx, epass_s32 btf_id, epass_s16 fd_idx, struct epass_sig *sig);
+	/*
+	 * Optional; must be zero-initialised when unused. Returns 0 and fills
+	 * *role, or nonzero if the kfunc is unknown. NULL (or unknown) means
+	 * ePass does not know what the call opens: a lowered throw then cannot
+	 * release an iterator or a section the call began, the log says so, and
+	 * the verifier rejects the program if the throw can be reached with it
+	 * held.
+	 */
+	int (*kfunc_role)(void *ctx, epass_s32 btf_id, epass_s16 fd_idx, struct epass_kfunc_role *role);
 };
 
 enum {

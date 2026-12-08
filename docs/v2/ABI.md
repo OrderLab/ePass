@@ -62,6 +62,12 @@ A compilation is deterministic and keeps no state between calls: the same input,
   - A helper signature with fewer arguments than the built-in table's gets the missing ones as optional arguments: a helper may read an argument the verifier does not check (`ARG_DONTCARE` in the kernel's prototype, e.g. `bpf_trace_printk`'s format arguments).
   - A NULL `kfunc` callback knows no kfuncs.
   - `ret` is one of `EPASS_RET_SCALAR`, `_MAP_VALUE_OR_NULL`, `_MEM_OR_NULL`, `_PTR`, `_VOID` (r0 is not initialised after the call).
+- `kfunc_role(ctx, btf_id, fd_idx, role)` (optional; NULL in a zero-initialised struct) returns 0 and fills `struct epass_kfunc_role { role, reserved, partner_fd_idx, partner_btf_id }`, or nonzero for unknown. It tells `lower_throw` what a kfunc call opens, so that a `throw` a pass put inside the region releases it before it returns:
+  - `EPASS_KFUNC_ITER_NEW` (`KF_ITER_NEW`) with the partner = the `KF_ITER_DESTROY` kfunc of the same iterator type (`bpf_iter_<type>_destroy`, as a call names it: BTF id and `fd_array` index); `_ITER_NEXT`, `_ITER_DESTROY`;
+  - `EPASS_KFUNC_SECTION_BEGIN` with the partner = the argument-less kfunc that ends the section (`bpf_rcu_read_lock` -> `bpf_rcu_read_unlock`, `bpf_preempt_disable` -> `bpf_preempt_enable`); `_SECTION_END`;
+  - `EPASS_KFUNC_ACQUIRE` (`KF_ACQUIRE`) and `EPASS_KFUNC_RELEASE` (`KF_RELEASE`): the compilation of a function with a throw that certainly holds such a reference fails (`-EOPNOTSUPP`, so the original program is loaded, or the load is rejected under a forced pass; the log names the throw and the acquiring call);
+  - `EPASS_KFUNC_PLAIN` for none of these.
+  - Without the callback (or for an unknown kfunc) ePass does not know what the call opens: a throw inside an iterator loop then leaves the iterator open, the log says so, and the verifier rejects the program ("Unreleased reference") if the throw can be reached. The kernel host knows the roles from the kfunc flags (`btf_kfunc_id_set_contains`); the libbpf hook and the repair drivers from the names in BTF (the kernel enforces `bpf_iter_<type>_{new,next,destroy}` with a `struct bpf_iter_<type> *` first argument for iterator kfuncs; `KF_ACQUIRE`/`KF_RELEASE` are not in BTF, so those kfuncs are plain there).
 
 **`epass_policy`** (NULL = permissive userspace policy and userspace limits)
 

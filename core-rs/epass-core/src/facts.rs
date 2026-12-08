@@ -56,6 +56,42 @@ impl Sig {
     }
 }
 
+/// A kfunc as a call names it: `imm` (BTF id) and `off` (fd_array index).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct KfuncId {
+    pub btf_id: i32,
+    pub fd_idx: i16,
+}
+
+/// The part a kfunc plays in a resource the verifier tracks: what a program
+/// must give back before it returns, which `lower_throw` releases (or
+/// refuses) on the path of a `throw`. The kernel knows it from the kfunc's
+/// flags (`KF_ITER_*`, `KF_ACQUIRE`, `KF_RELEASE`) and its special kfunc
+/// list; a host without BTF knows it from the names, which the kernel
+/// enforces for iterators (`bpf_iter_<type>_{new,next,destroy}`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum KfuncRole {
+    /// `bpf_iter_<type>_new` (`KF_ITER_NEW`): the iterator its first
+    /// argument points to (a stack slot) is live until `destroy`
+    /// (`bpf_iter_<type>_destroy`) is called on it, whatever `_new` returns.
+    IterNew { destroy: KfuncId },
+    /// `bpf_iter_<type>_next` (`KF_ITER_NEXT`).
+    IterNext,
+    /// `bpf_iter_<type>_destroy` (`KF_ITER_DESTROY`).
+    IterDestroy,
+    /// Returns a reference (`KF_ACQUIRE`) that only a kfunc of its type
+    /// releases.
+    Acquire,
+    /// Releases a reference passed to it (`KF_RELEASE`).
+    Release,
+    /// Opens a section that the argument-less kfunc `end` closes
+    /// (`bpf_rcu_read_lock` / `bpf_rcu_read_unlock`, `bpf_preempt_disable` /
+    /// `bpf_preempt_enable`).
+    SectionBegin { end: KfuncId },
+    /// Closes a section.
+    SectionEnd,
+}
+
 /// Host-provided facts.
 pub trait Facts {
     /// Signature of helper `id`, or `None` if unknown.
@@ -64,6 +100,13 @@ pub trait Facts {
     }
     /// Signature of a kfunc, or `None` if unknown.
     fn kfunc(&self, _btf_id: i32, _fd_idx: i16) -> Option<Sig> {
+        None
+    }
+    /// The role of a kfunc in a tracked resource: `Some(None)` for a kfunc
+    /// the host knows to play none, `None` when the host does not know
+    /// (then a `throw` cannot release what the call may have opened, and
+    /// `lower_throw` says so in the log).
+    fn kfunc_role(&self, _btf_id: i32, _fd_idx: i16) -> Option<Option<KfuncRole>> {
         None
     }
     /// Whether calls with unknown signatures may be passed through with all

@@ -114,7 +114,7 @@ You never specify the order: it's fixed by each pass's phase and its after/befor
 | `forget(...)`, `flip(...)` | instrument | off | verification-cost directives of the search driver `epass-tune` |
 | `heap_asan(...)` | instrument | off | address sanitizer for BPF arena memory, shadow in the arena itself (enforcement; see [below](#arena-sanitizer-heap_asan)) |
 | `arena_lower(...)` | finalize | off, loader-only | an arena program on one array map that the loader substitutes for the arena (below) |
-| `lower_throw` | finalize | mandatory | `throw` → release outstanding ringbuf reservations, then `ret throw_ret` |
+| `lower_throw` | finalize | mandatory | `throw` → release what the function holds there (ringbuf reservations, open-coded iterators, ringbuf dynptrs, the spin lock, RCU and no-preemption sections), then `ret throw_ret`; a throw that holds a reference ePass cannot release (socket lookup, `bpf_kptr_xchg`, `KF_ACQUIRE` kfunc) is refused |
 
 ### `arena_lower`: arena programs without an arena
 

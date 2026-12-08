@@ -261,7 +261,7 @@ fn failures_open_or_closed() {
     let r = compile(&c, &Call { prog: &p, policy: Some("+dump_ir"), ..Call::default() });
     assert_eq!(r.rc, -95);
     // Without unknown-call permission, an unknown helper is unsupported.
-    let facts = epass_facts { ctx: std::ptr::null_mut(), prog_type: 0, isa: 4, flags: 0, helper: None, kfunc: None };
+    let facts = epass_facts { ctx: std::ptr::null_mut(), prog_type: 0, isa: 4, flags: 0, helper: None, kfunc: None, kfunc_role: None };
     let p = prog![mov64_imm(R1, 1), call(250), exit()];
     let r = compile(&c, &Call { prog: &p, facts: Some(&facts), ..Call::default() });
     assert_eq!((r.rc, r.error), (1, -95));
@@ -280,7 +280,7 @@ unsafe extern "C" fn only_lookup(_ctx: *mut c_void, id: i32, sig: *mut epass_sig
 #[test]
 fn helper_facts_come_from_the_host() {
     let c = Counting::default();
-    let facts = epass_facts { ctx: std::ptr::null_mut(), prog_type: 0, isa: 4, flags: 0, helper: Some(only_lookup), kfunc: None };
+    let facts = epass_facts { ctx: std::ptr::null_mut(), prog_type: 0, isa: 4, flags: 0, helper: Some(only_lookup), kfunc: None, kfunc_role: None };
     let ok = prog![ld_map_fd(R1, 1), mov64_reg(R2, R10), alu64_imm(Alu::Add, R2, -8), st(Size::DW, R10, -8, 0), call(1), mov64_imm(R0, 0), exit()];
     let r = compile(&c, &Call { prog: &ok, facts: Some(&facts), ..Call::default() });
     assert_eq!(r.rc, 0, "log: {}", r.log);
@@ -303,7 +303,7 @@ unsafe extern "C" fn printk_checks_two(_ctx: *mut c_void, id: i32, sig: *mut epa
 #[test]
 fn a_helper_keeps_the_arguments_its_prototype_does_not_check() {
     let c = Counting::default();
-    let facts = epass_facts { ctx: std::ptr::null_mut(), prog_type: 0, isa: 4, flags: 0, helper: Some(printk_checks_two), kfunc: None };
+    let facts = epass_facts { ctx: std::ptr::null_mut(), prog_type: 0, isa: 4, flags: 0, helper: Some(printk_checks_two), kfunc: None, kfunc_role: None };
     // bpf_trace_printk("%d", 3, 42): the helper reads r3, the verifier does not check it.
     let p = prog![
         st(Size::W, R10, -8, 0x6425),
@@ -483,6 +483,7 @@ fn a_kfunc_the_host_declares_void_leaves_r0_undefined() {
         flags: EPASS_FACTS_UNKNOWN_CALLS,
         helper: None,
         kfunc: Some(void_kfunc),
+        kfunc_role: None,
     };
     // the instruction after the kfunc call must not be a copy of r0
     let reads_r0_after_call = |insns: &[u64]| {
@@ -500,6 +501,84 @@ fn a_kfunc_the_host_declares_void_leaves_r0_undefined() {
     let r2 = compile(&c, &Call { prog: &p, ..Call::default() });
     assert_eq!(r2.rc, 0, "log: {}", r2.log);
     assert!(reads_r0_after_call(&r2.insns), "control no longer shows the copy: {:x?}", r2.insns);
+}
+
+// ---------------------------------------------------------- kfunc roles
+
+const ITER_NEW: i32 = 200;
+const ITER_NEXT: i32 = 201;
+const ITER_DESTROY: i32 = 202;
+
+unsafe extern "C" fn iter_kfunc(_ctx: *mut c_void, btf_id: i32, _fd_idx: i16, sig: *mut epass_sig) -> c_int {
+    let (nargs, ret) = match btf_id {
+        ITER_NEW => (3, 0u8),
+        ITER_NEXT => (1, 3u8),
+        ITER_DESTROY => (1, 4u8), // scalar, pointer, void
+        _ => return 1,
+    };
+    unsafe { *sig = epass_sig { nargs, optional_from: nargs, ret, reserved: 0 } };
+    0
+}
+
+unsafe extern "C" fn iter_role(_ctx: *mut c_void, btf_id: i32, fd_idx: i16, r: *mut epass_kfunc_role) -> c_int {
+    let role = match btf_id {
+        ITER_NEW => EPASS_KFUNC_ITER_NEW,
+        ITER_NEXT => EPASS_KFUNC_ITER_NEXT,
+        ITER_DESTROY => EPASS_KFUNC_ITER_DESTROY,
+        _ => return 1,
+    };
+    unsafe { *r = epass_kfunc_role { role, reserved: 0, partner_fd_idx: fd_idx, partner_btf_id: ITER_DESTROY } };
+    0
+}
+
+#[test]
+fn a_host_that_names_the_iterator_kfuncs_gets_the_iterator_destroyed_on_a_throw_path() {
+    // it = new(fp-8, 0, ctx[0]); while (next(it)) { j = 0; while (j < ctx[1]) j++; } destroy(it); exit
+    let kc = |id: i32| BpfInsn::new(0x85, 0, 2, 0, id).to_u64();
+    let p = prog![
+        ldx(Size::W, R6, R1, 0),
+        ldx(Size::W, R7, R1, 4),
+        mov64_reg(R1, R10),
+        alu64_imm(Alu::Add, R1, -8),
+        mov64_imm(R2, 0),
+        mov64_reg(R3, R6),
+        kc(ITER_NEW),
+        mov64_reg(R1, R10),
+        alu64_imm(Alu::Add, R1, -8),
+        kc(ITER_NEXT),
+        jmp_imm(Jmp::Jeq, R0, 0, 4),
+        mov64_imm(R9, 0),
+        jmp_reg(Jmp::Jge, R9, R7, 2),
+        alu64_imm(Alu::Add, R9, 1),
+        ja(-3),
+        mov64_reg(R1, R10),
+        alu64_imm(Alu::Add, R1, -8),
+        kc(ITER_DESTROY),
+        mov64_imm(R0, 0),
+        exit()
+    ];
+    // (the jump at 10 goes to the destroy at 15; the inner loop's exit at 12 to 15 too)
+    let destroys = |insns: &[u64]| insns.iter().filter(|&&x| BpfInsn::from_u64(x) == BpfInsn::new(0x85, 0, 2, 0, ITER_DESTROY)).count();
+    let mut facts = epass_facts {
+        ctx: std::ptr::null_mut(),
+        prog_type: 0,
+        isa: 0,
+        flags: EPASS_FACTS_UNKNOWN_CALLS,
+        helper: None,
+        kfunc: Some(iter_kfunc),
+        kfunc_role: Some(iter_role),
+    };
+    let c = Counting::default();
+    let r = compile(&c, &Call { prog: &p, popt: "loop_counter(8)", facts: Some(&facts), ..Call::default() });
+    assert_eq!(r.rc, 0, "log: {}", r.log);
+    assert_eq!(destroys(&r.insns), 2, "the throw path destroys the iterator: {:x?}", r.insns);
+    // A host without the callback (the kernel glue before it had one): the
+    // old output, and the log says why the iterator is not released.
+    facts.kfunc_role = None;
+    let r = compile(&c, &Call { prog: &p, popt: "loop_counter(8)", facts: Some(&facts), ..Call::default() });
+    assert_eq!(r.rc, 0, "log: {}", r.log);
+    assert_eq!(destroys(&r.insns), 1, "{:x?}", r.insns);
+    assert!(r.log.contains("does not say what the kfunc called at insn 6 opens"), "log: {}", r.log);
 }
 
 /// The loader's remapping of `func_info` / `line_info` record offsets

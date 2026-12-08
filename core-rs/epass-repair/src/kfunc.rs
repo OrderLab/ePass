@@ -15,7 +15,7 @@
 use std::ptr::NonNull;
 
 use epass_core::bpf::{self, BpfInsn};
-use epass_core::facts::{Facts, RetClass, Sig};
+use epass_core::facts::{Facts, KfuncId, KfuncRole, RetClass, Sig};
 use libbpf_sys as sys;
 
 /// An owned libbpf BTF object.
@@ -45,6 +45,59 @@ impl Btf {
 
     pub fn as_ptr(&self) -> *mut sys::btf {
         self.0.as_ptr()
+    }
+
+    /// The name of type `id`.
+    fn name(&self, id: u32) -> Option<String> {
+        // SAFETY: as in `get`.
+        let t = unsafe { sys::btf__type_by_id(self.as_ptr(), id).as_ref() }?;
+        // SAFETY: libbpf returns NULL or a NUL-terminated string inside the BTF object.
+        let n = unsafe { sys::btf__name_by_offset(self.as_ptr(), t.name_off) };
+        if n.is_null() {
+            return None;
+        }
+        // SAFETY: checked non-NULL above; the string lives as long as the BTF object.
+        Some(unsafe { std::ffi::CStr::from_ptr(n) }.to_string_lossy().into_owned())
+    }
+
+    /// The id of the `FUNC` named `name`.
+    fn func_by_name(&self, name: &str) -> Option<u32> {
+        let c = std::ffi::CString::new(name).ok()?;
+        // SAFETY: `self` owns a valid BTF object; `c` is NUL-terminated.
+        let id = unsafe { sys::btf__find_by_name_kind(self.as_ptr(), c.as_ptr(), sys::BTF_KIND_FUNC) };
+        u32::try_from(id).ok().filter(|&i| i > 0)
+    }
+
+    /// The type of the first parameter of `FUNC` `id` with modifiers and typedefs skipped, then the same for what
+    /// it points to: the name of the struct a `struct S *` first parameter points to.
+    fn first_arg_struct(&self, id: u32) -> Option<String> {
+        let (_, _, proto) = self.get(id)?;
+        let (kind, vlen, _) = self.get(proto)?;
+        if kind != sys::BTF_KIND_FUNC_PROTO || vlen < 1 {
+            return None;
+        }
+        // SAFETY: `proto` is a FUNC_PROTO with `vlen` >= 1 parameters, which follow its `btf_type` in memory.
+        let p0 = unsafe { sys::btf__type_by_id(self.as_ptr(), proto).add(1).cast::<sys::btf_param>().as_ref() }?;
+        let strip = |mut t: u32| -> Option<u32> {
+            for _ in 0..64 {
+                let (k, _, next) = self.get(t)?;
+                if !matches!(k, sys::BTF_KIND_CONST | sys::BTF_KIND_VOLATILE | sys::BTF_KIND_RESTRICT | sys::BTF_KIND_TYPE_TAG | sys::BTF_KIND_TYPEDEF) {
+                    return Some(t);
+                }
+                t = next;
+            }
+            None
+        };
+        let ptr = strip(p0.type_)?;
+        let (k, _, target) = self.get(ptr)?;
+        if k != sys::BTF_KIND_PTR {
+            return None;
+        }
+        let s = strip(target)?;
+        if self.get(s)?.0 != sys::BTF_KIND_STRUCT {
+            return None;
+        }
+        self.name(s)
     }
 
     /// Kind, `vlen` and `type` of type `id` (id 0 is `void`, kind 0).
@@ -117,12 +170,51 @@ pub fn kfunc_sig(btf: &Btf, id: u32) -> Option<Sig> {
     })
 }
 
+/// The role of the kfunc whose `FUNC` has `id` in `btf`, from its name, as the libbpf hook computes it
+/// (`epass_hook_kfunc_role`): `bpf_iter_<type>_{new,next,destroy}` with a `struct bpf_iter_<type> *` first
+/// parameter (the kernel enforces these names for its iterator kfuncs), the `_new` paired with the `_destroy` of
+/// the same BTF; `bpf_rcu_read_lock`/`_unlock` and `bpf_preempt_disable`/`_enable` as sections. `KF_ACQUIRE` and
+/// `KF_RELEASE` are not in BTF: such kfuncs are plain. `None` when unknown (no such `FUNC`, or a `_new` without
+/// its `_destroy`).
+pub fn kfunc_role(btf: &Btf, id: u32, fd_idx: i16) -> Option<Option<KfuncRole>> {
+    let (kind, _, _) = btf.get(id)?;
+    if kind != sys::BTF_KIND_FUNC {
+        return None;
+    }
+    let name = btf.name(id)?;
+    let partner = |n: &str| btf.func_by_name(n).map(|p| KfuncId { btf_id: p as i32, fd_idx });
+    if let Some(rest) = name.strip_prefix("bpf_iter_") {
+        let Some(cut) = name.rfind('_').filter(|&c| c > "bpf_iter".len() && !rest.is_empty()) else { return Some(None) };
+        let (base, sfx) = name.split_at(cut);
+        if btf.first_arg_struct(id).as_deref() != Some(base) {
+            return Some(None);
+        }
+        return match sfx {
+            "_new" => partner(&format!("{base}_destroy")).map(|d| Some(KfuncRole::IterNew { destroy: d })),
+            "_next" => Some(Some(KfuncRole::IterNext)),
+            "_destroy" => Some(Some(KfuncRole::IterDestroy)),
+            _ => Some(None),
+        };
+    }
+    if fd_idx != 0 {
+        return Some(None);
+    }
+    match name.as_str() {
+        "bpf_rcu_read_lock" => partner("bpf_rcu_read_unlock").map(|e| Some(KfuncRole::SectionBegin { end: e })),
+        "bpf_preempt_disable" => partner("bpf_preempt_enable").map(|e| Some(KfuncRole::SectionBegin { end: e })),
+        "bpf_rcu_read_unlock" | "bpf_preempt_enable" => Some(Some(KfuncRole::SectionEnd)),
+        _ => Some(None),
+    }
+}
+
 /// The facts the drivers compile a relocated program with: those of the libbpf hook (the built-in helper table,
 /// calls of unknown signature allowed, the full ISA) and the prototypes of the program's vmlinux kfunc calls.
 #[derive(Clone, Debug, Default)]
 pub struct KernelFacts {
     /// `((imm, off), signature)` of every kfunc call with a known prototype.
     kfuncs: Vec<((i32, i16), Sig)>,
+    /// `((imm, off), role)` of every kfunc call whose role is known.
+    roles: Vec<((i32, i16), Option<KfuncRole>)>,
 }
 
 impl KernelFacts {
@@ -130,8 +222,9 @@ impl KernelFacts {
     /// A call into a module BTF, or any call when `vmlinux` is `None`, stays unknown.
     pub fn of_program(insns: &[BpfInsn], vmlinux: Option<&Btf>) -> KernelFacts {
         let mut kfuncs: Vec<((i32, i16), Sig)> = Vec::new();
+        let mut roles: Vec<((i32, i16), Option<KfuncRole>)> = Vec::new();
         let Some(btf) = vmlinux else {
-            return KernelFacts { kfuncs };
+            return KernelFacts { kfuncs, roles };
         };
         let mut pc = 0usize;
         while let Some(&i) = insns.get(pc) {
@@ -146,8 +239,11 @@ impl KernelFacts {
             if let Some(s) = kfunc_sig(btf, i.imm as u32) {
                 kfuncs.push(((i.imm, i.off), s));
             }
+            if let Some(r) = kfunc_role(btf, i.imm as u32, i.off) {
+                roles.push(((i.imm, i.off), r));
+            }
         }
-        KernelFacts { kfuncs }
+        KernelFacts { kfuncs, roles }
     }
 
     /// Whether `insns` calls a kfunc in the vmlinux BTF (whether [`KernelFacts::of_program`] needs that BTF).
@@ -171,6 +267,10 @@ impl Facts for KernelFacts {
             .iter()
             .find(|(k, _)| *k == (btf_id, fd_idx))
             .map(|(_, s)| *s)
+    }
+
+    fn kfunc_role(&self, btf_id: i32, fd_idx: i16) -> Option<Option<KfuncRole>> {
+        self.roles.iter().find(|(k, _)| *k == (btf_id, fd_idx)).map(|(_, r)| *r)
     }
 
     fn allow_unknown_calls(&self) -> bool {

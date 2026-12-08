@@ -188,6 +188,15 @@ pub enum Kfunc {
     /// `bpf_arena_free_pages(map, ptr, cnt)`: the pages (up to the arena's
     /// end) are zeroed and become free.
     ArenaFree,
+    /// `bpf_iter_num_new(it, start, end)`: as the kernel, `{cur, end}` in the
+    /// 8-byte slot `it` (cur = start - 1), 0, or `-EINVAL` / `-E2BIG` with an
+    /// empty iterator; the iterator is open from here until destroyed,
+    /// whatever the result.
+    IterNumNew,
+    /// `bpf_iter_num_next(it)`: a pointer to the next value, or NULL.
+    IterNumNext,
+    /// `bpf_iter_num_destroy(it)`.
+    IterNumDestroy,
 }
 
 impl Default for Input {
@@ -258,6 +267,10 @@ pub struct RunResult {
     /// Final direct-value bytes of every map the program addressed with
     /// `ld_imm64 map_value`, by fd or index.
     pub direct: BTreeMap<u32, Vec<u8>>,
+    /// Addresses of the iterators still open when the run ended (the
+    /// verifier rejects a program that can exit with one: "Unreleased
+    /// reference").
+    pub open_iters: Vec<u64>,
 }
 
 impl RunResult {
@@ -353,6 +366,8 @@ struct Machine<'a> {
     prandom: u64,
     steps: u64,
     callbacks: u64,
+    /// Open iterators (`bpf_iter_num_*` models), by address.
+    iters: std::collections::BTreeSet<u64>,
     /// Timers and work queues, by object address.
     asyncs: BTreeMap<u64, AsyncObj>,
     pending: Vec<Pending>,
@@ -439,6 +454,7 @@ impl<'a> Machine<'a> {
             prandom: 0x1234_5678,
             steps: 0,
             callbacks: 0,
+            iters: std::collections::BTreeSet::new(),
             asyncs: BTreeMap::new(),
             pending: Vec::new(),
             dynptrs: BTreeMap::new(),
@@ -1122,6 +1138,43 @@ impl<'a> Machine<'a> {
                 self.arena_free_pages(a[1], a[2] as u32 as u64);
                 0
             }
+            Kfunc::IterNumNew => {
+                if !self.iters.insert(a[0]) {
+                    return Err(Fault::Unimplemented { pc, what: "bpf_iter_num_new on an open iterator" });
+                }
+                let (start, end) = (a[1] as i32, a[2] as i32);
+                let (cur, end, r) = if start > end {
+                    (0, 0, -22i64)
+                } else if i64::from(end) - i64::from(start) > (1 << 23) {
+                    (0, 0, -7)
+                } else {
+                    (start.wrapping_sub(1), end, 0)
+                };
+                self.write(pc, a[0], 4, cur as u32 as u64)?;
+                self.write(pc, a[0] + 4, 4, end as u32 as u64)?;
+                r as u64
+            }
+            Kfunc::IterNumNext => {
+                if !self.iters.contains(&a[0]) {
+                    return Err(Fault::Unimplemented { pc, what: "bpf_iter_num_next on an iterator that is not open" });
+                }
+                let cur = self.read(pc, a[0], 4)? as u32 as i32;
+                let end = self.read(pc, a[0] + 4, 4)? as u32 as i32;
+                if i64::from(cur) + 1 >= i64::from(end) {
+                    self.write(pc, a[0], 8, 0)?;
+                    0
+                } else {
+                    self.write(pc, a[0], 4, cur.wrapping_add(1) as u32 as u64)?;
+                    a[0]
+                }
+            }
+            Kfunc::IterNumDestroy => {
+                if !self.iters.remove(&a[0]) {
+                    return Err(Fault::Unimplemented { pc, what: "bpf_iter_num_destroy on an iterator that is not open" });
+                }
+                self.write(pc, a[0], 8, 0)?;
+                0
+            }
             Kfunc::WqStart => match self.asyncs.get(&a[0]).and_then(|w| w.cb) {
                 Some(cb) => {
                     self.pending.push(Pending { cb, obj: a[0] });
@@ -1554,6 +1607,7 @@ pub fn run(prog: &[u64], input: &Input) -> RunResult {
         callbacks: m.callbacks,
         arena: m.arena,
         direct,
+        open_iters: m.iters.iter().copied().collect(),
     }
 }
 
