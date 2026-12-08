@@ -269,12 +269,16 @@ pub fn run<'h>(ctx: &Ctx<'h>, facts: &dyn Facts, policy: &Policy<'_>, req: &Requ
     // that do not fit (a call chain over 512 bytes, a frame that is full).
     // The program is no worse off without the pass, so try that before
     // giving up on it.
-    if matches!(&result, Err(e) if e.kind == ErrorKind::NoStack) {
-        if let Some(p2) = pipeline.without("stack_promote", ctx.heap)? {
-            crate::ctx_log!(ctx, Level::Info, "epass: no stack space; retrying without stack_promote\n");
-            let second = compile(ctx, facts, policy, &p2, req);
-            if second.is_ok() {
-                result = second;
+    if let Err(first) = result {
+        if first.kind == ErrorKind::NoStack {
+            if let Some(p2) = pipeline.without("stack_promote", ctx.heap)? {
+                log_retry(ctx);
+                // Written over `result` (no second output on the stack);
+                // a failed retry keeps the first error.
+                result = compile(ctx, facts, policy, &p2, req);
+                if result.is_err() {
+                    result = Err(first);
+                }
             }
         }
     }
@@ -287,7 +291,7 @@ pub fn run<'h>(ctx: &Ctx<'h>, facts: &dyn Facts, policy: &Policy<'_>, req: &Requ
             }
             match pipeline.on_failure(is_ir) {
                 Disposition::LoadOriginal => {
-                    crate::ctx_log!(ctx, Level::Warn, "epass: loading the original program\n");
+                    log_load_original(ctx);
                     Ok(Outcome::LoadOriginal(Some(e)))
                 }
                 Disposition::Reject => Err(e),
@@ -296,6 +300,17 @@ pub fn run<'h>(ctx: &Ctx<'h>, facts: &dyn Facts, policy: &Policy<'_>, req: &Requ
     }
 }
 
+#[inline(never)]
+fn log_load_original(ctx: &Ctx<'_>) {
+    crate::ctx_log!(ctx, Level::Warn, "epass: loading the original program\n");
+}
+
+#[inline(never)]
+fn log_retry(ctx: &Ctx<'_>) {
+    crate::ctx_log!(ctx, Level::Info, "epass: no stack space; retrying without stack_promote\n");
+}
+
+#[inline(never)]
 fn log_err(ctx: &Ctx<'_>, e: Error) -> Error {
     crate::ctx_log!(ctx, Level::Error, "epass: {}\n", e);
     e
@@ -335,16 +350,49 @@ pub fn compile<'h>(
             if !g.subprog {
                 return Err(Error::unsupported("subprograms are disabled (nosubprog)"));
             }
-            // Computed here, not in compile_program, so that the deep
-            // analysis does not run on top of compile_program's frame.
-            let params = function_params(ctx, facts, p, &table)?;
-            let reach = function_reach(ctx, facts, p, &table, params.as_slice())?;
-            return compile_program(ctx, facts, pipeline, &cx, &co, p, &table, params.as_slice(), reach.as_slice());
+            return compile_subprograms(ctx, facts, pipeline, &cx, &co, p, &table);
         }
     }
+    compile_single(ctx, facts, pipeline, &cx, &co, req)
+}
+
+/// [`compile`] of a program with subprograms. The kernel stack is small:
+/// the analysis and each function's compilation run in frames of their own,
+/// not on top of the frames of their callers.
+#[inline(never)]
+fn compile_subprograms<'h>(
+    ctx: &Ctx<'h>,
+    facts: &dyn Facts,
+    pipeline: &Pipeline<'_>,
+    cx: &PassCx<'_, 'h>,
+    co: &CgOptions,
+    p: &[BpfInsn],
+    table: &subprog::Table<'h>,
+) -> Result<Output<'h>> {
+    let params = function_params(ctx, facts, p, table)?;
+    let reach = function_reach(ctx, facts, p, table, params.as_slice())?;
+    compile_program(ctx, facts, pipeline, cx, co, p, table, params.as_slice(), reach.as_slice())
+}
+
+/// [`compile`] of a program without subprograms.
+#[inline(never)]
+fn compile_single<'h>(
+    ctx: &Ctx<'h>,
+    facts: &dyn Facts,
+    pipeline: &Pipeline<'_>,
+    cx: &PassCx<'_, 'h>,
+    co: &CgOptions,
+    req: &Request<'_>,
+) -> Result<Output<'h>> {
     let mut f = load(ctx, facts, req.input)?;
-    pipeline.run(&mut f, &cx)?;
-    let enc = cg::compile(&mut f, ctx, &co)?;
+    pipeline.run(&mut f, cx)?;
+    finish_single(ctx, &mut f, co, req)
+}
+
+/// Code generation and the output of [`compile_single`].
+#[inline(never)]
+fn finish_single<'h>(ctx: &Ctx<'h>, f: &mut Function<'h>, co: &CgOptions, req: &Request<'_>) -> Result<Output<'h>> {
+    let enc = cg::compile(f, ctx, co)?;
     let offsets = match req.input {
         Input::Bytecode(p) => dense_offsets(ctx, p.len(), enc.insns.len(), enc.offsets.as_slice(), false)?,
         Input::Ir(_) => FVec::new(ctx.heap),
@@ -444,47 +492,159 @@ fn compile_program<'h>(
     let nf = table.len();
     let mut funcs: FVec<'h, subprog::Compiled<'h>> = FVec::new(heap);
     for k in 0..nf {
-        let start = *table.starts.get(k).ok_or(Error::internal("function start"))? as usize;
-        let end = match table.starts.get(k + 1) {
-            Some(&e) => e as usize,
-            None => p.len(),
-        };
-        let code = p.get(start..end).ok_or(Error::internal("function range"))?;
-        let one = || -> Result<cg::Encoded<'h>> {
-            let env = lift::FuncEnv { starts: table.starts.as_slice(), index: k, params };
-            let mut f = lift::lift_function(code, &env, facts, ctx).map_err(|e| match e.pos {
-                Some(pc) if e.kind != ErrorKind::OutOfMemory => e.at(pc + start as u32),
-                _ => e,
-            })?;
-            // The slot range this function owns: directives that name a
-            // function by its first slot (`@START`) or an original index.
-            let func_end = if k + 1 < nf { end as u32 } else { u32::MAX };
-            let opts_k = Options { func_start: start as u32, func_end, ..*cx.opts };
-            let cx_k = PassCx { ctx: cx.ctx, facts: cx.facts, opts: &opts_k };
-            pipeline.run(&mut f, &cx_k)?;
-            // A pass may delete the only call or reference to a function (a
-            // branch it folds), and the lifter drops code that only a libbpf
-            // poison call falls into. Such a function is left out at link
-            // time (`subprog::link`).
-            cg::compile_with(&mut f, ctx, co, Some(reach))
-        };
-        let enc = one().inspect_err(|_| {
-            crate::ctx_log!(ctx, Level::Info, "epass: function {} of {} (slots {}..{}) failed\n", k, nf, start, end);
-        })?;
-        crate::ctx_log!(
-            ctx,
-            Level::Debug,
-            "epass: function {} (slots {}..{}): {} -> {} instructions, frame {} -> {} bytes\n",
-            k,
-            start,
-            end,
-            code.len(),
-            enc.insns.len(),
-            enc.stack.orig,
-            enc.stack.total
-        );
-        funcs.push(subprog::Compiled { enc })?;
+        compile_function(ctx, facts, pipeline, cx, co, p, table, params, reach, k, &mut funcs)?;
     }
+    link_program(ctx, co, p, table, &funcs)
+}
+
+/// Function `k` of [`compile_program`], appended to `funcs`.
+#[allow(clippy::too_many_arguments)]
+#[inline(never)]
+fn compile_function<'h>(
+    ctx: &Ctx<'h>,
+    facts: &dyn Facts,
+    pipeline: &Pipeline<'_>,
+    cx: &PassCx<'_, 'h>,
+    co: &CgOptions,
+    p: &[BpfInsn],
+    table: &subprog::Table<'h>,
+    params: &[u16],
+    reach: &[crate::analysis::facts::ReachSummary],
+    k: usize,
+    funcs: &mut FVec<'h, subprog::Compiled<'h>>,
+) -> Result<()> {
+    let nf = table.len();
+    let start = *table.starts.get(k).ok_or(Error::internal("function start"))? as usize;
+    let end = match table.starts.get(k + 1) {
+        Some(&e) => e as usize,
+        None => p.len(),
+    };
+    let code = p.get(start..end).ok_or(Error::internal("function range"))?;
+    let mut slot = None;
+    if let Err(e) = optimize_function(ctx, facts, pipeline, cx, code, table, params, k, start, end, &mut slot) {
+        release(&mut slot);
+        function_failed(ctx, k, nf, start, end);
+        return Err(e);
+    }
+    codegen_function(ctx, co, reach, &mut slot, k, nf, start, end, code.len(), funcs)
+}
+
+/// Drop the function in `slot` in place (no copy of it on the stack).
+#[inline(never)]
+fn release(slot: &mut Option<Function<'_>>) {
+    *slot = None;
+}
+
+#[inline(never)]
+fn function_failed(ctx: &Ctx<'_>, k: usize, nf: usize, start: usize, end: usize) {
+    crate::ctx_log!(ctx, Level::Info, "epass: function {} of {} (slots {}..{}) failed\n", k, nf, start, end);
+}
+
+/// Lift function `k` (slots `start..end`) into `slot` and optimize it.
+#[allow(clippy::too_many_arguments)]
+#[inline(never)]
+fn optimize_function<'h>(
+    ctx: &Ctx<'h>,
+    facts: &dyn Facts,
+    pipeline: &Pipeline<'_>,
+    cx: &PassCx<'_, 'h>,
+    code: &[BpfInsn],
+    table: &subprog::Table<'h>,
+    params: &[u16],
+    k: usize,
+    start: usize,
+    end: usize,
+    slot: &mut Option<Function<'h>>,
+) -> Result<()> {
+    let nf = table.len();
+    lift_function_into(code, table, params, k, start, facts, ctx, slot)?;
+    let f = slot.as_mut().ok_or(Error::internal("lifted function"))?;
+    // The slot range this function owns: directives that name a
+    // function by its first slot (`@START`) or an original index.
+    let func_end = if k + 1 < nf { end as u32 } else { u32::MAX };
+    let opts_k = Options { func_start: start as u32, func_end, ..*cx.opts };
+    let cx_k = PassCx { ctx: cx.ctx, facts: cx.facts, opts: &opts_k };
+    pipeline.run(f, &cx_k)
+}
+
+/// [`lift::lift_function`] of function `k` into `slot` (the result of the
+/// lifter stays in this frame, not in the frames of the passes).
+#[allow(clippy::too_many_arguments)]
+#[inline(never)]
+fn lift_function_into<'h>(
+    code: &[BpfInsn],
+    table: &subprog::Table<'h>,
+    params: &[u16],
+    k: usize,
+    start: usize,
+    facts: &dyn Facts,
+    ctx: &Ctx<'h>,
+    slot: &mut Option<Function<'h>>,
+) -> Result<()> {
+    let env = lift::FuncEnv { starts: table.starts.as_slice(), index: k, params };
+    *slot = Some(lift::lift_function(code, &env, facts, ctx).map_err(|e| match e.pos {
+        Some(pc) if e.kind != ErrorKind::OutOfMemory => e.at(pc + start as u32),
+        _ => e,
+    })?);
+    Ok(())
+}
+
+/// Code generation of function `k`, appended to `funcs`. A pass may
+/// delete the only call or reference to a function (a branch it folds),
+/// and the lifter drops code that only a libbpf poison call falls into.
+/// Such a function is left out at link time (`subprog::link`).
+#[allow(clippy::too_many_arguments)]
+#[inline(never)]
+fn codegen_function<'h>(
+    ctx: &Ctx<'h>,
+    co: &CgOptions,
+    reach: &[crate::analysis::facts::ReachSummary],
+    slot: &mut Option<Function<'h>>,
+    k: usize,
+    nf: usize,
+    start: usize,
+    end: usize,
+    len: usize,
+    funcs: &mut FVec<'h, subprog::Compiled<'h>>,
+) -> Result<()> {
+    let f = slot.as_mut().ok_or(Error::internal("lifted function"))?;
+    let r = cg::compile_with(f, ctx, co, Some(reach));
+    // The function is freed before anything else is allocated.
+    release(slot);
+    let enc = match r {
+        Ok(enc) => enc,
+        Err(e) => {
+            function_failed(ctx, k, nf, start, end);
+            return Err(e);
+        }
+    };
+    crate::ctx_log!(
+        ctx,
+        Level::Debug,
+        "epass: function {} (slots {}..{}): {} -> {} instructions, frame {} -> {} bytes\n",
+        k,
+        start,
+        end,
+        len,
+        enc.insns.len(),
+        enc.stack.orig,
+        enc.stack.total
+    );
+    funcs.push(subprog::Compiled { enc })?;
+    Ok(())
+}
+
+/// Link the compiled functions of [`compile_program`] and map the slots.
+#[inline(never)]
+fn link_program<'h>(
+    ctx: &Ctx<'h>,
+    co: &CgOptions,
+    p: &[BpfInsn],
+    table: &subprog::Table<'h>,
+    funcs: &FVec<'h, subprog::Compiled<'h>>,
+) -> Result<Output<'h>> {
+    let heap = ctx.heap;
+    let nf = table.len();
     let linked = subprog::link(ctx, table, funcs.as_slice())?;
     // Original slot -> output slot, and output slot -> original slot.
     let n_out = linked.insns.len();

@@ -177,7 +177,11 @@ impl<'h, T> FVec<'h, T> {
 
     pub fn truncate(&mut self, len: usize) {
         while self.len > len {
-            drop(self.pop());
+            self.len -= 1;
+            // SAFETY: slot `len` was initialized and is now logically
+            // removed; it is dropped in place, in the same order as `pop`
+            // would (last first), without a copy on the stack.
+            unsafe { ptr::drop_in_place(self.ptr.as_ptr().add(self.len)) };
         }
     }
 

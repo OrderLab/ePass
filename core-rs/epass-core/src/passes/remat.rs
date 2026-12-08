@@ -73,28 +73,62 @@ struct Form {
     k: u64,
 }
 
+/// One level of [`form`]: the operand it continues with and how the
+/// result is built from that operand's form.
+#[derive(Clone, Copy)]
+enum FormStep {
+    Ext32,
+    Add(Width, u64),
+}
+
+/// The largest `depth` of [`form`] (its callers use 8).
+const FORM_DEPTH: u8 = 8;
+
+/// `v` as `leaf + k` in `w` bits, through at most `depth` (at most
+/// [`FORM_DEPTH`]) zero extensions and constant adds. The recursion (the
+/// form of the operand, then this instruction's step on it; the plain leaf
+/// where a step does not apply) runs on a fixed array of the steps, not on
+/// the kernel stack.
 fn form(f: &Function<'_>, v: Value, depth: u8) -> Result<Form> {
-    let leaf = Form { leaf: v, w: 64, k: 0 };
-    let Value::Insn(i) = v else { return Ok(leaf) };
-    if depth == 0 {
-        return Ok(leaf);
+    if depth > FORM_DEPTH {
+        return Err(Error::internal("remat: form depth too large"));
     }
+    let mut steps = [(Value::Undef, FormStep::Ext32); FORM_DEPTH as usize];
+    let mut n = 0usize;
+    let (mut cur, mut d) = (v, depth);
+    while matches!(cur, Value::Insn(_)) && d > 0 {
+        let Some((inner, step)) = form_step(f, cur)? else { break };
+        *steps.get_mut(n).ok_or(Error::internal("remat: form steps"))? = (cur, step);
+        n += 1;
+        cur = inner;
+        d -= 1;
+    }
+    let mut x = Form { leaf: cur, w: 64, k: 0 };
+    for &(node, step) in steps.get(..n).unwrap_or(&[]).iter().rev() {
+        let leaf = Form { leaf: node, w: 64, k: 0 };
+        x = match step {
+            FormStep::Ext32 => Form { leaf: x.leaf, w: 32, k: x.k & 0xffff_ffff },
+            FormStep::Add(Width::W32, c) => Form { leaf: x.leaf, w: 32, k: x.k.wrapping_add(c) & 0xffff_ffff },
+            FormStep::Add(Width::W64, c) if x.w == 64 => Form { leaf: x.leaf, w: 64, k: x.k.wrapping_add(c) },
+            FormStep::Add(Width::W64, _) => leaf,
+        };
+    }
+    Ok(x)
+}
+
+/// The operand of the instruction `v` that [`form`] continues with, if `v`
+/// is a 32-bit zero extension or an add/sub of a constant.
+#[inline(never)]
+fn form_step(f: &Function<'_>, v: Value) -> Result<Option<(Value, FormStep)>> {
+    let Value::Insn(i) = v else { return Ok(None) };
     Ok(match f.op(i)? {
-        Op::Ext { from: 32, signed: false, .. } => {
-            let x = form(f, f.operand(i, 0)?, depth - 1)?;
-            Form { leaf: x.leaf, w: 32, k: x.k & 0xffff_ffff }
-        }
+        Op::Ext { from: 32, signed: false, .. } => Some((f.operand(i, 0)?, FormStep::Ext32)),
         Op::Bin { op: op @ (BinOp::Add | BinOp::Sub), w } => {
-            let Some(c) = f.operand(i, 1)?.as_const() else { return Ok(leaf) };
+            let Some(c) = f.operand(i, 1)?.as_const() else { return Ok(None) };
             let c = if op == BinOp::Sub { c.wrapping_neg() } else { c };
-            let x = form(f, f.operand(i, 0)?, depth - 1)?;
-            match w {
-                Width::W32 => Form { leaf: x.leaf, w: 32, k: x.k.wrapping_add(c) & 0xffff_ffff },
-                Width::W64 if x.w == 64 => Form { leaf: x.leaf, w: 64, k: x.k.wrapping_add(c) },
-                Width::W64 => leaf,
-            }
+            Some((f.operand(i, 0)?, FormStep::Add(w, c)))
         }
-        _ => leaf,
+        _ => None,
     })
 }
 
@@ -141,13 +175,16 @@ struct Cx<'a, 'h> {
     origin: Option<u32>,
 }
 
+#[inline(never)]
 fn emit(f: &mut Function<'_>, cx: &Cx<'_, '_>, op: Op, operands: &[Value]) -> Result<Value> {
     let id = f.insert(At::Before(cx.before), op, operands)?;
     f.set_origin(id, cx.origin)?;
     Ok(Value::Insn(id))
 }
 
-/// A value equal to `v` computed from a checked value, if one exists.
+/// A value equal to `v` computed from a checked value, if one exists. Out
+/// of line: [`rebuild`] recurses, and this frame need not repeat.
+#[inline(never)]
 fn from_check(f: &mut Function<'_>, cx: &Cx<'_, '_>, v: Value) -> Result<Option<Value>> {
     let fv = form(f, v, 8)?;
     for c in cx.checks.iter() {
@@ -189,37 +226,73 @@ fn from_check(f: &mut Function<'_>, cx: &Cx<'_, '_>, v: Value) -> Result<Option<
     Ok(None)
 }
 
+/// The largest `depth` of [`rebuild`] (its caller uses 6).
+const REBUILD_DEPTH: u8 = 6;
+
+/// One level of [`rebuild`]: the instruction to emit again around the
+/// rebuilt operand (alone, as the first, or as the second operand).
+#[derive(Clone, Copy)]
+enum RebuildStep {
+    Unary(Op),
+    First(Op, Value),
+    Second(Op, Value),
+}
+
 /// Rebuild `v` (a small tree of extensions and constant ALU ops) with some
 /// subtree replaced by a value derived from a check.
+///
+/// The recursion (a value from a check; else, through at most `depth`
+/// levels, this instruction emitted again around its rebuilt non-constant
+/// operand) runs on a fixed array of the steps, not on the kernel stack:
+/// the steps are found top-down and emitted bottom-up, as the recursion
+/// emits them. `depth` is at most [`REBUILD_DEPTH`].
 fn rebuild(f: &mut Function<'_>, cx: &Cx<'_, '_>, v: Value, depth: u8) -> Result<Option<Value>> {
-    if let Some(r) = from_check(f, cx, v)? {
-        return Ok(Some(r));
+    if depth > REBUILD_DEPTH {
+        return Err(Error::internal("remat: rebuild depth too large"));
     }
-    let Value::Insn(i) = v else { return Ok(None) };
-    if depth == 0 {
-        return Ok(None);
-    }
-    match f.op(i)? {
-        op @ Op::Ext { .. } | op @ Op::Neg { .. } => {
-            let Some(x) = rebuild(f, cx, f.operand(i, 0)?, depth - 1)? else { return Ok(None) };
-            Ok(Some(emit(f, cx, op, &[x])?))
+    let mut steps = [RebuildStep::Unary(Op::Phi); REBUILD_DEPTH as usize];
+    let mut n = 0usize;
+    let (mut cur, mut d) = (v, depth);
+    let mut x = loop {
+        if let Some(r) = from_check(f, cx, cur)? {
+            break r;
         }
+        if !matches!(cur, Value::Insn(_)) || d == 0 {
+            return Ok(None);
+        }
+        let Some((next, step)) = rebuild_step(f, cur)? else { return Ok(None) };
+        *steps.get_mut(n).ok_or(Error::internal("remat: rebuild steps"))? = step;
+        n += 1;
+        cur = next;
+        d -= 1;
+    };
+    for &step in steps.get(..n).unwrap_or(&[]).iter().rev() {
+        x = match step {
+            RebuildStep::Unary(op) => emit(f, cx, op, &[x])?,
+            RebuildStep::First(op, b) => emit(f, cx, op, &[x, b])?,
+            RebuildStep::Second(op, a) => emit(f, cx, op, &[a, x])?,
+        };
+    }
+    Ok(Some(x))
+}
+
+/// The operand of the instruction `v` that [`rebuild`] continues with, and
+/// how `v` is emitted again around it; `None` if `v` cannot be rebuilt.
+#[inline(never)]
+fn rebuild_step(f: &Function<'_>, v: Value) -> Result<Option<(Value, RebuildStep)>> {
+    let Value::Insn(i) = v else { return Ok(None) };
+    Ok(match f.op(i)? {
+        op @ Op::Ext { .. } | op @ Op::Neg { .. } => Some((f.operand(i, 0)?, RebuildStep::Unary(op))),
         op @ Op::Bin { op: BinOp::Add | BinOp::Sub | BinOp::Mul | BinOp::Shl | BinOp::LShr | BinOp::AShr | BinOp::And | BinOp::Or | BinOp::Xor, .. } => {
             let (a, b) = (f.operand(i, 0)?, f.operand(i, 1)?);
             match (a.as_const(), b.as_const()) {
-                (None, Some(_)) => {
-                    let Some(x) = rebuild(f, cx, a, depth - 1)? else { return Ok(None) };
-                    Ok(Some(emit(f, cx, op, &[x, b])?))
-                }
-                (Some(_), None) => {
-                    let Some(x) = rebuild(f, cx, b, depth - 1)? else { return Ok(None) };
-                    Ok(Some(emit(f, cx, op, &[a, x])?))
-                }
-                _ => Ok(None),
+                (None, Some(_)) => Some((a, RebuildStep::First(op, b))),
+                (Some(_), None) => Some((b, RebuildStep::Second(op, a))),
+                _ => None,
             }
         }
-        _ => Ok(None),
-    }
+        _ => None,
+    })
 }
 
 fn try_remat<'h>(f: &mut Function<'h>, cx_: &PassCx<'_, 'h>, user: InsnId, k: usize) -> Result<bool> {

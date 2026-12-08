@@ -150,18 +150,64 @@ pub fn is_definite_pointer(c: &Classes<'_>, v: Value) -> bool {
 /// has a pointer base. The class analysis types `base + loaded_scalar` as
 /// unknown (a loaded value might itself be a pointer), so the structure of the
 /// `add` chain decides which operand is the base.
+///
+/// That is the recursion `has(v, d) = definite(v) || (d > 0 && v = a + b &&
+/// has(a, d - 1) != has(b, d - 1))`, evaluated in this order (`a` before
+/// `b`) on a fixed array of pending adds instead of the kernel stack.
+/// `depth` is at most [`PTR_BASE_DEPTH`].
 pub fn has_ptr_base(f: &Function<'_>, c: &Classes<'_>, v: Value, depth: u8) -> Result<bool> {
-    if is_definite_pointer(c, v) {
-        return Ok(true);
+    if depth > PTR_BASE_DEPTH {
+        return Err(Error::internal("has_ptr_base: depth too large"));
     }
-    if depth == 0 {
-        return Ok(false);
+    // (b, its depth, has(a) once known) of every add whose operands are
+    // being evaluated, innermost last.
+    let mut pend = [(Value::Undef, 0u8, None::<bool>); PTR_BASE_DEPTH as usize];
+    let mut n = 0usize;
+    let (mut v, mut d) = (v, depth);
+    loop {
+        let mut r = if is_definite_pointer(c, v) {
+            true
+        } else if d == 0 {
+            false
+        } else {
+            match add64_operands(f, v)? {
+                Some((a, b)) => {
+                    *pend.get_mut(n).ok_or(Error::internal("has_ptr_base: stack"))? = (b, d - 1, None);
+                    n += 1;
+                    v = a;
+                    d -= 1;
+                    continue;
+                }
+                None => false,
+            }
+        };
+        // A finished `a` starts its `b`; a finished `b` completes its add.
+        loop {
+            let Some(top) = n.checked_sub(1).and_then(|k| pend.get_mut(k)) else { return Ok(r) };
+            match top.2 {
+                None => {
+                    top.2 = Some(r);
+                    (v, d) = (top.0, top.1);
+                    break;
+                }
+                Some(pa) => {
+                    n -= 1;
+                    r = pa != r;
+                }
+            }
+        }
     }
-    let Value::Insn(i) = v else { return Ok(false) };
-    let Op::Bin { op: crate::ir::BinOp::Add, w: crate::ir::Width::W64 } = f.op(i)? else { return Ok(false) };
-    let (a, b) = (f.operand(i, 0)?, f.operand(i, 1)?);
-    let (pa, pb) = (has_ptr_base(f, c, a, depth - 1)?, has_ptr_base(f, c, b, depth - 1)?);
-    Ok(pa != pb)
+}
+
+/// The largest `depth` of [`has_ptr_base`] (its callers use 16 and 1).
+pub const PTR_BASE_DEPTH: u8 = 16;
+
+/// The operands of `v` if it is a 64-bit `add`.
+#[inline(never)]
+fn add64_operands(f: &Function<'_>, v: Value) -> Result<Option<(Value, Value)>> {
+    let Value::Insn(i) = v else { return Ok(None) };
+    let Op::Bin { op: crate::ir::BinOp::Add, w: crate::ir::Width::W64 } = f.op(i)? else { return Ok(None) };
+    Ok(Some((f.operand(i, 0)?, f.operand(i, 1)?)))
 }
 
 /// Whether the function calls `bpf_ringbuf_reserve` (then every `throw` needs

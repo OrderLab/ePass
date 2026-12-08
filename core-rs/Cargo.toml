@@ -9,3 +9,14 @@ license = "GPL-2.0-only"
 
 [profile.release]
 opt-level = 3
+
+# The kernel's build of epass-core (scripts/check.sh, stack bound): the
+# kernel compiles the core with -Copt-level=2, one codegen unit, panic=abort
+# and overflow checks off (kernel/bpf/epass/Makefile).
+[profile.kernel]
+inherits = "release"
+opt-level = 2
+codegen-units = 1
+debug = false
+overflow-checks = false
+panic = "abort"

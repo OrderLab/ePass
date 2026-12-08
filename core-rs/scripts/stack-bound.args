@@ -1,0 +1,15 @@
+# Arguments of stack-bound.py for epass-core (one per line), used by check.sh
+# and kernel/stack-bound.sh. memcpy, memmove, memset (x86-64 kernel: leaf
+# assembly) and memcmp/bcmp: return address and a spill. A bounded recursion:
+# the most activations on one path its depth argument allows (value_bound:
+# depth 0..MAX_DEPTH 3; frame_offset: called with 8; address_only: with 6,
+# through reloads_address_only; ctx_derived: with 4).
+--assume=memcpy=16
+--assume=memmove=16
+--assume=memset=16
+--assume=memcmp=16
+--assume=bcmp=16
+--recursion=12divmod_range11value_bound=4
+--recursion=10gcc_idioms12frame_offset=9
+--recursion=10gcc_idioms12address_only=7
+--recursion=10edge_facts11ctx_derived=5

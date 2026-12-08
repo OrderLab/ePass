@@ -377,6 +377,7 @@ pub unsafe extern "C" fn epass_compile(
 
 /// # Safety
 /// As [`epass_compile`].
+#[inline(never)]
 unsafe fn compile_in<'h>(
     ctx: &Ctx<'h>,
     facts: &CFacts<'_>,
@@ -386,61 +387,8 @@ unsafe fn compile_in<'h>(
     h: &epass_host,
     o: &mut epass_output,
 ) -> c_int {
-    let heap = ctx.heap;
-    let res = (|| -> Result<Outcome<'h>> {
-        let policy = match pol {
-            // SAFETY: the policy string is valid for its length (contract).
-            Some(p) if p.len > 0 => Policy::parse(unsafe { text(p.str, p.len) }?, heap)?,
-            _ => Policy::permissive(heap),
-        };
-        // SAFETY: as above.
-        let popt: &str = unsafe { text(inp.popt, inp.popt_len) }?;
-        let mut prog: FVec<'h, BpfInsn> = FVec::new(heap);
-        let input = match (inp.insn_cnt, inp.ir_len) {
-            (0, 0) => return Err(Error::invalid_input("no program")),
-            (n, 0) => {
-                if n > ctx.limits.max_insns {
-                    return Err(Error::limit("too many instructions"));
-                }
-                if inp.insns.is_null() {
-                    return Err(Error::invalid_input("NULL instructions"));
-                }
-                prog.reserve_exact(n as usize)?;
-                for k in 0..n as usize {
-                    // SAFETY: `insns` holds `insn_cnt` elements (contract);
-                    // `bpf_insn` is only 4-byte aligned, so read unaligned.
-                    let c = unsafe { inp.insns.add(k).read_unaligned() };
-                    prog.push(BpfInsn::from(c))?;
-                }
-                Input::Bytecode(prog.as_slice())
-            }
-            (0, n) => {
-                // SAFETY: `ir` holds `ir_len` bytes (contract).
-                let blob = unsafe { bytes(inp.ir.cast(), n) }.ok_or(Error::invalid_input("NULL IR"))?;
-                Input::Ir(blob)
-            }
-            _ => return Err(Error::invalid_input("both bytecode and IR given")),
-        };
-        let mut func_starts: FVec<'h, u32> = FVec::new(heap);
-        if !inp.func_starts.is_null() && inp.func_cnt > 0 {
-            if inp.func_cnt > ctx.limits.max_insns {
-                return Err(Error::limit("too many function starts"));
-            }
-            func_starts.reserve_exact(inp.func_cnt as usize)?;
-            for k in 0..inp.func_cnt as usize {
-                // SAFETY: `func_starts` holds `func_cnt` elements (contract).
-                func_starts.push(unsafe { inp.func_starts.add(k).read_unaligned() })?;
-            }
-        }
-        let req = Request {
-            input,
-            gopt,
-            popt,
-            requested: inp.flags & EPASS_IN_REQUESTED != 0,
-            func_starts: func_starts.as_slice(),
-        };
-        driver::run(ctx, facts, &policy, &req)
-    })();
+    // SAFETY: forwarded contract.
+    let res = unsafe { run_request(ctx, facts, pol, inp, gopt) };
     match res {
         Ok(Outcome::Compiled(out)) => match publish(h, &out, o) {
             Ok(()) => 0,
@@ -456,6 +404,75 @@ unsafe fn compile_in<'h>(
         }
         Err(e) => e.errno(),
     }
+}
+
+/// The request of [`compile_in`] (policy, options, program, function
+/// starts) and [`driver::run`] on it; out of line so that none of this is
+/// on the stack below the compiler.
+///
+/// # Safety
+/// As [`epass_compile`].
+#[inline(never)]
+unsafe fn run_request<'h>(
+    ctx: &Ctx<'h>,
+    facts: &CFacts<'_>,
+    pol: Option<&epass_policy>,
+    inp: &epass_input,
+    gopt: Gopt,
+) -> Result<Outcome<'h>> {
+    let heap = ctx.heap;
+    let policy = match pol {
+        // SAFETY: the policy string is valid for its length (contract).
+        Some(p) if p.len > 0 => Policy::parse(unsafe { text(p.str, p.len) }?, heap)?,
+        _ => Policy::permissive(heap),
+    };
+    // SAFETY: as above.
+    let popt: &str = unsafe { text(inp.popt, inp.popt_len) }?;
+    let mut prog: FVec<'h, BpfInsn> = FVec::new(heap);
+    let input = match (inp.insn_cnt, inp.ir_len) {
+        (0, 0) => return Err(Error::invalid_input("no program")),
+        (n, 0) => {
+            if n > ctx.limits.max_insns {
+                return Err(Error::limit("too many instructions"));
+            }
+            if inp.insns.is_null() {
+                return Err(Error::invalid_input("NULL instructions"));
+            }
+            prog.reserve_exact(n as usize)?;
+            for k in 0..n as usize {
+                // SAFETY: `insns` holds `insn_cnt` elements (contract);
+                // `bpf_insn` is only 4-byte aligned, so read unaligned.
+                let c = unsafe { inp.insns.add(k).read_unaligned() };
+                prog.push(BpfInsn::from(c))?;
+            }
+            Input::Bytecode(prog.as_slice())
+        }
+        (0, n) => {
+            // SAFETY: `ir` holds `ir_len` bytes (contract).
+            let blob = unsafe { bytes(inp.ir.cast(), n) }.ok_or(Error::invalid_input("NULL IR"))?;
+            Input::Ir(blob)
+        }
+        _ => return Err(Error::invalid_input("both bytecode and IR given")),
+    };
+    let mut func_starts: FVec<'h, u32> = FVec::new(heap);
+    if !inp.func_starts.is_null() && inp.func_cnt > 0 {
+        if inp.func_cnt > ctx.limits.max_insns {
+            return Err(Error::limit("too many function starts"));
+        }
+        func_starts.reserve_exact(inp.func_cnt as usize)?;
+        for k in 0..inp.func_cnt as usize {
+            // SAFETY: `func_starts` holds `func_cnt` elements (contract).
+            func_starts.push(unsafe { inp.func_starts.add(k).read_unaligned() })?;
+        }
+    }
+    let req = Request {
+        input,
+        gopt,
+        popt,
+        requested: inp.flags & EPASS_IN_REQUESTED != 0,
+        func_starts: func_starts.as_slice(),
+    };
+    driver::run(ctx, facts, &policy, &req)
 }
 
 /// Copy the compiled program into host-allocated output buffers.

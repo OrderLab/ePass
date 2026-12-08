@@ -386,12 +386,24 @@ const PKT_CHANGING: [i32; 23] = [9, 10, 11, 12, 13, 18, 19, 31, 38, 39, 43, 44, 
 fn ctx_derived(f: &Function<'_>, v: Value, depth: u8) -> Result<bool> {
     match v {
         Value::Param(1) => Ok(true),
-        Value::Insn(i) if depth > 0 => {
-            let Op::Bin { op: BinOp::Add | BinOp::Sub, w: Width::W64 } = f.op(i)? else { return Ok(false) };
-            Ok(f.operand(i, 1)?.as_const().is_some() && ctx_derived(f, f.operand(i, 0)?, depth - 1)?)
-        }
+        Value::Insn(_) if depth > 0 => match const_offset_base(f, v)? {
+            Some(base) => ctx_derived(f, base, depth - 1),
+            None => Ok(false),
+        },
         _ => Ok(false),
     }
+}
+
+/// `a` if the instruction `v` is the 64-bit `a + c` or `a - c` with a
+/// constant `c` (examined out of line: [`ctx_derived`] recurses).
+#[inline(never)]
+fn const_offset_base(f: &Function<'_>, v: Value) -> Result<Option<Value>> {
+    let Value::Insn(i) = v else { return Ok(None) };
+    let Op::Bin { op: BinOp::Add | BinOp::Sub, w: Width::W64 } = f.op(i)? else { return Ok(None) };
+    if f.operand(i, 1)?.as_const().is_none() {
+        return Ok(None);
+    }
+    Ok(Some(f.operand(i, 0)?))
 }
 
 /// An instruction that may move packet data or write the context.
