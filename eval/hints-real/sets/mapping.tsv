@@ -1,0 +1,4 @@
+set	id	obj	prog
+mapping	p1	progs/mapping.bpf.o	p1
+mapping	p2	progs/mapping.bpf.o	p2
+mapping	p3	progs/mapping.bpf.o	p3

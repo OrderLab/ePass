@@ -1,0 +1,6 @@
+loop_inside_iter_volatile_limit	loop_inside_iter_volatile_limit	14	generalize	r6	0	4294967295	0	4294967295	0xbf/1/10
+loop_inside_iter_volatile_limit	loop_inside_iter_volatile_limit	14	generalize	r7	0	18446744073709551615	-9223372036854775808	9223372036854775807	0xbf/1/10
+loop_inside_iter	loop_inside_iter	12	generalize	r6	0	18446744073709551615	-9223372036854775808	9223372036854775807	0xbf/1/10
+loop_inside_iter	loop_inside_iter	12	generalize	r7	0	18446744073709551615	-9223372036854775808	9223372036854775807	0xbf/1/10
+loop_inside_iter_signed	loop_inside_iter_signed	12	generalize	r6	0	18446744073709551615	-9223372036854775808	9223372036854775807	0xbf/1/10
+loop_inside_iter_signed	loop_inside_iter_signed	12	generalize	r7	0	18446744073709551615	-9223372036854775808	9223372036854775807	0xbf/1/10

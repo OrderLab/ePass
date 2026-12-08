@@ -112,6 +112,9 @@ EPASS_INCLUDE="${EPASS_INCLUDE:-$EPASS_REPO/core-rs/epass-core/include}"  # epas
 EVAL_EPASS_GOPT="${EVAL_EPASS_GOPT-}"                                     # extra gopt for the tracexec runs; the measured build used a lifter option that the repository replaced by an analysis (cost/tracexec/README.md)
 EVAL_PREVAIL="${EVAL_PREVAIL:-$EVAL_TOOLS/bin/prevail}"                   # PREVAIL command line (built by prevail/fetch-build.sh)
 EVAL_PVCHECK="${EVAL_PVCHECK:-$EVAL_TOOLS/bin/pvcheck}"                   # our driver over libprevail (prevail/build-pvcheck.sh)
+HINTS_REAL_WORK="${HINTS_REAL_WORK:-$EVAL_RAW/hints-real}"                # hints-real/: stages, raw VM output, loaders (not committed)
+# HINTS_REAL_KERNEL: bzImage of ePass-kernel linux-6.12-epass (CONFIG_BPF_HINTS); HINTS_REAL_LIBBPF_STOCK_SRC: a checkout of
+# ePass-libbpf from before the hint section (hints-real/README.md); no defaults
 # guests by role (names are the ones in kernels/vm.sh)
 EVAL_GUEST_612="${EVAL_GUEST_612:-g612a}"                                 # matrix and repair runs on 6.12
 EVAL_GUEST_66="${EVAL_GUEST_66:-g66}"                                     # the same on 6.6
@@ -140,6 +143,6 @@ export EVAL_ROOT EPASS_REPO EVAL_WORK EVAL_THIRD_PARTY EVAL_DOWNLOADS EVAL_OBJS 
        EVAL_BPFTOOL EVAL_VERISTAT EVAL_LIBBPF_STOCK EVAL_VLOAD \
        EPASS_TARGET_DIR EPASS_LOAD EPASS_TUNE EPASS_TOOL EPASS_LIB EPASS_LIBBPF_SRC EPASS_VERISTAT EPASS_VLOAD \
        EVAL_MATRIX_DIR EVAL_MATRIX66_DIR EVAL_ORIGINAL_OBJ EVAL_BPFIX_OBJ EVAL_BCF_OBJ EVAL_BCF_OBJS EVAL_BCF_OUT EVAL_BCF_NEWER EVAL_VRUN \
-       EVAL_COST_WORK EVAL_COST_SETS EVAL_COST_OBJS EPASS_INCLUDE EVAL_EPASS_GOPT EVAL_PREVAIL EVAL_PVCHECK \
+       EVAL_COST_WORK EVAL_COST_SETS EVAL_COST_OBJS EPASS_INCLUDE EVAL_EPASS_GOPT EVAL_PREVAIL EVAL_PVCHECK HINTS_REAL_WORK \
        EVAL_GUEST_612 EVAL_GUEST_66 EVAL_GUEST_CERT612 EVAL_GUEST_CERT66 EVAL_GUEST_ORACLE EVAL_GUEST_LINKAGE \
        EVAL_PORT_u2004 EVAL_PORT_d11 EVAL_PORT_u2204 EVAL_PORT_d12 EVAL_PORT_u2404 EVAL_PORT_d13

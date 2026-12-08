@@ -1,0 +1,342 @@
+pid	set	id	stock_ok	stock	best_ok	best	rewrite_ok	rewrite
+tx_rel_rejected__71dc053_c17_rel__compat_sys_execve	tx_rel_rejected	71dc053_c17_rel__compat_sys_execve	0	1000001	1	4706	1	3008
+tx_rel_rejected__71dc053_c17_rel__compat_sys_execveat	tx_rel_rejected	71dc053_c17_rel__compat_sys_execveat	0	1000001	1	4740	1	3037
+tx_rel_rejected__71dc053_c17_rel__sys_execve	tx_rel_rejected	71dc053_c17_rel__sys_execve	0	1000001	1	4700	1	3001
+tx_rel_rejected__71dc053_c17_rel__sys_execveat	tx_rel_rejected	71dc053_c17_rel__sys_execveat	0	1000001	1	4732	1	3028
+tx_rel_loads__71dc053_c18_rel__compat_sys_execve	tx_rel_loads	71dc053_c18_rel__compat_sys_execve	1	779573	1	3571	1	3370
+tx_rel_loads__71dc053_c18_rel__compat_sys_execveat	tx_rel_loads	71dc053_c18_rel__compat_sys_execveat	1	779607	1	3605	1	3399
+tx_rel_loads__71dc053_c18_rel__sys_execve	tx_rel_loads	71dc053_c18_rel__sys_execve	1	779567	1	3565	1	3363
+tx_rel_loads__71dc053_c18_rel__sys_execveat	tx_rel_loads	71dc053_c18_rel__sys_execveat	1	779599	1	3597	1	3390
+tx_rel_loads__71dc053_c19_rel__compat_sys_execve	tx_rel_loads	71dc053_c19_rel__compat_sys_execve	1	774771	1	3569	1	3368
+tx_rel_loads__71dc053_c19_rel__compat_sys_execveat	tx_rel_loads	71dc053_c19_rel__compat_sys_execveat	1	774805	1	3603	1	3397
+tx_rel_loads__71dc053_c19_rel__sys_execve	tx_rel_loads	71dc053_c19_rel__sys_execve	1	774765	1	3563	1	3361
+tx_rel_loads__71dc053_c19_rel__sys_execveat	tx_rel_loads	71dc053_c19_rel__sys_execveat	1	774797	1	3595	1	3388
+tx_rel_near_limit__71dc053_c20_rel__compat_sys_execve	tx_rel_near_limit	71dc053_c20_rel__compat_sys_execve	1	923895	1	3785	1	4792
+tx_rel_near_limit__71dc053_c20_rel__compat_sys_execveat	tx_rel_near_limit	71dc053_c20_rel__compat_sys_execveat	1	923929	1	3819	1	4821
+tx_rel_near_limit__71dc053_c20_rel__sys_execve	tx_rel_near_limit	71dc053_c20_rel__sys_execve	1	923889	1	3779	1	4785
+tx_rel_near_limit__71dc053_c20_rel__sys_execveat	tx_rel_near_limit	71dc053_c20_rel__sys_execveat	1	923921	1	3811	1	4813
+tx_rel_near_limit__71dc053_c21_rel__compat_sys_execve	tx_rel_near_limit	71dc053_c21_rel__compat_sys_execve	1	927975	1	3765	1	4784
+tx_rel_near_limit__71dc053_c21_rel__compat_sys_execveat	tx_rel_near_limit	71dc053_c21_rel__compat_sys_execveat	1	928009	1	3799	1	4813
+tx_rel_near_limit__71dc053_c21_rel__sys_execve	tx_rel_near_limit	71dc053_c21_rel__sys_execve	1	927969	1	3759	1	4777
+tx_rel_near_limit__71dc053_c21_rel__sys_execveat	tx_rel_near_limit	71dc053_c21_rel__sys_execveat	1	928001	1	3791	1	4805
+tx_rel_rejected__de25344_c17_rel__compat_sys_execve	tx_rel_rejected	de25344_c17_rel__compat_sys_execve	0	1000001	1	3692	1	2937
+tx_rel_rejected__de25344_c17_rel__compat_sys_execveat	tx_rel_rejected	de25344_c17_rel__compat_sys_execveat	0	1000001	1	3721	1	2964
+tx_rel_rejected__de25344_c17_rel__sys_execve	tx_rel_rejected	de25344_c17_rel__sys_execve	0	1000001	1	3686	1	2930
+tx_rel_rejected__de25344_c17_rel__sys_execveat	tx_rel_rejected	de25344_c17_rel__sys_execveat	0	1000001	1	3713	1	2955
+tx_rel_loads__de25344_c18_rel__compat_sys_execve	tx_rel_loads	de25344_c18_rel__compat_sys_execve	1	782451	1	3588	1	4727
+tx_rel_loads__de25344_c18_rel__compat_sys_execveat	tx_rel_loads	de25344_c18_rel__compat_sys_execveat	1	782480	1	3617	1	4754
+tx_rel_loads__de25344_c18_rel__sys_execve	tx_rel_loads	de25344_c18_rel__sys_execve	1	782445	1	3582	1	4720
+tx_rel_loads__de25344_c18_rel__sys_execveat	tx_rel_loads	de25344_c18_rel__sys_execveat	1	782472	1	3609	1	4745
+tx_rel_loads__de25344_c19_rel__compat_sys_execve	tx_rel_loads	de25344_c19_rel__compat_sys_execve	1	777767	1	3586	1	4722
+tx_rel_loads__de25344_c19_rel__compat_sys_execveat	tx_rel_loads	de25344_c19_rel__compat_sys_execveat	1	777796	1	3615	1	4749
+tx_rel_loads__de25344_c19_rel__sys_execve	tx_rel_loads	de25344_c19_rel__sys_execve	1	777761	1	3580	1	4715
+tx_rel_loads__de25344_c19_rel__sys_execveat	tx_rel_loads	de25344_c19_rel__sys_execveat	1	777788	1	3607	1	4740
+tx_rel_rejected__de25344_c20_rel__compat_sys_execve	tx_rel_rejected	de25344_c20_rel__compat_sys_execve	0	1000001	1	3926	1	3943
+tx_rel_rejected__de25344_c20_rel__compat_sys_execveat	tx_rel_rejected	de25344_c20_rel__compat_sys_execveat	0	1000001	1	3955	1	3970
+tx_rel_rejected__de25344_c20_rel__sys_execve	tx_rel_rejected	de25344_c20_rel__sys_execve	0	1000001	1	3920	1	3936
+tx_rel_rejected__de25344_c20_rel__sys_execveat	tx_rel_rejected	de25344_c20_rel__sys_execveat	0	1000001	1	3947	1	3962
+tx_rel_rejected__de25344_c21_rel__compat_sys_execve	tx_rel_rejected	de25344_c21_rel__compat_sys_execve	0	1000001	1	3906	1	4241
+tx_rel_rejected__de25344_c21_rel__compat_sys_execveat	tx_rel_rejected	de25344_c21_rel__compat_sys_execveat	0	1000001	1	3935	1	4268
+tx_rel_rejected__de25344_c21_rel__sys_execve	tx_rel_rejected	de25344_c21_rel__sys_execve	0	1000001	1	3900	1	4234
+tx_rel_rejected__de25344_c21_rel__sys_execveat	tx_rel_rejected	de25344_c21_rel__sys_execveat	0	1000001	1	3927	1	4260
+tx_rel_rejected__e50de2f_c17_rel__compat_sys_execve	tx_rel_rejected	e50de2f_c17_rel__compat_sys_execve	0	1000001	1	3695	1	2940
+tx_rel_rejected__e50de2f_c17_rel__compat_sys_execveat	tx_rel_rejected	e50de2f_c17_rel__compat_sys_execveat	0	1000001	1	3729	1	2969
+tx_rel_rejected__e50de2f_c17_rel__sys_execve	tx_rel_rejected	e50de2f_c17_rel__sys_execve	0	1000001	1	3689	1	2933
+tx_rel_rejected__e50de2f_c17_rel__sys_execveat	tx_rel_rejected	e50de2f_c17_rel__sys_execveat	0	1000001	1	3721	1	2960
+tx_rel_loads__e50de2f_c18_rel__compat_sys_execve	tx_rel_loads	e50de2f_c18_rel__compat_sys_execve	1	782454	1	3591	1	4730
+tx_rel_loads__e50de2f_c18_rel__compat_sys_execveat	tx_rel_loads	e50de2f_c18_rel__compat_sys_execveat	1	782488	1	3625	1	4759
+tx_rel_loads__e50de2f_c18_rel__sys_execve	tx_rel_loads	e50de2f_c18_rel__sys_execve	1	782448	1	3585	1	4723
+tx_rel_loads__e50de2f_c18_rel__sys_execveat	tx_rel_loads	e50de2f_c18_rel__sys_execveat	1	782480	1	3617	1	4750
+tx_rel_loads__e50de2f_c19_rel__compat_sys_execve	tx_rel_loads	e50de2f_c19_rel__compat_sys_execve	1	777770	1	3589	1	4725
+tx_rel_loads__e50de2f_c19_rel__compat_sys_execveat	tx_rel_loads	e50de2f_c19_rel__compat_sys_execveat	1	777804	1	3623	1	4754
+tx_rel_loads__e50de2f_c19_rel__sys_execve	tx_rel_loads	e50de2f_c19_rel__sys_execve	1	777764	1	3583	1	4718
+tx_rel_loads__e50de2f_c19_rel__sys_execveat	tx_rel_loads	e50de2f_c19_rel__sys_execveat	1	777796	1	3615	1	4745
+tx_rel_rejected__e50de2f_c20_rel__compat_sys_execve	tx_rel_rejected	e50de2f_c20_rel__compat_sys_execve	0	1000001	1	3919	1	3946
+tx_rel_rejected__e50de2f_c20_rel__compat_sys_execveat	tx_rel_rejected	e50de2f_c20_rel__compat_sys_execveat	0	1000001	1	3953	1	3975
+tx_rel_rejected__e50de2f_c20_rel__sys_execve	tx_rel_rejected	e50de2f_c20_rel__sys_execve	0	1000001	1	3913	1	3939
+tx_rel_rejected__e50de2f_c20_rel__sys_execveat	tx_rel_rejected	e50de2f_c20_rel__sys_execveat	0	1000001	1	3945	1	3967
+tx_rel_rejected__e50de2f_c21_rel__compat_sys_execve	tx_rel_rejected	e50de2f_c21_rel__compat_sys_execve	0	1000001	1	3912	1	4246
+tx_rel_rejected__e50de2f_c21_rel__compat_sys_execveat	tx_rel_rejected	e50de2f_c21_rel__compat_sys_execveat	0	1000001	1	3946	1	4275
+tx_rel_rejected__e50de2f_c21_rel__sys_execve	tx_rel_rejected	e50de2f_c21_rel__sys_execve	0	1000001	1	3906	1	4239
+tx_rel_rejected__e50de2f_c21_rel__sys_execveat	tx_rel_rejected	e50de2f_c21_rel__sys_execveat	0	1000001	1	3938	1	4267
+tx_dbg_repaired__71dc053_c17_debug__compat_sys_execve	tx_dbg_repaired	71dc053_c17_debug__compat_sys_execve	0	1000001	1	4616	1	3581
+tx_dbg_repaired__71dc053_c17_debug__compat_sys_execveat	tx_dbg_repaired	71dc053_c17_debug__compat_sys_execveat	0	1000001	1	4645	1	3608
+tx_dbg_repaired__71dc053_c17_debug__sys_execve	tx_dbg_repaired	71dc053_c17_debug__sys_execve	0	1000001	1	4610	1	3574
+tx_dbg_repaired__71dc053_c17_debug__sys_execveat	tx_dbg_repaired	71dc053_c17_debug__sys_execveat	0	1000001	1	4637	1	3599
+tx_dbg_nocompile_load__71dc053_c18_debug__compat_sys_execve	tx_dbg_nocompile_load	71dc053_c18_debug__compat_sys_execve	1	793706	1	3491	0	
+tx_dbg_nocompile_load__71dc053_c18_debug__compat_sys_execveat	tx_dbg_nocompile_load	71dc053_c18_debug__compat_sys_execveat	1	793735	1	3520	0	
+tx_dbg_nocompile_load__71dc053_c18_debug__sys_execve	tx_dbg_nocompile_load	71dc053_c18_debug__sys_execve	1	793700	1	3485	0	
+tx_dbg_nocompile_load__71dc053_c18_debug__sys_execveat	tx_dbg_nocompile_load	71dc053_c18_debug__sys_execveat	1	793727	1	3512	0	
+tx_dbg_nocompile_load__71dc053_c19_debug__compat_sys_execve	tx_dbg_nocompile_load	71dc053_c19_debug__compat_sys_execve	1	915069	1	3941	0	
+tx_dbg_nocompile_load__71dc053_c19_debug__compat_sys_execveat	tx_dbg_nocompile_load	71dc053_c19_debug__compat_sys_execveat	1	915098	1	3970	0	
+tx_dbg_nocompile_load__71dc053_c19_debug__sys_execve	tx_dbg_nocompile_load	71dc053_c19_debug__sys_execve	1	915063	1	3935	0	
+tx_dbg_nocompile_load__71dc053_c19_debug__sys_execveat	tx_dbg_nocompile_load	71dc053_c19_debug__sys_execveat	1	915090	1	3962	0	
+tx_dbg_nocompile_load__71dc053_c20_debug__compat_sys_execve	tx_dbg_nocompile_load	71dc053_c20_debug__compat_sys_execve	1	954940	1	3885	0	
+tx_dbg_nocompile_load__71dc053_c20_debug__compat_sys_execveat	tx_dbg_nocompile_load	71dc053_c20_debug__compat_sys_execveat	1	954969	1	3914	0	
+tx_dbg_nocompile_load__71dc053_c20_debug__sys_execve	tx_dbg_nocompile_load	71dc053_c20_debug__sys_execve	1	954934	1	3879	0	
+tx_dbg_nocompile_load__71dc053_c20_debug__sys_execveat	tx_dbg_nocompile_load	71dc053_c20_debug__sys_execveat	1	954961	1	3906	0	
+tx_dbg_nocompile_load__71dc053_c21_debug__compat_sys_execve	tx_dbg_nocompile_load	71dc053_c21_debug__compat_sys_execve	1	959006	1	3856	0	
+tx_dbg_nocompile_load__71dc053_c21_debug__compat_sys_execveat	tx_dbg_nocompile_load	71dc053_c21_debug__compat_sys_execveat	1	959035	1	3885	0	
+tx_dbg_nocompile_load__71dc053_c21_debug__sys_execve	tx_dbg_nocompile_load	71dc053_c21_debug__sys_execve	1	959000	1	3850	0	
+tx_dbg_nocompile_load__71dc053_c21_debug__sys_execveat	tx_dbg_nocompile_load	71dc053_c21_debug__sys_execveat	1	959027	1	3877	0	
+tx_dbg_repaired__de25344_c17_debug__compat_sys_execve	tx_dbg_repaired	de25344_c17_debug__compat_sys_execve	0	1000001	1	3965	1	3164
+tx_dbg_repaired__de25344_c17_debug__compat_sys_execveat	tx_dbg_repaired	de25344_c17_debug__compat_sys_execveat	0	1000001	1	3994	1	3191
+tx_dbg_repaired__de25344_c17_debug__sys_execve	tx_dbg_repaired	de25344_c17_debug__sys_execve	0	1000001	1	3959	1	3157
+tx_dbg_repaired__de25344_c17_debug__sys_execveat	tx_dbg_repaired	de25344_c17_debug__sys_execveat	0	1000001	1	3986	1	3182
+tx_dbg_nocompile_load__de25344_c18_debug__compat_sys_execve	tx_dbg_nocompile_load	de25344_c18_debug__compat_sys_execve	1	821577	1	3477	0	
+tx_dbg_nocompile_load__de25344_c18_debug__compat_sys_execveat	tx_dbg_nocompile_load	de25344_c18_debug__compat_sys_execveat	1	821606	1	3506	0	
+tx_dbg_nocompile_load__de25344_c18_debug__sys_execve	tx_dbg_nocompile_load	de25344_c18_debug__sys_execve	1	821571	1	3471	0	
+tx_dbg_nocompile_load__de25344_c18_debug__sys_execveat	tx_dbg_nocompile_load	de25344_c18_debug__sys_execveat	1	821598	1	3498	0	
+tx_dbg_nocompile_load__de25344_c19_debug__compat_sys_execve	tx_dbg_nocompile_load	de25344_c19_debug__compat_sys_execve	1	949821	1	3920	0	
+tx_dbg_nocompile_load__de25344_c19_debug__compat_sys_execveat	tx_dbg_nocompile_load	de25344_c19_debug__compat_sys_execveat	1	949850	1	3949	0	
+tx_dbg_nocompile_load__de25344_c19_debug__sys_execve	tx_dbg_nocompile_load	de25344_c19_debug__sys_execve	1	949815	1	3914	0	
+tx_dbg_nocompile_load__de25344_c19_debug__sys_execveat	tx_dbg_nocompile_load	de25344_c19_debug__sys_execveat	1	949842	1	3941	0	
+tx_dbg_nocompile_rej__de25344_c20_debug__compat_sys_execve	tx_dbg_nocompile_rej	de25344_c20_debug__compat_sys_execve	0	1000001	1	4013	0	
+tx_dbg_nocompile_rej__de25344_c20_debug__compat_sys_execveat	tx_dbg_nocompile_rej	de25344_c20_debug__compat_sys_execveat	0	1000001	1	4042	0	
+tx_dbg_nocompile_rej__de25344_c20_debug__sys_execve	tx_dbg_nocompile_rej	de25344_c20_debug__sys_execve	0	1000001	1	4007	0	
+tx_dbg_nocompile_rej__de25344_c20_debug__sys_execveat	tx_dbg_nocompile_rej	de25344_c20_debug__sys_execveat	0	1000001	1	4034	0	
+tx_dbg_nocompile_rej__de25344_c21_debug__compat_sys_execve	tx_dbg_nocompile_rej	de25344_c21_debug__compat_sys_execve	0	1000001	1	3984	0	
+tx_dbg_nocompile_rej__de25344_c21_debug__compat_sys_execveat	tx_dbg_nocompile_rej	de25344_c21_debug__compat_sys_execveat	0	1000001	1	4013	0	
+tx_dbg_nocompile_rej__de25344_c21_debug__sys_execve	tx_dbg_nocompile_rej	de25344_c21_debug__sys_execve	0	1000001	1	3978	0	
+tx_dbg_nocompile_rej__de25344_c21_debug__sys_execveat	tx_dbg_nocompile_rej	de25344_c21_debug__sys_execveat	0	1000001	1	4005	0	
+tx_dbg_repaired__e50de2f_c17_debug__compat_sys_execve	tx_dbg_repaired	e50de2f_c17_debug__compat_sys_execve	0	1000001	1	3981	1	3162
+tx_dbg_repaired__e50de2f_c17_debug__compat_sys_execveat	tx_dbg_repaired	e50de2f_c17_debug__compat_sys_execveat	0	1000001	1	4010	1	3189
+tx_dbg_repaired__e50de2f_c17_debug__sys_execve	tx_dbg_repaired	e50de2f_c17_debug__sys_execve	0	1000001	1	3975	1	3155
+tx_dbg_repaired__e50de2f_c17_debug__sys_execveat	tx_dbg_repaired	e50de2f_c17_debug__sys_execveat	0	1000001	1	4002	1	3180
+tx_dbg_nocompile_load__e50de2f_c18_debug__compat_sys_execve	tx_dbg_nocompile_load	e50de2f_c18_debug__compat_sys_execve	1	821613	1	3513	0	
+tx_dbg_nocompile_load__e50de2f_c18_debug__compat_sys_execveat	tx_dbg_nocompile_load	e50de2f_c18_debug__compat_sys_execveat	1	821642	1	3542	0	
+tx_dbg_nocompile_load__e50de2f_c18_debug__sys_execve	tx_dbg_nocompile_load	e50de2f_c18_debug__sys_execve	1	821607	1	3507	0	
+tx_dbg_nocompile_load__e50de2f_c18_debug__sys_execveat	tx_dbg_nocompile_load	e50de2f_c18_debug__sys_execveat	1	821634	1	3534	0	
+tx_dbg_nocompile_load__e50de2f_c19_debug__compat_sys_execve	tx_dbg_nocompile_load	e50de2f_c19_debug__compat_sys_execve	1	949857	1	3956	0	
+tx_dbg_nocompile_load__e50de2f_c19_debug__compat_sys_execveat	tx_dbg_nocompile_load	e50de2f_c19_debug__compat_sys_execveat	1	949886	1	3985	0	
+tx_dbg_nocompile_load__e50de2f_c19_debug__sys_execve	tx_dbg_nocompile_load	e50de2f_c19_debug__sys_execve	1	949851	1	3950	0	
+tx_dbg_nocompile_load__e50de2f_c19_debug__sys_execveat	tx_dbg_nocompile_load	e50de2f_c19_debug__sys_execveat	1	949878	1	3977	0	
+tx_dbg_nocompile_rej__e50de2f_c20_debug__compat_sys_execve	tx_dbg_nocompile_rej	e50de2f_c20_debug__compat_sys_execve	0	1000001	1	4029	0	
+tx_dbg_nocompile_rej__e50de2f_c20_debug__compat_sys_execveat	tx_dbg_nocompile_rej	e50de2f_c20_debug__compat_sys_execveat	0	1000001	1	4058	0	
+tx_dbg_nocompile_rej__e50de2f_c20_debug__sys_execve	tx_dbg_nocompile_rej	e50de2f_c20_debug__sys_execve	0	1000001	1	4023	0	
+tx_dbg_nocompile_rej__e50de2f_c20_debug__sys_execveat	tx_dbg_nocompile_rej	e50de2f_c20_debug__sys_execveat	0	1000001	1	4050	0	
+tx_dbg_nocompile_rej__e50de2f_c21_debug__compat_sys_execve	tx_dbg_nocompile_rej	e50de2f_c21_debug__compat_sys_execve	0	1000001	1	4000	0	
+tx_dbg_nocompile_rej__e50de2f_c21_debug__compat_sys_execveat	tx_dbg_nocompile_rej	e50de2f_c21_debug__compat_sys_execveat	0	1000001	1	4029	0	
+tx_dbg_nocompile_rej__e50de2f_c21_debug__sys_execve	tx_dbg_nocompile_rej	e50de2f_c21_debug__sys_execve	0	1000001	1	3994	0	
+tx_dbg_nocompile_rej__e50de2f_c21_debug__sys_execveat	tx_dbg_nocompile_rej	e50de2f_c21_debug__sys_execveat	0	1000001	1	4021	0	
+bcf100u__bcf000	bcf100u	bcf000	1	117665	1	26636	1	32082
+bcf100u__bcf001	bcf100u	bcf001	1	106648	1	21303	1	28093
+bcf100u__bcf002	bcf100u	bcf002	1	61817	1	10400	1	10721
+bcf100u__bcf008	bcf100u	bcf008	1	60821	1	10278	1	10781
+bcf100u__bcf014	bcf100u	bcf014	1	59869	1	9498	1	13489
+bcf100u__bcf016	bcf100u	bcf016	1	59418	1	9504	1	13216
+bcf100u__bcf017	bcf100u	bcf017	1	58868	1	9403	1	13566
+bcf100u__bcf019	bcf100u	bcf019	1	58574	1	9407	1	13427
+bcf100u__bcf020	bcf100u	bcf020	1	57459	1	10028	1	10675
+bcf100u__bcf026	bcf100u	bcf026	1	57328	1	10055	1	10710
+bcf100u__bcf032	bcf100u	bcf032	1	53945	1	10729	1	11114
+bcf100u__bcf034	bcf100u	bcf034	1	52756	1	10524	1	19115
+bcf100u__bcf038	bcf100u	bcf038	1	52103	1	10117	1	18569
+bcf100u__bcf042	bcf100u	bcf042	1	51201	1	10531	1	19288
+bcf100u__bcf044	bcf100u	bcf044	1	51162	1	10446	1	18702
+bcf100u__bcf046	bcf100u	bcf046	1	50958	1	10038	1	19613
+bcf100u__bcf048	bcf100u	bcf048	1	50744	1	10122	1	18573
+bcf100u__bcf049	bcf100u	bcf049	1	50699	1	10181	1	10629
+bcf100u__bcf053	bcf100u	bcf053	1	50309	1	10258	1	18783
+bcf100u__bcf057	bcf100u	bcf057	1	49983	1	9994	1	18538
+bcf100u__bcf058	bcf100u	bcf058	1	49788	1	10022	1	10361
+bcf100u__bcf059	bcf100u	bcf059	1	49024	1	9907	1	10314
+bcf100u__bcf060	bcf100u	bcf060	1	47483	1	8313	1	8816
+bcf100u__bcf066	bcf100u	bcf066	1	47262	1	8016	1	8630
+bcf100u__bcf068	bcf100u	bcf068	1	46749	1	7737	1	8493
+bcf100u__bcf069	bcf100u	bcf069	1	46741	1	8234	1	8822
+bcf100u__bcf075	bcf100u	bcf075	1	46520	1	7937	1	8426
+bcf100u__bcf077	bcf100u	bcf077	1	46047	1	7722	1	8461
+bcf100u__bcf078	bcf100u	bcf078	1	45775	1	7024	1	14276
+bcf100u__bcf084	bcf100u	bcf084	1	45761	1	6742	1	13325
+bcf100u__bcf090	bcf100u	bcf090	1	45397	1	6544	1	7249
+bcf100u__bcf096	bcf100u	bcf096	1	45055	1	6517	1	7216
+ref100__ref000	ref100	ref000	1	779692	1	779692	0	567070
+ref100__ref001	ref100	ref001	1	547344	1	547344	0	950397
+ref100__ref002	ref100	ref002	1	503293	1	503293	0	517673
+ref100__ref003	ref100	ref003	1	361349	1	361349	0	339147
+ref100__ref004	ref100	ref004	1	178993	1	178993	0	159429
+ref100__ref005	ref100	ref005	1	136024	1	136024	0	152026
+ref100__ref006	ref100	ref006	1	133057	1	117069	0	125862
+ref100__ref007	ref100	ref007	1	125518	1	125518	0	119555
+ref100__ref008	ref100	ref008	1	104087	1	104087	0	99654
+ref100__ref009	ref100	ref009	1	90018	1	90018	0	110013
+ref100__ref010	ref100	ref010	1	90018	1	90018	0	110013
+ref100__ref011	ref100	ref011	1	66346	1	66346	0	69700
+ref100__ref012	ref100	ref012	1	55831	1	55831	0	41782
+ref100__ref013	ref100	ref013	1	40004	1	40004	0	2
+ref100__ref014	ref100	ref014	1	40004	1	40004	0	40005
+ref100__ref015	ref100	ref015	1	39022	1	30588	0	32249
+ref100__ref016	ref100	ref016	1	39022	1	30588	0	32249
+ref100__ref017	ref100	ref017	1	37167	1	37167	1	35158
+ref100__ref018	ref100	ref018	1	30056	1	30056	0	31168
+ref100__ref019	ref100	ref019	1	29235	1	29235	0	27848
+ref100__ref020	ref100	ref020	1	18457	1	18457	0	20504
+ref100__ref021	ref100	ref021	1	18457	1	18457	0	20504
+ref100__ref022	ref100	ref022	1	18457	1	18457	0	20504
+ref100__ref023	ref100	ref023	1	18457	1	18457	0	20504
+ref100__ref024	ref100	ref024	1	16240	1	16155	1	15732
+ref100__ref025	ref100	ref025	1	14637	1	14637	0	14522
+ref100__ref026	ref100	ref026	1	12330	1	12330	0	16424
+ref100__ref027	ref100	ref027	1	12330	1	12330	0	20520
+ref100__ref028	ref100	ref028	1	12075	1	10632	1	8737
+ref100__ref029	ref100	ref029	1	11742	1	11742	0	12257
+ref100__ref030	ref100	ref030	1	9945	1	9945	1	11421
+ref100__ref031	ref100	ref031	1	9103	1	9103	0	6784
+ref100__ref032	ref100	ref032	1	7482	1	7482	0	8495
+ref100__ref033	ref100	ref033	1	7241	1	7241	0	6797
+ref100__ref034	ref100	ref034	1	7209	1	7209	0	9293
+ref100__ref035	ref100	ref035	1	7004	1	7004	0	8003
+ref100__ref036	ref100	ref036	1	4457	1	3603	1	3836
+ref100__ref037	ref100	ref037	1	4251	1	4251	0	4074
+ref100__ref038	ref100	ref038	1	4240	1	4240	0	4813
+ref100__ref039	ref100	ref039	1	3270	1	3270	0	3549
+ref100__ref040	ref100	ref040	1	3098	1	3098	0	2925
+ref100__ref041	ref100	ref041	1	2735	1	2414	1	2807
+ref100__ref042	ref100	ref042	1	2002	1	2002	0	2002
+ref100__ref043	ref100	ref043	1	2002	1	2002	0	2002
+ref100__ref044	ref100	ref044	1	2002	1	2002	0	2002
+ref100__ref045	ref100	ref045	1	1783	1	1783	0	1155
+ref100__ref046	ref100	ref046	1	1544	1	1544	1	1301
+ref100__ref047	ref100	ref047	1	1508	1	1508	0	1446
+ref100__ref048	ref100	ref048	1	1430	1	1378	0	1278
+ref100__ref049	ref100	ref049	1	1403	1	1403	1	1294
+ref100__ref050	ref100	ref050	1	1386	1	1386	0	1605
+ref100__ref051	ref100	ref051	1	1338	1	1338	0	1552
+ref100__ref052	ref100	ref052	1	1334	1	1334	1	1362
+ref100__ref053	ref100	ref053	1	1265	1	1265	1	1017
+ref100__ref054	ref100	ref054	1	1059	1	1028	0	
+ref100__ref055	ref100	ref055	1	959	1	959	0	1085
+ref100__ref056	ref100	ref056	1	884	1	884	1	758
+ref100__ref057	ref100	ref057	1	776	1	776	0	1030
+ref100__ref058	ref100	ref058	1	761	1	761	0	694
+ref100__ref059	ref100	ref059	1	640	1	640	0	678
+ref100__ref060	ref100	ref060	1	640	1	640	0	678
+ref100__ref061	ref100	ref061	1	627	1	627	0	629
+ref100__ref062	ref100	ref062	1	623	1	623	0	623
+ref100__ref063	ref100	ref063	1	622	1	622	0	432
+ref100__ref064	ref100	ref064	1	595	1	210	1	159
+ref100__ref065	ref100	ref065	1	595	1	210	1	159
+ref100__ref066	ref100	ref066	1	524	1	524	0	668
+ref100__ref067	ref100	ref067	1	504	1	184	1	127
+ref100__ref068	ref100	ref068	1	502	1	182	1	127
+ref100__ref069	ref100	ref069	1	491	1	195	1	245
+ref100__ref070	ref100	ref070	1	461	1	461	0	464
+ref100__ref071	ref100	ref071	1	455	1	455	0	463
+ref100__ref072	ref100	ref072	1	447	1	447	0	491
+ref100__ref073	ref100	ref073	1	429	1	429	0	429
+ref100__ref074	ref100	ref074	1	426	1	426	0	678
+ref100__ref075	ref100	ref075	1	395	1	395	0	399
+ref100__ref076	ref100	ref076	1	367	1	367	0	348
+ref100__ref077	ref100	ref077	1	348	1	348	0	343
+ref100__ref078	ref100	ref078	1	344	1	344	0	378
+ref100__ref079	ref100	ref079	1	338	1	338	0	374
+ref100__ref080	ref100	ref080	1	333	1	333	0	351
+ref100__ref081	ref100	ref081	1	325	1	325	0	312
+ref100__ref082	ref100	ref082	1	307	1	307	0	360
+ref100__ref083	ref100	ref083	1	297	1	283	0	325
+ref100__ref084	ref100	ref084	1	292	1	292	0	302
+ref100__ref085	ref100	ref085	1	292	1	293	1	293
+ref100__ref086	ref100	ref086	1	283	1	283	0	309
+ref100__ref087	ref100	ref087	1	282	1	282	0	342
+ref100__ref088	ref100	ref088	1	277	1	277	0	337
+ref100__ref089	ref100	ref089	1	277	1	277	0	337
+ref100__ref090	ref100	ref090	1	274	1	265	0	541
+ref100__ref091	ref100	ref091	1	267	1	267	0	259
+ref100__ref092	ref100	ref092	1	261	1	261	0	662
+ref100__ref093	ref100	ref093	1	259	1	259	0	259
+ref100__ref094	ref100	ref094	1	258	1	258	0	258
+ref100__ref095	ref100	ref095	1	258	1	258	0	258
+ref100__ref096	ref100	ref096	1	252	1	252	1	266
+ref100__ref097	ref100	ref097	1	241	1	241	0	255
+ref100__ref098	ref100	ref098	1	233	1	233	1	221
+ref100__ref099	ref100	ref099	1	228	1	228	0	221
+ref100sp__refsp000	ref100sp	refsp000	1	837487	1	837487	0	811276
+ref100sp__refsp002	ref100sp	refsp002	1	554051	1	488105	0	460330
+ref100sp__refsp003	ref100sp	refsp003	1	554051	1	488105	0	460330
+ref100sp__refsp005	ref100sp	refsp005	1	546742	1	546742	0	520531
+ref100sp__refsp012	ref100sp	refsp012	1	113763	1	89543	0	
+ref100sp__refsp018	ref100sp	refsp018	1	53484	1	46223	1	36152
+ref100sp__refsp019	ref100sp	refsp019	1	51301	1	51301	0	49641
+ref100sp__refsp020	ref100sp	refsp020	1	42415	1	34076	0	
+ref100sp__refsp027	ref100sp	refsp027	1	29645	1	29645	0	31940
+ref100sp__refsp029	ref100sp	refsp029	1	25681	1	25681	0	24708
+ref100sp__refsp030	ref100sp	refsp030	1	24464	1	24464	0	24699
+ref100sp__refsp031	ref100sp	refsp031	1	23899	1	22689	0	
+ref100sp__refsp032	ref100sp	refsp032	1	23649	1	23649	0	23279
+ref100sp__refsp033	ref100sp	refsp033	1	21037	1	71	1	108
+ref100sp__refsp034	ref100sp	refsp034	1	20098	1	12593	0	
+ref100sp__refsp039	ref100sp	refsp039	1	18024	1	51	1	68
+ref100sp__refsp040	ref100sp	refsp040	1	17022	1	48	1	65
+ref100sp__refsp041	ref100sp	refsp041	1	17022	1	48	1	65
+ref100sp__refsp043	ref100sp	refsp043	1	15814	1	12106	0	
+ref100sp__refsp045	ref100sp	refsp045	1	13852	1	12050	1	9422
+ref100sp__refsp046	ref100sp	refsp046	1	13049	1	12207	0	11130
+ref100sp__refsp051	ref100sp	refsp051	1	11402	1	11430	1	11443
+ref100sp__refsp053	ref100sp	refsp053	1	9828	1	9828	0	5714
+ref100sp__refsp055	ref100sp	refsp055	1	7864	1	6868	1	8899
+ref100sp__refsp056	ref100sp	refsp056	1	7708	1	6719	1	6298
+ref100sp__refsp058	ref100sp	refsp058	1	7394	1	7394	0	6976
+ref100sp__refsp062	ref100sp	refsp062	1	6416	1	6416	1	6021
+ref100sp__refsp063	ref100sp	refsp063	1	6377	1	6377	0	6249
+ref100sp__refsp064	ref100sp	refsp064	1	6354	1	6354	1	6405
+ref100sp__refsp065	ref100sp	refsp065	1	5945	1	5812	0	9006
+ref100sp__refsp066	ref100sp	refsp066	1	4735	1	4580	0	5027
+ref100sp__refsp067	ref100sp	refsp067	1	4661	1	4661	0	4661
+ref100sp__refsp068	ref100sp	refsp068	1	4508	1	4508	0	
+ref100sp__refsp072	ref100sp	refsp072	1	4182	1	3988	0	4123
+ref100sp__refsp073	ref100sp	refsp073	1	3600	1	3600	0	3783
+ref100sp__refsp074	ref100sp	refsp074	1	3394	1	3394	0	3564
+ref100sp__refsp077	ref100sp	refsp077	1	3082	1	2644	0	
+ref100sp__refsp078	ref100sp	refsp078	1	2950	1	2950	0	2916
+ref100sp__refsp079	ref100sp	refsp079	1	2830	1	2712	1	3106
+ref100sp__refsp080	ref100sp	refsp080	1	2804	1	2689	0	
+ref100sp__refsp082	ref100sp	refsp082	1	2439	1	2439	0	
+ref100sp__refsp083	ref100sp	refsp083	1	2381	1	2381	0	2353
+ref100sp__refsp084	ref100sp	refsp084	1	2304	1	558	0	
+ref100sp__refsp085	ref100sp	refsp085	1	2174	1	2174	0	
+ref100sp__refsp086	ref100sp	refsp086	1	2109	1	2109	1	2491
+ref100sp__refsp087	ref100sp	refsp087	0	-1	0		0	
+ref100sp__refsp092	ref100sp	refsp092	1	1679	1	1679	0	1497
+ref100sp__refsp093	ref100sp	refsp093	1	1676	1	907	1	349
+ref100sp__refsp094	ref100sp	refsp094	1	1656	1	1656	0	
+ref100sp__refsp095	ref100sp	refsp095	1	1652	1	1652	0	
+ref100sp__refsp098	ref100sp	refsp098	1	1502	1	1500	1	1560
+ref100np__ref037	ref100np	ref037	1	4251	1	4251	0	4074
+ref100np__ref038	ref100np	ref038	1	4240	1	4240	0	4813
+ref100np__ref041	ref100np	ref041	1	2735	1	2414	1	2807
+ref100np__ref054	ref100np	ref054	1	1059	1	1028	0	
+ref100np__ref062	ref100np	ref062	1	623	1	623	0	623
+ref100np__ref072	ref100np	ref072	1	447	1	447	0	491
+ref100np__ref084	ref100np	ref084	1	292	1	292	0	302
+cxu__cx00	cxu	cx00	0	294945	0		0	11298
+cxu__cx01	cxu	cx01	0	281343	0		0	10839
+cxu__cx02	cxu	cx02	0	77674	0		0	
+cxu__cx03	cxu	cx03	0	314740	0		0	
+cxu__cx04	cxu	cx04	0	104244	0		0	
+cxu__cx05	cxu	cx05	0	1000001	0		0	
+cxu__cx06	cxu	cx06	0	1000001	0		0	98
+cxu__cx07	cxu	cx07	0	44037	0		0	
+cxu__cx09	cxu	cx09	0	110535	0		0	
+cxu__cx10	cxu	cx10	0	65534	0		0	
+cxu__cx11	cxu	cx11	0	58833	0		0	59591
+cxu__cx12	cxu	cx12	0	116175	0		0	103551
+cxu__cx13	cxu	cx13	0	30727	0		0	
+cxu__cx14	cxu	cx14	0	1000001	0		0	
+cxu__cx15	cxu	cx15	0	1000001	0		0	
+cxu__cx16	cxu	cx16	0	1000001	0		0	
+cxu__cx17	cxu	cx17	0	99595	0		0	
+cxu__cx18	cxu	cx18	0	44037	0		0	
+cxu__cx20	cxu	cx20	0	93389	0		0	
+cxu__cx21	cxu	cx21	0	1000001	1	81382	1	89522
+cxu__cx22	cxu	cx22	0	65543	0		0	
+cxu__cx24	cxu	cx24	0	135138	0		0	
+cxu__cx25	cxu	cx25	0	107714	0		0	780643
+cxu__cx26	cxu	cx26	0	35519	0		0	
+cxu__cx27	cxu	cx27	0	35519	0		0	
+cxspu__cx01	cxspu	cx01	0	281343	0		0	10839
+cxspu__cx02	cxspu	cx02	0	77674	0		0	
+cxspu__cx03	cxspu	cx03	0	314740	0		0	
+cxspu__cx10	cxspu	cx10	0	65534	0		0	
+cxspu__cx21	cxspu	cx21	0	1000001	1	81382	1	89522
+cxspu__cx24	cxspu	cx24	0	135138	0		0	

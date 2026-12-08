@@ -1,0 +1,5 @@
+name	url	version	sha256	licence	used for
+ePass-kernel linux-6.12-epass	https://github.com/OrderLab/ePass-kernel	branch linux-6.12-epass (CONFIG_BPF_HINTS)	-	GPL-2.0	the kernel with the hint channel (HINTS_REAL_KERNEL)
+cost/search object sets	see ../cost/third-party.tsv	as there	as there	as there	BCF, complexity-rejection and reference objects (paths bcf/, cx/, ref/ of sets/*.tsv)
+tracexec	see ../cost/third-party.tsv	commits de253446, e50de2f, 71dc053	as there	GPL-2.0-or-later	the tracexec objects (paths tx/ of sets/*.tsv), built by ../cost/tracexec/scripts/mkobj.sh
+compiler-matrix reference objects	see ../corpus/matrix/third-party.tsv	as there	as there	as there	the known-good programs of part C

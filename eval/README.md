@@ -25,6 +25,7 @@ and a `fetch.sh` fetches it. The repository's own sources (`core-rs/`, `test/`) 
 | [`portability/`](portability/README.md) | one modern object on kernels 5.4 to 6.12, two lowerings, kernel-level check of both | six distribution guests |
 | [`datastructures/`](datastructures/README.md) | one list/tree/hash source on several heap backends (arena, map heap, checked heap, kernel module, native structures) | 6.12 guest, kernel build tree for the module |
 | [`hints/`](hints/README.md) | the 6.12 kernel patch for advice-only verifier hints, its soundness tests, and what the stock verifier does without it | kernel build, VMs |
+| [`hints-real/`](hints-real/README.md) | verifier hints for real programs: found by `epass-tune --records`, carried in the object's `.epass.hints` section, sent by ePass-libbpf, checked by `linux-6.12-epass` | the `cost/` objects, `$EPASS_TUNE`, the `linux-6.12-epass` kernel, VMs, a 6.12 guest |
 | [`prevail/`](prevail/README.md) | PREVAIL (a second verifier) against Linux on the same programs | C++ toolchain, PREVAIL fetched |
 | [`TABLES.md`](TABLES.md) | every table and headline number: script, result file, caveat | |
 | [`env.sh`](env.sh) | the one place where paths, guest ports and tool locations are set | |

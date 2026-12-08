@@ -1,0 +1,6 @@
+calico_tc_skb_new_flow_entrypoint	calico_tc_skb_new_flow_entrypoint	449	generalize	r3	0	4294967295	0	4294967295	0x63/10/3
+calico_tc_skb_new_flow_entrypoint	calico_tc_skb_new_flow_entrypoint	602	generalize	r2	0	18446744073709551615	-9223372036854775808	9223372036854775807	0x7b/10/2
+calico_tc_skb_new_flow_entrypoint	calico_tc_skb_new_flow_entrypoint	794	generalize	r3	0	4294967295	0	4294967295	0x63/10/3
+calico_tc_skb_new_flow_entrypoint	calico_tc_skb_new_flow_entrypoint	907	generalize	r3	0	4294967295	0	4294967295	0x63/10/3
+calico_tc_skb_new_flow_entrypoint	calico_tc_skb_new_flow_entrypoint	2412	generalize	r7	0	4294967295	0	4294967295	0x79/1/10
+calico_tc_skb_new_flow_entrypoint	calico_tc_skb_new_flow_entrypoint	3318	generalize	r3	0	4294967295	0	4294967295	0xb4/6/0
