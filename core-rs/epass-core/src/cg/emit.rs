@@ -720,7 +720,7 @@ pub fn encode<'h>(
                 }
             }
             // Keep the first emitted index per origin.
-            offsets.as_mut_slice().sort_unstable();
+            crate::mem::heap_sort(offsets.as_mut_slice());
             let mut w = 0usize;
             for r in 0..offsets.len() {
                 let cur = *offsets.get(r).ok_or(Error::internal("offsets"))?;

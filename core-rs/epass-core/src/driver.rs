@@ -335,7 +335,11 @@ pub fn compile<'h>(
             if !g.subprog {
                 return Err(Error::unsupported("subprograms are disabled (nosubprog)"));
             }
-            return compile_program(ctx, facts, pipeline, &cx, &co, p, &table);
+            // Computed here, not in compile_program, so that the deep
+            // analysis does not run on top of compile_program's frame.
+            let params = function_params(ctx, facts, p, &table)?;
+            let reach = function_reach(ctx, facts, p, &table, params.as_slice())?;
+            return compile_program(ctx, facts, pipeline, &cx, &co, p, &table, params.as_slice(), reach.as_slice());
         }
     }
     let mut f = load(ctx, facts, req.input)?;
@@ -423,6 +427,8 @@ pub fn visit_functions<'h>(
 
 /// A program with subprograms: lift, optimize and generate code for each
 /// function on its own, then link them in their original order.
+#[allow(clippy::too_many_arguments)]
+#[inline(never)]
 fn compile_program<'h>(
     ctx: &Ctx<'h>,
     facts: &dyn Facts,
@@ -431,11 +437,11 @@ fn compile_program<'h>(
     co: &CgOptions,
     p: &[BpfInsn],
     table: &subprog::Table<'h>,
+    params: &[u16],
+    reach: &[crate::analysis::facts::ReachSummary],
 ) -> Result<Output<'h>> {
     let heap = ctx.heap;
     let nf = table.len();
-    let params = function_params(ctx, facts, p, table)?;
-    let reach = function_reach(ctx, facts, p, table, params.as_slice())?;
     let mut funcs: FVec<'h, subprog::Compiled<'h>> = FVec::new(heap);
     for k in 0..nf {
         let start = *table.starts.get(k).ok_or(Error::internal("function start"))? as usize;
@@ -445,7 +451,7 @@ fn compile_program<'h>(
         };
         let code = p.get(start..end).ok_or(Error::internal("function range"))?;
         let one = || -> Result<cg::Encoded<'h>> {
-            let env = lift::FuncEnv { starts: table.starts.as_slice(), index: k, params: params.as_slice() };
+            let env = lift::FuncEnv { starts: table.starts.as_slice(), index: k, params };
             let mut f = lift::lift_function(code, &env, facts, ctx).map_err(|e| match e.pos {
                 Some(pc) if e.kind != ErrorKind::OutOfMemory => e.at(pc + start as u32),
                 _ => e,
@@ -460,7 +466,7 @@ fn compile_program<'h>(
             // branch it folds), and the lifter drops code that only a libbpf
             // poison call falls into. Such a function is left out at link
             // time (`subprog::link`).
-            cg::compile_with(&mut f, ctx, co, Some(reach.as_slice()))
+            cg::compile_with(&mut f, ctx, co, Some(reach))
         };
         let enc = one().inspect_err(|_| {
             crate::ctx_log!(ctx, Level::Info, "epass: function {} of {} (slots {}..{}) failed\n", k, nf, start, end);
@@ -543,6 +549,7 @@ fn function_code<'p>(p: &'p [BpfInsn], table: &subprog::Table<'_>, k: usize) -> 
 /// the call graph is acyclic); only functions that some bpf-to-bpf call
 /// targets are lifted for this, the others keep 0 (no caller passes them
 /// anything).
+#[inline(never)]
 fn function_params<'h>(ctx: &Ctx<'h>, facts: &dyn Facts, p: &[BpfInsn], table: &subprog::Table<'h>) -> Result<FVec<'h, u16>> {
     let heap = ctx.heap;
     let nf = table.len();
@@ -634,6 +641,7 @@ fn function_params<'h>(ctx: &Ctx<'h>, facts: &dyn Facts, p: &[BpfInsn], table: &
 /// slots are in its own frame). A function on a cycle of references (a
 /// timer callback that re-arms itself with its caller) or one that is not
 /// referenced keeps the all-unknown summary.
+#[inline(never)]
 fn function_reach<'h>(
     ctx: &Ctx<'h>,
     facts: &dyn Facts,
@@ -671,6 +679,9 @@ fn function_reach<'h>(
     if edges.is_empty() {
         return Ok(reach);
     }
+    // Each summary is computed into this heap slot, not on the stack.
+    let mut scratch: FVec<'h, crate::analysis::facts::ReachSummary> = FVec::new(heap);
+    scratch.push(Reach::UNKNOWN_SUMMARY)?;
     let mut todo: FVec<'h, bool> = FVec::new(heap);
     todo.resize(nf, false)?;
     for &(_, t) in edges.iter() {
@@ -695,9 +706,10 @@ fn function_reach<'h>(
                 Some(pc) if e.kind != ErrorKind::OutOfMemory => e.at(pc + start as u32),
                 _ => e,
             })?;
-            let s = reach_summary(&f, reach.as_slice(), ctx)?;
-            if let Some(x) = reach.get_mut(k) {
-                *x = s;
+            let s = scratch.get_mut(0).ok_or(Error::internal("reach scratch"))?;
+            reach_summary(&f, reach.as_slice(), ctx, s)?;
+            if let (Some(x), Some(s)) = (reach.get_mut(k), scratch.first()) {
+                *x = *s;
             }
             if let Some(x) = todo.get_mut(k) {
                 *x = false;

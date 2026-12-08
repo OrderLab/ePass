@@ -518,7 +518,7 @@ fn run_ctx_cse<'h>(f: &mut Function<'h>, cx: &PassCx<'_, 'h>, _args: Option<&str
     for (n, &(k, i)) in loads.iter().enumerate() {
         order.push((k, n as u32, i))?;
     }
-    order.as_mut_slice().sort_unstable_by_key(|e| (e.0, e.1));
+    crate::mem::heap_sort_by_key(order.as_mut_slice(), |e| (e.0, e.1));
     let dom = DomTree::compute(f, &cfg, cx.ctx)?;
     let mut merged = 0usize;
     let mut checks = 0usize;

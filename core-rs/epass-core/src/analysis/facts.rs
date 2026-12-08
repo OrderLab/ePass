@@ -998,8 +998,9 @@ fn value_reach<'h>(
 
 /// The summary of `f` (see [`param_reach`]) for every parameter it has
 /// (every `%argj` the lifted function uses); a register that is not a
-/// parameter is never read, so it reaches nothing.
-pub fn reach_summary(f: &Function<'_>, table: &[ReachSummary], ctx: &Ctx<'_>) -> Result<ReachSummary> {
+/// parameter is never read, so it reaches nothing. Written into `out`: a
+/// summary is large, and the kernel stack is small.
+pub fn reach_summary(f: &Function<'_>, table: &[ReachSummary], ctx: &Ctx<'_>, out: &mut ReachSummary) -> Result<()> {
     let mut params = 0u16;
     for b in f.blocks() {
         for i in f.iter_block(b) {
@@ -1015,15 +1016,17 @@ pub fn reach_summary(f: &Function<'_>, table: &[ReachSummary], ctx: &Ctx<'_>) ->
     let cfg = Cfg::compute(f, ctx)?;
     let mag = Magnitude::compute(f, &cfg, ctx)?;
     let prov = Provenance::compute(f, &cfg, &mag, ctx)?;
-    let mut s = [Reach::NONE; 6];
+    for x in out.iter_mut() {
+        *x = Reach::NONE;
+    }
     for j in 1..=5u8 {
         if params & (1 << j) != 0 {
-            if let Some(x) = s.get_mut(j as usize) {
+            if let Some(x) = out.get_mut(j as usize) {
                 *x = param_reach(f, &cfg, &mag, &prov, j, table, ctx)?;
             }
         }
     }
-    Ok(s)
+    Ok(())
 }
 
 /// Compute the original program's frame extent.

@@ -100,7 +100,7 @@ pub fn find_functions<'h>(ctx: &Ctx<'h>, prog: &[BpfInsn], extra: &[u32]) -> Res
         }
         found.push((s, false))?;
     }
-    found.as_mut_slice().sort_unstable();
+    crate::mem::heap_sort(found.as_mut_slice());
     let mut starts: FVec<'h, u32> = FVec::new(heap);
     let mut refs_in: FVec<'h, u32> = FVec::new(heap);
     for &(s, referenced) in found.iter() {

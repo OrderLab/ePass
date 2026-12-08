@@ -376,7 +376,7 @@ fn run_once<'h>(f: &mut Function<'h>, cx: &PassCx<'_, 'h>) -> Result<bool> {
     }
 
     // ---- 3. regions ----
-    accs.as_mut_slice().sort_unstable_by_key(|a| (a.lo, a.insn.to_u32()));
+    crate::mem::heap_sort_by_key(accs.as_mut_slice(), |a| (a.lo, a.insn.to_u32()));
     let mut regions: FVec<'h, bool> = FVec::new(heap);
     // region index of every access instruction
     let mut region_of: IdxVec<'h, InsnId, u32> = IdxVec::filled(heap, f.insn_id_bound(), NONE)?;

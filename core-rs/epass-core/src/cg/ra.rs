@@ -259,7 +259,7 @@ impl<'h> Graph<'h> {
         }
         for v in 0..n as u32 {
             let a = g.adj.at_mut(VReg(v))?;
-            a.as_mut_slice().sort_unstable();
+            crate::mem::heap_sort(a.as_mut_slice());
             dedup(a);
         }
         Ok(g)

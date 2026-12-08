@@ -17,11 +17,13 @@ mod bitset;
 mod chunk;
 mod fvec;
 mod idx;
+mod sort;
 
 pub use bitset::{BitSet, SparseSet};
 pub use chunk::ChunkVec;
 pub use fvec::FVec;
 pub use idx::{Arena, Idx, IdxVec};
+pub use sort::{heap_sort, heap_sort_by_key};
 
 use core::alloc::Layout;
 use core::cell::Cell;
