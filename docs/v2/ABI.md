@@ -51,6 +51,8 @@ Errors:
 
 Output buffers are allocated through the same host. `out->host` remembers it, so it must stay valid until `epass_output_free`.
 
+A compilation is deterministic and keeps no state between calls: the same input, policy and facts give the same result whenever no allocation fails. The kernel host relies on that: it serves `alloc` from memory reserved before the call and, when that runs out, calls `epass_compile` again with more.
+
 **`epass_facts`** (NULL = userspace defaults: ISA v4, the built-in helper table, unknown calls accepted)
 
 - `isa`: the highest ISA level the platform accepts (1..4; 0 means 4).

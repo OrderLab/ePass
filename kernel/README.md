@@ -124,11 +124,29 @@ The syntax and the precedence table are in [docs/v2/USAGE.md](../docs/v2/USAGE.m
   (`ARG_DONTCARE`) but the built-in table lists stays optional, e.g. `bpf_trace_printk`'s format
   arguments. kfunc facts come from vmlinux BTF; a module kfunc is unknown (the program then loads
   unchanged).
-- **Resources.** Memory comes from `kvmalloc`, accounted to the loader's memcg. `cond_resched()`
-  runs every 1024 work units, and a pending fatal signal aborts with `-EINTR`. The kernel preset
-  limits a compilation to 65,536 input instructions, 64 MB of compiler heap, 10 s and a 64 KB log.
-  The deepest kernel stack use measured for a compilation is about 9.8 KB of the 16 KB stack.
-  `epass_selftest interrupt` kills loaders in the middle of a long compilation.
+- **Resources.** The compiler never calls the page allocator. Before a compilation the glue
+  reserves its memory with `kvmalloc` (accounted to the loader's memcg) at its own, shallow, stack
+  depth, and the allocation callbacks hand it out (power-of-two blocks, reused per size); direct
+  reclaim, its shrinkers and writeback therefore never run on top of the compiler's frames. The
+  pool checks every block it takes back or hands out again against its own bounds: a bad free by
+  the compiler is dropped, a corrupted free list fails the compile (with a warning), and nothing
+  outside the pool is ever handed out or written. A
+  compilation that runs out of the reservation (4 MB plus 16 KB per instruction) runs again with
+  four times as much, up to 128 MB (a compilation is deterministic). Out of memory, a load keeps
+  the outcome it had before: no first reservation fails the load with `-ENOMEM`; a compilation that
+  still runs out loads the original program (rejects it with `-ENOMEM` under a forced pass). In a
+  memory cgroup at its limit the cgroup's OOM killer can end the loader first, as before (now from
+  the reservation, not from inside the compiler).
+  `cond_resched()` runs every 1024 work units, and a pending fatal signal aborts with `-EINTR`. The
+  kernel preset limits a compilation to 65,536 input instructions, 64 MB of compiler heap, 10 s (over
+  all attempts) and a 64 KB log. `epass_selftest interrupt` kills loaders in the middle of a long
+  compilation.
+- **Kernel stack.** The core's stack below `epass_compile` has a static bound that
+  `core-rs/scripts/check.sh` enforces on the core built as the kernel builds it
+  (`core-rs/scripts/stack-bound.py`: frames from the object, calls through pointers resolved from
+  its LLVM IR, recursion only with a bounded depth); `kernel/stack-bound.sh <build dir>` checks the
+  object of a kernel build, with the kernel's own `core`. See `docs/v2/ACCEPTANCE.md` for the
+  measured use, also under memory pressure.
 - **No panics in the Rust object.** It is built with `-Coverflow-checks=off`. Every index is
   checked, and errors are values.
 

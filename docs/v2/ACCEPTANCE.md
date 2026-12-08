@@ -87,10 +87,20 @@ an unprivileged loader).
 ePass kernel, with and without `BPF_F_EPASS`): `fd_array_cnt` `-EINVAL`, `signature`,
 `signature_size`, `keyring_id` and anything past the ePass fields `-E2BIG`.
 
-**Kernel context.** The deepest kernel stack use of a compilation over the set is 9,832 bytes of
-16,384 (8,752 below the glue), measured by clearing the unused stack before each compilation and
-finding the deepest written word afterwards; a compilation takes at most 64 ms (12,231
-instructions). A long compilation yields and stops on a fatal signal (`epass_selftest interrupt`,
+**Kernel context.** Stack use is measured by clearing the unused stack before each phase of a load
+and finding the deepest written word afterwards (a temporary measurement build, never committed).
+Over the set (4,082 compilations), the deepest whole `BPF_PROG_LOAD` with ePass uses 8,464 bytes of
+16,384 (7,240 below the glue's call; the compiler never calls the page allocator, see
+`kernel/README.md`), and about the same under memory pressure, where reclaim runs during the loads:
+8,424 with the loader in a memory cgroup at its limit, 8,432 with swap as well, 8,512 under global
+reclaim in a 1 GB guest with swap. No compilation entered reclaim; the glue's reservation did, at its
+own depth (4.2 KB). The verifier alone, on the same programs without ePass, uses 3,624, 5,144, 7,168
+and 6,424 bytes in the same four settings. Before the reservation (the core allocating with
+`kvmalloc` from its own depth) the same runs reached 9,816, 11,816, 12,576 and 12,008 bytes; the
+allocator's part was up to 4.3 KB (memcg reclaim writing to swap through the block layer). The core's
+static bound is checked by `core-rs/scripts/check.sh`. On the measurement build a compilation takes at most 0.5 s
+(the largest program, 12,231 instructions; 0.58 s before the reservation), and all 4,082 together
+take 28.7 s (28.6 s before); 331 of 4,082 run a second time with a larger reservation, none a third. A long compilation yields and stops on a fatal signal (`epass_selftest interrupt`,
 65,000 instructions, 37 ms of compilation and 6 ms of verification): of 10 loaders killed in the
 middle of such loads, 8 were inside the compiler (it returned `-EINTR`), and each died at most
 5.3 ms after `SIGKILL` (119 ms of a 310 ms compilation on the KASAN kernel). A kernel with KASAN, lock proving and atomic-sleep debugging runs the selftest and

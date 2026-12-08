@@ -4,7 +4,8 @@ Passes live in `core-rs/epass-core/src/passes/`. The same code runs in the kerne
 
 - **No panics.** Clippy denies `unwrap`, `expect`, indexing, `panic!` and `unreachable!` in epass-core. Use the checked accessors (`f.op(i)?`, `slice.get(k)`) and return `Error::internal(..)` for "impossible" states.
 - **Fallible allocation only.** Use `FVec`, `IdxVec` and `BitSet` from `crate::mem` with `?`. No `alloc`/`std` collections.
-- **No recursion proportional to the input.** Use worklists; the kernel stack is 16 KB.
+- **No recursion proportional to the input.** Use worklists; the kernel stack is 16 KB. A recursion with a small constant depth argument must be listed, with its bound, in `core-rs/scripts/stack-bound.args`.
+- **Small frames.** `scripts/check.sh` bounds the core's kernel stack use (the deepest path and the largest frame). Keep large values (a `Reach`, a `Function`) out of the frames of code that calls deep: pass them by reference, build them in place, split work into `#[inline(never)]` functions. Do not change when heap memory is allocated or freed for it: the heap limit sees the same sequence.
 - **Call `cx.ctx.tick()?` in every loop over instructions or blocks.** That's how the kernel can reschedule, enforce the time limit or stop on a fatal signal.
 - **Derive facts, never assume them.** Use `crate::analysis`:
   - `Cfg`, `DomTree`;
