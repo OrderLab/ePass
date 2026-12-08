@@ -216,12 +216,18 @@ unsafe fn dump_maps(obj: *mut bpf::bpf_object) -> u64 {
 
 /// Load `insns` (or the object's own program when `None`) from a fresh object and run it.
 pub fn behave(dcfg: &Config, insns: Option<&[BpfInsn]>, ins: &[Vec<u8>]) -> Result<Behaviour, String> {
+    behave_hinted(dcfg, insns, &[], ins)
+}
+
+/// [`behave`] with verifier hint records sent with the load ([`Obj::load_hinted`]; none: the plain load).
+pub fn behave_hinted(dcfg: &Config, insns: Option<&[BpfInsn]>, hints: &[[u8; 40]], ins: &[Vec<u8>]) -> Result<Behaviour, String> {
     let mut o: Obj = open(dcfg)?;
     let prog: Vec<BpfInsn> = insns.map_or_else(|| o.insns.clone(), <[BpfInsn]>::to_vec);
-    let mut lr = o.load_sized(&prog, 0, 1 << 20);
+    let load = |o: &Obj| if hints.is_empty() { o.load_sized(&prog, 0, 1 << 20) } else { o.load_hinted(&prog, 0, 1 << 20, hints) };
+    let mut lr = load(&o);
     if lr.fd.is_none() && o.func_type_id > 0 && crate::vlog::parse(&lr.log).msgs.iter().any(|m| m.contains("prog BTF")) {
         o.use_btf = true;
-        lr = o.load_sized(&prog, 0, 1 << 20);
+        lr = load(&o);
     }
     let mut b = Behaviour::default();
     let Some(fd) = lr.fd else { return Ok(b) };

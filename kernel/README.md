@@ -13,8 +13,8 @@ belong to it; `userspace/` is the test build for the default kernel.
 With this integration the kernel runs ePass inside `BPF_PROG_LOAD`, before the verifier. The
 same branch also carries **verifier hints** (`CONFIG_BPF_HINTS`, see "Verifier hints" below):
 advice records a loader may attach to `BPF_PROG_LOAD`, which the verifier checks before it uses
-them. They are a research prototype with stated soundness conditions, and no ePass pass produces
-them yet.
+them. They are a research prototype with stated soundness conditions. `epass-tune --records` finds
+invariant records for a program and stores them in its object; ePass-libbpf sends them.
 
 - **Input.** Loaders submit bytecode, with global and pass options. The kernel takes bytecode
   only: the ePass IR is a user-space format (`epasstool`, `libepass`).
@@ -179,7 +179,10 @@ nothing guarantees that none is left. With CAP_BPF but neither CAP_PERFMON nor C
 verifier then checks speculation) the negative, contract, holes and core fuzz sets accept no
 unsafe program; that the speculation masks stay correct under hints is argued (a hinted range
 still covers the value), not tested at run time.
-No ePass pass produces hints yet: loaders write them (`eval/hints/harness/hload.c`).
+`epass-tune --records` searches for invariant records on the unmodified program with this kernel's
+verifier as the oracle and writes them into the object's `.epass.hints` section; ePass-libbpf places
+them in the program it loads and sends them, and loads once more without them if that load fails
+(`docs/v2/USAGE.md`, `eval/hints-real/`). Contracts are written by hand (`eval/hints/harness/hload.c`).
 
 **Hints and ePass.** The records describe the program as loaded. When ePass rewrites the program in
 the kernel:

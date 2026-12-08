@@ -6,10 +6,14 @@
 //! * [`drive`]: the bounded repair loop (compile with ePass, load, parse, repeat).
 //! * [`kfunc`]: the facts the drivers compile with (kfunc prototypes from the kernel's BTF).
 //! * [`tune`]: the search driver (verifier work as the cost oracle for `forget`/`flip`).
+//! * [`rtune`]: the same search over verifier hint records on the unmodified program.
+//! * [`hints`]: the `.epass.hints` section that carries those records in the object.
 
 pub mod difftest;
 pub mod drive;
+pub mod hints;
 pub mod kfunc;
 pub mod plan;
+pub mod rtune;
 pub mod tune;
 pub mod vlog;

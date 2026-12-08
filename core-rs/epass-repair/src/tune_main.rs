@@ -3,15 +3,35 @@
 //! ```text
 //! epass-tune [-p PROG] [-t TYPE] [-b BUDGET] [-s MAXSECS] [--places edge,merge] [--no-loops] [--no-min]
 //!            [--gain PCT] [-P BASE_POPT] [-g GOPT] [--dump DIR/PREFIX] [--diff] [--list] [--popt POPT] [-v] obj.o
+//! epass-tune --records [-p PROG] [-b BUDGET] [-s MAXSECS] [--no-loops] [--no-min] [--gain PCT] [-P BASE_POPT]
+//!            [--all-candidates] [--write-hints OUT.o] [--hints-blob FILE] [-v] obj.o
+//! epass-tune --show-hints obj.o
+//! epass-tune --run-hints [-p PROG] [--diff] obj.o
+//! epass-tune --set-hints RECORDS.txt [--write-hints OUT.o] [--hints-blob FILE] obj.o
 //! ```
-//! Output lines on stdout: `SUMMARY`, `TRIAL` (one per compile+load), `CAND` (with `--list`), `DIFF`.
+//! Output lines on stdout: `SUMMARY`, `TRIAL` (one per compile+load), `CAND` (with `--list`), `DIFF`, `HINT` (one
+//! per record kept by `--records`, and the lines of `--show-hints`).
+//!
+//! `--records` searches over verifier hint records on the unmodified program (see `epass_repair::rtune`); it needs
+//! a kernel with the hint channel and exits with status 3 (and says why) on one without, and with status 4 when the
+//! kernel refuses the original program before the verifier runs (nothing to search). `--write-hints` writes a copy
+//! of the object whose `.epass.hints` section holds the program's records (the records of other programs already in
+//! the section are kept; a program for which nothing pays loses its records). `--hints-blob` writes the section's
+//! bytes for `llvm-objcopy --add-section .epass.hints=FILE`. `--all-candidates` skips the search and makes every
+//! candidate a full-range record (a test of where records land; nothing is loaded). `--run-hints` loads the program without and with its records from the section (placed as libbpf places them; with
+//! `--diff` both are test-run on the differential inputs). `--show-hints` prints a section, `--set-hints` replaces it
+//! with records in the text form `--show-hints` prints (an empty file removes the section); neither loads anything.
 
 use epass_repair::difftest;
 use epass_repair::drive::{open, Config};
+use epass_repair::hints;
+use epass_repair::rtune::{all_records, place_records, tune_records, RecError};
 use epass_repair::tune::{list_candidates, tune, Place, Trial, TuneConfig};
 
 fn usage() -> ! {
     eprintln!("usage: epass-tune [-p PROG] [-t TYPE] [-b BUDGET] [-s MAXSECS] [--places edge,merge] [--no-loops] [--no-min] [--gain PCT] [-P BASE_POPT] [-g GOPT] [--dump PREFIX] [--diff] [--list] [--popt POPT] [-v] obj.o");
+    eprintln!("       epass-tune --records [-p PROG] [-b BUDGET] [-s MAXSECS] [--no-loops] [--no-min] [--gain PCT] [-P BASE_POPT] [--all-candidates] [--write-hints OUT.o] [--hints-blob FILE] [-v] obj.o");
+    eprintln!("       epass-tune --show-hints obj.o | --run-hints [-p PROG] [--diff] obj.o | --set-hints RECORDS.txt [--write-hints OUT.o] [--hints-blob FILE] obj.o");
     std::process::exit(2);
 }
 
@@ -31,6 +51,10 @@ fn main() {
     let mut log2: Option<(String, String, usize)> = None; // (path, which, MB)
     let mut refprog: Option<String> = None;
     let mut refobj: Option<String> = None;
+    let (mut records, mut show_hints, mut all_cands, mut run_hints) = (false, false, false, false);
+    let mut write_hints: Option<String> = None;
+    let mut hints_blob: Option<String> = None;
+    let mut set_hints: Option<String> = None;
     let mut a = std::env::args().skip(1);
     while let Some(x) = a.next() {
         match x.as_str() {
@@ -70,6 +94,13 @@ fn main() {
                 let mb = a.next().and_then(|s| s.parse().ok()).unwrap_or_else(|| usage());
                 log2 = Some((path, which, mb));
             }
+            "--records" => records = true,
+            "--all-candidates" => all_cands = true,
+            "--write-hints" => write_hints = Some(a.next().unwrap_or_else(|| usage())),
+            "--hints-blob" => hints_blob = Some(a.next().unwrap_or_else(|| usage())),
+            "--show-hints" => show_hints = true,
+            "--run-hints" => run_hints = true,
+            "--set-hints" => set_hints = Some(a.next().unwrap_or_else(|| usage())),
             "-v" => cfg.verbose = true,
             s if s.starts_with('-') => usage(),
             s => cfg.obj = s.to_string(),
@@ -79,6 +110,52 @@ fn main() {
         usage();
     }
     let name = std::path::Path::new(&cfg.obj).file_name().map_or(String::new(), |s| s.to_string_lossy().into_owned());
+    if show_hints {
+        match hints::read_object(&cfg.obj) {
+            Ok(r) => {
+                println!("# {} in {name}: {} records (prog func off kind loc umin umax smin smax insn)", hints::SECTION, r.len());
+                for x in &r {
+                    println!("HINT\t{}", hints::to_line(x));
+                }
+                return;
+            }
+            Err(e) => {
+                eprintln!("epass-tune: {e}");
+                std::process::exit(1);
+            }
+        }
+    }
+    if let Some(f) = &set_hints {
+        if write_hints.is_none() && hints_blob.is_none() {
+            usage();
+        }
+        let text = std::fs::read_to_string(f).unwrap_or_else(|e| {
+            eprintln!("epass-tune: {f}: {e}");
+            std::process::exit(2)
+        });
+        let recs = hints::parse_text(&text.lines().map(|l| l.strip_prefix("HINT\t").unwrap_or(l)).collect::<Vec<_>>().join("\n")).unwrap_or_else(|e| {
+            eprintln!("epass-tune: {f}: {e}");
+            std::process::exit(2)
+        });
+        if let Some(out) = &write_hints {
+            if let Err(e) = hints::write_object(&cfg.obj, out, &recs) {
+                eprintln!("epass-tune: {e}");
+                std::process::exit(2);
+            }
+            println!("WROTE\t{out}\trecords={}", recs.len());
+        }
+        if let Some(b) = &hints_blob {
+            if let Err(e) = std::fs::write(b, hints::encode(&recs)) {
+                eprintln!("epass-tune: {b}: {e}");
+                std::process::exit(2);
+            }
+        }
+        return;
+    }
+    if records {
+        run_records(&cfg, &name, write_hints.as_deref(), hints_blob.as_deref(), all_cands);
+        return;
+    }
     let dcfg = Config {
         obj: cfg.obj.clone(),
         prog: cfg.prog.clone(),
@@ -96,6 +173,10 @@ fn main() {
         tighten: 0,
         ranges: None,
     };
+    if run_hints {
+        run_section(&dcfg, &name, diff);
+        return;
+    }
     if let Some((path, which, mb)) = log2 {
         let mut o = open(&dcfg).unwrap_or_else(|e| {
             eprintln!("epass-tune: {e}");
@@ -312,4 +393,153 @@ fn run_diff(dcfg: &Config, rep: &epass_repair::tune::TuneReport, refprog: Option
     let t2 = if rep.best.place.is_some() { t(Some(&rep.best.insns)) } else { None };
     let f = |v: Option<f64>| v.map_or("-".to_string(), |x| format!("{x:.0}"));
     println!("TIME\torig_ns_total={}\tbase_ns_total={}\tbest_ns_total={}", f(t0), f(t1), f(t2));
+}
+
+fn run_records(cfg: &TuneConfig, name: &str, write: Option<&str>, blob: Option<&str>, all: bool) {
+    let res = if all { all_records(cfg).map_err(RecError::Other) } else { tune_records(cfg) };
+    let rep = match res {
+        Ok(r) => r,
+        Err(RecError::NoChannel(e)) => {
+            eprintln!("epass-tune: {e}");
+            println!("SUMMARY\t{name}\tERROR\tno hint channel: {}", e.replace('\t', " "));
+            std::process::exit(3);
+        }
+        Err(RecError::NotVerified(e)) => {
+            eprintln!("epass-tune: {e}");
+            println!("SUMMARY\t{name}\tERROR\tnot verified: {}", e.replace('\t', " "));
+            std::process::exit(4);
+        }
+        Err(RecError::Other(e)) => {
+            println!("SUMMARY\t{name}\tERROR\t{}", e.replace('\t', " "));
+            std::process::exit(2);
+        }
+    };
+    println!("{}", Trial::tsv_header().replacen("n\t", "TRIAL\tn\t", 1));
+    for t in &rep.trials {
+        println!("TRIAL\t{}", t.tsv());
+    }
+    let best_ok = rep.best.as_ref().is_some_and(|t| t.accepted) || rep.orig.accepted;
+    let best = rep.best_cost().or(if rep.orig.accepted { rep.orig.processed } else { None });
+    println!(
+        "SUMMARY\t{}\t{}\tmode=records\tprog={}\torig_insns={}\torig_ok={}\torig_processed={}\tbest_ok={}\tbest_processed={}\tbest_records={}\tbest_sites={}\tcands={}\tcands_loop={}\tprobed={}\tloads={}\tsearch_wall_ms={}\tload_ms={}\tstopped={}\tunnamed={}\tfuncs={}\tcand_error={}\torig_msg={}",
+        name,
+        rep.sec,
+        rep.prog,
+        rep.orig_insns,
+        u8::from(rep.orig.accepted),
+        opt(rep.orig.processed),
+        u8::from(best_ok),
+        opt(best),
+        rep.records.len(),
+        rep.set.len(),
+        rep.cands.len(),
+        rep.cands.iter().filter(|c| c.loop_header).count(),
+        rep.probed,
+        rep.loads,
+        rep.wall_us / 1000,
+        rep.load_us / 1000,
+        rep.stopped,
+        rep.unnamed.len(),
+        rep.layout.funcs().len(),
+        rep.cand_error.clone().unwrap_or_default().replace('\t', " "),
+        rep.orig.msg.replace('\t', " ")
+    );
+    for &(k, v) in &rep.set {
+        let c = &rep.cands[k];
+        println!("KEPT\t{k}\tfunc={}\tat={}\tr{}\tvariant={}\tloop={}\tfits32={}\tscalar={}", c.func, c.at, c.reg, v.name(), u8::from(c.loop_header), u8::from(c.fits32), u8::from(c.scalar));
+    }
+    for (r, k) in rep.named.iter().zip(rep.records.iter().filter(|k| !rep.unnamed.contains(k))) {
+        let i = rep.insns.get(k.abs as usize).copied().unwrap_or_default();
+        println!("HINT\t{}\tabs={}\tinsn={:02x}/{}/{}/{}/{}", hints::to_line(r), k.abs, i.code, i.dst, i.src, i.off, i.imm);
+    }
+    if !rep.unnamed.is_empty() {
+        eprintln!("epass-tune: {} records lie outside every named function (the object has no BTF func_info): not stored", rep.unnamed.len());
+    }
+    if let Some(out) = write {
+        let existing = match hints::read_object(&cfg.obj) {
+            Ok(r) => r,
+            Err(e) => {
+                eprintln!("epass-tune: {}: {e}", cfg.obj);
+                std::process::exit(2);
+            }
+        };
+        let recs = hints::merge(&existing, &rep.prog, &rep.named);
+        if let Err(e) = hints::write_object(&cfg.obj, out, &recs) {
+            eprintln!("epass-tune: {e}");
+            std::process::exit(2);
+        }
+        println!("WROTE\t{out}\trecords={}\tprog_records={}", recs.len(), rep.named.len());
+    }
+    if let Some(b) = blob {
+        let existing = hints::read_object(&cfg.obj).unwrap_or_default();
+        let recs = hints::merge(&existing, &rep.prog, &rep.named);
+        if let Err(e) = std::fs::write(b, hints::encode(&recs)) {
+            eprintln!("epass-tune: {b}: {e}");
+            std::process::exit(2);
+        }
+    }
+}
+
+/// `--run-hints`: load the program once without and once with the records its object's section holds for it
+/// (placed and checked as libbpf does, sent by this driver's own loader), and with `--diff` test-run both.
+fn run_section(dcfg: &Config, name: &str, diff: bool) {
+    let recs = hints::read_object(&dcfg.obj).unwrap_or_else(|e| {
+        eprintln!("epass-tune: {e}");
+        std::process::exit(2)
+    });
+    let mut o = open(dcfg).unwrap_or_else(|e| {
+        eprintln!("epass-tune: {e}");
+        std::process::exit(2)
+    });
+    let prog = o.name.to_string_lossy().into_owned();
+    let layout = hints::Layout::new(o.funcs.clone(), o.insns.len() as u32);
+    let (placed, dropped) = place_records(&prog, &layout, &o.insns, &recs);
+    let mut a = o.load_hinted(&o.insns, 0, 1 << 20, &[]);
+    if a.fd.is_none() && o.func_type_id > 0 && a.log.contains("prog BTF") {
+        o.use_btf = true;
+        a = o.load_hinted(&o.insns, 0, 1 << 20, &[]);
+    }
+    let b = o.load_hinted(&o.insns, 0, 1 << 20, &placed);
+    let (pa, pb) = (epass_repair::vlog::parse(&a.log), epass_repair::vlog::parse(&b.log));
+    let counts = epass_repair::rtune::hint_counts(&b.log).map_or("-".to_string(), |(n, ap, ig)| format!("{n}/{ap}/{ig}"));
+    println!(
+        "RUNHINTS\t{name}\tprog={prog}\trecords={}\tplaced={}\tdropped={dropped}\torig_ok={}\torig_processed={}\thinted_ok={}\thinted_processed={}\trecords_applied_ignored={counts}",
+        recs.iter().filter(|r| r.prog == prog).count(),
+        placed.len(),
+        u8::from(a.fd.is_some()),
+        opt(pa.stats.processed),
+        u8::from(b.fd.is_some()),
+        opt(pb.stats.processed)
+    );
+    if !diff {
+        return;
+    }
+    let ty = o.ptype;
+    drop(o);
+    if !difftest::supported(ty) {
+        println!("DIFF\tskipped\ttype={ty}\tnot run: program type has no side-effect-free test run");
+        return;
+    }
+    let ins = difftest::inputs();
+    let r0 = difftest::behave_hinted(dcfg, None, &[], &ins);
+    let r1 = difftest::behave_hinted(dcfg, None, &[], &ins);
+    let r2 = difftest::behave_hinted(dcfg, None, &placed, &ins);
+    match (r0, r1, r2) {
+        (Ok(x), Ok(y), Ok(z)) if x.loaded && z.loaded => {
+            if x.slow {
+                println!("DIFF\tskipped\ttype={ty}\tnot run: one test run takes more than 20 ms");
+                return;
+            }
+            let same = z.runs.iter().zip(&x.runs).filter(|(p, q)| p == q).count();
+            println!(
+                "DIFF\tran\ttype={ty}\tinputs={}\torig_deterministic={}\twith_records: same={same}/{} maps_same={}",
+                ins.len(),
+                u8::from(x == y),
+                z.runs.len(),
+                u8::from(z.maps == x.maps)
+            );
+        }
+        (Ok(x), _, Ok(z)) => println!("DIFF\tnot-loaded\ttype={ty}\torig_loaded={}\twith_records_loaded={}", u8::from(x.loaded), u8::from(z.loaded)),
+        _ => println!("DIFF\terror\ttype={ty}"),
+    }
 }

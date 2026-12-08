@@ -51,8 +51,9 @@ verifier accepts without hints).
 The channel is checked advice: invariants (a value's range at an instruction, applied only if the
 verifier's own value already lies inside it) and contracts (ranges of a global function's arguments
 and return value, checked at every call and exit). It is a research prototype with the soundness
-conditions and caveats below, and no ePass pass produces hints yet: the records here are written by
-hand or by the generators in `harness/`.
+conditions and caveats below. The records here are written by hand or by the generators in
+`harness/`; records for real programs, found by `epass-tune --records` and carried in the object, are
+in [`../hints-real/`](../hints-real/README.md).
 
 ## Layout
 

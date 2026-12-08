@@ -47,7 +47,9 @@ bytecode or IR blob ─▶ lift / decode + validate ─▶ SSA IR ─▶ passes 
   loader attaches to `BPF_PROG_LOAD` as checked advice, invariants (a value's range at an
   instruction, applied only if the verifier's own value already lies inside it) and contracts (the
   ranges of a global function's arguments and return value, checked at every call and exit). They
-  are a research prototype with stated soundness conditions, no ePass pass produces them yet, and
+  are a research prototype with stated soundness conditions; `epass-tune --records` searches for
+  invariant records on the unmodified program and stores them in the object, ePass-libbpf sends
+  them ([`docs/v2/USAGE.md`](docs/v2/USAGE.md#repair-and-search-drivers-epass-repair)); and
   when ePass rewrites a program in the kernel its invariants are dropped and its contracts move
   with their functions ([`kernel/README.md`](kernel/README.md#verifier-hints),
   [`eval/hints/`](eval/hints/)).

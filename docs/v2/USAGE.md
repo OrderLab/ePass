@@ -164,7 +164,15 @@ sudo LIBBPF_ENABLE_EPASS=1 \
 
 - Programs can also set the options directly: `bpf_prog_load_opts` has `epass_gopt` and `epass_popt`. The kernel takes bytecode only; the ePass IR is a user-space format: compile an IR blob to bytecode in user space first (`epass_compile()` of `libepass`, or `epasstool read`).
 - ePass-bpftool works in both modes through the same variables, e.g. `LIBBPF_ENABLE_EPASS=1 LIBBPF_EPASS_KERNEL=1 bpftool prog loadall prog.o /sys/fs/bpf/p`.
-- The same kernel takes verifier hints (`CONFIG_BPF_HINTS`): `bpf_prog_load_opts` has `hint_info`, `hint_info_cnt` and `hint_info_rec_size` (records `struct bpf_hint_info`, CAP_BPF). When the kernel's ePass rewrites the program, its `GENERALIZE` records are dropped and its contracts move to the new function starts; see [kernel/README.md](../../kernel/README.md#verifier-hints). libbpf's object loader does not send hints, and the user-space hook never sees them.
+- The same kernel takes verifier hints (`CONFIG_BPF_HINTS`): `bpf_prog_load_opts` has `hint_info`, `hint_info_cnt` and `hint_info_rec_size` (records `struct bpf_hint_info`, CAP_BPF). When the kernel's ePass rewrites the program, its `GENERALIZE` records are dropped and its contracts move to the new function starts; see [kernel/README.md](../../kernel/README.md#verifier-hints).
+
+**Hints in the object.** The object loader reads an object's `.epass.hints` section (written by `epass-tune --records`, above) when it opens the object, and sends the records with the program; nothing else is asked of the loader:
+
+- Each record is placed where its function lands in the program being loaded, with the arithmetic libbpf uses for line info, and checked against the instruction there (in range, not the second half of an `ld_imm64`, same opcode and registers as when it was made); a record that fails the check is dropped with a warning.
+- A load that fails with records is repeated once without them (debug message): an unmodified kernel answers `-E2BIG`, a loader without CAP_BPF `-EPERM`, a wrong record can make the verifier fail. Records never make a program fail that loads without them. Without a section, or without records for a program, the load is unchanged.
+- A malformed section is a warning and is ignored; the object still opens. `LIBBPF_EPASS_HINTS=0` ignores the section.
+- With the user-space hook (`LIBBPF_ENABLE_EPASS=1`), records go with the original program only: when ePass rewrites the program they are not sent, since they name registers and instructions it no longer has (contracts too, which the kernel would move instead); when ePass keeps the original, or `LIBBPF_ENABLE_AUTORELOAD=1` goes back to it, they are sent. With `LIBBPF_EPASS_KERNEL=1` they are sent and the kernel drops or moves them when it rewrites.
+- `bpf_program__hint_info()` returns the records libbpf placed for the last load; `bpf_program__set_insns()` drops a program's records. The light skeleton (`bpf_object__gen_loader`) does not send them.
 
 ## Repair and search drivers (`epass-repair`)
 
@@ -219,6 +227,53 @@ sudo core-rs/target/release/epass-tune -p PROG -b 400 -s 240 --diff obj.o
 - A result is tied to one kernel version: the same directives can cost more on
   another verifier.
 
+**`epass-tune --records`** runs the same search over *verifier hint records*
+instead of rewrites, on a kernel with the hint channel (`CONFIG_BPF_HINTS`,
+ePass-kernel branch `linux-6.12-epass`). The program that is loaded stays the
+original bytecode: every `forget` candidate (a register at the first instruction
+of a join block) becomes a `BPF_HINT_GENERALIZE` record at that instruction, and
+the kernel's verdict and processed count decide what is kept. Only lifting is
+needed, no code generation, so it also works for programs ePass cannot compile.
+
+```sh
+sudo core-rs/target/release/epass-tune --records -p PROG -b 400 -s 240 --write-hints obj.hinted.o obj.o
+core-rs/target/release/epass-tune --show-hints obj.hinted.o
+```
+
+- Search: one load with a full-range record at every provably-scalar, non-loop
+  candidate; each candidate alone (a value the passes prove below 2^32 is also
+  tried with the range [0, 2^32-1] when its full-range record does not pay); the
+  best 24 gains combined; each kept record refined (the 2^32 range in its place,
+  then full-range records for r1 to r5 at the same instruction, as the helper
+  call of the `rand` idiom clobbers them); then minimized within 2 %. `-b`, `-s`,
+  `--gain`, `--no-min`, `--no-loops`, `-P` as for the rewrite search; stack slots
+  are not searched (the candidate list names registers only).
+- Output: `TRIAL` lines, `SUMMARY` (`mode=records`: processed count of the
+  original and of the best record set, records, loads, wall time), `KEPT` (the
+  candidates and variants kept) and one `HINT` line per record: program,
+  function, offset in the function, kind, location, ranges, the instruction it
+  was made for, and its index in the program as the driver loaded it.
+- On a kernel without the channel the mode says so and exits with status 3; when the kernel refuses the original
+  program before the verifier runs (for example a `struct_ops` program, whose attach target the drivers do not
+  set up), it says so and exits with status 4.
+- `--write-hints OUT` writes a copy of the object with the program's records in
+  its `.epass.hints` section; records of other programs already in the section
+  are kept, so run it once per program, each time on the previous output, and a
+  program for which nothing pays loses its records. `--hints-blob FILE` writes
+  the section's bytes instead, for `llvm-objcopy --add-section
+  .epass.hints=FILE`. `--show-hints` prints a section; `--set-hints FILE`
+  replaces it from that text form (no kernel needed for either).
+  `--all-candidates` skips the search and makes every candidate a record (a test
+  of where records land in the loaded program).
+- The section (format: `core-rs/epass-repair/src/hints.rs`) keys a record by main
+  program, function (its ELF symbol, the program's own name for the entry
+  function) and instruction offset inside that function, so a loader can place
+  it wherever it puts the subprogram; each record also names the opcode and
+  registers of its instruction, and libbpf drops a record that does not match.
+- Records are found on one kernel for one build of the object. On another
+  verifier or another build they can stop helping; libbpf then drops or the
+  verifier ignores them, and a load that fails with them is repeated without.
+
 ## Tests
 
 | Where | What |
@@ -232,3 +287,5 @@ sudo core-rs/target/release/epass-tune -p PROG -b 400 -s 240 --diff obj.o
 | `epass-capi/tests/abi.rs` | the C ABI: dispositions, policy, IR input, facts callbacks, OOM sweep, leaks |
 | `epass-capi/tests/c/smoke.c` | `epass.h` + `libepass.a` from C (run by `check.sh`) |
 | `epasstool/tests/cli.rs` | every command and input kind, the Falco corpus, every `bpftests/*.c` built with clang |
+| `epass-repair/tests/hints.rs` | the `.epass.hints` format (round trip, layout, malformed input), the ELF writer (libbpf opens the result), function names through `.BTF.ext`, record placement under different subprogram layouts, candidates of a program code generation refuses |
+| `third-party/ePass-libbpf/tests/epass-hints/run.sh` | libbpf's side without a kernel (light-skeleton load): every record of every called function placed on its instruction in three programs with different layouts, the `llvm-objcopy` route, malformed and switched-off sections, `bpf_program__set_insns` |

@@ -156,6 +156,10 @@ pub struct Obj {
     /// every subprogram of the program being loaded, taken from its own bytecode), so global functions are
     /// verified as global functions, exactly as libbpf would load the original. Empty when the object has none.
     pub func_types: Vec<u32>,
+    /// `(first slot, name)` of the functions of the relocated program: the program's own name at slot 0, each
+    /// subprogram at its `func_info` slot with the ELF symbol name libbpf gives it ([`crate::hints::elf_func_symbols`]).
+    /// Only the entry function when the object has no `func_info` (then a record in a subprogram cannot be keyed).
+    pub funcs: Vec<(u32, String)>,
 }
 
 /// Start slots of the subprograms of `insns`, sorted: 0, targets of pseudo calls and of `BPF_PSEUDO_FUNC` loads
@@ -367,6 +371,26 @@ fn open_skipping(cfg: &Config, skip: &[String]) -> Result<Obj, String> {
             flags |= 1 << 5; // BPF_F_XDP_HAS_FRAGS
         }
         let attach = bpf::bpf_program__expected_attach_type(target);
+        let prog_name = CStr::from_ptr(bpf::bpf_program__name(target)).to_string_lossy().into_owned();
+        // Function names as libbpf knows them (ELF symbols), placed with the program's func_info.
+        let funcs = {
+            let n = bpf::bpf_program__func_info_cnt(target) as usize;
+            let p = bpf::bpf_program__func_info(target);
+            let mut v: Vec<(u32, String)> = vec![(0, prog_name.clone())];
+            if !p.is_null() && n > 1 {
+                let syms = std::fs::read(&cfg.obj).ok().and_then(|b| crate::hints::elf_func_symbols(&b).ok()).unwrap_or_default();
+                for k in 0..n {
+                    let fi = *p.add(k);
+                    if fi.insn_off == 0 {
+                        continue;
+                    }
+                    if let Some(nm) = syms.get(&fi.type_id) {
+                        v.push((fi.insn_off, nm.clone()));
+                    }
+                }
+            }
+            v
+        };
         let mut attach_btf_id = 0u32;
         let tracing = matches!(
             first.trim_end_matches(".s"),
@@ -413,6 +437,7 @@ fn open_skipping(cfg: &Config, skip: &[String]) -> Result<Obj, String> {
             license: CString::new(elf_license(&cfg.obj)).map_err(|e| e.to_string())?,
             insns,
             facts,
+            funcs,
         })
     }
 }
@@ -475,6 +500,151 @@ impl Obj {
         } else {
             LoadResult { fd: None, errno: -fd, log, wall_us }
         }
+    }
+
+    /// Load `insns` with verifier hint records (`struct bpf_hint_info`, 40 bytes each, see
+    /// [`crate::hints::Record::kernel_bytes`]). libbpf-sys has no hint fields, so this is a raw `BPF_PROG_LOAD` with
+    /// the attributes [`Obj::load_sized`] passes (same `func_info` rule) and `hint_info` at offset 192 (the ePass
+    /// kernel's layout, 208 bytes). With no records the hint fields are zero, which an unmodified kernel accepts.
+    pub fn load_hinted(&self, insns: &[BpfInsn], level: u32, log_bytes: usize, hints: &[[u8; 40]]) -> LoadResult {
+        let raw: Vec<u64> = insns.iter().map(|i| i.to_u64()).collect();
+        let mut buf = vec![0u8; log_bytes];
+        let mut finfo: Vec<[u32; 2]> = vec![[0, self.func_type_id]];
+        let mut with_btf = self.use_btf && self.btf_fd >= 0 && self.func_type_id > 0;
+        if self.func_types.len() > 1 && self.btf_fd >= 0 {
+            let starts = subprog_starts(insns);
+            let types = func_types_of(&self.func_types, &self.insns, insns);
+            if starts.len() == types.len() {
+                finfo = starts.iter().zip(types.iter()).map(|(&o, &t)| [o, t]).collect();
+                with_btf = true;
+            }
+        }
+        let recs: Vec<u8> = hints.iter().flatten().copied().collect();
+        let mut a = [0u8; ATTR_SIZE];
+        let p32 = |a: &mut [u8; ATTR_SIZE], o: usize, v: u32| a[o..o + 4].copy_from_slice(&v.to_ne_bytes());
+        let p64 = |a: &mut [u8; ATTR_SIZE], o: usize, v: u64| a[o..o + 8].copy_from_slice(&v.to_ne_bytes());
+        p32(&mut a, 0, self.ptype);
+        p32(&mut a, 4, raw.len() as u32);
+        p64(&mut a, 8, raw.as_ptr() as u64);
+        p64(&mut a, 16, self.license.as_ptr() as u64);
+        p32(&mut a, 24, level | 4);
+        p32(&mut a, 28, buf.len() as u32);
+        p64(&mut a, 32, buf.as_mut_ptr() as u64);
+        p32(&mut a, 44, self.flags);
+        let nm = self.name.as_bytes();
+        let n = nm.len().min(15);
+        a[48..48 + n].copy_from_slice(&nm[..n]);
+        p32(&mut a, 68, self.attach);
+        if with_btf {
+            p32(&mut a, 72, self.btf_fd as u32);
+            p32(&mut a, 76, 8);
+            p64(&mut a, 80, finfo.as_ptr() as u64);
+            p32(&mut a, 88, finfo.len() as u32);
+        }
+        p32(&mut a, 108, self.attach_btf_id);
+        if !hints.is_empty() {
+            p64(&mut a, 192, recs.as_ptr() as u64);
+            p32(&mut a, 200, hints.len() as u32);
+            p32(&mut a, 204, 40);
+        }
+        let t0 = Instant::now();
+        let mut fd = -1i64;
+        let mut errno = 0i32;
+        for _ in 0..5 {
+            // SAFETY: `a` is a BPF_PROG_LOAD attribute block of ATTR_SIZE bytes whose pointers (instructions,
+            // license, log buffer, func_info, records) stay valid for the call.
+            fd = unsafe { sys_bpf(BPF_PROG_LOAD, a.as_mut_ptr(), ATTR_SIZE as u32) };
+            errno = if fd < 0 { std::io::Error::last_os_error().raw_os_error().unwrap_or(0) } else { 0 };
+            if !(fd < 0 && errno == 11) {
+                break; // EAGAIN is retried, as libbpf does
+            }
+        }
+        let wall_us = t0.elapsed().as_micros() as u64;
+        let end = buf.iter().position(|&b| b == 0).unwrap_or(buf.len());
+        let log = String::from_utf8_lossy(buf.get(..end).unwrap_or(&[])).into_owned();
+        if fd >= 0 {
+            // SAFETY: a fresh descriptor returned by the kernel.
+            LoadResult { fd: Some(unsafe { OwnedFd::from_raw_fd(fd as i32) }), errno: 0, log, wall_us }
+        } else {
+            LoadResult { fd: None, errno, log, wall_us }
+        }
+    }
+}
+
+/// `BPF_PROG_LOAD` attribute size with the hint fields of the ePass kernel (`hint_info_rec_size` ends at 208).
+const ATTR_SIZE: usize = 208;
+const BPF_PROG_LOAD: i64 = 5;
+
+#[cfg(target_arch = "x86_64")]
+const SYS_BPF: i64 = 321;
+#[cfg(any(target_arch = "aarch64", target_arch = "riscv64", target_arch = "loongarch64"))]
+const SYS_BPF: i64 = 280;
+#[cfg(target_arch = "s390x")]
+const SYS_BPF: i64 = 351;
+#[cfg(target_arch = "powerpc64")]
+const SYS_BPF: i64 = 361;
+
+extern "C" {
+    fn syscall(num: std::os::raw::c_long, ...) -> std::os::raw::c_long;
+}
+
+/// `bpf(cmd, attr, size)`.
+///
+/// # Safety
+/// `attr` points to `size` bytes of attributes valid for `cmd`.
+unsafe fn sys_bpf(cmd: i64, attr: *mut u8, size: u32) -> i64 {
+    // SAFETY: the caller's contract.
+    unsafe { syscall(SYS_BPF as std::os::raw::c_long, cmd as std::os::raw::c_long, attr, size as std::os::raw::c_long) as i64 }
+}
+
+/// Does the running kernel take verifier hint records (`CONFIG_BPF_HINTS` of the ePass kernel)? Loads
+/// `r0 = 0; exit` as a socket filter with one record (ignored by the verifier: r0 is not initialised at its
+/// instruction) and looks for the verifier's `hints:` statistics line. `Err` says why not.
+pub fn hint_channel() -> Result<(), String> {
+    let insns: [u64; 2] = [BpfInsn::new(0xb7, 0, 0, 0, 0).to_u64(), BpfInsn::new(0x95, 0, 0, 0, 0).to_u64()];
+    let lic = b"GPL\0";
+    let mut log = vec![0u8; 4096];
+    let rec = crate::hints::Record {
+        prog: "p".into(),
+        func: "p".into(),
+        off: 0,
+        kind: crate::hints::GENERALIZE,
+        loc_kind: crate::hints::LOC_REG,
+        loc: 0,
+        insn_code: 0xb7,
+        insn_regs: 0,
+        umin: 0,
+        umax: u64::MAX,
+        smin: i64::MIN,
+        smax: i64::MAX,
+    }
+    .kernel_bytes(0);
+    let mut a = [0u8; ATTR_SIZE];
+    a[0..4].copy_from_slice(&1u32.to_ne_bytes()); // BPF_PROG_TYPE_SOCKET_FILTER
+    a[4..8].copy_from_slice(&2u32.to_ne_bytes());
+    a[8..16].copy_from_slice(&(insns.as_ptr() as u64).to_ne_bytes());
+    a[16..24].copy_from_slice(&(lic.as_ptr() as u64).to_ne_bytes());
+    a[24..28].copy_from_slice(&4u32.to_ne_bytes());
+    a[28..32].copy_from_slice(&(log.len() as u32).to_ne_bytes());
+    a[32..40].copy_from_slice(&(log.as_mut_ptr() as u64).to_ne_bytes());
+    a[192..200].copy_from_slice(&(rec.as_ptr() as u64).to_ne_bytes());
+    a[200..204].copy_from_slice(&1u32.to_ne_bytes());
+    a[204..208].copy_from_slice(&40u32.to_ne_bytes());
+    // SAFETY: a valid attribute block; every pointer outlives the call.
+    let fd = unsafe { sys_bpf(BPF_PROG_LOAD, a.as_mut_ptr(), ATTR_SIZE as u32) };
+    let errno = if fd < 0 { std::io::Error::last_os_error().raw_os_error().unwrap_or(0) } else { 0 };
+    if fd >= 0 {
+        // SAFETY: a fresh descriptor, closed here.
+        drop(unsafe { OwnedFd::from_raw_fd(fd as i32) });
+    }
+    let end = log.iter().position(|&b| b == 0).unwrap_or(log.len());
+    let text = String::from_utf8_lossy(&log[..end]);
+    match (fd >= 0, errno) {
+        (true, _) if text.contains("hints: 1 records") => Ok(()),
+        (true, _) => Err("the kernel loaded a program with a hint record but does not report hints (no hint channel)".into()),
+        (false, 7) => Err("the kernel does not take verifier hint records (BPF_PROG_LOAD answers E2BIG: no CONFIG_BPF_HINTS)".into()),
+        (false, 1) => Err("verifier hint records need CAP_BPF (BPF_PROG_LOAD answers EPERM)".into()),
+        (false, e) => Err(format!("probe load with a hint record failed: errno {e}: {}", text.trim())),
     }
 }
 
