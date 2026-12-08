@@ -26,6 +26,7 @@
 //! | `elide` | `1` (default): skip checks proven redundant (E1-E3); `0`: check every access |
 //! | `palloc`, `pfree` | btf ids of `bpf_arena_alloc_pages` / `bpf_arena_free_pages` (the sentinels `0x7ffffff1` / `0x7ffffff2` are always recognised) |
 //! | `glob` | end offset of the arena globals (elision E1: a constant address in `[0, glob)`) |
+//! | `fd` | the arena map's fd: only `ld_imm64` map values of this map are arena globals, for E1 and the NULL test (default: any map value) |
 //!
 //! **Shadow.** One byte per 8-byte granule at `ulo + sh + ((p - ulo) >> 3)`
 //! for the arena kernel-form address `p`: `0x00` addressable, `0xF1` never
@@ -170,6 +171,8 @@ struct Conf {
     ncpu: u64,
     report: bool,
     elide: bool,
+    /// The arena map's fd: only its `ld_imm64` map values are arena globals.
+    fd: Option<u32>,
 }
 
 fn bad() -> Error {
@@ -211,6 +214,7 @@ impl Conf {
             ncpu: 1,
             report: false,
             elide: true,
+            fd: None,
         };
         let mut in_skip = false;
         for it in arg.unwrap_or("").split(',').map(str::trim).filter(|s| !s.is_empty()) {
@@ -247,6 +251,7 @@ impl Conf {
                 "palloc" => c.palloc = i32::try_from(num()?).map_err(|_| bad())?,
                 "pfree" => c.pfree = i32::try_from(num()?).map_err(|_| bad())?,
                 "glob" => c.glob = u32v()?,
+                "fd" => c.fd = Some(u32::try_from(u32v()?).map_err(|_| bad())?),
                 "alloc" => c.alloc = Some(parse_site(v)?),
                 "free" => c.free = Some(parse_site(v)?),
                 "skip" => {
@@ -415,7 +420,7 @@ fn log_stats(cx: &PassCx<'_, '_>, start: u32, st: &Stats) {
 /// destination is one), and among them those derived from the address of
 /// an arena global (never NULL, even where it is 0).
 #[inline(never)]
-fn arena_values<'h>(f: &Function<'h>, cx: &PassCx<'_, 'h>, cfg: &Cfg<'h>) -> Result<(BitSet<'h>, BitSet<'h>)> {
+fn arena_values<'h>(f: &Function<'h>, cx: &PassCx<'_, 'h>, c: &Conf, cfg: &Cfg<'h>) -> Result<(BitSet<'h>, BitSet<'h>)> {
     let mut a = BitSet::new(f.heap(), f.insn_id_bound())?;
     let mut g = BitSet::new(f.heap(), f.insn_id_bound())?;
     let is = |a: &BitSet<'_>, v: Value| matches!(v, Value::Insn(i) if a.contains(i.0 as usize));
@@ -425,7 +430,7 @@ fn arena_values<'h>(f: &Function<'h>, cx: &PassCx<'_, 'h>, cfg: &Cfg<'h>) -> Res
             for i in f.iter_block(b) {
                 cx.ctx.tick()?;
                 let (ya, yg) = match f.op(i)? {
-                    Op::Opaque(o) if is_cast_k(o.raw) => (true, global_offset(f, f.operand(i, 0)?)?.is_some()),
+                    Op::Opaque(o) if is_cast_k(o.raw) => (true, global_offset(f, c, f.operand(i, 0)?)?.is_some()),
                     Op::Bin { op, .. } => {
                         let (x, y) = (f.operand(i, 0)?, f.operand(i, 1)?);
                         let add = op == BinOp::Add;
@@ -531,11 +536,19 @@ fn decompose(f: &Function<'_>, v: Value) -> Result<(Value, i64)> {
 
 /// The arena-global offset `v` names, when `v` is the address of an arena
 /// global plus a constant (`ld_imm64 map_value` of the arena).
-fn global_offset(f: &Function<'_>, v: Value) -> Result<Option<i64>> {
+fn global_offset(f: &Function<'_>, c: &Conf, v: Value) -> Result<Option<i64>> {
+    map_value_offset(f, c.fd, v)
+}
+
+/// The offset `v` names, when `v` is an `ld_imm64` map value (of map `fd`
+/// when given) plus a constant.
+fn map_value_offset(f: &Function<'_>, fd: Option<u32>, v: Value) -> Result<Option<i64>> {
     let (r, k) = decompose(f, v)?;
     let Value::Insn(i) = r else { return Ok(None) };
     Ok(match f.op(i)? {
-        Op::LdSym { kind: SymKind::MapValueFd | SymKind::MapValueIdx, imm } => Some(((imm >> 32) as i64).wrapping_add(k)),
+        Op::LdSym { kind: SymKind::MapValueFd | SymKind::MapValueIdx, imm } if fd.is_none_or(|fd| imm as u32 == fd) => {
+            Some(((imm >> 32) as i64).wrapping_add(k))
+        }
         _ => None,
     })
 }
@@ -571,7 +584,7 @@ fn atomic_access(o: &crate::ir::OpaqueInsn) -> Option<(usize, i64, u32, bool)> {
 fn collect<'h>(f: &Function<'h>, cx: &PassCx<'_, 'h>, c: &Conf, st: &mut Stats) -> Result<FVec<'h, Site>> {
     let heap = f.heap();
     let cfg = Cfg::compute(f, cx.ctx)?;
-    let (arena, glob) = arena_values(f, cx, &cfg)?;
+    let (arena, glob) = arena_values(f, cx, c, &cfg)?;
     let flat = if c.report { converging_loops(f, cx, &cfg)? } else { BitSet::new(heap, 0)? };
     let is_arena = |v: Value| matches!(v, Value::Insn(i) if arena.contains(i.0 as usize));
     let mut sites: FVec<'h, Site> = FVec::new(heap);
@@ -620,7 +633,11 @@ fn collect<'h>(f: &Function<'h>, cx: &PassCx<'_, 'h>, c: &Conf, st: &mut Stats) 
                     if c.uhi.is_some() {
                         let x = f.operand(i, 0)?;
                         let (r, _) = decompose(f, x)?;
-                        let known = matches!(r, Value::Const(_)) || global_offset(f, x)?.is_some();
+                        // A map value of any map is a pointer to the verifier,
+                        // which refuses the shift of the check: an arena global
+                        // needs none, and the accesses through a cast of another
+                        // map's value are checked like any other.
+                        let known = matches!(r, Value::Const(_)) || map_value_offset(f, None, x)?.is_some();
                         if !known {
                             st.casts += 1;
                             sites.push(Site::Cast { insn: i, flat: c.report && flat.contains(b.0 as usize) })?;
@@ -759,7 +776,7 @@ fn access<'h>(
         if let Value::Insn(r) = root {
             if let Op::Opaque(o) = f.op(r)? {
                 if is_cast_k(o.raw) && c.glob > 0 {
-                    if let Some(go) = global_offset(f, f.operand(r, 0)?)? {
+                    if let Some(go) = global_offset(f, c, f.operand(r, 0)?)? {
                         let a = go.wrapping_add(k);
                         if a >= 0 && a.saturating_add(i64::from(size)) <= c.glob as i64 {
                             st.e1 += 1;
@@ -1492,7 +1509,8 @@ mod tests {
             assert!(Conf::parse(Some(bad)).is_err(), "{bad}");
         }
         let d = Conf::parse(Some("sh=1,hdr=2")).unwrap();
-        assert_eq!((d.rz, d.q, d.ncpu, d.report, d.elide, d.lim, d.uhi), (16, 64, 1, false, true, None, None));
+        assert_eq!((d.rz, d.q, d.ncpu, d.report, d.elide, d.lim, d.uhi, d.fd), (16, 64, 1, false, true, None, None, None));
+        assert_eq!(Conf::parse(Some("sh=1,hdr=2,fd=7")).unwrap().fd, Some(7));
         assert!(d.null_check());
     }
 

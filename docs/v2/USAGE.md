@@ -190,7 +190,7 @@ only adds code. Its accesses are ordinary arena accesses, so it composes with a 
 ```
 heap_asan(sh=<off>,hdr=<off>,ulo=<u32>[,lim=<bytes>][,uhi=<u32>][,alloc=@<insn>:<arg>,free=@<insn>:<arg>]
           [,skip=@<insn>[,@<insn>...]][,rz=16][,q=64][,ncpu=1][,mode=throw|report][,elide=1]
-          [,palloc=<btf id>,pfree=<btf id>][,glob=<bytes>])
+          [,palloc=<btf id>,pfree=<btf id>][,glob=<bytes>][,fd=<arena map fd>])
 ```
 
 | Option | Meaning |
@@ -207,6 +207,7 @@ heap_asan(sh=<off>,hdr=<off>,ulo=<u32>[,lim=<bytes>][,uhi=<u32>][,alloc=@<insn>:
 | `elide` | `0` checks every access; `1` skips the checks of E1 a constant address inside the globals (needs `glob`), E2 a granule already checked through the same base in an extended basic block, E3 a constant offset inside an object just allocated (after the program's own NULL check of it) |
 | `palloc`, `pfree` | btf ids of the two arena page kfuncs (the sentinels `0x7ffffff1`, `0x7ffffff2` of a lowered program are always recognised) |
 | `glob` | end offset of the arena globals: E1 takes a constant address in `[0, glob)` as a global |
+| `fd` | the arena map's fd in the program's `ld_imm64` instructions: only map values of this map are arena globals (E1, and no NULL test). Without it every `ld_imm64` map value counts as one, so E1 may skip a constant-offset access through a cast of another map's value (a program bug). Such a cast gets no upper-bits check either way (the verifier refuses a shift of the map-value pointer); the accesses through it are checked |
 
 **Memory.** One shadow byte per 8-byte granule, at `ulo + sh + ((p - ulo) >> 3)` for the kernel-form address `p`:
 `0x00` addressable, `0xF1` never allocated, `0xFA` redzone, `0xFD` freed, `0xF8` sanitizer memory. The loader writes

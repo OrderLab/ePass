@@ -594,6 +594,33 @@ fn elision_counts() {
     }
 }
 
+/// `fd=` names the arena map: an access through a cast of another map's
+/// value (a program bug) is then not taken for an access to a global (E1).
+/// The cast itself gets no upper-bits check either way: the verifier refuses
+/// a shift of a map-value pointer.
+#[test]
+fn fd_tells_arena_globals_from_other_map_values() {
+    let other = |off: u64| ld_imm64_src(R4, 2, (off << 32) | u64::from(FD + 2));
+    let body = prog![other(24), cast_k(R4, R4), ldx(Size::DW, R5, R4, 0), alu64_reg(Alu::Add, R8, R5)];
+    let (p, s) = program(body, true);
+    let line = |extra: &str| {
+        let c = compile(&p, &opts(s[1], s[2], &format!(",glob={GLOB},uhi={UHI:#x}{extra}")), 10).unwrap();
+        c.log.lines().find(|l| l.contains("heap_asan: function @0:")).unwrap_or("").to_string()
+    };
+    let any = line("");
+    let only = line(&format!(",fd={FD}"));
+    // (main's own cast of the allocated object is the one cast check)
+    assert!(any.contains("0 checks inserted") && any.contains("(E1 1,") && any.contains(", 1 cast checks"), "{any}");
+    assert!(only.contains("1 checks inserted") && only.contains("(E1 0,") && only.contains(", 1 cast checks"), "{only}");
+    // The arena's own globals stay globals with fd=.
+    let (p, s) = program(prog![ld_global(R4, 24), cast_k(R4, R4), ldx(Size::DW, R5, R4, 0)], true);
+    let c = compile(&p, &opts(s[1], s[2], &format!(",glob={GLOB},uhi={UHI:#x},fd={FD}")), 10).unwrap();
+    let l = c.log.lines().find(|l| l.contains("heap_asan: function @0:")).unwrap_or("").to_string();
+    assert!(l.contains("(E1 1,") && l.contains(", 1 cast checks"), "{l}");
+    let b = run(&c.insns, &input());
+    assert_eq!(header(&b)[0], 0);
+}
+
 #[test]
 fn skipped_functions_and_bad_options() {
     let (p, s) = program(vec![], true);
