@@ -343,7 +343,7 @@ pub fn compile<'h>(
         check: g.check,
         refine_spills: g.refine_spills,
     };
-    let cx = PassCx { ctx, facts, opts: &opts };
+    let cx = PassCx { ctx, facts, opts: &opts, starts: &[] };
     if let Input::Bytecode(p) = req.input {
         let table = subprog::find_functions(ctx, p, req.func_starts)?;
         if table.len() > 1 {
@@ -445,7 +445,7 @@ pub fn visit_functions<'h>(
         func_start: 0,
         func_end: u32::MAX,
     };
-    let cx = PassCx { ctx, facts, opts: &opts };
+    let cx = PassCx { ctx, facts, opts: &opts, starts: &[] };
     if let Input::Bytecode(p) = req.input {
         let table = subprog::find_functions(ctx, p, req.func_starts)?;
         let nf = table.len();
@@ -461,7 +461,7 @@ pub fn visit_functions<'h>(
                 })?;
                 let func_end = if k + 1 < nf { end as u32 } else { u32::MAX };
                 let opts_k = Options { func_start: start as u32, func_end, ..opts };
-                let cx_k = PassCx { ctx, facts, opts: &opts_k };
+                let cx_k = PassCx { ctx, facts, opts: &opts_k, starts: table.starts.as_slice() };
                 pipeline.run(&mut f, &cx_k)?;
                 visit(k, start as u32, &f, &cx_k)?;
             }
@@ -563,7 +563,7 @@ fn optimize_function<'h>(
     // function by its first slot (`@START`) or an original index.
     let func_end = if k + 1 < nf { end as u32 } else { u32::MAX };
     let opts_k = Options { func_start: start as u32, func_end, ..*cx.opts };
-    let cx_k = PassCx { ctx: cx.ctx, facts: cx.facts, opts: &opts_k };
+    let cx_k = PassCx { ctx: cx.ctx, facts: cx.facts, opts: &opts_k, starts: table.starts.as_slice() };
     pipeline.run(f, &cx_k)
 }
 

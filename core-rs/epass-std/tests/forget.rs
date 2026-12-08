@@ -46,7 +46,7 @@ fn cands(p: &[u64], popt: &str) -> Vec<forget::Candidate> {
     let pipeline = Pipeline::build(&policy, popt, &heap).unwrap();
     let mut f = driver::load(&ctx, &facts, DInput::Bytecode(&insns)).unwrap();
     let opts = Options::default();
-    let cx = PassCx { ctx: &ctx, facts: &facts, opts: &opts };
+    let cx = PassCx { ctx: &ctx, facts: &facts, opts: &opts, starts: &[] };
     pipeline.run(&mut f, &cx).unwrap();
     let res = forget::candidates(&f, &cx).unwrap().as_slice().to_vec();
     res

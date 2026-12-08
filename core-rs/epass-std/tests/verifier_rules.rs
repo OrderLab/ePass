@@ -55,6 +55,7 @@ fn compile_opts(p: &[u64], popt: &str, colors: u8) -> Result<Vec<u64>, String> {
             ctx: &ctx,
             facts: &facts,
             opts: &o,
+            starts: &[],
         },
     )
     .map_err(|e| format!("passes: {e}"))?;

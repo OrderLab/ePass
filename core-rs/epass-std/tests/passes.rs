@@ -38,7 +38,7 @@ fn registry_order_is_valid_and_deterministic() {
     let got: Vec<_> = order.iter().map(|&i| REGISTRY[i].name).collect();
     assert_eq!(
         got,
-        ["dump_ir", "frame_align", "stack_promote", "const_prop", "phi", "zext_elim", "zext_args", "ptr_bool", "ctx_cse", "ext_cse", "edge_eq", "undef_init", "remat", "sdiv_lower", "dce", "xadd_dead", "clamp", "divmod_range", "loop_counter", "forget", "flip", "arena_lower", "lower_throw"]
+        ["dump_ir", "frame_align", "stack_promote", "const_prop", "phi", "zext_elim", "zext_args", "ptr_bool", "ctx_cse", "ext_cse", "edge_eq", "undef_init", "remat", "sdiv_lower", "dce", "xadd_dead", "clamp", "divmod_range", "loop_counter", "forget", "flip", "heap_asan", "arena_lower", "lower_throw"]
     );
 }
 
@@ -116,6 +116,7 @@ fn run_pass(src: &str, pass: &str, opts: Options) -> String {
         ctx: &ctx,
         facts: &facts,
         opts: &opts,
+        starts: &[],
     };
     (info.run)(&mut f, &cx, None).unwrap();
     verify(&f, &ctx, false).unwrap_or_else(|e| panic!("{pass} produced invalid IR: {e}\n{}", text_of(&f)));
@@ -250,6 +251,7 @@ fn default_pipeline_on_falco() {
             ctx: &ctx,
             facts: &facts,
             opts: &o,
+            starts: &[],
         };
         pl.run(&mut f, &cx).unwrap_or_else(|e| panic!("{name}: {e}"));
         after += f.insn_count();

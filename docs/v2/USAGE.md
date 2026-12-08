@@ -112,6 +112,7 @@ You never specify the order: it's fixed by each pass's phase and its after/befor
 | `divmod_range` | instrument | off | a guard that cannot fire after an unsigned division or remainder by a constant, for verifiers without range tracking for them |
 | `loop_counter(N)` | instrument | off | bounds every loop by a counter (narrowing) |
 | `forget(...)`, `flip(...)` | instrument | off | verification-cost directives of the search driver `epass-tune` |
+| `heap_asan(...)` | instrument | off | address sanitizer for BPF arena memory, shadow in the arena itself (enforcement; see [below](#arena-sanitizer-heap_asan)) |
 | `arena_lower(...)` | finalize | off, loader-only | an arena program on one array map that the loader substitutes for the arena (below) |
 | `lower_throw` | finalize | mandatory | `throw` → release outstanding ringbuf reservations, then `ret throw_ret` |
 
@@ -174,6 +175,75 @@ Limitations:
   verifier rejects the dereference); clang casts `__arena` pointers in the function that dereferences them;
 - **loader-only**: the kernel host refuses it (`-EPERM` for a loader that asks for it; a policy that forces it is
   invalid), because only the loader can replace the map before `BPF_PROG_LOAD`.
+
+## Arena sanitizer (`heap_asan`)
+
+`heap_asan` checks every access through a BPF arena pointer against a shadow map that lives in the program's own arena,
+interposes the program's object allocator (redzones, a quarantine of freed objects, double and invalid free), and tracks
+the pages of `bpf_arena_alloc_pages` / `bpf_arena_free_pages`. It is an enforcement pass: a program without errors behaves
+as before; on the first error it records a report in the arena and aborts (`throw`: the program, or the subprogram the
+error is in, returns `throw_ret`), or records and goes on (`mode=report`). The loader must enlarge the arena and
+initialise the sanitizer regions before the program runs (the ePass libbpf does this for `LIBBPF_EPASS_ASAN=1`); the pass
+only adds code. Its accesses are ordinary arena accesses, so it composes with a lowering of the arena that runs after it.
+
+```
+heap_asan(sh=<off>,hdr=<off>,ulo=<u32>[,lim=<bytes>][,uhi=<u32>][,alloc=@<insn>:<arg>,free=@<insn>:<arg>]
+          [,skip=@<insn>[,@<insn>...]][,rz=16][,q=64][,ncpu=1][,mode=throw|report][,elide=1]
+          [,palloc=<btf id>,pfree=<btf id>][,glob=<bytes>])
+```
+
+| Option | Meaning |
+|---|---|
+| `sh`, `hdr` | arena offsets of the shadow and of the header page (required) |
+| `ulo` | `(u32)` of the arena's user address (`user_vm_start`); 0 when the arena is lowered |
+| `lim` | bytes of arena the shadow covers, from offset 0; an access at an offset `>= lim` is reported without reading the shadow. Without it there is no such compare |
+| `uhi` | `user_vm_start >> 32`: check at every `addr_space_cast(p, 0, 1)` that `p == 0` or `p >> 32 == uhi` |
+| `alloc=@I:A` | the object allocator: the function starting at instruction `I` of the program as given to ePass (libbpf's relocated program: main first, then the subprograms it appended), with the size in argument `A` (1..5) |
+| `free=@I:A` | its free, the pointer in argument `A` |
+| `skip=@I,...` | functions left alone (the allocator and what it calls) |
+| `rz` | redzone bytes before and after each object (multiple of 8, 8..256) |
+| `q`, `ncpu` | quarantine slots per CPU (at most 65536; `0`: free at once) and number of per-CPU rings (1..504) |
+| `elide` | `0` checks every access; `1` skips the checks of E1 a constant address inside the globals (needs `glob`), E2 a granule already checked through the same base in an extended basic block, E3 a constant offset inside an object just allocated (after the program's own NULL check of it) |
+| `palloc`, `pfree` | btf ids of the two arena page kfuncs (the sentinels `0x7ffffff1`, `0x7ffffff2` of a lowered program are always recognised) |
+| `glob` | end offset of the arena globals: E1 takes a constant address in `[0, glob)` as a global |
+
+**Memory.** One shadow byte per 8-byte granule, at `ulo + sh + ((p - ulo) >> 3)` for the kernel-form address `p`:
+`0x00` addressable, `0xF1` never allocated, `0xFA` redzone, `0xFD` freed, `0xF8` sanitizer memory. The loader writes
+`0xF1` everywhere, `0x00` over the globals and `0xF8` over the shadow, header and quarantine. The header page at `hdr`:
+`u64 count, first_kind, first_pc, first_addr` at offsets 0..31, the per-CPU quarantine cursors (`u64`) at
+`hdr + 64 + 8*cpu`, the quarantine rings (`q` entries of 8 bytes per CPU, 0 = empty) at `hdr + 4096`.
+
+**Reports.** `count` counts violations (not atomically); the first one leaves `first_kind`, `first_pc` (the instruction
+index in the program as given to ePass) and `first_addr` (the arena offset of the access; the pointer for kind 3):
+
+| `first_kind` | Meaning |
+|---|---|
+| `0x01` | NULL dereference |
+| `0x02` | address outside the shadowed arena (`lim`): wild pointer |
+| `0x03` | upper 32 bits wrong: a wild user pointer at a cast (`uhi`), or a constant offset of 4 GiB or more (the `+2^32` alias, which native arena arithmetic drops) |
+| `0xF1`, `0xFA`, `0xFD`, `0xF8` | the shadow byte: never allocated, redzone (out of object), use after free, sanitizer memory |
+| `0x10`, `0x11` | double free, invalid free |
+| `+0x100` | the access was a store |
+
+**Allocator interposition.** At each call of `alloc` in an instrumented function the size `n` becomes
+`round8(n) + 2*rz`; if the result `c` is not NULL, `n` is stored at `c` (a u64), `[c, c+rz)` and the right redzone are
+poisoned, the object unpoisoned, and the program gets `c + rz`. At each call of `free(p)`: `p == NULL` goes to the real
+free; a shadow byte `0xFD` at `p` is a double free; another nonzero byte, or a byte before `p` that is not `0xFA`, an
+invalid free (the free is skipped); otherwise the chunk is poisoned `0xFD` and `c = p - rz` replaces the oldest entry of
+the current CPU's ring; a replaced entry is handed to the real free (with the other arguments of the call being
+interposed). The allocator must honour its size argument, return the chunk (or 0), and be a function of its own;
+clang drops the size argument of a `static` function whose callers all pass the same constant, so declare it global
+(BPF global functions take and return scalars: pass pointers as `u64`).
+
+**Assumptions and limits.** Objects are rounded up to 8 bytes and accesses are assumed naturally aligned (one shadow
+byte per access, no check of the access's last byte; E2 takes each base as 8-aligned). Shadow ranges are written with
+8-byte stores; a range whose length is known only at run time (the free of an object, a page count that is not a
+constant) is written by a bounded loop that covers objects up to 4 KiB at an alloc,
+the first 1 KiB of a chunk at a free (the rest of a larger freed object stays addressable until it is reused) and up to
+256 pages per call. A pointer is checked when it is derived, in the same function, from an `addr_space_cast(.,0,1)` (clang
+casts before every arena access). NULL plus a variable index is caught only when `ulo != 0` (`lim` traps it); with
+`ulo == 0` the base of each access is compared with 0. In a subprogram, an error returns `throw_ret` from that
+subprogram and its caller continues (the error is recorded). The counter is not atomic.
 
 ## Administrator policy
 

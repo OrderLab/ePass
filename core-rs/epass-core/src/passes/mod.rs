@@ -11,6 +11,7 @@ pub mod edge_facts;
 pub mod flip;
 pub mod forget;
 pub mod gcc_idioms;
+pub mod heap_asan;
 pub mod helper_args;
 pub mod loop_counter;
 pub mod lower_throw;

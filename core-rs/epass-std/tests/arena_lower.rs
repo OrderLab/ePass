@@ -68,7 +68,7 @@ fn lower_ir(src: &str, args: &str) -> String {
     verify(&f, &ctx, false).unwrap();
     let info = epass_core::pm::find("arena_lower").unwrap();
     let opts = Options::default();
-    let cx = PassCx { ctx: &ctx, facts: &ArenaFacts, opts: &opts };
+    let cx = PassCx { ctx: &ctx, facts: &ArenaFacts, opts: &opts, starts: &[] };
     (info.run)(&mut f, &cx, Some(args)).unwrap();
     verify(&f, &ctx, false).unwrap_or_else(|e| panic!("invalid IR: {e}\n{}", text_of(&f)));
     text_of(&f)
@@ -83,7 +83,7 @@ fn lower_ir_err(src: &str, args: &str) -> epass_core::Error {
     verify(&f, &ctx, false).unwrap();
     let info = epass_core::pm::find("arena_lower").unwrap();
     let opts = Options::default();
-    let cx = PassCx { ctx: &ctx, facts: &ArenaFacts, opts: &opts };
+    let cx = PassCx { ctx: &ctx, facts: &ArenaFacts, opts: &opts, starts: &[] };
     match (info.run)(&mut f, &cx, Some(args)) {
         Ok(()) => panic!("the pass accepted:\n{}", text_of(&f)),
         Err(e) => e,

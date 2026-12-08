@@ -841,7 +841,7 @@ fn bench_pass_times() {
     let popt: &str = Box::leak(popt.into_boxed_str());
     let pl = Pipeline::build(&policy, popt, &heap).unwrap();
     let o = Options::default();
-    let cx = PassCx { ctx: &ctx, facts: &facts, opts: &o };
+    let cx = PassCx { ctx: &ctx, facts: &facts, opts: &o, starts: &[] };
     for s in pl.steps.iter() {
         let t = std::time::Instant::now();
         (s.info.run)(&mut f, &cx, s.args).unwrap();

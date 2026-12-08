@@ -120,7 +120,7 @@ fn process(o: &Opts, name: &str, p: Prog) -> Result<(), String> {
                     func_start: 0,
                     func_end: u32::MAX,
                 };
-                pl.run(&mut f, &PassCx { ctx: &ctx, facts: &facts, opts: &opts }).map_err(|e| format!("passes: {e}"))?;
+                pl.run(&mut f, &PassCx { ctx: &ctx, facts: &facts, opts: &opts, starts: &[] }).map_err(|e| format!("passes: {e}"))?;
                 emit(o, Format::Epir, Content::Ir(&f))
             }
             Command::Read => {

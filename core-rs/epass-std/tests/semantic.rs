@@ -49,6 +49,7 @@ fn compile_popt(p: &[u64], colors: u8, popt: &str) -> Result<Vec<u64>, String> {
             ctx: &ctx,
             facts: &facts,
             opts: &o,
+            starts: &[],
         },
     )
     .map_err(|e| format!("passes: {e}"))?;
@@ -233,7 +234,7 @@ fn regression_helper_stack_pointer_with_pass_slot() {
                 let policy = Policy::permissive(&heap);
                 Pipeline::build(&policy, "", &heap).unwrap().run(
                     &mut f,
-                    &PassCx { ctx: &ctx, facts: &facts, opts: &Options::default() },
+                    &PassCx { ctx: &ctx, facts: &facts, opts: &Options::default(), starts: &[] },
                 ).unwrap();
 
                 // Simulate an instrumentation pass keeping a private word
@@ -284,7 +285,7 @@ fn regression_throw_lowers_to_ret() {
     let facts = DefaultFacts::default();
     let policy = Policy::permissive(&heap);
     let pl = Pipeline::build(&policy, "", &heap).unwrap();
-    pl.run(&mut f, &PassCx { ctx: &ctx, facts: &facts, opts: &Options::default() }).unwrap();
+    pl.run(&mut f, &PassCx { ctx: &ctx, facts: &facts, opts: &Options::default(), starts: &[] }).unwrap();
     let out = cg::compile(&mut f, &ctx, &CgOptions::default()).unwrap();
     let p: Vec<u64> = out.insns.iter().map(|i| i.to_u64()).collect();
     assert_eq!(run(&p, &input(&[0])).r0(), Some(0));
@@ -613,7 +614,7 @@ fn debug_seed() {
     let mut f = lift(&insns, &facts, &ctx).unwrap();
     let policy = Policy::permissive(&heap);
     let pl = Pipeline::build(&policy, "", &heap).unwrap();
-    pl.run(&mut f, &PassCx { ctx: &ctx, facts: &facts, opts: &Options::default() }).unwrap();
+    pl.run(&mut f, &PassCx { ctx: &ctx, facts: &facts, opts: &Options::default(), starts: &[] }).unwrap();
     let mut s = String::new();
     epass_core::ir::print::print(&mut s as &mut dyn std::fmt::Write, &f).unwrap();
     eprintln!("{s}");

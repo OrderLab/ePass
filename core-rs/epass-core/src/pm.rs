@@ -107,6 +107,10 @@ pub struct PassCx<'a, 'h> {
     pub ctx: &'a Ctx<'h>,
     pub facts: &'a dyn Facts,
     pub opts: &'a Options,
+    /// First slot of every function of the program, ascending (empty for a
+    /// program without subprograms): a bpf-to-bpf call names its callee by
+    /// index into this table.
+    pub starts: &'a [u32],
 }
 
 impl core::fmt::Debug for PassCx<'_, '_> {
@@ -176,6 +180,7 @@ pub static REGISTRY: &[PassInfo] = &[
     crate::passes::loop_counter::INFO,
     crate::passes::forget::INFO,
     crate::passes::flip::INFO,
+    crate::passes::heap_asan::INFO,
     crate::passes::arena_lower::INFO,
     crate::passes::lower_throw::INFO,
 ];
