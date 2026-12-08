@@ -41,7 +41,10 @@ sb="$(mktemp -d)"
 cargo rustc -q -p epass-core --profile kernel --target x86_64-unknown-none --features ffi -- \
   -Crelocation-model=static -Cjump-tables=n -Csymbol-mangling-version=v0 \
   --emit=obj="$sb/epass_core.o",llvm-ir="$sb/epass_core.ll"
-(cd "$sb" && ar x "$(rustc --print sysroot)"/lib/rustlib/x86_64-unknown-none/lib/libcore-*.rlib)
+# The sysroot of this directory's toolchain (rust-toolchain.toml), not of
+# whatever toolchain is the default in the temporary directory.
+sysroot="$(rustc --print sysroot)"
+(cd "$sb" && ar x "$sysroot"/lib/rustlib/x86_64-unknown-none/lib/libcore-*.rlib)
 python3 scripts/stack-bound.py "$sb/epass_core.o" "$sb/epass_core.ll" --core-obj "$sb"/core-*.o \
   @scripts/stack-bound.args --max-depth "${MAX_DEPTH:-6912}" --max-frame "${MAX_FRAME:-1920}" --path-only
 rm -rf "$sb"
