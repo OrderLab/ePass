@@ -37,8 +37,10 @@ tree that has `kernel/bpf/epass/epass_core.rs` as an in-kernel tree. Its commits
 | `bpf: verifier hints in BPF_PROG_LOAD (CONFIG_BPF_HINTS)` | the hint code in `verifier.c`, the attribute size and checks in `syscall.c`, Kconfig, `epass.config` |
 | `bpf: epass: verifier hints of a program ePass rewrites` | what happens to the records when ePass runs (`kernel/bpf/epass.c`, `bpf_epass_hint_info()`) |
 | `bpf: epass: fail closed under a forced pass` | with a forced pass, malformed `func_info`/`line_info` and a fail-open result reject the load |
+| `bpf: epass: reserve the compiler's memory before the compile` | the reservation and its allocation callbacks in `kernel/bpf/epass.c` ("Resources" below) |
+| `bpf: epass: sync core from ePass <rev>` | generated again from the current core, as after every change of `core-rs/epass-core` |
 
-The generated core is the third commit; the later commits follow it. Edit the kernel side directly
+The generated core is always a commit of its own (the third, and the latest). Edit the kernel side directly
 in that checkout and commit there. The compiler itself is never edited in the kernel tree: change
 `core-rs/epass-core`, then sync it, as a commit of its own.
 
