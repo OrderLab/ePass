@@ -357,7 +357,7 @@ Unset, or for an object without an arena map, nothing changes. `native` without 
    ```
    heap_asan(sh=<shadow>,hdr=<header>,ulo=<(u32)user_vm_start>,lim=<bytes>,uhi=<user_vm_start >> 32>,
              palloc=<alloc kfunc id>,pfree=<free kfunc id>,glob=<end offset of the globals: 4096 + their size>,
-             alloc=@<insn>:<arg>,free=@<insn>:<arg>,skip=@<insn>,@<insn>...,rz=..,q=..,ncpu=..,mode=..,elide=..)
+             alloc=@<insn>:<arg>,free=@<insn>:<arg>,skip=@<insn>,@<insn>...,rz=..,q=..,ncpu=..,mode=..,elide=..,fd=<map fd>)
    arena_lower(fd=<map fd>,size=<size>,pad=4096,hdr=<size+4096>,alloc=<alloc kfunc id>,free=<free kfunc id>)
    ```
 
