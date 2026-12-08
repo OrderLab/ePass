@@ -168,6 +168,11 @@ Limitations:
 - an access out of bounds wraps around inside the arena instead of faulting; a page that was never allocated (or was
   freed) is ordinary map memory: a store to it is kept and a later load reads it back (natively the store is dropped
   and the load reads 0); a freed page is zeroed when it is freed, so it reads 0 until something writes it;
+- an `addr_space_cast` of a pointer that is provably not an arena value is refused (the pass fails and names the
+  instruction): through phis and constant offsets, an `ld_imm64` of another map's value or of another map (a `.bss`
+  variable, for instance), the frame, the context, or a helper's pointer result. Natively such a cast names an arena
+  page that nothing backs (accesses fault and are dropped); lowered, the pointer's low 32 bits would be an offset into
+  the heap. Values of unknown origin (loaded from memory, a subprogram's arguments) are cast as before;
 - a page kfunc call must pass the arena map itself (`&arena`, an `ld_imm64` of the map, also through a phi) as its
   first argument, as the verifier requires natively; any other value (another map, a map pointer read from memory)
   makes the pass fail, and the loader fails the load;

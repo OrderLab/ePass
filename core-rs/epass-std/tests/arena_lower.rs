@@ -365,14 +365,42 @@ fn a_value_that_may_be_another_pointer_is_left_alone() {
     assert!(!t.contains("and.64"), "{t}");
 }
 
+/// A cast of a pointer that is provably not an arena value (another map's
+/// value such as a `.bss` variable, the stack, the context, a helper's
+/// pointer result; through phis and constant offsets) is refused: natively it
+/// names an arena page nothing backs, lowered its low 32 bits would be an
+/// offset into the heap (the selftest `arena_htab_asm`).
 #[test]
-fn a_cast_of_another_pointer_is_an_arena_pointer() {
-    // addr_space_cast(r10 - 8): the verifier types the result as an arena pointer (its low 32 bits)
-    let t = lower_ir(
-        "func main {\nbb0:\n  %0 = add.64 %fp, -8\n  %1 = opaque 0x00000001000121bf(%0)\n  %2 = load.u64 [%1+0]\n  ret %2\n}",
-        A,
-    );
-    assert!(t.contains("zext.32.64 %0") && t.contains("and.64"), "{t}");
+fn a_cast_of_a_pointer_that_is_not_an_arena_value_is_refused() {
+    let cast = |v: &str| format!("  %8 = opaque 0x00000001000121bf({v})\n  %9 = load.u64 [%8+0]\n  ret %9\n}}");
+    for (what, pre, v) in [
+        ("frame", "", "%0"),
+        (".bss of another map", "  %1 = ldsym.map_value_fd 0x1000000008\n", "%0"),
+        ("another map", "  %1 = ldsym.map_fd 8\n", "%0"),
+        ("context", "", "%arg1"),
+        ("map_lookup_elem", "  %1 = ldsym.map_fd 8\n  %2 = call helper#1(%1, %fp)\n", "%0"),
+    ] {
+        let def = match what {
+            "frame" => "  %0 = add.64 %fp, -8\n".to_string(),
+            "context" => String::new(),
+            "map_lookup_elem" => "  %0 = add.64 %2, 8\n".to_string(),
+            _ => "  %0 = add.64 %1, 16\n".to_string(),
+        };
+        let src = format!("func main {{\nbb0:\n  store.u64 [%fp-8], 0\n{pre}{def}{}", cast(v));
+        let e = lower_ir_err(&src, A);
+        assert_eq!(e.kind, ErrorKind::InvalidInput, "{what}: {e}");
+        assert!(format!("{e}").contains("not an arena value"), "{what}: {e}");
+    }
+    // through a phi with a value of unknown origin
+    let src = "func main {\nbb0:\n  %0 = load.u64 [%arg1+0]\n  %1 = ldsym.map_value_fd 0x8\n  condbr.64.eq %0, 0, bb1, bb2\nbb1:\n  br bb2\nbb2:\n  %2 = phi [%0, bb0], [%1, bb1]\n  %3 = opaque 0x00000001000121bf(%2)\n  %4 = load.u64 [%3+0]\n  ret %4\n}";
+    assert_eq!(lower_ir_err(src, A).kind, ErrorKind::InvalidInput);
+    // the ordinary shapes stay accepted: an arena global plus an offset, a loaded pointer, NULL,
+    // the alloc kfunc's result, a phi of a global and a loaded pointer
+    let src = "func main {\nbb0:\n  %0 = ldsym.map_value_fd 0x1000000007\n  %1 = add.64 %0, 8\n  %2 = opaque 0x00000001000121bf(%1)\n  %3 = load.u64 [%arg1+0]\n  %4 = opaque 0x00000001000121bf(%3)\n  %5 = opaque 0x00000001000121bf(0)\n  %6 = ldsym.map_fd 7\n  %7 = call kfunc#2147483633:0(%6, 0, 1, 0, 0)\n  %8 = opaque 0x00000001000121bf(%7)\n  store.u64 [%2+0], 1\n  store.u64 [%4+0], 2\n  store.u64 [%8+0], 3\n  ret %5\n}";
+    let t = lower_ir(src, A);
+    assert!(!t.contains("0x00000001000121bf") && t.contains("zext.32.64 %"), "{t}");
+    let src = "func main {\nbb0:\n  %0 = load.u64 [%arg1+0]\n  %1 = ldsym.map_value_fd 0x7\n  condbr.64.eq %0, 0, bb1, bb2\nbb1:\n  br bb2\nbb2:\n  %2 = phi [%0, bb0], [%1, bb1]\n  %3 = opaque 0x00000001000121bf(%2)\n  %4 = load.u64 [%3+0]\n  ret %4\n}";
+    assert!(lower_ir(src, A).contains("and.64"));
 }
 
 #[test]

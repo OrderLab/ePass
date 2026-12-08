@@ -37,8 +37,12 @@
 //!   as libbpf relocates `.addr_space.1`) becomes its offset, a constant;
 //! - the alloc kfunc returns an offset, NULL stays 0.
 //!
-//! **Arena values** are the results of casts (of anything: the verifier types
-//! a cast's result as an arena pointer whatever its operand was), those
+//! **Arena values** are the results of casts (the verifier types a cast's
+//! result as an arena pointer whatever its operand was; a cast of a pointer
+//! that is provably not an arena value, through phis and constant offsets an
+//! `ld_imm64` of another map, the frame, the context or a helper's pointer
+//! result, is refused: natively it names an arena page nothing backs,
+//! lowered it would be an offset into the heap), those
 //! `ld_imm64`s and the alloc kfunc, and what ALU operations, moves,
 //! extensions and phis compute from them. A value that may also be another
 //! pointer (a frame or map address, a helper's pointer result) is left
@@ -1036,9 +1040,83 @@ fn check_map_args<'h>(f: &Function<'h>, cx: &PassCx<'_, 'h>, a: &Args) -> Result
     Ok(())
 }
 
+/// Whether `v` may be a pointer that is not an arena value: some value it is
+/// built from through phis and constant offsets (a register move is no
+/// instruction in the IR) is a map value or map of another map, the frame,
+/// an ePass slot, the context, or a helper's pointer result. Values of
+/// unknown origin (loaded from memory, a subprogram's arguments) are not.
+fn is_foreign_pointer<'h>(f: &Function<'h>, cx: &PassCx<'_, 'h>, a: &Args, v: Value) -> Result<bool> {
+    let mut work: FVec<'h, Value> = FVec::new(f.heap());
+    let mut seen: FVec<'h, InsnId> = FVec::new(f.heap());
+    work.push(v)?;
+    while let Some(v) = work.pop() {
+        cx.ctx.tick()?;
+        let i = match v {
+            Value::FramePtr => return Ok(true),
+            // r1 of the main function is the context
+            Value::Param(1) if !f.is_sub() => return Ok(true),
+            Value::Insn(i) => i,
+            _ => continue,
+        };
+        if !seen.push_unique(i)? {
+            continue;
+        }
+        match f.op(i)? {
+            Op::LdSym { kind: SymKind::MapFd | SymKind::MapValueFd, imm } if imm as u32 == a.fd => {}
+            Op::LdSym { kind: SymKind::MapFd | SymKind::MapValueFd | SymKind::MapIdx | SymKind::MapValueIdx | SymKind::BtfId, .. }
+            | Op::SlotAddr { .. } => return Ok(true),
+            Op::Call { callee: Callee::Helper(id), .. } => {
+                if matches!(cx.facts.helper(id).map(|s| s.ret), Some(RetClass::MapValueOrNull | RetClass::MemOrNull | RetClass::Ptr)) {
+                    return Ok(true);
+                }
+            }
+            Op::Phi => {
+                for (x, _) in f.phi_inputs(i) {
+                    work.push(x)?;
+                }
+            }
+            Op::Bin { op: BinOp::Add | BinOp::Sub, w: Width::W64 } => match (f.operand(i, 0)?, f.operand(i, 1)?) {
+                (x, Value::Const(_)) => work.push(x)?,
+                (Value::Const(_), x) => work.push(x)?,
+                _ => {}
+            },
+            _ => {}
+        }
+    }
+    Ok(false)
+}
+
+/// An `addr_space_cast` of a pointer that is not an arena value: natively the
+/// result is an arena address that no page backs (the access faults and is
+/// dropped); lowered, the pointer's low 32 bits would be a heap offset and
+/// the program would write over its own heap. Refused, before anything is
+/// rewritten, with the instruction's index in the error.
+#[inline(never)]
+fn check_casts<'h>(f: &Function<'h>, cx: &PassCx<'_, 'h>, a: &Args) -> Result<()> {
+    for b in f.blocks() {
+        for i in f.iter_block(b) {
+            cx.ctx.tick()?;
+            let Op::Opaque(o) = f.op(i)? else { continue };
+            if !is_cast(o.raw) || !is_foreign_pointer(f, cx, a, f.operand(i, 0)?)? {
+                continue;
+            }
+            let at = f.insn(i)?.origin.map_or(u32::MAX, |o| o.saturating_add(cx.opts.func_start));
+            crate::ctx_log!(
+                cx.ctx,
+                crate::Level::Error,
+                "arena_lower: insn {}: addr_space_cast of a pointer that is not an arena value (another map, the stack, the context or a helper's pointer)\n",
+                at
+            );
+            return Err(Error::invalid_input("arena_lower: addr_space_cast of a pointer that is not an arena value").at(at));
+        }
+    }
+    Ok(())
+}
+
 fn run<'h>(f: &mut Function<'h>, cx: &PassCx<'_, 'h>, arg: Option<&str>) -> Result<()> {
     let a = parse(arg)?;
     check_map_args(f, cx, &a)?;
+    check_casts(f, cx, &a)?;
     let fl = classify(f, cx, &a)?;
     let (accesses, mixed) = collect_accesses(f, cx, &fl)?;
     let mut made: FVec<'h, InsnId> = FVec::new(f.heap());
