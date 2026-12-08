@@ -121,7 +121,8 @@ You never specify the order: it's fixed by each pass's phase and its after/befor
 `arena_lower` runs a program that uses a `BPF_MAP_TYPE_ARENA` on a kernel without arena (before 6.9), or in a program
 type that cannot call the arena's page kfuncs (they are sleepable before 7.x, so XDP and tc programs cannot allocate).
 The loader replaces the arena map by a `BPF_MAP_TYPE_ARRAY` with one entry, `BPF_F_MMAPABLE` and a value of
-`size + pad + 4096` bytes, and passes:
+`size + pad + 4096` bytes, and passes the options below (ePass-libbpf does both under `LIBBPF_EPASS_ARENA`, see
+[arena support](#arena-support-arena_lower-heap_asan)):
 
 ```
 arena_lower(fd=<map fd>,size=<arena bytes>,pad=4096,hdr=<header offset>[,pages=<arena pages>],alloc=<kfunc id>,free=<kfunc id>)
@@ -293,6 +294,7 @@ sudo LIBBPF_ENABLE_EPASS=1 \
 - `LIBBPF_EPASS_POPT_<program name>` overrides `LIBBPF_EPASS_POPT` for that program.
 - `LIBBPF_EPASS_DUMP_DIR=<dir>` writes `<object>__<program>.in.bin`, `.out.bin` and `.offsets` for each program ePass compiles.
 - With `LIBBPF_ENABLE_AUTORELOAD=1`, a verifier rejection of ePass's output retries with the original instructions and records.
+- An object with an arena map: `LIBBPF_EPASS_ARENA` and `LIBBPF_EPASS_ASAN` run `arena_lower` and `heap_asan` ([arena support](#arena-support-arena_lower-heap_asan)).
 
 **Kernel mode** (only on a kernel with the in-kernel integration, branch `linux-6.12-epass` of ePass-kernel; the default, unmodified Linux 6.12.120 rejects `BPF_F_EPASS`). Add `LIBBPF_EPASS_KERNEL=1` and libbpf doesn't run ePass itself. It loads with `BPF_F_EPASS` and passes `LIBBPF_EPASS_GOPT`/`LIBBPF_EPASS_POPT` in the new `BPF_PROG_LOAD` fields. The kernel then runs ePass on the bytecode under its policy and remaps func_info and line_info itself; see [kernel/README.md](../../kernel/README.md).
 
@@ -307,6 +309,65 @@ sudo LIBBPF_ENABLE_EPASS=1 \
 - A malformed section is a warning and is ignored; the object still opens. `LIBBPF_EPASS_HINTS=0` ignores the section.
 - With the user-space hook (`LIBBPF_ENABLE_EPASS=1`), records go with the original program only: when ePass rewrites the program they are not sent, since they name registers and instructions it no longer has (contracts too, which the kernel would move instead); when ePass keeps the original, or `LIBBPF_ENABLE_AUTORELOAD=1` goes back to it, they are sent. With `LIBBPF_EPASS_KERNEL=1` they are sent and the kernel drops or moves them when it rewrites.
 - `bpf_program__hint_info()` returns the records libbpf placed for the last load; `bpf_program__set_insns()` drops a program's records. The light skeleton (`bpf_object__gen_loader`) does not send them.
+
+### Arena support (`arena_lower`, `heap_asan`)
+
+`arena_lower` turns a `BPF_MAP_TYPE_ARENA` into one array map (kernels without arena, program types that may not use it), and `heap_asan` checks arena accesses against a shadow kept in the arena. Both need the loader, which replaces or enlarges the arena map before the programs are loaded and writes the passes' options. ePass-libbpf does this for an object that declares an arena map, under these variables (read by `bpf_object__load()`):
+
+| Variable | Meaning | Default |
+|---|---|---|
+| `LIBBPF_EPASS_ARENA=native\|lower\|auto` | keep the arena / replace it by `arena_lower`'s array map / lower only if creating the arena fails | `native` |
+| `LIBBPF_EPASS_ASAN=1` | `heap_asan` on every program that uses the arena | off |
+| `LIBBPF_EPASS_ASAN_MODE=throw\|report` | on a violation, record and `throw` (the program returns `throw_ret`) / record and continue | `throw` |
+| `LIBBPF_EPASS_ASAN_ALLOC=<func>:<arg>` | the program's object allocator and the argument (1..5) holding the size | page level only |
+| `LIBBPF_EPASS_ASAN_FREE=<func>:<arg>` | its free function and the argument holding the pointer | page level only |
+| `LIBBPF_EPASS_ASAN_SKIP=<func>[,<func>]` | functions not instrumented | none |
+| `LIBBPF_EPASS_ASAN_RZ`, `_Q`, `_NCPU` | redzone bytes (multiple of 8, at most 256), quarantine slots per CPU (at most 65536), CPUs (at most 504) | 16, 64, possible CPUs |
+| `LIBBPF_EPASS_ASAN_ELIDE=0\|1` | elision of redundant checks | 1 |
+| `LIBBPF_EPASS_ARENA_MAX=<bytes>\|strict` | largest lowered arena, at most 2^29 (the verifier bounds a variable map-value offset by 2^29); a declared arena that does not fit is capped with a warning; `strict`: the load fails with `-E2BIG` instead (limit 2^29) | 2^28 |
+
+Unset, or for an object without an arena map, nothing changes. `native` without `LIBBPF_EPASS_ASAN=1` is the same as unset. An invalid value fails the load with `-EINVAL`.
+
+**What the loader does, in order:**
+
+1. **Relocation.** With `lower` or `auto`, a call to `bpf_arena_alloc_pages` or `bpf_arena_free_pages` that the kernel cannot resolve (both are `__weak` in the selftest headers, so libbpf would otherwise turn the call into the invalid helper call `2002000000 + extern index`) becomes a kfunc call with the id `0x7ffffff1` or `0x7ffffff2`. A kernel that has the kfuncs gives their real ids. The user-space hook's kfunc facts give both kfuncs, by either id, the signatures `{5 arguments, scalar}` and `{3 arguments, void}`.
+2. **Map creation.** Page 0 of the arena is reserved, so that arena offset 0 is only ever `NULL` (in the offset form of `arena_lower` a pointer is its offset, and natively, with a 4 GiB-aligned `user_vm_start`, the kernel form of a pointer is its offset too): the globals (`.addr_space.1`) start at arena offset 4096 (relocation adds 4096 to every global's address), and nothing is ever allocated in page 0. `native` creates the arena with one more page than declared (the capacity stays the same; an arena that cannot grow, 4 GiB or ending at a 4 GiB boundary, gives up one page instead), populates page 0 through its mapping so that the kernel's page allocator never returns it, and enlarges it for the sanitizer (below). `lower` creates, on the arena's file descriptor, a `BPF_MAP_TYPE_ARRAY` with one entry, `BPF_F_MMAPABLE`, value size `size + 4096 + 4096`, where `size` is the next power of two at or above the arena's bytes plus page 0 (plus the sanitizer's regions), at most `LIBBPF_EPASS_ARENA_MAX`:
+
+   ```
+   [0, size)               arena offsets 0..size-1: page 0 reserved, the globals from offset 4096
+   [size, size+4096)       slack for constant offsets
+   [size+4096, +4096)      allocator header: u64 bump, u64 freelist, u64 n_alloc, u64 n_free, u64 n_fail
+   ```
+
+   `bump` starts so that the heap has the declared arena's capacity (the declared pages minus the globals' pages, as natively), at the earliest after the globals or after the sanitizer's regions; the other words are 0. `auto` creates the arena and, if that fails, the array instead. The map's view of the globals (`bpf_map__initial_value()`, skeleton globals) is the mapping at offset 4096; after the load the map reports `BPF_MAP_TYPE_ARRAY`.
+3. **Sanitizer regions** (`LIBBPF_EPASS_ASAN=1`): shadow (one byte per 8 arena bytes, covering arena offsets `[0, lim)`), one header page (`u64 count, first_kind, first_pc, first_addr`, then the sanitizer's per-CPU cursors), quarantine (`ncpu * q * 8` bytes, rounded up to pages). On a native arena they follow the declared arena, which grows by them (`max_entries` increases, `lim` = the enlarged arena); the loader writes them through its mapping, so those pages are allocated and the kernel's page allocator never returns them. Under lowering they follow the globals and the bump allocator starts after them (`lim = size`). Initial shadow: `0xF1` (never allocated) everywhere, including page 0, `0x00` for the globals, `0xF8` for shadow, header and quarantine.
+4. **Load.** A program uses the arena if its instructions reference the arena map or call an arena kfunc. Such a program gets the generated options after the loader's popt (`LIBBPF_EPASS_POPT[_<program>]`), and ePass runs on it in user space even without `LIBBPF_ENABLE_EPASS=1` (and with `LIBBPF_EPASS_KERNEL=1`: `arena_lower` is loader-only). If ePass does not apply them (it fails open), the load fails instead of loading the original program, and `LIBBPF_ENABLE_AUTORELOAD` does not apply. A pass that the popt already names is not added. The options are printed at debug level (`prog '<name>': ePass arena popt: ...`):
+
+   ```
+   heap_asan(sh=<shadow>,hdr=<header>,ulo=<(u32)user_vm_start>,lim=<bytes>,uhi=<user_vm_start >> 32>,
+             palloc=<alloc kfunc id>,pfree=<free kfunc id>,glob=<end offset of the globals: 4096 + their size>,
+             alloc=@<insn>:<arg>,free=@<insn>:<arg>,skip=@<insn>,@<insn>...,rz=..,q=..,ncpu=..,mode=..,elide=..)
+   arena_lower(fd=<map fd>,size=<size>,pad=4096,hdr=<size+4096>,alloc=<alloc kfunc id>,free=<free kfunc id>)
+   ```
+
+   Offsets are arena offsets; under lowering `ulo` and `uhi` are 0. `@<insn>` is where the function starts in the program given to ePass (the entry function at 0, each subprogram where libbpf appended it). `skip` holds the `LIBBPF_EPASS_ASAN_SKIP` functions, the alloc and free functions, and every function they call or pass as a callback, transitively. A named function that is not part of a program is left out of that program's options (debug message); a name that two functions share is ignored with a warning.
+
+**Reading the results.** After `bpf_object__load()`, `bpf_map__epass_arena_info(map, &info)` fills a `struct bpf_epass_arena_info`: the mode (`BPF_EPASS_ARENA_NATIVE` or `_LOWERED`), `base` (the user address of arena offset 0), `size`, the declared size, the allocator header words (lowered), the sanitizer's offsets and a pointer to its record `{count, first_kind, first_pc, first_addr}`. `bpf_map__epass_arena_ptr(map, v)` turns a pointer the program stored in the arena or in a global into a user address, `bpf_map__epass_arena_val(map, p)` the other way round.
+
+**Limitations:**
+
+- Lowered, the pointers a program stores are 32-bit offsets from arena offset 0, not user addresses: user space must translate them (`bpf_map__epass_arena_ptr()`); code that dereferences them directly (the selftests' list walks) does not work unchanged.
+- With the arena support active, arena pointers are 4096 higher than with stock libbpf (the globals start at offset 4096), and a native arena has one page more than declared.
+- `LIBBPF_EPASS_ASAN_ALLOC` and `_FREE` functions must use their size and pointer arguments in the compiled code: clang specialises a `static` function that is always called with the same constant size and drops an argument that a `static` function does not use, and the sanitizer then passes a size the allocator ignores or a stale pointer. Pass the size from a variable, or make the functions global.
+- Only `bpf_arena_alloc_pages` and `bpf_arena_free_pages` are lowered; another arena kfunc stays a kfunc call and a kernel without it rejects the program. Fixed-address allocation (`addr != NULL`) fails under lowering.
+- A lowered program that frees pages zeroes them with `bpf_probe_read_kernel()`: loading it needs CAP_PERFMON, and lockdown of kernel reads refuses it.
+- Lowered, `size` is a power of two at or above the declared arena plus page 0 (and the sanitizer's regions), at most `LIBBPF_EPASS_ARENA_MAX`; the heap has the declared capacity unless that cap cuts it.
+- A declared arena larger than `LIBBPF_EPASS_ARENA_MAX` is lowered to that size, with a warning that names the map and both sizes (`bpf_epass_arena_info` has `user_size`, `size` and `capped`): the same program with a smaller arena, in which allocations fail earlier and addresses wrap at the lowered size instead of at 4 GiB. `LIBBPF_EPASS_ARENA_MAX=strict` makes this a load error.
+- A native arena that ends at a 4 GiB boundary (`map_extra` placing it there) cannot be enlarged for the sanitizer: the load fails with `-ERANGE`.
+- A program that reads fields of `struct bpf_arena` through CO-RE cannot load on a kernel whose BTF has no such type (before 6.9), whatever the loader does.
+- The arena map must be created by this object: a pinned or reused arena map (`bpf_map__reuse_fd()`, `LIBBPF_PIN_BY_NAME`), and so an arena shared by several objects, is refused with `-EOPNOTSUPP`. The light skeleton (`bpf_object__gen_loader`) ignores the variables (warning).
+- `bpf_map__initial_value()` and `bpf_map__set_initial_value()` before the load see the globals as declared; after a lowered load the map is an array and `bpf_map__initial_value()` returns its whole value. With the sanitizer, `bpf_map__max_entries()` of a native arena includes its regions.
+- With `auto`, the kfunc ids are chosen at relocation, before the arena is created: on a kernel that has arena maps but not the two kfuncs, the native program carries the sentinel ids and is rejected.
 
 ## Repair and search drivers (`epass-repair`)
 
