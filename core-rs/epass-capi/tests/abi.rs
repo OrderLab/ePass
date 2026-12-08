@@ -261,7 +261,7 @@ fn failures_open_or_closed() {
     let r = compile(&c, &Call { prog: &p, policy: Some("+dump_ir"), ..Call::default() });
     assert_eq!(r.rc, -95);
     // Without unknown-call permission, an unknown helper is unsupported.
-    let facts = epass_facts { ctx: std::ptr::null_mut(), prog_type: 0, isa: 4, flags: 0, helper: None, kfunc: None, kfunc_role: None };
+    let facts = epass_facts { ctx: std::ptr::null_mut(), prog_type: 0, isa: 4, flags: 0, helper: None, kfunc: None, kfunc_role: None, expected_attach_type: 0, reserved: 0 };
     let p = prog![mov64_imm(R1, 1), call(250), exit()];
     let r = compile(&c, &Call { prog: &p, facts: Some(&facts), ..Call::default() });
     assert_eq!((r.rc, r.error), (1, -95));
@@ -280,7 +280,7 @@ unsafe extern "C" fn only_lookup(_ctx: *mut c_void, id: i32, sig: *mut epass_sig
 #[test]
 fn helper_facts_come_from_the_host() {
     let c = Counting::default();
-    let facts = epass_facts { ctx: std::ptr::null_mut(), prog_type: 0, isa: 4, flags: 0, helper: Some(only_lookup), kfunc: None, kfunc_role: None };
+    let facts = epass_facts { ctx: std::ptr::null_mut(), prog_type: 0, isa: 4, flags: 0, helper: Some(only_lookup), kfunc: None, kfunc_role: None, expected_attach_type: 0, reserved: 0 };
     let ok = prog![ld_map_fd(R1, 1), mov64_reg(R2, R10), alu64_imm(Alu::Add, R2, -8), st(Size::DW, R10, -8, 0), call(1), mov64_imm(R0, 0), exit()];
     let r = compile(&c, &Call { prog: &ok, facts: Some(&facts), ..Call::default() });
     assert_eq!(r.rc, 0, "log: {}", r.log);
@@ -303,7 +303,7 @@ unsafe extern "C" fn printk_checks_two(_ctx: *mut c_void, id: i32, sig: *mut epa
 #[test]
 fn a_helper_keeps_the_arguments_its_prototype_does_not_check() {
     let c = Counting::default();
-    let facts = epass_facts { ctx: std::ptr::null_mut(), prog_type: 0, isa: 4, flags: 0, helper: Some(printk_checks_two), kfunc: None, kfunc_role: None };
+    let facts = epass_facts { ctx: std::ptr::null_mut(), prog_type: 0, isa: 4, flags: 0, helper: Some(printk_checks_two), kfunc: None, kfunc_role: None, expected_attach_type: 0, reserved: 0 };
     // bpf_trace_printk("%d", 3, 42): the helper reads r3, the verifier does not check it.
     let p = prog![
         st(Size::W, R10, -8, 0x6425),
@@ -484,6 +484,8 @@ fn a_kfunc_the_host_declares_void_leaves_r0_undefined() {
         helper: None,
         kfunc: Some(void_kfunc),
         kfunc_role: None,
+        expected_attach_type: 0,
+        reserved: 0,
     };
     // the instruction after the kfunc call must not be a copy of r0
     let reads_r0_after_call = |insns: &[u64]| {
@@ -567,6 +569,8 @@ fn a_host_that_names_the_iterator_kfuncs_gets_the_iterator_destroyed_on_a_throw_
         helper: None,
         kfunc: Some(iter_kfunc),
         kfunc_role: Some(iter_role),
+        expected_attach_type: 0,
+        reserved: 0,
     };
     let c = Counting::default();
     let r = compile(&c, &Call { prog: &p, popt: "loop_counter(8)", facts: Some(&facts), ..Call::default() });
@@ -636,4 +640,39 @@ fn a_function_without_references_is_left_out_with_its_records() {
     for v in [0u64, 7, 99] {
         compare(&run(&p, &ctx_input(v)), &run(&r.insns, &ctx_input(v))).unwrap();
     }
+}
+
+/// `ret_range` forced by the administrator takes the program type and, when the host flags it, the expected
+/// attach type from `epass_facts` (cgroup_skb: [0, 3] on egress and when the attach type is unknown, [0, 1]
+/// otherwise).
+#[test]
+fn ret_range_takes_the_program_type_and_attach_type_from_the_host() {
+    let c = Counting::default();
+    let p = prog![ldx(Size::DW, R0, R1, 0), exit()];
+    let run_with = |facts: &epass_facts, x: u64| {
+        let r = compile(&c, &Call { prog: &p, facts: Some(facts), policy: Some("+ret_range"), requested: false, ..Call::default() });
+        assert_eq!(r.rc, 0, "log: {}", r.log);
+        run(&r.insns, &ctx_input(x)).r0()
+    };
+    let mut facts = epass_facts {
+        ctx: std::ptr::null_mut(),
+        prog_type: 8,
+        isa: 4,
+        flags: EPASS_FACTS_UNKNOWN_CALLS,
+        helper: None,
+        kfunc: None,
+        kfunc_role: None,
+        expected_attach_type: 0,
+        reserved: 0,
+    };
+    // attach type not given: the union [0, 3]
+    assert_eq!(run_with(&facts, 3), Some(3));
+    assert_eq!(run_with(&facts, 4), Some(0));
+    // BPF_CGROUP_INET_INGRESS (0), flagged: [0, 1]
+    facts.flags |= EPASS_FACTS_ATTACH_TYPE;
+    assert_eq!(run_with(&facts, 1), Some(1));
+    assert_eq!(run_with(&facts, 2), Some(0));
+    // no program type: nothing to check
+    facts.prog_type = 0;
+    assert_eq!(run_with(&facts, 9), Some(9));
 }

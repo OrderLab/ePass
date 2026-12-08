@@ -215,6 +215,8 @@ pub struct KernelFacts {
     kfuncs: Vec<((i32, i16), Sig)>,
     /// `((imm, off), role)` of every kfunc call whose role is known.
     roles: Vec<((i32, i16), Option<KfuncRole>)>,
+    /// Program type and expected attach type, when the driver knows them.
+    pub prog: Option<(u32, u32)>,
 }
 
 impl KernelFacts {
@@ -224,7 +226,7 @@ impl KernelFacts {
         let mut kfuncs: Vec<((i32, i16), Sig)> = Vec::new();
         let mut roles: Vec<((i32, i16), Option<KfuncRole>)> = Vec::new();
         let Some(btf) = vmlinux else {
-            return KernelFacts { kfuncs, roles };
+            return KernelFacts { kfuncs, roles, prog: None };
         };
         let mut pc = 0usize;
         while let Some(&i) = insns.get(pc) {
@@ -243,7 +245,7 @@ impl KernelFacts {
                 roles.push(((i.imm, i.off), r));
             }
         }
-        KernelFacts { kfuncs, roles }
+        KernelFacts { kfuncs, roles, prog: None }
     }
 
     /// Whether `insns` calls a kfunc in the vmlinux BTF (whether [`KernelFacts::of_program`] needs that BTF).
@@ -275,5 +277,13 @@ impl Facts for KernelFacts {
 
     fn allow_unknown_calls(&self) -> bool {
         true
+    }
+
+    fn prog_type(&self) -> Option<u32> {
+        self.prog.map(|p| p.0)
+    }
+
+    fn attach_type(&self) -> Option<u32> {
+        self.prog.map(|p| p.1)
     }
 }

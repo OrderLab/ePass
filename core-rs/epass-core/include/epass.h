@@ -93,6 +93,8 @@ struct epass_sig {
 /* Accept calls whose signature is unknown, assuming all five arguments are
  * live (userspace only: the kernel always knows its helpers). */
 #define EPASS_FACTS_UNKNOWN_CALLS (1u << 0)
+/* expected_attach_type below is valid (used by the ret_range pass; prog_type 0 means unknown). */
+#define EPASS_FACTS_ATTACH_TYPE (1u << 1)
 
 /*
  * The part a kfunc plays in a resource the verifier tracks, i.e. something a
@@ -144,6 +146,8 @@ struct epass_facts {
 	 * held.
 	 */
 	int (*kfunc_role)(void *ctx, epass_s32 btf_id, epass_s16 fd_idx, struct epass_kfunc_role *role);
+	epass_u32 expected_attach_type; /* enum bpf_attach_type, with EPASS_FACTS_ATTACH_TYPE */
+	epass_u32 reserved;
 };
 
 enum {

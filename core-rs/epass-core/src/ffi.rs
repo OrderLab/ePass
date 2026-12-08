@@ -82,6 +82,8 @@ pub struct epass_sig {
 }
 
 pub const EPASS_FACTS_UNKNOWN_CALLS: u32 = 1;
+/// `expected_attach_type` is set (see `epass.h`).
+pub const EPASS_FACTS_ATTACH_TYPE: u32 = 1 << 1;
 
 #[repr(C)]
 #[derive(Debug)]
@@ -93,6 +95,9 @@ pub struct epass_facts {
     pub helper: Option<unsafe extern "C" fn(*mut c_void, i32, *mut epass_sig) -> c_int>,
     pub kfunc: Option<unsafe extern "C" fn(*mut c_void, i32, i16, *mut epass_sig) -> c_int>,
     pub kfunc_role: Option<unsafe extern "C" fn(*mut c_void, i32, i16, *mut epass_kfunc_role) -> c_int>,
+    /// Read only when `flags` has `EPASS_FACTS_ATTACH_TYPE`.
+    pub expected_attach_type: u32,
+    pub reserved: u32,
 }
 
 #[repr(C)]
@@ -299,6 +304,14 @@ impl Facts for CFacts<'_> {
 
     fn allow_unknown_calls(&self) -> bool {
         self.f.is_none_or(|f| f.flags & EPASS_FACTS_UNKNOWN_CALLS != 0)
+    }
+
+    fn prog_type(&self) -> Option<u32> {
+        self.f.map(|f| f.prog_type).filter(|&t| t != 0)
+    }
+
+    fn attach_type(&self) -> Option<u32> {
+        self.f.filter(|f| f.flags & EPASS_FACTS_ATTACH_TYPE != 0).map(|f| f.expected_attach_type)
     }
 
     fn isa(&self) -> Isa {

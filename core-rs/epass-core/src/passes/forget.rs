@@ -297,7 +297,8 @@ fn find_phi(f: &Function<'_>, at: u32, reg: u8) -> Result<Option<InsnId>> {
     Ok(None)
 }
 
-/// How the unknown `u` of the xor idiom is obtained.
+/// Which idiom: the 4-byte stack round trip, or the xor identity with `u` read from the uninitialised
+/// slot or returned by `bpf_get_prandom_u32` (shared with the validation passes, `rt_guard`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Stack,
@@ -308,9 +309,10 @@ pub enum Kind {
 /// `bpf_get_prandom_u32`.
 const HELPER_PRANDOM: i32 = 7;
 
-/// Emit the idiom for `v` at `at`; returns the forgotten value (also used by
-/// `insn_budget` for its independent checks). `Stack` and `XorSlot` need
-/// `slot`, an 8-byte slot (`XorSlot`: one that is never written).
+/// Emit the idiom for `v` at `at`; returns the forgotten value. `Stack` is the identity only for a value
+/// below 2^32 other than the constant 0; `Stack` and `XorSlot` need `slot` (the xor identity holds
+/// whatever the slot holds; the verifier reads it as unknown, uninitialised stack for privileged loaders).
+/// Also used by `insn_budget` for its independent checks.
 pub fn idiom<'h>(f: &mut Function<'h>, slot: Option<SlotId>, at: At, v: Value, kind: Kind, tag: u32) -> Result<Value> {
     let mut b = Builder::new(f, at);
     b.set_origin(Some(tag));

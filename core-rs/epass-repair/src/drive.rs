@@ -361,7 +361,7 @@ fn open_skipping(cfg: &Config, skip: &[String]) -> Result<Obj, String> {
         let cnt = bpf::bpf_program__insn_cnt(target);
         let raw = bpf::bpf_program__insns(target).cast::<u64>();
         let insns: Vec<BpfInsn> = (0..cnt as usize).map(|k| BpfInsn::from_u64(raw.add(k).read_unaligned())).collect();
-        let facts = if KernelFacts::calls_vmlinux_kfunc(&insns) { KernelFacts::of_program(&insns, Btf::vmlinux().as_ref()) } else { KernelFacts::default() };
+        let mut facts = if KernelFacts::calls_vmlinux_kfunc(&insns) { KernelFacts::of_program(&insns, Btf::vmlinux().as_ref()) } else { KernelFacts::default() };
         let sec = CStr::from_ptr(bpf::bpf_program__section_name(target)).to_string_lossy().into_owned();
         let first = sec.split('/').next().unwrap_or("");
         // What libbpf's prepare-load hook would add to the load attributes.
@@ -373,6 +373,7 @@ fn open_skipping(cfg: &Config, skip: &[String]) -> Result<Obj, String> {
             flags |= 1 << 5; // BPF_F_XDP_HAS_FRAGS
         }
         let attach = bpf::bpf_program__expected_attach_type(target);
+        facts.prog = Some((bpf::bpf_program__type(target) as u32, attach as u32));
         let prog_name = CStr::from_ptr(bpf::bpf_program__name(target)).to_string_lossy().into_owned();
         // Function names as libbpf knows them (ELF symbols), placed with the program's func_info.
         let funcs = {

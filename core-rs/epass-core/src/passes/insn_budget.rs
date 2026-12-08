@@ -114,7 +114,7 @@ use crate::pm::{PassCx, PassInfo, Phase};
 
 /// The Instrument passes that may add a `throw` run first, so that the
 /// main function's reset covers their throws too.
-const AFTER: &[&str] = &["clamp", "divmod_range", "loop_counter", "forget", "flip", "div_by_zero", "heap_asan"];
+const AFTER: &[&str] = &["clamp", "helper_check", "ret_range", "assert", "divmod_range", "loop_counter", "forget", "flip", "div_by_zero", "heap_asan"];
 
 pub const INFO: PassInfo = PassInfo {
     name: "insn_budget",

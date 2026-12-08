@@ -111,6 +111,9 @@ You never specify the order: it's fixed by each pass's phase and its after/befor
 | `optimize_compaction` | optimize | off | `(x << 32) >> 32` (64-bit, logical) becomes `w = w` |
 | `dead_loads` | optimize | off | after `dce`, deletes loads whose value nothing uses (and the address arithmetic left unused) |
 | `clamp(...)` | instrument | off | runtime guards before accesses the verifier cannot prove (repair driver) |
+| `helper_check(...)` | instrument | off | run-time checks of helper arguments (not NULL, size range) and return values (errno or length range) against the helper's prototype; cooperative, or independent with `indep` ([VALIDATION.md](VALIDATION.md)) |
+| `ret_range(...)` | instrument | off | the program's return value lies in the range of its program type and attach type; cooperative, or independent with `indep` ([VALIDATION.md](VALIDATION.md)) |
+| `assert(at=..,reg=..,umin=..,...)` | instrument | off | user-given value constraints at an instruction; cooperative, or independent with `indep` ([VALIDATION.md](VALIDATION.md)) |
 | `divmod_range` | instrument | off | a guard that cannot fire after an unsigned division or remainder by a constant, for verifiers without range tracking for them |
 | `loop_counter(N)` | instrument | off | bounds every loop by a counter (narrowing) |
 | `forget(...)`, `flip(...)` | instrument | off | verification-cost directives of the search driver `epass-tune` |

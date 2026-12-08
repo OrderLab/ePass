@@ -118,6 +118,14 @@ pub trait Facts {
     fn isa(&self) -> Isa {
         Isa::V4
     }
+    /// The program type (`enum bpf_prog_type`), if the host knows it.
+    fn prog_type(&self) -> Option<u32> {
+        None
+    }
+    /// The program's expected attach type (`enum bpf_attach_type`), if the host knows it.
+    fn attach_type(&self) -> Option<u32> {
+        None
+    }
 }
 
 /// Default facts: the built-in helper table, a configurable ISA level and
