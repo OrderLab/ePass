@@ -115,7 +115,8 @@ Two kinds of kernel tree, told apart by the tree itself:
               linux-6.12-epass, Linux 6.12.120 with ePass in BPF_PROG_LOAD;
               select it with EPASS_KERNEL_TREE). configure merges the tree's
               epass.config, qemu.config, bpf.config and epass-kernel.config,
-              needs Rust and bindgen, and checks RUST and BPF_EPASS; tests
+              needs Rust and bindgen, and checks RUST, BPF_EPASS and (if the
+              tree has it) BPF_HINTS; tests
               builds the in-kernel selftest and tools (kernel/tests/build.sh),
               smoke runs the selftest.
 
@@ -210,6 +211,10 @@ configure() {
         NET_9P_VIRTIO 9P_FS EXT4_FS ISO9660_FS EFI_PARTITION SERIAL_8250_CONSOLE DEVTMPFS BLK_DEV_INITRD)
     # Without the Rust object, ePass is gone silently when CONFIG_RUST drops out.
     [[ "$kernel_flavor" == stock ]] || symbols=(RUST BPF_EPASS "${symbols[@]}")
+    # Verifier hints, in trees that have them (linux-6.12-epass since the hint commits).
+    if [[ "$kernel_flavor" != stock ]] && grep -q '^config BPF_HINTS$' "$kernel_tree/kernel/bpf/Kconfig"; then
+        symbols=(BPF_HINTS "${symbols[@]}")
+    fi
     for symbol in "${symbols[@]}"; do
         grep -qx "CONFIG_${symbol}=y" "$build_dir/.config" ||
             die "CONFIG_${symbol} did not stay enabled; check $build_dir/.config and the toolchain (doctor)"
@@ -362,14 +367,13 @@ int main(int argc, char **argv)
     return 1;
 }
 C
-    # The loader prints a line per program; let the serial console drain
-    # before QEMU exits, or the end of the log is lost.
-    local smoke_run smoke_drain=''
+    # The loader and the selftest print a line per program or check; let the
+    # serial console drain before QEMU exits, or the end of the log is lost.
+    local smoke_run smoke_drain='sleep 2'
     if [[ "$kernel_flavor" == stock ]]; then
         # shellcheck disable=SC2016 # expanded by the guest, not here
         smoke_run='echo "Loading the test programs on $(uname -r), ePass off and on"
 /tests/epass_load /tests/objs/*.o || fail'
-        smoke_drain='sleep 2'
     else
         smoke_run="echo 'Running ePass kernel selftest'
 /tests/epass_selftest /tests || fail"
