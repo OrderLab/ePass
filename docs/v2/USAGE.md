@@ -164,6 +164,7 @@ sudo LIBBPF_ENABLE_EPASS=1 \
 
 - Programs can also set the options directly: `bpf_prog_load_opts` has `epass_gopt` and `epass_popt`. The kernel takes bytecode only; the ePass IR is a user-space format: compile an IR blob to bytecode in user space first (`epass_compile()` of `libepass`, or `epasstool read`).
 - ePass-bpftool works in both modes through the same variables, e.g. `LIBBPF_ENABLE_EPASS=1 LIBBPF_EPASS_KERNEL=1 bpftool prog loadall prog.o /sys/fs/bpf/p`.
+- The same kernel takes verifier hints (`CONFIG_BPF_HINTS`): `bpf_prog_load_opts` has `hint_info`, `hint_info_cnt` and `hint_info_rec_size` (records `struct bpf_hint_info`, CAP_BPF). When the kernel's ePass rewrites the program, its `GENERALIZE` records are dropped and its contracts move to the new function starts; see [kernel/README.md](../../kernel/README.md#verifier-hints). libbpf's object loader does not send hints, and the user-space hook never sees them.
 
 ## Repair and search drivers (`epass-repair`)
 

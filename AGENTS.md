@@ -17,7 +17,10 @@ integration code. Check the current Git branch: the implementations differ.
   core, C glue in `kernel/bpf/epass.c`); select it with `EPASS_KERNEL_TREE`.
   The kernel takes bytecode only; the IR is a user-space format.
   `kernel/sync-core.sh` and `kernel/tests` belong to it. The earlier Linux 7.2.8
-  integration (ePass-kernel `refactor/kernel`) is superseded.
+  integration (ePass-kernel `refactor/kernel`) is superseded. The branch also
+  carries verifier hints (`CONFIG_BPF_HINTS`, `hint_info` in `BPF_PROG_LOAD`):
+  checked advice, a research prototype measured in `eval/hints/`; no compiler
+  pass produces it yet.
 
 Use this checkout on `dev`; do not create additional worktrees.
 The kernel checkout is the submodule `third-party/ePass-kernel`; there is no
@@ -47,8 +50,9 @@ programs, and `smoke` loads each program in a disposable guest with ePass off
 and on. The script detects an in-kernel tree (it has
 `kernel/bpf/epass/epass_core.rs`) and then also merges the tree's
 `epass.config` and `scripts/dev/epass-kernel.config`, builds with Rust, and
-checks that the final `.config` retains `RUST=y`, `BPF_EPASS=y`, and BTF; for
-such a tree `tests` builds `kernel/tests` and `smoke` runs the kernel selftest.
+checks that the final `.config` retains `RUST=y`, `BPF_EPASS=y`, `BPF_HINTS=y`
+(when the tree has it), and BTF; for such a tree `tests` builds `kernel/tests`
+and `smoke` runs the kernel selftest.
 For every tree it checks BTF and the BPF options in `scripts/dev/bpf.config`.
 Artifacts live outside the repositories in `~/.local/share/epass-dev`.
 

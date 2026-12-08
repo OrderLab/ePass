@@ -43,7 +43,14 @@ bytecode or IR blob ─▶ lift / decode + validate ─▶ SSA IR ─▶ passes 
   `/proc/sys/kernel/bpf_epass_policy`, and loaders pass options in new `BPF_PROG_LOAD` fields. The
   kernel takes bytecode only; the IR is a user-space format. `kernel/sync-core.sh` and
   `kernel/tests` belong to it. It supersedes the earlier Linux 7.2.8 integration (ePass-kernel
-  `refactor/kernel`).
+  `refactor/kernel`). The same branch carries verifier hints (`CONFIG_BPF_HINTS`): records a
+  loader attaches to `BPF_PROG_LOAD` as checked advice, invariants (a value's range at an
+  instruction, applied only if the verifier's own value already lies inside it) and contracts (the
+  ranges of a global function's arguments and return value, checked at every call and exit). They
+  are a research prototype with stated soundness conditions, no ePass pass produces them yet, and
+  when ePass rewrites a program in the kernel its invariants are dropped and its contracts move
+  with their functions ([`kernel/README.md`](kernel/README.md#verifier-hints),
+  [`eval/hints/`](eval/hints/)).
 
 ## Build and test
 

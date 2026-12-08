@@ -4,8 +4,10 @@ V2 lives on ePass **`dev`**, where CI runs. The default kernel is ePass-kernel
 **`linux-6.12`**: unmodified Linux 6.12.120, and ePass runs in user space (the
 libbpf hook and `libepass`). The in-kernel integration is the ePass-kernel
 branch **`linux-6.12-epass`**: the same Linux 6.12.120 with ePass inside
-`BPF_PROG_LOAD`, synced with the current core; it is not the default and is
-selected with `EPASS_KERNEL_TREE` ([`kernel/README.md`](../kernel/README.md)).
+`BPF_PROG_LOAD`, synced with the current core, and with verifier hints
+(`CONFIG_BPF_HINTS`, a research prototype of checked advice in `BPF_PROG_LOAD`);
+it is not the default and is selected with `EPASS_KERNEL_TREE`
+([`kernel/README.md`](../kernel/README.md)).
 It supersedes the earlier Linux 7.2.8 integration on ePass-kernel
 `refactor/kernel`. The v1 userspace Rust implementation is on ePass `main`.
 Use this checkout directly; no additional worktrees are needed:
@@ -195,15 +197,16 @@ A kernel tree that contains `kernel/bpf/epass/epass_core.rs` (the
 `linux-6.12-epass` branch of ePass-kernel, Linux 6.12.120) is built with ePass:
 select it with `EPASS_KERNEL_TREE`. `configure` merges the kernel's
 `epass.config`, `qemu.config`, `scripts/dev/bpf.config` (the same BPF features as
-a stock tree) and `scripts/dev/epass-kernel.config` (Rust, `BPF_EPASS`, the
-`-epass` suffix), needs Rust and bindgen, and checks that `RUST=y`,
-`BPF_EPASS=y`, BTF and the options of `bpf.config` stayed enabled; `doctor` also
-runs `make rustavailable`. `tests` builds `epass_selftest` and the other tools of
-`kernel/tests/build.sh`, and `smoke` runs the kernel selftest in the initramfs:
-it compares kernel and user-space output (programs with subprograms and
-callbacks included) and exercises the attribute layout, the refusal of IR,
-verifier logs, errors, administrator policies and an unprivileged loader. In
-the cloud guest, use
+a stock tree) and `scripts/dev/epass-kernel.config` (Rust, `BPF_EPASS`,
+`BPF_HINTS`, the `-epass` suffix), needs Rust and bindgen, and checks that
+`RUST=y`, `BPF_EPASS=y`, `BPF_HINTS=y` (in a tree that has it), BTF and the
+options of `bpf.config` stayed enabled; `doctor` also runs `make rustavailable`.
+`tests` builds `epass_selftest` and the other tools of `kernel/tests/build.sh`,
+and `smoke` runs the kernel selftest in the initramfs: it compares kernel and
+user-space output (programs with subprograms and callbacks included) and
+exercises the attribute layout, the refusal of IR, verifier logs, errors,
+administrator policies, an unprivileged loader, and verifier hints on programs
+ePass rewrites or keeps. In the cloud guest, use
 `scripts/dev/epass-dev ssh 'sudo /artifacts/epass_selftest /artifacts'`.
 
 For the complete v2 compiler gates:
@@ -244,6 +247,18 @@ Agent onboarding and checkout rules are in [`../AGENTS.md`](../AGENTS.md).
 - The smoke and Ubuntu guests both pass the kernel selftest with no failure.
   `dmesg` reports no ePass or BPF errors; the only warning is the kernel's
   Spectre notice when the selftest enables unprivileged BPF.
+
+## Verified on an Ubuntu 26.04 host: in-kernel ePass with verifier hints on Linux 6.12.120 (2026-12-08)
+
+- ePass-kernel `linux-6.12-epass` with the three hint commits: `epass-dev doctor`,
+  `configure`, `build`, `tests` and `smoke` pass with `JOBS=8`; the build has no
+  warnings and boots as `6.12.120-epass+` with Rust, ePass, hints and BTF enabled.
+  `image`, `vm` and `ssh` were not re-run for this change.
+- The smoke guest passes the kernel selftest with no failure (147 checks), so
+  does a build with KASAN, lock proving and atomic-sleep debugging, whose `dmesg`
+  reports nothing.
+- The kernel also builds without warnings with each other combination of
+  `CONFIG_BPF_EPASS` and `CONFIG_BPF_HINTS`.
 
 ## Verified on a fresh Ubuntu 26.04 host: in-kernel ePass on Linux 7.2.8, the earlier base (2026-11-30)
 

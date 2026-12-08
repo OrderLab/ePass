@@ -1,5 +1,26 @@
 # ePass v2 acceptance (M8)
 
+## Linux 6.12.120 with verifier hints (2026-12-08)
+
+The branch `linux-6.12-epass` now also carries verifier hints (`CONFIG_BPF_HINTS`, enabled by
+`kernel/configs/epass.config`; [`kernel/README.md`](../../kernel/README.md#verifier-hints)): three
+commits after the generated core, and a fourth that makes a forced pass fail closed. The kernel was built as in the section below (the evaluation
+guests' configuration plus `epass.config`, now with `CONFIG_BPF_HINTS=y`); the hint suite of
+[`eval/hints/`](../../eval/hints/) ran in its disposable-QEMU harness, the acceptance sample in an
+Ubuntu guest as below.
+
+| Check | Result |
+|---|---|
+| Both options off (`BPF_EPASS=n`, `BPF_HINTS=n`) | `kernel/bpf`: 49 of 51 objects compile to the same code as unmodified 6.12.120; `verifier.o` differs in `check_btf_info` (the ePass record hooks' stubs, as before the hints) and `syscall.o` only in constants derived from `sizeof(union bpf_attr)` (208 bytes) |
+| Attribute sizes | `BPF_PROG_LOAD` takes 208 bytes with hints, 192 with only ePass, 152 with neither (and for every other command); each field of later kernels, the ePass fields without ePass and the hint fields without hints are rejected with the errno of unmodified 6.12.120, in all four configurations |
+| Neither requested, vs unmodified 6.12.120 | the 3,341 programs of the kernel's BPF selftests: 3,338 identical (verdict, errno, instructions, states, message), 3 differ only in a BTF type id in the message. Verifier logs at level 2, kernel addresses and BTF ids masked: the 330 test programs of `eval/hints` all identical; of the 3,341 selftest programs 3,325 identical, 15 differ in constants of the kernel build (BTF type ids and addresses that the programs load as immediates), 1 in the verified instruction count of a program whose count varies from load to load on the unmodified kernel too (`test_cls_redirect_subprogs`: 59,980 in 580 of 600 loads, otherwise 59,971, 59,984 or 59,993). Acceptance sample (331 programs of the known-good set): verdict, errno and verified instructions equal, apart from one program that the full run could not load because of a pinned map |
+| Hints, no ePass request, vs the hint prototype's kernel | every result of the hint suite identical: 246 single loads of the headline, negative, contract, hole and mutation-test sets, and the fuzz sets (199,800 + 93,000 + 48,000 loads, each also with a checkpoint at every prune point, and 42,000 more), 0 violations; two deliberately unsound variants of the hint code rebuilt on the branch are caught as on the prototype (16 and 76 violations); real programs: the best record sets of 56 rejected `tracexec` programs and 32 BCF programs give the recorded verdicts and instruction counts (88 of 88) |
+| ePass, no hints, vs `23538b2` (the branch before the hints) | selftest: every earlier check passes; acceptance sample in the same guest: verdict, errno, verified instructions, `func_info`, `line_info` and ePass outcome equal for 331 of 331 programs in the optin, kernel, user and always runs; the xlated hashes differ for programs with helper or kfunc calls only, by the call-target offsets of the two kernel builds (checked instruction by instruction) |
+| Hints with ePass requested | selftest: a `GENERALIZE` record of a rewritten program is dropped and nothing else changes; contracts move with their functions and still reject a violating call or exit; a contract goes with a function ePass leaves out; malformed records are rejected as without ePass; records apply unchanged when ePass keeps the original. Hint suite: no unsafe program accepted, the fuzz sets find 0 violations; 11 loads that a too-wide record made fail pass, and 11 loads that needed their records fail |
+| CAP_BPF and CAP_NET_ADMIN only (no CAP_SYS_ADMIN, no CAP_PERFMON: the verifier checks speculation and hides pointers) | the negative, contract and holes sets and the core fuzz set (199,800 loads), with and without an ePass request: no unsafe program accepted, 0 violations. Every load that is accepted fully privileged and rejected here is a program the verifier rejects without hints too in this mode (speculation checks: "tried to add from different maps, paths or scalars"); other differences are messages of the speculation checks for programs rejected anyway, instruction counts, a read of uninitialised stack, and freplace, which needs more than CAP_BPF |
+| A forced pass fails closed | malformed `func_info`/`line_info` and every kind of unusable hint record get the verifier's errno under a forced policy; a second thread flipping a `func_info` record between malformed and well-formed during 20,000 loads under a forced policy got the original program loaded 1,310 times before the fix and 0 times after |
+| KASAN, lock proving, atomic-sleep debugging | the selftest (147 checks) and the hint suite with and without an ePass request: same results as the release build, `dmesg` without a report |
+
 ## Linux 6.12.120 (2026-12-08)
 
 Kernel: Linux 6.12.120 with ePass (OrderLab/ePass-kernel `linux-6.12-epass`, `6.12.120-epass+`,
