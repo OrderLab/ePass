@@ -113,7 +113,7 @@ You never specify the order: it's fixed by each pass's phase and its after/befor
 | `dead_loads` | optimize | off | after `dce`, deletes loads whose value nothing uses (and the address arithmetic left unused) |
 | `clamp(...)` | instrument | off | runtime guards before accesses the verifier cannot prove (repair driver) |
 | `helper_check(...)` | instrument | off | run-time checks of helper arguments (not NULL, size range) and return values (errno or length range) against the helper's prototype; cooperative, or independent with `indep` ([VALIDATION.md](VALIDATION.md)) |
-| `ret_range(...)` | instrument | off | the program's return value lies in the range of its program type and attach type; cooperative, or independent with `indep` ([VALIDATION.md](VALIDATION.md)) |
+| `ret_range(...)` | instrument | off | the program's return value lies in the range of its program type and attach type; cooperative, or independent with `indep` ([VALIDATION.md](VALIDATION.md)); a function that returns no value (`ret undef`) gets no check |
 | `assert(at=..,reg=..,umin=..,...)` | instrument | off | user-given value constraints at an instruction; cooperative, or independent with `indep` ([VALIDATION.md](VALIDATION.md)) |
 | `pointer_check[(null;stack;map;map=IMM:SIZE;indep=0\|1;form=mask)]` | instrument | off | NULL checks of nullable pointers before arithmetic and dereference; stack accesses within the frame and map value accesses within `value_size`; cooperative guards (default), independent guards (`indep=1`) or masks ([MEMCHECK.md](MEMCHECK.md)) |
 | `divmod_range` | instrument | off | a guard that cannot fire after an unsigned division or remainder by a constant, for verifiers without range tracking for them |

@@ -392,6 +392,29 @@ fn ret_range_and_assert_ir_shape() {
 }
 
 #[test]
+fn ret_range_leaves_a_return_of_no_value_unchecked() {
+    // A function that never sets r0 (a void callback) returns `undef`: there is no value to check, and a
+    // compare with `undef` is not valid IR (the compile used to fail on it).
+    let void = "; epir v2\nfunc main {\nbb0:\n  ret undef\n}";
+    for args in ["min=0,max=4", "min=0,max=4,indep"] {
+        let t = run_epir(void, "ret_range", Some(args));
+        assert!(!t.contains("condbr") && t.contains("ret undef"), "{args}: {t}");
+    }
+    // Only the return of a value is checked.
+    let mixed = "func main {\nbb0:\n  %0 = load.u64 [%arg1+0]\n  condbr.64.eq %0, 7, bb1, bb2\nbb1:\n  ret undef\nbb2:\n  ret %0\n}";
+    let t = run_epir(mixed, "ret_range", Some("min=0,max=4"));
+    assert!(t.contains("ret undef"), "{t}");
+    assert!(t.contains("condbr.64.slt %0, 0") && t.contains("condbr.64.sgt %0, 4"), "{t}");
+    assert_eq!(t.matches("condbr.64.s").count(), 2, "{t}");
+    // From bytecode: `exit` without r0 set lifts to `ret undef`; with the bounds of the facts too.
+    let p = vec![exit()];
+    let (out, log) = compile(&p, "ret_range(min=0,max=4)");
+    assert_eq!(out, compile(&p, "").0, "{log}");
+    let (out, log) = compile_with(&p, "ret_range", &ProgFacts(9, None));
+    assert_eq!(out, compile(&p, "").0, "{log}");
+}
+
+#[test]
 fn helper_check_leaves_subprograms_alone_unless_asked() {
     // main: r1 = ctx; call sub; return r0. sub(r1): lookup(map, key = r1) (r1 is a parameter: may be NULL)
     let p = prog(&[

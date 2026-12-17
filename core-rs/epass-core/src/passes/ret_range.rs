@@ -26,6 +26,7 @@
 //!
 //! Each `ret` of the main function gets `if r0 s< min: throw; if r0 s> max: throw` (64-bit signed, as
 //! `retval_range_within`). The lowered `throw` returns `throw_ret`, which must itself lie in the range.
+//! A `ret undef` (a function that returns no value: r0 is never set before the exit) gets no check.
 //!
 //! **Two forms.** *Cooperative* (default): the plain compare. The verifier accepts a program only after
 //! proving this very range for r0 at every exit, so it knows the outcome of each check and removes it at
@@ -210,6 +211,10 @@ fn run<'h>(f: &mut Function<'h>, cx: &PassCx<'_, 'h>, arg: Option<&str>) -> Resu
         cx.ctx.tick()?;
         let mut r = r0;
         let v = f.operand(r, 0)?;
+        if matches!(v, Value::Undef) {
+            // No value to check (and an `undef` compare operand is not valid IR).
+            continue;
+        }
         let origin = f.insn(r)?.origin;
         let needed = |cond: Cond, k: i64| match v {
             Value::Const(c) => !((cond == Cond::Slt && c as i64 >= k) || (cond == Cond::Sgt && c as i64 <= k)),

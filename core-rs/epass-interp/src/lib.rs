@@ -155,6 +155,12 @@ pub struct Input {
     /// Initial bytes of a map's direct value (`ld_imm64 map_value`), by fd
     /// or index; the rest is zero.
     pub map_init: BTreeMap<u32, Vec<u8>>,
+    /// Data size of every ring buffer map. As the kernel, `bpf_ringbuf_reserve`
+    /// returns NULL when the record (8-byte header plus the size, rounded up
+    /// to 8) would put the map's producer more than `size - 1` bytes ahead
+    /// of its consumer, which does not run during a program (a discarded
+    /// record keeps its space). `None`: a reservation never fails.
+    pub ringbuf_size: Option<u64>,
 }
 
 /// What a kfunc does, for the kfuncs the interpreter models.
@@ -217,6 +223,7 @@ impl Default for Input {
             ],
             arena: None,
             map_init: BTreeMap::new(),
+            ringbuf_size: None,
         }
     }
 }
@@ -271,6 +278,9 @@ pub struct RunResult {
     /// verifier rejects a program that can exit with one: "Unreleased
     /// reference").
     pub open_iters: Vec<u64>,
+    /// Ring buffer records reserved and neither submitted nor discarded when
+    /// the run ended (likewise "Unreleased reference").
+    pub open_records: Vec<u64>,
 }
 
 impl RunResult {
@@ -357,6 +367,10 @@ struct Machine<'a> {
     regions: BTreeMap<u64, (u64, Option<Vec<u8>>)>,
     next_region: u64,
     ringbufs: BTreeMap<u64, Vec<u8>>,
+    /// Ring buffer records not yet submitted or discarded, and the bytes
+    /// reserved from each ring buffer map.
+    records: std::collections::BTreeSet<u64>,
+    ring_used: BTreeMap<u64, u64>,
     frames: Vec<Frame>,
     /// `may_goto` counter of the running frame.
     mg: u64,
@@ -446,6 +460,8 @@ impl<'a> Machine<'a> {
             regions: BTreeMap::new(),
             next_region: MAPVAL_BASE,
             ringbufs: BTreeMap::new(),
+            records: std::collections::BTreeSet::new(),
+            ring_used: BTreeMap::new(),
             frames: Vec::new(),
             mg: input.may_goto_limit,
             events: Vec::new(),
@@ -748,11 +764,20 @@ impl<'a> Machine<'a> {
             }
             131 => {
                 let len = (a[1] as u32 as u64).min(1 << 16);
-                let base = self.new_region(len);
-                self.ringbufs.insert(base, vec![0; len as usize]);
-                base
+                let used = self.ring_used.get(&a[0]).copied().unwrap_or(0);
+                let need = (len + 8).div_ceil(8) * 8;
+                if self.input.ringbuf_size.is_some_and(|size| used + need > size.saturating_sub(1)) {
+                    0
+                } else {
+                    self.ring_used.insert(a[0], used + need);
+                    let base = self.new_region(len);
+                    self.ringbufs.insert(base, vec![0; len as usize]);
+                    self.records.insert(base);
+                    base
+                }
             }
             132 | 133 => {
+                self.records.remove(&a[0]);
                 if let Some(data) = self.ringbufs.remove(&a[0]) {
                     if id == 132 {
                         self.events.push(Event::Output { id, data });
@@ -1608,6 +1633,7 @@ pub fn run(prog: &[u64], input: &Input) -> RunResult {
         arena: m.arena,
         direct,
         open_iters: m.iters.iter().copied().collect(),
+        open_records: m.records.iter().copied().collect(),
     }
 }
 

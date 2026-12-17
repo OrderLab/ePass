@@ -36,7 +36,12 @@
 //! and the resource; a reference held on some paths only is left to the
 //! verifier (its path may be infeasible). Kills of references are liberal
 //! (any use of the pointer other than a null test or a load through it), so
-//! the refusal fires only where the reference is certainly still held.
+//! the refusal fires only where the reference is certainly still held. A
+//! reference is not held on the edge of its NULL test (`d == 0` / `d != 0`,
+//! 64-bit) that `d` takes when NULL, nor anywhere that edge dominates: the
+//! may problem kills it there, and the refusal needs the reference in both
+//! problems, so a throw where a NULL and a non-NULL outcome merge is still
+//! refused.
 
 use crate::analysis::Cfg;
 use crate::ctx_log;
@@ -285,7 +290,7 @@ pub fn release_at_throws<'h>(f: &mut Function<'h>, cx: &PassCx<'_, 'h>, throws: 
         t.kill.at_mut(b)?.copy_from(&kill)?;
     }
     let cfg = Cfg::compute(f, cx.ctx)?;
-    let (must, may) = solve(f, cx, &cfg, &t, n)?;
+    let (must, may) = solve(f, cx, &cfg, &t, n, &index)?;
     // Where to release, per throw: in front of it, or on its incoming edges.
     let mut sites: FVec<'h, (InsnId, BlockId, Option<BlockId>)> = FVec::new(heap);
     for &th in throws.iter() {
@@ -313,7 +318,8 @@ pub fn release_at_throws<'h>(f: &mut Function<'h>, cx: &PassCx<'_, 'h>, throws: 
             None => (must.at(b)?, may.at(b)?),
             Some(p) => (must.at(p)?, may.at(p)?),
         };
-        // The reference whose null edge leads here is not held on it.
+        // The reference whose null edge leads here is not held on it (for
+        // the block's own throw, `may` already has that edge).
         let null = match pred {
             Some(p) => null_edge(f, p, b)?,
             None => match f.preds(b)? {
@@ -324,7 +330,7 @@ pub fn release_at_throws<'h>(f: &mut Function<'h>, cx: &PassCx<'_, 'h>, throws: 
         refuse_uneven(f, th, held.as_slice(), mu, ma)?;
         for (k, h) in held.iter().enumerate() {
             if let Release::Refuse(msg) = h.release {
-                if mu.contains(k) && null != Some(h.open) {
+                if mu.contains(k) && ma.contains(k) && null != Some(h.open) {
                     let at = f.insn(h.open)?.origin.unwrap_or(h.open.0);
                     let pos = throw_pos(f, th)?;
                     ctx_log!(cx.ctx, Level::Error, "lower_throw: the throw at insn {pos} holds the reference acquired at insn {at}\n");
@@ -370,7 +376,7 @@ pub fn release_at_throws<'h>(f: &mut Function<'h>, cx: &PassCx<'_, 'h>, throws: 
 }
 
 /// Block `b` is a throw and nothing else (but the poison load in front).
-fn trap_only(f: &Function<'_>, b: BlockId, poison: bool) -> Result<bool> {
+pub(super) fn trap_only(f: &Function<'_>, b: BlockId, poison: bool) -> Result<bool> {
     let mut n = 0;
     for i in f.iter_block(b) {
         n += 1;
@@ -383,7 +389,7 @@ fn trap_only(f: &Function<'_>, b: BlockId, poison: bool) -> Result<bool> {
     Ok(true)
 }
 
-fn throw_pos(f: &Function<'_>, th: InsnId) -> Result<u32> {
+pub(super) fn throw_pos(f: &Function<'_>, th: InsnId) -> Result<u32> {
     if let Some(o) = f.insn(th)?.origin {
         return Ok(o);
     }
@@ -420,30 +426,46 @@ fn refuse_uneven(f: &Function<'_>, th: InsnId, held: &[Held], mu: &BitSet<'_>, m
     Ok(())
 }
 
-/// `p` branches to `b` exactly when value `d` is NULL (`d == 0` / `d != 0`).
-fn null_edge(f: &Function<'_>, p: BlockId, b: BlockId) -> Result<Option<InsnId>> {
+/// `p` ends in the verifier's NULL test of value `d` (`d == 0` / `d != 0`,
+/// 64-bit, two different successors) and `s` is one of its successors:
+/// `d`, and whether `s` is the successor taken when `d` is NULL.
+pub(super) fn null_test(f: &Function<'_>, p: BlockId, s: BlockId) -> Result<Option<(InsnId, bool)>> {
     let Some(term) = f.terminator(p)? else { return Ok(None) };
-    let Op::CondBr { cond, t, f: e, .. } = f.op(term)? else { return Ok(None) };
-    let to_null = match cond {
-        Cond::Eq => t == b && e != b,
-        Cond::Ne => e == b && t != b,
-        _ => false,
-    };
-    if !to_null {
+    let Op::CondBr { cond, w: Width::W64, t, f: e } = f.op(term)? else { return Ok(None) };
+    if t == e || (s != t && s != e) {
         return Ok(None);
     }
+    let null = match cond {
+        Cond::Eq => s == t,
+        Cond::Ne => s == e,
+        _ => return Ok(None),
+    };
     Ok(match (f.operand(term, 0)?, f.operand(term, 1)?) {
-        (Value::Insn(d), Value::Const(0)) | (Value::Const(0), Value::Insn(d)) => Some(d),
+        (Value::Insn(d), Value::Const(0)) | (Value::Const(0), Value::Insn(d)) => Some((d, null)),
         _ => None,
     })
+}
+
+/// `p` branches to `b` exactly when value `d` is NULL.
+fn null_edge(f: &Function<'_>, p: BlockId, b: BlockId) -> Result<Option<InsnId>> {
+    Ok(null_test(f, p, b)?.and_then(|(d, null)| null.then_some(d)))
 }
 
 fn same(a: &BitSet<'_>, b: &BitSet<'_>) -> bool {
     a.count() == b.count() && a.iter().all(|k| b.contains(k))
 }
 
-/// OUT sets of the must (intersection) and may (union) problems.
-fn solve<'h>(f: &Function<'h>, cx: &PassCx<'_, 'h>, cfg: &Cfg<'h>, t: &Transfer<'h>, n: usize) -> Result<(IdxVec<'h, BlockId, BitSet<'h>>, IdxVec<'h, BlockId, BitSet<'h>>)> {
+/// OUT sets of the must (intersection) and may (union) problems. The may
+/// problem drops a reference (`index`: its entry in `held`) on the edge of
+/// its NULL test that it takes when NULL.
+fn solve<'h>(
+    f: &Function<'h>,
+    cx: &PassCx<'_, 'h>,
+    cfg: &Cfg<'h>,
+    t: &Transfer<'h>,
+    n: usize,
+    index: &IdxVec<'h, InsnId, u32>,
+) -> Result<(IdxVec<'h, BlockId, BitSet<'h>>, IdxVec<'h, BlockId, BitSet<'h>>)> {
     let heap = f.heap();
     let nb = f.block_id_bound();
     let mut must: IdxVec<'h, BlockId, BitSet<'h>> = IdxVec::new(heap);
@@ -462,6 +484,7 @@ fn solve<'h>(f: &Function<'h>, cx: &PassCx<'_, 'h>, cfg: &Cfg<'h>, t: &Transfer<
     }
     let mut inm = BitSet::new(heap, n)?;
     let mut iny = BitSet::new(heap, n)?;
+    let mut edge = BitSet::new(heap, n)?;
     let mut changed = true;
     while changed {
         changed = false;
@@ -480,7 +503,17 @@ fn solve<'h>(f: &Function<'h>, cx: &PassCx<'_, 'h>, cfg: &Cfg<'h>, t: &Transfer<
                 } else {
                     inm.intersect_with(must.at(p)?)?;
                 }
-                iny.union_with(may.at(p)?)?;
+                let null = null_edge(f, p, b)?.and_then(|d| index.get(d).copied()).filter(|&k| k != u32::MAX);
+                match null {
+                    Some(k) => {
+                        edge.copy_from(may.at(p)?)?;
+                        edge.remove(k as usize)?;
+                        iny.union_with(&edge)?;
+                    }
+                    None => {
+                        iny.union_with(may.at(p)?)?;
+                    }
+                }
             }
             if b == f.entry() {
                 // Nothing is held on entry (and a loop back to the entry

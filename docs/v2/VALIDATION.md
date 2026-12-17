@@ -97,7 +97,8 @@ checks emitted and discharged.
 cgroup_sock_addr `[1,1]` for `*_recvmsg`/`*_getpeername`/`*_getsockname`, `[0,3]` for `inet{4,6}_bind`,
 `[0,1]` otherwise; cgroup_skb `[0,3]` on egress, `[0,1]` otherwise; cgroup_sock, sock_ops, cgroup_device,
 cgroup_sysctl, cgroup_sockopt, sk_lookup, netfilter `[0,1]`; tracing `fentry`/`fexit` `[0,0]`, `iter`
-`[0,1]`; kprobe session `[0,1]`; lsm_cgroup `[0,1]`.
+`[0,1]`; kprobe session `[0,1]`; lsm_cgroup `[0,1]`. A `ret` of no value (`ret undef`: the function
+never sets r0, e.g. a void struct_ops callback) gets no check.
 
 **Where the bounds come from.** The program type and attach type come from the host's facts
 (`Facts::prog_type`, `Facts::attach_type`; C ABI: `epass_facts.prog_type`, and

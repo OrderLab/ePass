@@ -330,3 +330,22 @@ fn bpf_loop_calls_the_callback_until_it_stops() {
     // Zero iterations.
     assert_eq!(r0(&p(0, 99)), 0);
 }
+
+#[test]
+fn ringbuf_reserve_fails_when_the_ring_is_full() {
+    // r6 = reserve(map 0, 8), r7 = reserve(map 0, 8), discard(r6), return r7. Each record takes
+    // 8 + 8 bytes; a 32-byte ring holds one (32 > 31), a 64-byte ring both.
+    let p = prog![
+        ld_map_fd(R1, 0), mov64_imm(R2, 8), mov64_imm(R3, 0), call(131), mov64_reg(R6, R0),
+        ld_map_fd(R1, 0), mov64_imm(R2, 8), mov64_imm(R3, 0), call(131), mov64_reg(R7, R0),
+        mov64_reg(R1, R6), mov64_imm(R2, 0), call(133), mov64_reg(R0, R7), exit()
+    ];
+    let r = run(&p, &Input { ringbuf_size: Some(32), ..Input::default() });
+    assert_eq!(r.r0(), Some(0));
+    assert!(r.open_records.is_empty());
+    let r = run(&p, &Input { ringbuf_size: Some(64), ..Input::default() });
+    let second = r.r0().expect("exit");
+    assert_ne!(second, 0);
+    assert_eq!(r.open_records, [second]);
+    assert_eq!(run(&p, &Input::default()).open_records, [second]);
+}
