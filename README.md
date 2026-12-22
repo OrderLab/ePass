@@ -108,6 +108,23 @@ sudo LIBBPF_ENABLE_EPASS=1 LIBBPF_EPASS_GOPT=verbose=2 ./my_loader prog.o
   - the set of accepted objects is unchanged in userspace, kernel and `mode=always` runs (81 of 111; all 69 CORRECT_PROGS);
   - in-kernel ePass compiles all 121 programs of those objects, and dmesg stays clean.
 
+## Citation
+
+If you use ePass in your research, please cite our
+[paper](https://arxiv.org/abs/2612.33756):
+
+```bibtex
+@misc{xiang2026epassverifiercooperativerewritingruntime,
+      title={ePass: Verifier-Cooperative Rewriting and Runtime Enforcement for eBPF Programs}, 
+      author={Yiming Xiang and Wanning He and Mehbubul Hasan Al-Quvi and Emmett Witchel and Peng Huang},
+      year={2026},
+      eprint={2612.33756},
+      archivePrefix={arXiv},
+      primaryClass={cs.OS},
+      url={https://arxiv.org/abs/2612.33756}, 
+}
+```
+
 ## Contact
 
 Feel free to open an issue or email <xiangyiming2002@gmail.com>.
